@@ -1,0 +1,179 @@
+erDiagram
+    %% 공연 관리 영역
+    venues ||--o{ performances : "has"
+    venues ||--o{ seat_sections : "has"
+
+    performances ||--o{ performance_schedules : "has"
+    performances ||--o{ refund_policies : "has"
+
+    performance_schedules ||--o{ seats : "has"
+    performance_schedules ||--o{ reservations : "books"
+
+    seat_sections ||--o{ seats : "contains"
+
+    %% 회원/인증 영역
+    users ||--o{ refresh_tokens : "has"
+    users ||--o{ reservations : "makes"
+    users ||--o{ notifications : "receives"
+    users ||--o{ user_favorites : "adds"
+
+    %% 예약/결제 영역
+    reservations ||--o{ reservation_seats : "includes"
+    reservations ||--|| payments : "has"
+    payments ||--o{ refunds : "has"
+
+    seats ||--o{ reservation_seats : "reserved_by"
+
+    %% 부가 기능 영역
+    performances ||--o{ user_favorites : "favorited_by"
+    reservations ||--o{ notifications : "triggers"
+
+    %% 테이블 정의
+    venues {
+        bigint id PK
+        varchar name
+        varchar address
+        int total_seats
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    performances {
+        bigint id PK
+        varchar title
+        bigint venue_id FK
+        varchar category
+        date start_date
+        date end_date
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    performance_schedules {
+        bigint id PK
+        bigint performance_id FK
+        datetime schedule_date
+        int total_seats
+        int available_seats
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    seat_sections {
+        bigint id PK
+        bigint venue_id FK
+        varchar name
+        varchar floor
+        decimal price_multiplier
+        int popularity_score
+    }
+
+    seats {
+        bigint id PK
+        bigint schedule_id FK
+        bigint section_id FK
+        varchar row_name
+        int seat_number
+        int price
+        varchar status
+        timestamp locked_at
+        bigint locked_by
+        int version
+    }
+
+    users {
+        bigint id PK
+        varchar email UK
+        varchar password_hash
+        varchar name
+        varchar phone UK
+        boolean phone_verified
+        varchar status
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    refresh_tokens {
+        bigint id PK
+        bigint user_id FK
+        varchar token UK
+        timestamp expires_at
+        boolean revoked
+        timestamp created_at
+    }
+
+    reservations {
+        bigint id PK
+        bigint user_id FK
+        bigint schedule_id FK
+        varchar reservation_code UK
+        int total_amount
+        varchar status
+        timestamp expires_at
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    reservation_seats {
+        bigint id PK
+        bigint reservation_id FK
+        bigint seat_id FK
+        int price
+    }
+
+    payments {
+        bigint id PK
+        bigint reservation_id FK
+        varchar provider
+        varchar payment_key UK
+        int amount
+        varchar status
+        timestamp paid_at
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    payment_methods {
+        bigint id PK
+        varchar provider
+        varchar method_key
+        varchar display_name
+        int priority
+    }
+
+    refund_policies {
+        bigint id PK
+        bigint performance_id FK
+        int days_before_event
+        int refund_rate
+        varchar description
+    }
+
+    refunds {
+        bigint id PK
+        bigint payment_id FK
+        int refund_amount
+        varchar refund_reason
+        varchar status
+        timestamp processed_at
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    notifications {
+        bigint id PK
+        bigint user_id FK
+        bigint reservation_id FK
+        varchar type
+        varchar channel
+        varchar status
+        timestamp sent_at
+        timestamp created_at
+    }
+
+    user_favorites {
+        bigint id PK
+        bigint user_id FK
+        bigint performance_id FK
+        timestamp created_at
+    }

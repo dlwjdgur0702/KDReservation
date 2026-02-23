@@ -1,0 +1,245 @@
+// 대규모 홀 실시간 예약 시스템 ERD
+// Version: v2
+// Created: 2026-02-24
+
+// 공연 관리 영역
+Table venues {
+  id bigint PK
+  name varchar
+  address varchar
+  total_seats int
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table performances {
+  id bigint PK
+  title varchar
+  venue_id bigint FK
+  category varchar // 'MUSICAL', 'CONCERT', 'SPORTS'
+  start_date date
+  end_date date
+  created_at timestamp
+  updated_at timestamp
+
+  indexes {
+    (category)
+    (start_date)
+  }
+}
+
+Table performance_schedules {
+  id bigint PK
+  performance_id bigint FK
+  schedule_date datetime
+  total_seats int
+  available_seats int
+  created_at timestamp
+  updated_at timestamp
+
+  indexes {
+    (performance_id)
+    (schedule_date)
+  }
+}
+
+Table seat_sections {
+  id bigint PK
+  venue_id bigint FK
+  name varchar // 'VIP', 'R', 'S', etc.
+  floor varchar
+  price_multiplier decimal
+  popularity_score int
+}
+
+Table seats {
+  id bigint PK
+  schedule_id bigint FK
+  section_id bigint FK
+  row_name varchar
+  seat_number int
+  price int
+  status varchar // 'AVAILABLE', 'LOCKED', 'SOLD'
+  locked_at timestamp
+  locked_by bigint
+  version int // for optimistic locking
+
+  indexes {
+    (schedule_id, section_id)
+    (status)
+    (locked_by)
+  }
+}
+
+// 회원/인증 영역
+Table users {
+  id bigint PK
+  email varchar
+  password_hash varchar
+  name varchar
+  phone varchar
+  phone_verified boolean
+  status varchar // 'ACTIVE', 'INACTIVE', 'WITHDRAWN'
+  created_at timestamp
+  updated_at timestamp
+
+  indexes {
+    (email) [unique]
+    (phone) [unique]
+  }
+}
+
+Table refresh_tokens {
+  id bigint PK
+  user_id bigint FK
+  token varchar
+  expires_at timestamp
+  revoked boolean
+  created_at timestamp
+
+  indexes {
+    (user_id)
+    (token) [unique]
+  }
+}
+
+// 예약/결제 영역
+Table reservations {
+  id bigint PK
+  user_id bigint FK
+  schedule_id bigint FK
+  reservation_code varchar
+  total_amount int
+  status varchar // 'PENDING', 'PAID', 'EXPIRED', 'CANCELLED'
+  expires_at timestamp // 10 minutes timer
+  created_at timestamp
+  updated_at timestamp
+
+  indexes {
+    (user_id)
+    (schedule_id)
+    (reservation_code) [unique]
+    (status)
+    (expires_at)
+  }
+}
+
+Table reservation_seats {
+  id bigint PK
+  reservation_id bigint FK
+  seat_id bigint FK
+  price int
+
+  indexes {
+    (reservation_id)
+    (seat_id)
+  }
+}
+
+Table payments {
+  id bigint PK
+  reservation_id bigint FK
+  provider varchar // 'KAKAO', 'NAVER', 'TOSS', 'INICIS'
+  payment_key varchar
+  amount int
+  status varchar // 'PENDING', 'COMPLETED', 'FAILED', 'REFUNDED'
+  paid_at timestamp
+  created_at timestamp
+  updated_at timestamp
+
+  indexes {
+    (reservation_id) [unique]
+    (payment_key) [unique]
+    (status)
+  }
+}
+
+Table payment_methods {
+  id bigint PK
+  provider varchar
+  method_key varchar
+  display_name varchar
+  priority int
+}
+
+// 부가 기능 영역
+Table refund_policies {
+  id bigint PK
+  performance_id bigint FK
+  days_before_event int
+  refund_rate int // 0-100
+  description varchar
+
+  indexes {
+    (performance_id)
+  }
+}
+
+Table refunds {
+  id bigint PK
+  payment_id bigint FK
+  refund_amount int
+  refund_reason varchar
+  status varchar // 'PENDING', 'COMPLETED', 'FAILED'
+  processed_at timestamp
+  created_at timestamp
+  updated_at timestamp
+
+  indexes {
+    (payment_id)
+    (status)
+  }
+}
+
+Table notifications {
+  id bigint PK
+  user_id bigint FK
+  reservation_id bigint FK
+  type varchar // 'RESERVATION_COMPLETE', 'PAYMENT_COMPLETE', 'CANCEL_COMPLETE', 'REMINDER'
+  channel varchar // 'EMAIL', 'PUSH'
+  status varchar // 'PENDING', 'SENT', 'FAILED'
+  sent_at timestamp
+  created_at timestamp
+
+  indexes {
+    (user_id)
+    (reservation_id)
+    (status)
+    (created_at)
+  }
+}
+
+Table user_favorites {
+  id bigint PK
+  user_id bigint FK
+  performance_id bigint FK
+  created_at timestamp
+
+  indexes {
+    (user_id)
+    (performance_id)
+    (user_id, performance_id) [unique]
+  }
+}
+
+// Relationships
+venues ||--o{ performances : "has"
+venues ||--o{ seat_sections : "has"
+performances ||--o{ performance_schedules : "has"
+performances ||--o{ refund_policies : "has"
+performance_schedules ||--o{ seats : "has"
+seat_sections ||--o{ seats : "contains"
+
+users ||--o{ refresh_tokens : "has"
+users ||--o{ reservations : "makes"
+users ||--o{ notifications : "receives"
+users ||--o{ user_favorites : "adds"
+
+reservations ||--o{ reservation_seats : "includes"
+reservations ||--|| payments : "has"
+payments ||--o{ refunds : "has"
+seats ||--o{ reservation_seats : "reserved_by"
+
+performances ||--o{ user_favorites : "favorited_by"
+reservations ||--o{ notifications : "triggers"
+performance_schedules ||--o{ reservations : "books"
