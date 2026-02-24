@@ -1,22 +1,22 @@
-// 대규모 홀 실시간 예약 시스템 ERD
-// Version: v2
-// Created: 2026-02-24
+// Large-scale Venue Real-time Reservation System ERD
+// Version: v3
+// Updated: 2026-02-25
 
-// 공연 관리 영역
+// Performance Management Area
 Table venues {
-  id bigint PK
+  id integer [primary key]
   name varchar
   address varchar
-  total_seats int
+  total_seats integer
   created_at timestamp
   updated_at timestamp
 }
 
 Table performances {
-  id bigint PK
+  id integer [primary key]
   title varchar
-  venue_id bigint FK
-  category varchar // 'MUSICAL', 'CONCERT', 'SPORTS'
+  venue_id integer
+  category varchar [note: 'MUSICAL, CONCERT, SPORTS']
   start_date date
   end_date date
   created_at timestamp
@@ -29,11 +29,12 @@ Table performances {
 }
 
 Table performance_schedules {
-  id bigint PK
-  performance_id bigint FK
-  schedule_date datetime
-  total_seats int
-  available_seats int
+  id integer [primary key]
+  performance_id integer
+  schedule_date timestamp
+  total_seats integer
+  available_seats integer
+  is_cancellable boolean [note: 'Can cancel before performance starts']
   created_at timestamp
   updated_at timestamp
 
@@ -44,91 +45,112 @@ Table performance_schedules {
 }
 
 Table seat_sections {
-  id bigint PK
-  venue_id bigint FK
-  name varchar // 'VIP', 'R', 'S', etc.
+  id integer [primary key]
+  venue_id integer
+  name varchar [note: 'VIP, R, S, etc.']
   floor varchar
   price_multiplier decimal
-  popularity_score int
-}
-
-Table seats {
-  id bigint PK
-  schedule_id bigint FK
-  section_id bigint FK
-  row_name varchar
-  seat_number int
-  price int
-  status varchar // 'AVAILABLE', 'LOCKED', 'SOLD'
-  locked_at timestamp
-  locked_by bigint
-  version int // for optimistic locking
-
-  indexes {
-    (schedule_id, section_id)
-    (status)
-    (locked_by)
-  }
-}
-
-// 회원/인증 영역
-Table users {
-  id bigint PK
-  email varchar
-  password_hash varchar
-  name varchar
-  phone varchar
-  phone_verified boolean
-  status varchar // 'ACTIVE', 'INACTIVE', 'WITHDRAWN'
+  popularity_score integer
   created_at timestamp
   updated_at timestamp
 
   indexes {
-    (email) [unique]
-    (phone) [unique]
+    (venue_id)
   }
 }
 
+// [NEW] Venue-specific unique seats (normalized)
+Table venue_seats {
+  id integer [primary key]
+  venue_id integer
+  section_id integer
+  row_name varchar
+  seat_number integer
+  x_coordinate integer [note: 'Seat position for UI']
+  y_coordinate integer
+  is_active boolean
+  created_at timestamp
+  updated_at timestamp
+
+  indexes {
+    (venue_id, section_id)
+    (venue_id, row_name, seat_number)
+  }
+}
+
+// [MODIFIED] Schedule-specific seat status only
+Table seats {
+  id integer [primary key]
+  schedule_id integer
+  venue_seat_id integer
+  section_id integer
+  price integer
+  status varchar [note: 'AVAILABLE, LOCKED, SOLD']
+  locked_at timestamp
+  locked_by integer
+  version integer [note: 'For optimistic locking']
+  created_at timestamp
+  updated_at timestamp
+
+  indexes {
+    (schedule_id, section_id)
+    (schedule_id, status)
+    (locked_by)
+  }
+}
+
+// User/Auth Area
+Table users {
+  id integer [primary key]
+  email varchar [unique]
+  password_hash varchar
+  name varchar
+  phone varchar [unique]
+  phone_verified boolean
+  status varchar [note: 'ACTIVE, INACTIVE, WITHDRAWN']
+  created_at timestamp
+  updated_at timestamp
+}
+
 Table refresh_tokens {
-  id bigint PK
-  user_id bigint FK
-  token varchar
+  id integer [primary key]
+  user_id integer
+  token varchar [unique]
   expires_at timestamp
   revoked boolean
   created_at timestamp
 
   indexes {
     (user_id)
-    (token) [unique]
   }
 }
 
-// 예약/결제 영역
+// Reservation/Payment Area
 Table reservations {
-  id bigint PK
-  user_id bigint FK
-  schedule_id bigint FK
-  reservation_code varchar
-  total_amount int
-  status varchar // 'PENDING', 'PAID', 'EXPIRED', 'CANCELLED'
-  expires_at timestamp // 10 minutes timer
+  id integer [primary key]
+  user_id integer
+  schedule_id integer
+  reservation_code varchar [unique, note: '8-char alphanumeric (O, I, 0, 1 excluded)']
+  total_amount integer
+  status varchar [note: 'PENDING, PAID, EXPIRED, CANCELLED']
+  expires_at timestamp [note: '10 minutes timer']
   created_at timestamp
   updated_at timestamp
 
   indexes {
     (user_id)
     (schedule_id)
-    (reservation_code) [unique]
     (status)
     (expires_at)
   }
 }
 
 Table reservation_seats {
-  id bigint PK
-  reservation_id bigint FK
-  seat_id bigint FK
-  price int
+  id integer [primary key]
+  reservation_id integer
+  seat_id integer
+  venue_seat_id integer
+  price integer
 
   indexes {
     (reservation_id)
@@ -137,37 +159,35 @@ Table reservation_seats {
 }
 
 Table payments {
-  id bigint PK
-  reservation_id bigint FK
-  provider varchar // 'KAKAO', 'NAVER', 'TOSS', 'INICIS'
-  payment_key varchar
-  amount int
-  status varchar // 'PENDING', 'COMPLETED', 'FAILED', 'REFUNDED'
+  id integer [primary key]
+  reservation_id integer [unique]
+  provider varchar [note: 'KAKAO, NAVER, TOSS, INICIS']
+  payment_key varchar [unique]
+  amount integer
+  status varchar [note: 'PREPARING, PAID, FAILED, REFUNDED, CANCELLED']
   paid_at timestamp
   created_at timestamp
   updated_at timestamp
 
   indexes {
-    (reservation_id) [unique]
-    (payment_key) [unique]
     (status)
   }
 }
 
 Table payment_methods {
-  id bigint PK
+  id integer [primary key]
   provider varchar
   method_key varchar
   display_name varchar
-  priority int
+  priority integer
 }
 
-// 부가 기능 영역
+// Additional Features Area
 Table refund_policies {
-  id bigint PK
-  performance_id bigint FK
-  days_before_event int
-  refund_rate int // 0-100
+  id integer [primary key]
+  performance_id integer
+  days_before_event integer
+  refund_rate integer [note: '0-100']
   description varchar
 
   indexes {
@@ -176,11 +196,11 @@ Table refund_policies {
 }
 
 Table refunds {
-  id bigint PK
-  payment_id bigint FK
-  refund_amount int
+  id integer [primary key]
+  payment_id integer
+  refund_amount integer
   refund_reason varchar
-  status varchar // 'PENDING', 'COMPLETED', 'FAILED'
+  status varchar [note: 'PENDING, COMPLETED, FAILED']
   processed_at timestamp
   created_at timestamp
   updated_at timestamp
@@ -192,12 +212,12 @@ Table refunds {
 }
 
 Table notifications {
-  id bigint PK
-  user_id bigint FK
-  reservation_id bigint FK
-  type varchar // 'RESERVATION_COMPLETE', 'PAYMENT_COMPLETE', 'CANCEL_COMPLETE', 'REMINDER'
-  channel varchar // 'EMAIL', 'PUSH'
-  status varchar // 'PENDING', 'SENT', 'FAILED'
+  id integer [primary key]
+  user_id integer
+  reservation_id integer
+  type varchar [note: 'RESERVATION_COMPLETE, PAYMENT_COMPLETE, CANCEL_COMPLETE, REMINDER']
+  channel varchar [note: 'EMAIL, PUSH']
+  status varchar [note: 'PENDING, SENT, FAILED']
   sent_at timestamp
   created_at timestamp
 
@@ -210,9 +230,9 @@ Table notifications {
 }
 
 Table user_favorites {
-  id bigint PK
-  user_id bigint FK
-  performance_id bigint FK
+  id integer [primary key]
+  user_id integer
+  performance_id integer
   created_at timestamp
 
   indexes {
@@ -222,24 +242,26 @@ Table user_favorites {
   }
 }
 
-// Relationships
-venues ||--o{ performances : "has"
-venues ||--o{ seat_sections : "has"
-performances ||--o{ performance_schedules : "has"
-performances ||--o{ refund_policies : "has"
-performance_schedules ||--o{ seats : "has"
-seat_sections ||--o{ seats : "contains"
+// Relationships (Ref syntax)
+Ref: performances.venue_id > venues.id
+Ref: seat_sections.venue_id > venues.id
+Ref: venue_seats.venue_id > venues.id
+Ref: performance_schedules.performance_id > performances.id
+Ref: refund_policies.performance_id > performances.id
+Ref: seats.schedule_id > performance_schedules.id
+Ref: seats.section_id > seat_sections.id
+Ref: seats.venue_seat_id > venue_seats.id
 
-users ||--o{ refresh_tokens : "has"
-users ||--o{ reservations : "makes"
-users ||--o{ notifications : "receives"
-users ||--o{ user_favorites : "adds"
+Ref: refresh_tokens.user_id > users.id
+Ref: reservations.user_id > users.id
+Ref: notifications.user_id > users.id
+Ref: user_favorites.user_id > users.id
 
-reservations ||--o{ reservation_seats : "includes"
-reservations ||--|| payments : "has"
-payments ||--o{ refunds : "has"
-seats ||--o{ reservation_seats : "reserved_by"
+Ref: reservation_seats.reservation_id > reservations.id
+Ref: payments.reservation_id > reservations.id
+Ref: refunds.payment_id > payments.id
+Ref: reservation_seats.seat_id > seats.id
+Ref: reservation_seats.venue_seat_id > venue_seats.id
 
-performances ||--o{ user_favorites : "favorited_by"
-reservations ||--o{ notifications : "triggers"
-performance_schedules ||--o{ reservations : "books"
+Ref: user_favorites.performance_id > performances.id
+Ref: notifications.reservation_id > reservations.id
