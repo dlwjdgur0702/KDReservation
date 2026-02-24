@@ -1,52 +1,65 @@
-// Router configuration
-import { createBrowserRouter, Navigate } from 'react-router-dom'
-import { ROUTES } from '@/shared/constants/routes'
+import { createBrowserRouter, Navigate } from 'react-router-dom';
 
-// Placeholder components - will be replaced with actual implementations
-const Placeholder = ({ name }: { name: string }) => (
-  <div className="flex items-center justify-center min-h-screen">
-    <div className="text-center">
-      <h1 className="text-2xl font-bold">{name}</h1>
-      <p className="text-gray-500">페이지 준비 중</p>
-    </div>
-  </div>
-)
-
-// Lazy load imports will be added here
-// const LoginPage = lazy(() => import('@/domains/auth/components/LoginForm'))
-// const SuperAdminDashboard = lazy(() => import('@/domains/dashboard/...'))
+// Pages (to be implemented)
+import HomePage from '@/pages/HomePage';
+import PerformanceListPage from '@/pages/PerformanceListPage';
+import PerformanceDetailPage from '@/pages/PerformanceDetailPage';
+import SeatSelectionPage from '@/pages/SeatSelectionPage';
+import ReservationPage from '@/pages/ReservationPage';
+import PaymentPage from '@/pages/PaymentPage';
+import PaymentCompletePage from '@/pages/PaymentCompletePage';
+import MyPage from '@/pages/MyPage';
+import TicketPage from '@/pages/TicketPage';
+import LoginPage from '@/pages/LoginPage';
+import RegisterPage from '@/pages/RegisterPage';
 
 export const router = createBrowserRouter([
   {
     path: '/',
-    element: <Navigate to={ROUTES.LOGIN} replace />,
+    element: <HomePage />,
   },
   {
-    path: ROUTES.LOGIN,
-    element: <Placeholder name="로그인" />,
+    path: '/performances',
+    element: <PerformanceListPage />,
   },
   {
-    path: ROUTES.SUPER_ADMIN.DASHBOARD,
-    element: <Placeholder name="최고 관리자 대시보드" />,
+    path: '/performances/:id',
+    element: <PerformanceDetailPage />,
   },
   {
-    path: ROUTES.SUPER_ADMIN.COMPANIES,
-    element: <Placeholder name="회사 관리" />,
+    path: '/schedules/:scheduleId/seats',
+    element: <SeatSelectionPage />,
   },
   {
-    path: ROUTES.COMPANY_ADMIN.DASHBOARD,
-    element: <Placeholder name="회사 관리자 대시보드" />,
+    path: '/reservation',
+    element: <ReservationPage />,
   },
   {
-    path: ROUTES.DEPT_ADMIN.DASHBOARD,
-    element: <Placeholder name="부서 관리자 대시보드" />,
+    path: '/payment',
+    element: <PaymentPage />,
   },
   {
-    path: ROUTES.EMPLOYEE.DASHBOARD,
-    element: <Placeholder name="직원 대시보드" />,
+    path: '/payment/complete',
+    element: <PaymentCompletePage />,
   },
   {
-    path: ROUTES.NOT_FOUND,
-    element: <Placeholder name="페이지를 찾을 수 없습니다" />,
+    path: '/ticket/:reservationCode',
+    element: <TicketPage />,
   },
-])
+  {
+    path: '/mypage',
+    element: <MyPage />,
+  },
+  {
+    path: '/login',
+    element: <LoginPage />,
+  },
+  {
+    path: '/register',
+    element: <RegisterPage />,
+  },
+  {
+    path: '*',
+    element: <Navigate to="/" replace />,
+  },
+]);
