@@ -9,5 +9,4 @@ public class UrmoleApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(UrmoleApplication.class, args);
 	}
-
 }

@@ -28,6 +28,9 @@ erDiagram
     performances ||--o{ user_favorites : "favorited_by"
     reservations ||--o{ notifications : "triggers"
 
+    %% 좌석 별 사진 영역
+    venues ||--o{ venues_viewpoint : "제공"
+    seats ||--o{ venues_viewpoint : "보여줌"
     %% 테이블 정의
     venues {
         bigint id PK
@@ -84,10 +87,11 @@ erDiagram
     users {
         bigint id PK
         varchar email UK
-        varchar password_hash
+        varchar password
         varchar name
         varchar phone UK
         boolean phone_verified
+        int role
         varchar status
         timestamp created_at
         timestamp updated_at
@@ -176,4 +180,12 @@ erDiagram
         bigint user_id FK
         bigint performance_id FK
         timestamp created_at
+    }
+
+    venues_viewpoint {
+        bigint id PK
+        bigint venues_id FK
+        bigint seat_id FK
+        varchar image_url
+        boolean interrupted_sight
     }
