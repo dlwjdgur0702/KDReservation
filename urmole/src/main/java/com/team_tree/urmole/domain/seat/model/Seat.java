@@ -1,7 +1,5 @@
 package com.team_tree.urmole.domain.seat.model;
 
-import java.time.LocalDateTime;
-
 import com.team_tree.urmole.domain.performance.model.PerformanceSchedule;
 
 import jakarta.persistence.Entity;
@@ -30,10 +28,6 @@ public class Seat {
     private Integer price;
 
     private SeatStatus seatStatus;
-
-    private LocalDateTime locked_at;
-
-    private Long lockedBy;
 
     private Integer version;
     
