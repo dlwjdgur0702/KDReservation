@@ -5,6 +5,9 @@ import java.time.LocalDateTime;
 import com.team_tree.urmole.domain.performance.model.PerformanceSchedule;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -17,6 +20,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Table
 public class Seat {
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
     private Long id;
     private String rowName;
 

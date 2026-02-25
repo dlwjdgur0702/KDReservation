@@ -3,6 +3,9 @@ package com.team_tree.urmole.domain.seat.model;
 import com.team_tree.urmole.domain.performance.model.Venue;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -15,6 +18,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Table
 public class SeatSection {
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
     private Long id;
 
     private String name;
