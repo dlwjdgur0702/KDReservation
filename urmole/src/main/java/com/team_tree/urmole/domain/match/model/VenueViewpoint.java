@@ -1,4 +1,4 @@
-package com.team_tree.urmole.domain.performance.model;
+package com.team_tree.urmole.domain.match.model;
 
 import com.team_tree.urmole.domain.seat.model.Seat;
 

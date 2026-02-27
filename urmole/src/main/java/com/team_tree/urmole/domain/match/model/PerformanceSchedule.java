@@ -1,4 +1,4 @@
-package com.team_tree.urmole.domain.performance.model;
+package com.team_tree.urmole.domain.match.model;
 
 import java.time.LocalDateTime;
 
@@ -12,23 +12,27 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+
 @Entity
 @Getter
-@AllArgsConstructor
 @NoArgsConstructor
+@AllArgsConstructor
 @Table
-public class Performance {
-
+public class PerformanceSchedule {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
     private Long id;
-    private String title;
-    private PerformCategory category;
-    private LocalDateTime startDate;
-    private LocalDateTime endDate;
+
+    private LocalDateTime scheduleDate;
+
+    private Integer totalSeats;
+
+    private Integer svailableSeats;
+
     private LocalDateTime createdAt;
+
     private LocalDateTime updatedAt;
 
     @ManyToOne
-    private Venue venue;
+    private Performance performance;
 }
