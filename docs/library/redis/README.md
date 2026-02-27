@@ -11,19 +11,22 @@ Redis의 기본을 익혔다면, 이제 고급 기능을 통해 예약 시스템
 ### 학습 순서
 
 ```
-1. ZSet (Sorted Set)      ← 추천 첫 번째
+1. Basic                   ← 첫 번째
    ↓
-2. Pub/Sub                 ← 두 번째
+2. ZSet (Sorted Set)       ← 두 번째
    ↓
-3. Stream                  ← 세 번째
+3. Pub/Sub                 ← 세 번째
    ↓
-4. Cluster/Sentinel        ← 마지막 (운영 환경)
+4. Stream                  ← 네 번째
+   ↓
+5. Cluster/Sentinel        ← 마지막 (운영 환경)
 ```
 
 ### 각 문서별 학습 시간
 
 | 문서 | 주제 | 예상 시간 | 난이도 |
 |------|------|-----------|--------|
+| [redis-guide-for-beginners.md](./redis-guide-for-beginners.md) | 기초 가이드 | 30분 | ⭐ |
 | [zset-guide.md](./zset-guide.md) | 순위가 있는 데이터 구조 | 30분 | ⭐⭐ |
 | [pubsub-guide.md](./pubsub-guide.md) | 실시간 메시징 | 25분 | ⭐⭐ |
 | [stream-guide.md](./stream-guide.md) | 이벤트 로그 & 메시지 큐 | 35분 | ⭐⭐⭐ |

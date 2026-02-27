@@ -26,10 +26,8 @@
 |----------|-------------|------|----------|
 | **공연** | 전체 공연 보기 | 모든 공연 목록 | `/performances` |
 | | 카테고리별 보기 ▾ | 뮤지컬 / 콘서트 / 스포츠 | `/performances?category={MUSICAL|CONCERT|SPORTS}` |
-| | 인기 공연 | 인기 순 정렬 | `/performances?sort=popular` |
 | **좌석미리보기** | 전체 공연장 보기 | 모든 공연장 구장도 | `/venues` |
 | | 공연장별 검색 ▾ | 공연장 리스트 | `/venues/{id}` |
-| | 인기 구역 안내 | 인기 구역 가이드 | `/venues/popular-sections` |
 | **마이페이지** ▼ | 내 정보 | 회원 정보 수정 | `/users/me` |
 | | 예약 내역 | 예약 목록 (페이지네이션) | `/users/me/reservations` |
 | | 내 티켓 | QR 티켓 조회 | `/users/me/tickets` |
