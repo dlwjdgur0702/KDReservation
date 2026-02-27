@@ -22,10 +22,11 @@ public class Users {
     @Id
     private Long id;
     private String email;
-    private String password;
     private String name;
     private String phone;
     private boolean phoneVerified;
+    private String provider;
+    private String providerId;
     private String status;
     private Role role;
     private LocalDateTime createdAt;

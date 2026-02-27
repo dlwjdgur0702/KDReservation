@@ -2,6 +2,8 @@ package com.team_tree.urmole.domain.match.model;
 
 import java.time.LocalDateTime;
 
+import com.team_tree.urmole.domain.team.model.Venue;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
