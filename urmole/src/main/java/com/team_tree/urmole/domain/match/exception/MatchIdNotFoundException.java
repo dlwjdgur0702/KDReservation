@@ -1,9 +1,5 @@
 package com.team_tree.urmole.domain.match.exception;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.ResponseStatus;
-
-@ResponseStatus(value=HttpStatus.NOT_FOUND)
 public class MatchIdNotFoundException extends RuntimeException {
     public MatchIdNotFoundException(String message) {
         super(message);

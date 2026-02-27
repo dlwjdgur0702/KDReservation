@@ -1,4 +1,4 @@
-package com.team_tree.urmole.interfaces.dto.response;
+package com.team_tree.urmole.interfaces.dto.request.match;
 
 import java.time.LocalDateTime;
 
