@@ -1,13 +1,13 @@
 erDiagram
     %% 공연 관리 영역
-    venues ||--o{ performances : "has"
+    venues ||--o{ matches : "has"
     venues ||--o{ seat_sections : "has"
 
-    performances ||--o{ performance_schedules : "has"
-    performances ||--o{ refund_policies : "has"
+    matches ||--o{ matches_schedules : "has"
+    matches ||--o{ refund_policies : "has"
 
-    performance_schedules ||--o{ seats : "has"
-    performance_schedules ||--o{ reservations : "books"
+    matches_schedules ||--o{ seats : "has"
+    matches_schedules ||--o{ reservations : "books"
 
     seat_sections ||--o{ seats : "contains"
 
@@ -25,41 +25,55 @@ erDiagram
     seats ||--o{ reservation_seats : "reserved_by"
 
     %% 부가 기능 영역
-    performances ||--o{ user_favorites : "favorited_by"
+    matches ||--o{ user_favorites : "favorited_by"
     reservations ||--o{ notifications : "triggers"
 
     %% 좌석 별 사진 영역
     venues ||--o{ venues_viewpoint : "제공"
     seats ||--o{ venues_viewpoint : "보여줌"
+
+    %% 팀과의 매치
+    teams ||--o{ matches : "이 팀과 경기"
+
+    %% 좌석 락
+    users ||--o{ seats_lock : "이 유저가 락 요청"
+    seats ||--o{ seats_lock : "이 좌석의 락"
+
     %% 테이블 정의
     venues {
         bigint id PK
         varchar name
         varchar address
         int total_seats
+        boolean is_home
         timestamp created_at
         timestamp updated_at
     }
 
-    performances {
+    matches {
         bigint id PK
         varchar title
         bigint venue_id FK
-        varchar category
-        date start_date
-        date end_date
+        bigint team_id FK
+        date match_date
         timestamp created_at
         timestamp updated_at
     }
 
-    performance_schedules {
+    matches_schedules {
         bigint id PK
-        bigint performance_id FK
+        bigint matches_id FK
         datetime schedule_date
         int total_seats
         int available_seats
         timestamp created_at
         timestamp updated_at
+    }
+
+    teams {
+        bigint id PK
+        varchar name
+        timestamp created_at
     }
 
     seat_sections {
@@ -79,18 +93,26 @@ erDiagram
         int seat_number
         int price
         varchar status
-        timestamp locked_at
-        bigint locked_by
         int version
+    }
+
+    seats_lock {
+        bigint id PK
+        bigint user_id FK
+        bigint seats_id FK
+        timestamp locked_at
+        timestamp expires_at
+        int status
     }
 
     users {
         bigint id PK
         varchar email UK
-        varchar password
         varchar name
         varchar phone UK
         boolean phone_verified
+        varchar provider
+        varchar provider_id
         int role
         varchar status
         timestamp created_at
@@ -147,7 +169,7 @@ erDiagram
 
     refund_policies {
         bigint id PK
-        bigint performance_id FK
+        bigint matches_id FK
         int days_before_event
         int refund_rate
         varchar description
