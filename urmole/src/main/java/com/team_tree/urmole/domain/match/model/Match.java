@@ -19,7 +19,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-@Table
+@Table(name = "tbl_match")
 public class Match {
 
     @GeneratedValue(strategy = GenerationType.IDENTITY)
