@@ -12,7 +12,6 @@ import lombok.Data;
 @Builder
 public class MatchUpdateDTO {
     private String title;
-    private LocalDateTime matchDate;
     private LocalDateTime updatedAt;
 
     private Team homeTime;

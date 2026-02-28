@@ -21,7 +21,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Table(name = "tbl_match")
 public class Match {
-
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
     private Long id;

@@ -17,7 +17,6 @@ import lombok.NoArgsConstructor;
 public class MatchRespDTO {
     private Long id;
     private String title;
-    private LocalDateTime matchDate;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 

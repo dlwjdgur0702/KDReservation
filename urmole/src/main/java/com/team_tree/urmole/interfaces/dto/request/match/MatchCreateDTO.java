@@ -12,7 +12,6 @@ import lombok.Data;
 @Builder
 public class MatchCreateDTO {
     private String title;
-    private LocalDateTime matchDate;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 

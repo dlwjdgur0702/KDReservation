@@ -56,7 +56,6 @@ class MatchServiceTests {
             "Test Match",
             java.time.LocalDateTime.now(),
             java.time.LocalDateTime.now(),
-            java.time.LocalDateTime.now(),
             null,
             null,
             null
@@ -64,21 +63,18 @@ class MatchServiceTests {
 
         matchCreateDTO = MatchCreateDTO.builder()
             .title("Test Match")
-            .matchDate(java.time.LocalDateTime.now())
             .createdAt(java.time.LocalDateTime.now())
             .updatedAt(java.time.LocalDateTime.now())
             .build();
 
         matchUpdateDTO = MatchUpdateDTO.builder()
             .title("Test Match")
-            .matchDate(java.time.LocalDateTime.now())
             .updatedAt(java.time.LocalDateTime.now())
             .build();
 
         matchResponseDTO = MatchRespDTO.builder()
             .id(1L)
             .title("Test Match")
-            .matchDate(java.time.LocalDateTime.now())
             .createdAt(java.time.LocalDateTime.now())
             .updatedAt(java.time.LocalDateTime.now())
             .build();
