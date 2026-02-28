@@ -15,7 +15,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name="team")
+@Table(name="tbl_team")
 public class Team {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id

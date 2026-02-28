@@ -10,8 +10,7 @@ import lombok.Data;
 
 @Data
 @Builder
-public class MatchDTO {
-    private Long id;
+public class MatchCreateDTO {
     private String title;
     private LocalDateTime matchDate;
     private LocalDateTime createdAt;

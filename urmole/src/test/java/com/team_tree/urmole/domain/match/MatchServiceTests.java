@@ -25,11 +25,15 @@ import com.team_tree.urmole.domain.match.exception.MatchIdNotFoundException;
 import com.team_tree.urmole.domain.match.exception.MatchNotFoundException;
 import com.team_tree.urmole.domain.match.model.Match;
 import com.team_tree.urmole.domain.match.repository.MatchRepository;
-import com.team_tree.urmole.domain.match.service.MatchService;
-import com.team_tree.urmole.interfaces.dto.request.match.MatchDTO;
+import com.team_tree.urmole.domain.match.service.MatchServiceImpl;
+import com.team_tree.urmole.interfaces.dto.request.match.MatchCreateDTO;
+import com.team_tree.urmole.interfaces.dto.request.match.MatchUpdateDTO;
+import com.team_tree.urmole.interfaces.dto.response.PageRequestDTO;
+import com.team_tree.urmole.interfaces.dto.response.PageResponseDTO;
+import com.team_tree.urmole.interfaces.dto.response.match.MatchRespDTO;
 
 @ExtendWith(MockitoExtension.class)
-class MatchServiceTest {
+class MatchServiceTests {
 
     @Mock
     private MatchRepository matchRepository;
@@ -38,10 +42,12 @@ class MatchServiceTest {
     private ModelMapper modelMapper;
 
     @InjectMocks
-    private MatchService matchService;
+    private MatchServiceImpl matchService;
 
     private Match match;
-    private MatchDTO matchDTO;
+    private MatchCreateDTO matchCreateDTO;
+    private MatchUpdateDTO matchUpdateDTO;
+    private MatchRespDTO matchResponseDTO;
 
     @BeforeEach
     void setUp() {
@@ -56,7 +62,20 @@ class MatchServiceTest {
             null
         );
 
-        matchDTO = MatchDTO.builder()
+        matchCreateDTO = MatchCreateDTO.builder()
+            .title("Test Match")
+            .matchDate(java.time.LocalDateTime.now())
+            .createdAt(java.time.LocalDateTime.now())
+            .updatedAt(java.time.LocalDateTime.now())
+            .build();
+
+        matchUpdateDTO = MatchUpdateDTO.builder()
+            .title("Test Match")
+            .matchDate(java.time.LocalDateTime.now())
+            .updatedAt(java.time.LocalDateTime.now())
+            .build();
+
+        matchResponseDTO = MatchRespDTO.builder()
             .id(1L)
             .title("Test Match")
             .matchDate(java.time.LocalDateTime.now())
@@ -70,17 +89,19 @@ class MatchServiceTest {
     // ========================
     @Test
     void findAll_success() {
-        Page<Match> page = new PageImpl<>(List.of(match));
+        Page<Match> page = new PageImpl<>(List.of(match), Pageable.ofSize(10), 1);
 
         when(matchRepository.findAll(any(Pageable.class))).thenReturn(page);
 
-        when(modelMapper.map(match, MatchDTO.class))
-                .thenReturn(matchDTO);
+        when(modelMapper.map(match, MatchRespDTO.class))
+                .thenReturn(matchResponseDTO);
 
-        Page<MatchDTO> result =
-                matchService.findAll(0, 10);
+        PageResponseDTO<MatchRespDTO> result = matchService.findAll(new PageRequestDTO(0, 10));
 
-        assertEquals(1, result.getTotalElements());
+        assertEquals(1, result.getTotalCount());
+        assertEquals(1, result.getDtoList().size());
+        assertEquals(0, result.getCurrent());
+        assertEquals(10, result.getPageRequestDTO().getSize());
         verify(matchRepository).findAll(any(Pageable.class));
     }
 
@@ -92,10 +113,10 @@ class MatchServiceTest {
         when(matchRepository.findById(1L))
                 .thenReturn(Optional.of(match));
 
-        when(modelMapper.map(match, MatchDTO.class))
-                .thenReturn(matchDTO);
+        when(modelMapper.map(match, MatchRespDTO.class))
+                .thenReturn(matchResponseDTO);
 
-        MatchDTO result = matchService.findById(1L);
+        MatchRespDTO result = matchService.findById(1L);
 
         assertEquals(1L, result.getId());
     }
@@ -125,17 +146,16 @@ class MatchServiceTest {
     @Test
     void create_success() {
 
-        when(modelMapper.map(matchDTO, Match.class))
+        when(modelMapper.map(matchCreateDTO, Match.class))
                 .thenReturn(match);
 
         when(matchRepository.save(match))
                 .thenReturn(match);
 
-        when(modelMapper.map(match, MatchDTO.class))
-                .thenReturn(matchDTO);
+        when(modelMapper.map(match, MatchRespDTO.class))
+                .thenReturn(matchResponseDTO);
 
-        MatchDTO result =
-                matchService.create(matchDTO);
+        MatchRespDTO result = matchService.create(matchCreateDTO);
 
         assertEquals(1L, result.getId());
 
@@ -152,16 +172,16 @@ class MatchServiceTest {
                 .thenReturn(Optional.of(match));
 
         doNothing().when(modelMapper)
-                .map(matchDTO, match);
+                .map(matchUpdateDTO, match);
 
         when(matchRepository.save(match))
                 .thenReturn(match);
 
-        when(modelMapper.map(match, MatchDTO.class))
-                .thenReturn(matchDTO);
+        when(modelMapper.map(match, MatchRespDTO.class))
+                .thenReturn(matchResponseDTO);
 
-        MatchDTO result =
-                matchService.update(1L, matchDTO);
+        MatchRespDTO result =
+                matchService.update(1L, matchUpdateDTO);
 
         assertEquals(1L, result.getId());
     }
@@ -174,7 +194,7 @@ class MatchServiceTest {
 
         assertThrows(
                 MatchNotFoundException.class,
-                () -> matchService.update(1L, matchDTO)
+                () -> matchService.update(1L, matchUpdateDTO)
         );
     }
 
