@@ -1,4 +1,4 @@
-package com.team_tree.urmole.domain.performance.model;
+package com.team_tree.urmole.domain.match.model;
 
 import java.time.LocalDateTime;
 
@@ -34,5 +34,5 @@ public class PerformanceSchedule {
     private LocalDateTime updatedAt;
 
     @ManyToOne
-    private Performance performance;
+    private Match performance;
 }
