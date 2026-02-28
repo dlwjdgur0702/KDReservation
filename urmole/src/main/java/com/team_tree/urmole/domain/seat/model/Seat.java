@@ -1,6 +1,6 @@
 package com.team_tree.urmole.domain.seat.model;
 
-import com.team_tree.urmole.domain.match.model.PerformanceSchedule;
+import com.team_tree.urmole.domain.match.model.MatchSchedule;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -32,7 +32,7 @@ public class Seat {
     private Integer version;
     
     @ManyToOne
-    private PerformanceSchedule schedule;
+    private MatchSchedule schedule;
 
     @ManyToOne
     private SeatSection section;
