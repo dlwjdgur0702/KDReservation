@@ -1,12 +1,11 @@
 erDiagram
-    %% 공연 관리 영역
+    %% 경기장 관리 영역
     venues ||--o{ matches : "has"
     venues ||--o{ seat_sections : "has"
 
     matches ||--o{ matches_schedules : "has"
     matches ||--o{ refund_policies : "has"
 
-    matches_schedules ||--o{ seats : "has"
     matches_schedules ||--o{ reservations : "books"
 
     seat_sections ||--o{ seats : "contains"
@@ -15,7 +14,6 @@ erDiagram
     users ||--o{ refresh_tokens : "has"
     users ||--o{ reservations : "makes"
     users ||--o{ notifications : "receives"
-    users ||--o{ user_favorites : "adds"
 
     %% 예약/결제 영역
     reservations ||--o{ reservation_seats : "includes"
@@ -25,7 +23,6 @@ erDiagram
     seats ||--o{ reservation_seats : "reserved_by"
 
     %% 부가 기능 영역
-    matches ||--o{ user_favorites : "favorited_by"
     reservations ||--o{ notifications : "triggers"
 
     %% 좌석 별 사진 영역
@@ -33,7 +30,9 @@ erDiagram
     seats ||--o{ venues_viewpoint : "보여줌"
 
     %% 팀과의 매치
-    teams ||--o{ matches : "이 팀과 경기"
+    teams ||--o{ matches : "홈팀,원정팀 정보"
+
+    teams ||--o{ venues : "구장,팀 정보"
 
     %% 좌석 락
     users ||--o{ seats_lock : "이 유저가 락 요청"
@@ -45,7 +44,7 @@ erDiagram
         varchar name
         varchar address
         int total_seats
-        boolean is_home
+        bigint team_id FK
         timestamp created_at
         timestamp updated_at
     }
@@ -54,8 +53,9 @@ erDiagram
         bigint id PK
         varchar title
         bigint venue_id FK
-        bigint team_id FK
-        date match_date
+        bigint hometeam_id FK
+        bigint awayteam_id FK
+        boolean is_home
         timestamp created_at
         timestamp updated_at
     }
@@ -64,8 +64,7 @@ erDiagram
         bigint id PK
         bigint matches_id FK
         datetime schedule_date
-        int total_seats
-        int available_seats
+        date match_date
         timestamp created_at
         timestamp updated_at
     }
@@ -87,7 +86,6 @@ erDiagram
 
     seats {
         bigint id PK
-        bigint schedule_id FK
         bigint section_id FK
         varchar row_name
         int seat_number
@@ -194,13 +192,6 @@ erDiagram
         varchar channel
         varchar status
         timestamp sent_at
-        timestamp created_at
-    }
-
-    user_favorites {
-        bigint id PK
-        bigint user_id FK
-        bigint performance_id FK
         timestamp created_at
     }
 
