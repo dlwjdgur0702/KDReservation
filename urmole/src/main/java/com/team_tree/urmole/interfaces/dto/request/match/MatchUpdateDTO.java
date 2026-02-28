@@ -12,11 +12,13 @@ import lombok.Data;
 @Builder
 public class MatchUpdateDTO {
     private String title;
-    private LocalDateTime updatedAt;
 
-    private Team homeTime;
+    private Team homeTeam;
     
-    private Team awayTime;
+    private Team awayTeam;
 
     private Venue venue;
+
+    @Builder.Default
+    private LocalDateTime updataAt = LocalDateTime.now();
 }

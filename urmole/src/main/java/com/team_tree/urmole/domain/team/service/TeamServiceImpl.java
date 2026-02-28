@@ -1,6 +1,7 @@
 package com.team_tree.urmole.domain.team.service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
@@ -13,8 +14,11 @@ import org.springframework.transaction.annotation.Transactional;
 import com.team_tree.urmole.domain.team.exception.TeamRuntimeException;
 import com.team_tree.urmole.domain.team.model.Team;
 import com.team_tree.urmole.domain.team.repository.TeamRepository;
-import com.team_tree.urmole.interfaces.dto.request.team.TeamCreateReqDTO;
-import com.team_tree.urmole.interfaces.dto.request.team.TeamUpdateReqDTO;
+import com.team_tree.urmole.domain.team.service.interfaces.TeamService;
+import com.team_tree.urmole.interfaces.dto.request.team.TeamCreateDTO;
+import com.team_tree.urmole.interfaces.dto.request.team.TeamUpdateDTO;
+import com.team_tree.urmole.interfaces.dto.response.PageRequestDTO;
+import com.team_tree.urmole.interfaces.dto.response.PageResponseDTO;
 import com.team_tree.urmole.interfaces.dto.response.team.TeamRespDTO;
 
 import lombok.RequiredArgsConstructor;
@@ -22,13 +26,14 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class TeamService {
+public class TeamServiceImpl implements TeamService {
 
     private final TeamRepository teamRepository;
     private final ModelMapper modelMapper;
 
+    @Override
     @Transactional
-    public TeamRespDTO create(TeamCreateReqDTO dto) {
+    public TeamRespDTO create(TeamCreateDTO dto) {
         LocalDateTime now = LocalDateTime.now();
         
         Team team = Team.builder()
@@ -45,41 +50,46 @@ public class TeamService {
         return modelMapper.map(saved, TeamRespDTO.class);
     }
 
+    @Override
     public TeamRespDTO findById(Long id) {
         Team team = getTeam(id);
         return modelMapper.map(team, TeamRespDTO.class);
     }
 
-    public Page<TeamRespDTO> findAll(int page, int size) {
-        Pageable pageable =
-                PageRequest.of(page, size,
+    @Override
+    public PageResponseDTO<TeamRespDTO> findAll(PageRequestDTO dto) {
+        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize(),
                         Sort.by(Sort.Direction.DESC, "id"));
 
-        return teamRepository.findAll(pageable)
-                .map(data -> modelMapper.map(data, TeamRespDTO.class));
+        Page<Team> result = teamRepository.findAll(pageable);
+
+        List<TeamRespDTO> dtoList = result
+            .map(data -> modelMapper.map(data, TeamRespDTO.class))
+            .toList();
+        
+        return new PageResponseDTO<>(dtoList, dto, result.getNumberOfElements());
     }
 
+    @Override
     @Transactional
-    public TeamRespDTO update(Long id, TeamUpdateReqDTO dto) {
-
+    public TeamRespDTO update(Long id, TeamUpdateDTO dto) {
         Team team = getTeam(id);
 
-        if (dto.getName() != null) {
-            team.updateName(dto.getName());
-        }
+        modelMapper.map(dto, team);
+        Team updatedTeam = teamRepository.save(team);
 
-        return modelMapper.map(team, TeamRespDTO.class);
+        return modelMapper.map(updatedTeam, TeamRespDTO.class);
     }
 
+    @Override
     @Transactional
     public void delete(Long id) {
-
         Team team = getTeam(id);
-
         teamRepository.delete(team);
     }
 
     private Team getTeam(Long id) {
+        if (id == null) { throw TeamRuntimeException.noId(); }
         return teamRepository.findById(id)
                 .orElseThrow(() -> TeamRuntimeException.noEntityInDatabase());
     }

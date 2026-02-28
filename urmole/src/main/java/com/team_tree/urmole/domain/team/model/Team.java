@@ -34,4 +34,8 @@ public class Team {
     public void updateName(String name) {
         this.name = name;
     }
+
+    public void updateFoundationDate(LocalDateTime foundationDate) {
+        this.foundationDate = foundationDate;
+    }
 }

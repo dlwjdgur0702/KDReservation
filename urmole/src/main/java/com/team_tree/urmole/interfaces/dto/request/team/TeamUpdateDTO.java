@@ -12,9 +12,12 @@ import lombok.NoArgsConstructor;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class TeamUpdateReqDTO {
+public class TeamUpdateDTO {
     @NotBlank(message = "팀 이름은 필수입니다.")
     private String name;
 
-    private LocalDateTime updateAt;
+    private LocalDateTime foundationDate;
+
+    @Builder.Default
+    private LocalDateTime updataAt = LocalDateTime.now();
 }

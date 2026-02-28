@@ -1,28 +1,26 @@
 package com.team_tree.urmole.domain.match;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
 import java.util.List;
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import static org.mockito.ArgumentMatchers.any;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 
-import com.team_tree.urmole.domain.match.exception.MatchIdNotFoundException;
-import com.team_tree.urmole.domain.match.exception.MatchNotFoundException;
+import com.team_tree.urmole.domain.match.exception.MatchRuntimeException;
 import com.team_tree.urmole.domain.match.model.Match;
 import com.team_tree.urmole.domain.match.repository.MatchRepository;
 import com.team_tree.urmole.domain.match.service.MatchServiceImpl;
@@ -63,13 +61,10 @@ class MatchServiceTests {
 
         matchCreateDTO = MatchCreateDTO.builder()
             .title("Test Match")
-            .createdAt(java.time.LocalDateTime.now())
-            .updatedAt(java.time.LocalDateTime.now())
             .build();
 
         matchUpdateDTO = MatchUpdateDTO.builder()
             .title("Test Match")
-            .updatedAt(java.time.LocalDateTime.now())
             .build();
 
         matchResponseDTO = MatchRespDTO.builder()
@@ -120,7 +115,7 @@ class MatchServiceTests {
     @Test
     void findById_nullId_throwException() {
         assertThrows(
-                MatchIdNotFoundException.class,
+                MatchRuntimeException.class,
                 () -> matchService.findById(null)
         );
     }
@@ -131,7 +126,7 @@ class MatchServiceTests {
                 .thenReturn(Optional.empty());
 
         assertThrows(
-                MatchNotFoundException.class,
+                MatchRuntimeException.class,
                 () -> matchService.findById(1L)
         );
     }
@@ -142,10 +137,7 @@ class MatchServiceTests {
     @Test
     void create_success() {
 
-        when(modelMapper.map(matchCreateDTO, Match.class))
-                .thenReturn(match);
-
-        when(matchRepository.save(match))
+        when(matchRepository.save(any(Match.class)))
                 .thenReturn(match);
 
         when(modelMapper.map(match, MatchRespDTO.class))
@@ -155,7 +147,7 @@ class MatchServiceTests {
 
         assertEquals(1L, result.getId());
 
-        verify(matchRepository).save(match);
+        verify(matchRepository).save(any(Match.class));
     }
 
     // ========================
@@ -189,7 +181,7 @@ class MatchServiceTests {
                 .thenReturn(Optional.empty());
 
         assertThrows(
-                MatchNotFoundException.class,
+                MatchRuntimeException.class,
                 () -> matchService.update(1L, matchUpdateDTO)
         );
     }
@@ -215,7 +207,7 @@ class MatchServiceTests {
                 .thenReturn(Optional.empty());
 
         assertThrows(
-                MatchNotFoundException.class,
+                MatchRuntimeException.class,
                 () -> matchService.delete(1L)
         );
     }
