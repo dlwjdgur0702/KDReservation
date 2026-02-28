@@ -1,5 +1,7 @@
 package com.team_tree.urmole.domain.team.service;
 
+import java.time.LocalDateTime;
+
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -8,7 +10,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.team_tree.urmole.domain.team.exception.TeamNotFoundException;
+import com.team_tree.urmole.domain.team.exception.TeamRuntimeException;
 import com.team_tree.urmole.domain.team.model.Team;
 import com.team_tree.urmole.domain.team.repository.TeamRepository;
 import com.team_tree.urmole.interfaces.dto.request.team.TeamCreateReqDTO;
@@ -27,8 +29,16 @@ public class TeamService {
 
     @Transactional
     public TeamRespDTO create(TeamCreateReqDTO dto) {
+        LocalDateTime now = LocalDateTime.now();
+        
+        Team team = Team.builder()
+            .name(dto.getName())
+            .foundationDate(dto.getFoundationDate())
+            .createAt(now)
+            .updateAt(now)
+            .build();
 
-        Team team = new Team(null, dto.getName(), null);
+        if (team == null) { throw TeamRuntimeException.initError(); }
 
         Team saved = teamRepository.save(team);
 
@@ -71,6 +81,6 @@ public class TeamService {
 
     private Team getTeam(Long id) {
         return teamRepository.findById(id)
-                .orElseThrow(() -> TeamNotFoundException.defaults());
+                .orElseThrow(() -> TeamRuntimeException.noEntityInDatabase());
     }
 }
