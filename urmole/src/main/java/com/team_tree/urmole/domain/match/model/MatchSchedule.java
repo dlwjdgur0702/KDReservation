@@ -18,21 +18,19 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table
-public class PerformanceSchedule {
+public class MatchSchedule {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
     private Long id;
 
+    private LocalDateTime matchDate;
+
     private LocalDateTime scheduleDate;
-
-    private Integer totalSeats;
-
-    private Integer svailableSeats;
 
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;
 
     @ManyToOne
-    private Match performance;
+    private Match match;
 }

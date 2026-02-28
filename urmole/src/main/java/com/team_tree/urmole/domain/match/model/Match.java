@@ -26,15 +26,14 @@ public class Match {
     @Id
     private Long id;
     private String title;
-    private LocalDateTime matchDate;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
     @ManyToOne
-    private Team homeTime;
+    private Team homeTeam;
 
     @ManyToOne
-    private Team awayTime;
+    private Team awayTeam;
 
     @ManyToOne
     private Venue venue;
