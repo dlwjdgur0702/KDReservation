@@ -1,35 +1,31 @@
-package com.team_tree.urmole.domain.performance.model;
+package com.team_tree.urmole.domain.team.model;
 
-import com.team_tree.urmole.domain.seat.model.Seat;
+import java.time.LocalDateTime;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-
 @Entity
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-@Table
-public class VenueViewpoint {
+@Table(name="team")
+public class Team {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
     private Long id;
 
-    private String image_url;
+    private String name;
 
-    private boolean interruptedSight;
+    private LocalDateTime createAt;
 
-    @ManyToOne
-    private Seat seats;
-
-    @ManyToOne
-    private Venue venue;
+    public void updateName(String name) {
+        this.name = name;
+    }
 }

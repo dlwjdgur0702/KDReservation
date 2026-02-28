@@ -1,6 +1,6 @@
 package com.team_tree.urmole.domain.seat.model;
 
-import com.team_tree.urmole.domain.performance.model.Venue;
+import com.team_tree.urmole.domain.team.model.Venue;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

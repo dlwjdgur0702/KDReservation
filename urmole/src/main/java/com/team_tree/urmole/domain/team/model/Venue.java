@@ -1,4 +1,4 @@
-package com.team_tree.urmole.domain.performance.model;
+package com.team_tree.urmole.domain.team.model;
 
 import java.time.LocalDateTime;
 
@@ -6,7 +6,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -17,18 +16,20 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Table
-public class Performance {
-
+public class Venue {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
     private Long id;
-    private String title;
-    private PerformCategory category;
-    private LocalDateTime startDate;
-    private LocalDateTime endDate;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
 
-    @ManyToOne
-    private Venue venue;
+    private String name;
+
+    private String address;
+
+    private int totalSeats;
+
+    private boolean isHome;
+
+    private LocalDateTime createdAt;
+
+    private LocalDateTime updatedAt;
 }
