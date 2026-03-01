@@ -6,7 +6,7 @@
         "mcp-server-mysql"
       ],
       "env": {
-        "MYSQL_CONNECTION_STRING": "mysql://user:password@localhost:3306/dbname"
+        "MYSQL_CONNECTION_STRING": "mysql://urmole:urmole123@localhost:3306/urmole"
       }
     }
   }
