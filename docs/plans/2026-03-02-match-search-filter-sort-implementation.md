@@ -777,3 +777,118 @@ curl "http://localhost:8080/api/matches/search?homeTeamId=1&page=1&size=10"
 # 복합 조건
 curl "http://localhost:8080/api/matches/search?keyword=한화&venueId=1&createdAfter=2024-01-01T00:00:00&page=1&size=10"
 ```
+
+---
+
+## 구현 완료 기록
+
+### 구현 상태
+- ✅ **Task 1-9 완료** (2026-03-02)
+- ⏸️ **Task 10-12 보류** (테스트 작성)
+
+### 커밋 내역
+| 커밋 | 내용 |
+|------|------|
+| `c91bbc7` | feat: add MatchSearchRequestDTO for search filters |
+| `86b3e40` | feat: add INVALID_DATE_RANGE and INVALID_SORT_FIELD error codes |
+| `4f98ecb` | feat: add invalidDateRange and invalidSortField factory methods |
+| `8741939` | feat: add MatchSpecification for dynamic query building |
+| `0ae04a6` | feat: add MatchRepositoryCustom interface |
+| `7746555` | feat: add MatchRepositoryCustomImpl with searchWithFilters |
+| `1dabe07` | feat: add search method to MatchService interface |
+| `54980da` | feat: implement search method in MatchServiceImpl |
+| `da43a07` | feat: add /search endpoint to MatchController |
+| `d7b722c` | fix: replace deprecated Specification.where(null) with conjunction |
+
+### 주요 수정사항
+
+#### 1. Task 6: MatchRepositoryCustomImpl 구현 방식 변경
+**원래 계획:** `JpaEntityRepository` 사용
+**실제 구현:** EntityManager + Criteria API 직접 사용
+
+**이유:** `JpaEntityRepository`는 Spring Data JPA의 public API가 아님
+
+**실제 구현 코드:**
+```java
+@Repository
+public class MatchRepositoryCustomImpl implements MatchRepositoryCustom {
+    @PersistenceContext
+    private EntityManager em;
+
+    @Override
+    public Page<Match> searchWithFilters(Specification<Match> spec, Pageable pageable) {
+        CriteriaBuilder cb = em.getCriteriaBuilder();
+        CriteriaQuery<Match> query = cb.createQuery(Match.class);
+        Root<Match> root = query.from(Match.class);
+
+        Predicate predicate = spec.toPredicate(root, query, cb);
+        if (predicate != null) {
+            query.where(predicate);
+        }
+
+        // 정렬 적용, count 쿼리, 데이터 조회 구현...
+    }
+}
+```
+
+#### 2. Task 8: Specification.where(null) deprecated 해결
+**원래 계획:** `Specification.where(null)`
+**실제 구현:** 빈 conjunction 사용
+
+**이유:** Spring Data JPA 최신 버전에서 `Specification.where(null)` deprecated
+
+**실제 구현 코드:**
+```java
+// 변경 전
+Specification<Match> spec = Specification.where(null);
+
+// 변경 후
+Specification<Match> spec = (root, query, cb) -> cb.conjunction();
+```
+
+### 생성/수정된 파일 목록
+```
+urmole/src/main/java/com/team_tree/urmole/
+├── interfaces/dto/request/match/
+│   └── MatchSearchRequestDTO.java (생성)
+├── domain/match/specification/
+│   └── MatchSpecification.java (생성)
+├── domain/match/repository/
+│   ├── MatchRepository.java (수정: MatchRepositoryCustom 상속 추가)
+│   ├── MatchRepositoryCustom.java (생성)
+│   └── MatchRepositoryCustomImpl.java (생성)
+├── domain/match/exception/
+│   └── MatchRuntimeException.java (수정: 팩토리 메서드 추가)
+├── domain/match/service/interfaces/
+│   └── MatchService.java (수정: search 메서드 추가)
+├── domain/match/service/
+│   └── MatchServiceImpl.java (수정: search 메서드 구현)
+├── interfaces/rest/match/
+│   └── MatchController.java (수정: /search 엔드포인트 추가)
+└── global/error/code/impl/
+    └── MatchErrorCode.java (수정: 에러 코드 추가)
+```
+
+### API 엔드포인트
+```
+GET /api/matches/search
+```
+
+**지원 쿼리 파라미터:**
+| 파라미터 | 타입 | 설명 |
+|----------|------|------|
+| `keyword` | String | 제목, 홈팀, 원정팀, 경기장 이름 통합 검색 |
+| `title` | String | 제목 검색 (keyword 없을 때만) |
+| `homeTeamId` | Long | 홈팀 ID 필터 |
+| `awayTeamId` | Long | 원정팀 ID 필터 |
+| `venueId` | Long | 경기장 ID 필터 |
+| `createdAfter` | LocalDateTime | 생성일 시작 범위 |
+| `createdBefore` | LocalDateTime | 생성일 종료 범위 |
+| `page` | Integer | 페이지 번호 (1부터 시작) |
+| `size` | Integer | 페이지 크기 |
+
+### 다음 단계 (Task 10-12)
+- Task 10: MatchSpecification 단위 테스트 작성
+- Task 11: MatchService 검색 기능 테스트 추가
+- Task 12: 전체 테스트 실행 및 빌드 확인
+
