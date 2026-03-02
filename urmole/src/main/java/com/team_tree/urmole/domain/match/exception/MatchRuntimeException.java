@@ -25,4 +25,12 @@ public class MatchRuntimeException extends RuntimeException {
     public static MatchRuntimeException initError() {
         return new MatchRuntimeException(MatchErrorCode.INIT_ERROR);
     }
+
+    public static MatchRuntimeException invalidDateRange() {
+        return new MatchRuntimeException(MatchErrorCode.INVALID_DATE_RANGE);
+    }
+
+    public static MatchRuntimeException invalidSortField() {
+        return new MatchRuntimeException(MatchErrorCode.INVALID_SORT_FIELD);
+    }
 }
