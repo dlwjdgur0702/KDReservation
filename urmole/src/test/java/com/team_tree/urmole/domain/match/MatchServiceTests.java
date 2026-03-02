@@ -19,6 +19,7 @@ import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 
 import com.team_tree.urmole.domain.match.exception.MatchRuntimeException;
 import com.team_tree.urmole.domain.match.model.Match;
@@ -209,6 +210,49 @@ class MatchServiceTests {
         assertThrows(
                 MatchRuntimeException.class,
                 () -> matchService.delete(1L)
+        );
+    }
+
+    // ========================
+    // search
+    // ========================
+    @Test
+    void search_success_withAllFilters() {
+        java.time.LocalDateTime startDate = java.time.LocalDateTime.of(2024, 1, 1, 0, 0);
+        java.time.LocalDateTime endDate = java.time.LocalDateTime.of(2024, 12, 31, 23, 59);
+
+        var searchDTO = com.team_tree.urmole.interfaces.dto.request.match.MatchSearchRequestDTO.builder()
+            .keyword("한화")
+            .createdAfter(startDate)
+            .createdBefore(endDate)
+            .build();
+
+        Page<Match> page = new PageImpl<>(List.of(match), Pageable.ofSize(10), 1);
+
+        when(matchRepository.searchWithFilters(any(Specification.class), any(Pageable.class)))
+            .thenReturn(page);
+        when(modelMapper.map(match, MatchRespDTO.class))
+            .thenReturn(matchResponseDTO);
+
+        PageResponseDTO<MatchRespDTO> result = matchService.search(searchDTO, new PageRequestDTO(1, 10));
+
+        assertEquals(1, result.getTotalCount());
+        verify(matchRepository).searchWithFilters(any(Specification.class), any(Pageable.class));
+    }
+
+    @Test
+    void search_invalidDateRange_throwsException() {
+        java.time.LocalDateTime startDate = java.time.LocalDateTime.of(2024, 12, 31, 23, 59);
+        java.time.LocalDateTime endDate = java.time.LocalDateTime.of(2024, 1, 1, 0, 0);
+
+        var searchDTO = com.team_tree.urmole.interfaces.dto.request.match.MatchSearchRequestDTO.builder()
+            .createdAfter(startDate)
+            .createdBefore(endDate)
+            .build();
+
+        assertThrows(
+            MatchRuntimeException.class,
+            () -> matchService.search(searchDTO, new PageRequestDTO(1, 10))
         );
     }
 }
