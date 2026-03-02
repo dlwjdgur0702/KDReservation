@@ -7,14 +7,17 @@ import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.team_tree.urmole.domain.match.exception.MatchRuntimeException;
+import com.team_tree.urmole.domain.match.specification.MatchSpecification;
 import com.team_tree.urmole.domain.match.model.Match;
 import com.team_tree.urmole.domain.match.repository.MatchRepository;
 import com.team_tree.urmole.domain.match.service.interfaces.MatchService;
 import com.team_tree.urmole.interfaces.dto.request.match.MatchCreateDTO;
+import com.team_tree.urmole.interfaces.dto.request.match.MatchSearchRequestDTO;
 import com.team_tree.urmole.interfaces.dto.request.match.MatchUpdateDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageResponseDTO;
@@ -36,9 +39,59 @@ public class MatchServiceImpl implements MatchService {
         List<MatchRespDTO> dtoList = result
             .map(data -> modelMapper.map(data, MatchRespDTO.class))
             .toList();
-        
+
         return new PageResponseDTO<>(dtoList, dto, result.getNumberOfElements());
-                        
+
+    }
+
+    @Override
+    public PageResponseDTO<MatchRespDTO> search(MatchSearchRequestDTO searchDTO, PageRequestDTO pageDTO) {
+        // 1. 날짜 범위 검증
+        if (searchDTO.getCreatedAfter() != null && searchDTO.getCreatedBefore() != null) {
+            if (searchDTO.getCreatedAfter().isAfter(searchDTO.getCreatedBefore())) {
+                throw MatchRuntimeException.invalidDateRange();
+            }
+        }
+
+        // 2. Specification 조립
+        Specification<Match> spec = Specification.where(null);
+
+        if (searchDTO.getKeyword() != null && !searchDTO.getKeyword().isBlank()) {
+            spec = spec.and(MatchSpecification.withKeyword(searchDTO.getKeyword()));
+        } else {
+            // 개별 필드 검색 (keyword가 없을 때만 적용)
+            if (searchDTO.getTitle() != null && !searchDTO.getTitle().isBlank()) {
+                spec = spec.and(MatchSpecification.withTitle(searchDTO.getTitle()));
+            }
+            if (searchDTO.getHomeTeamId() != null) {
+                spec = spec.and(MatchSpecification.withHomeTeamId(searchDTO.getHomeTeamId()));
+            }
+            if (searchDTO.getAwayTeamId() != null) {
+                spec = spec.and(MatchSpecification.withAwayTeamId(searchDTO.getAwayTeamId()));
+            }
+            if (searchDTO.getVenueId() != null) {
+                spec = spec.and(MatchSpecification.withVenueId(searchDTO.getVenueId()));
+            }
+        }
+
+        // 날짜 범위 필터
+        spec = spec.and(MatchSpecification.createdBetween(
+            searchDTO.getCreatedAfter(),
+            searchDTO.getCreatedBefore()
+        ));
+
+        // 3. Pageable 생성 (page는 1부터 시작하므로 -1 보정)
+        Pageable pageable = PageRequest.of(pageDTO.getPage() - 1, pageDTO.getSize());
+
+        // 4. 검색 실행
+        Page<Match> result = matchRepository.searchWithFilters(spec, pageable);
+
+        // 5. DTO 변환
+        List<MatchRespDTO> dtoList = result.getContent().stream()
+            .map(match -> modelMapper.map(match, MatchRespDTO.class))
+            .toList();
+
+        return new PageResponseDTO<>(dtoList, pageDTO, result.getTotalElements());
     }
 
     @Override
