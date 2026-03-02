@@ -8,7 +8,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 
-public class UserCreateDTO { //request, 가입 및 정보 수정
+public class UsersCreateDTO { //request, 가입 및 정보 수정
 
 @Getter
 @NoArgsConstructor

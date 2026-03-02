@@ -7,7 +7,7 @@ import lombok.Getter;
 @Getter
 @Builder
 @AllArgsConstructor
-public class UserRespDTO { //정보 조회
+public class UsersRespDTO { //정보 조회
 
     private Long id;
     private String email;
