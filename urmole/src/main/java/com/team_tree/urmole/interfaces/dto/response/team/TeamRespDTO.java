@@ -8,7 +8,9 @@ import lombok.Data;
 public class TeamRespDTO {
     private Long id;
     private String name;
+    private LocalDateTime foundationDate;
     private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 }
 
 

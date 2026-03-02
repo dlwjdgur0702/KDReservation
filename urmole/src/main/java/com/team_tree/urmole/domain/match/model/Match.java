@@ -12,6 +12,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -19,22 +20,21 @@ import lombok.NoArgsConstructor;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-@Table
+@Builder
+@Table(name = "tbl_match")
 public class Match {
-
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
     private Long id;
     private String title;
-    private LocalDateTime matchDate;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
     @ManyToOne
-    private Team homeTime;
+    private Team homeTeam;
 
     @ManyToOne
-    private Team awayTime;
+    private Team awayTeam;
 
     @ManyToOne
     private Venue venue;
