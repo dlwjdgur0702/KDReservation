@@ -15,7 +15,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-@Table
+@Table(name="team")
 public class Team {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
@@ -24,4 +24,8 @@ public class Team {
     private String name;
 
     private LocalDateTime createAt;
+
+    public void updateName(String name) {
+        this.name = name;
+    }
 }

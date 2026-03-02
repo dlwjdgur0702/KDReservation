@@ -34,5 +34,5 @@ public class PerformanceSchedule {
     private LocalDateTime updatedAt;
 
     @ManyToOne
-    private Performance performance;
+    private Match performance;
 }
