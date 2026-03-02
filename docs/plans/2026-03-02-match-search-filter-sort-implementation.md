@@ -783,8 +783,9 @@ curl "http://localhost:8080/api/matches/search?keyword=한화&venueId=1&createdA
 ## 구현 완료 기록
 
 ### 구현 상태
-- ✅ **Task 1-9 완료** (2026-03-02)
-- ⏸️ **Task 10-12 보류** (테스트 작성)
+- ✅ **Task 1-12 완료** (2026-03-02)
+- 모든 테스트 PASSED
+- 빌드 성공
 
 ### 커밋 내역
 | 커밋 | 내용 |
@@ -799,6 +800,8 @@ curl "http://localhost:8080/api/matches/search?keyword=한화&venueId=1&createdA
 | `54980da` | feat: implement search method in MatchServiceImpl |
 | `da43a07` | feat: add /search endpoint to MatchController |
 | `d7b722c` | fix: replace deprecated Specification.where(null) with conjunction |
+| `c872356` | test: add MatchSpecification unit tests |
+| `cd8ec1c` | test: add search method tests to MatchServiceTests |
 
 ### 주요 수정사항
 
@@ -846,11 +849,28 @@ Specification<Match> spec = Specification.where(null);
 Specification<Match> spec = (root, query, cb) -> cb.conjunction();
 ```
 
+#### 3. Task 11: MatchSearchRequestDTO에 @Builder 추가
+**원래 계획:** @Getter만 있는 DTO
+**실제 구현:** @Getter, @Builder, @NoArgsConstructor, @AllArgsConstructor 추가
+
+**이유:** 테스트에서 객체 생성을 위해 builder 패턴 필요
+
+**실제 구현 코드:**
+```java
+@Getter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class MatchSearchRequestDTO {
+    // ...
+}
+```
+
 ### 생성/수정된 파일 목록
 ```
 urmole/src/main/java/com/team_tree/urmole/
 ├── interfaces/dto/request/match/
-│   └── MatchSearchRequestDTO.java (생성)
+│   └── MatchSearchRequestDTO.java (생성, @Builder 추가)
 ├── domain/match/specification/
 │   └── MatchSpecification.java (생성)
 ├── domain/match/repository/
@@ -867,6 +887,11 @@ urmole/src/main/java/com/team_tree/urmole/
 │   └── MatchController.java (수정: /search 엔드포인트 추가)
 └── global/error/code/impl/
     └── MatchErrorCode.java (수정: 에러 코드 추가)
+
+urmole/src/test/java/com/team_tree/urmole/domain/match/
+├── specification/
+│   └── MatchSpecificationTests.java (생성)
+└── MatchServiceTests.java (수정: search 테스트 추가)
 ```
 
 ### API 엔드포인트
@@ -886,9 +911,4 @@ GET /api/matches/search
 | `createdBefore` | LocalDateTime | 생성일 종료 범위 |
 | `page` | Integer | 페이지 번호 (1부터 시작) |
 | `size` | Integer | 페이지 크기 |
-
-### 다음 단계 (Task 10-12)
-- Task 10: MatchSpecification 단위 테스트 작성
-- Task 11: MatchService 검색 기능 테스트 추가
-- Task 12: 전체 테스트 실행 및 빌드 확인
 
