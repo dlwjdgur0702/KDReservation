@@ -9,6 +9,7 @@ import org.springframework.data.jpa.domain.Specification;
 import com.team_tree.urmole.domain.match.model.Match;
 
 import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.JoinType;
 
 public class MatchSpecification {
 
@@ -24,15 +25,21 @@ public class MatchSpecification {
             // title 검색
             predicates.add(cb.like(root.get("title"), likePattern));
 
-            // homeTeam.name 검색 (join)
-            predicates.add(cb.like(root.join("homeTeam").get("name"), likePattern));
-
-            // awayTeam.name 검색 (join)
-            predicates.add(cb.like(root.join("awayTeam").get("name"), likePattern));
-
-            // venue.name 검색 (join - null 체크 포함)
+            // homeTeam.name 검색 (left join)
             predicates.add(cb.like(
-                cb.coalesce(root.join("venue").get("name"), cb.literal("")),
+                cb.coalesce(root.join("homeTeam", JoinType.LEFT).get("name"), cb.literal("")),
+                likePattern
+            ));
+
+            // awayTeam.name 검색 (left join)
+            predicates.add(cb.like(
+                cb.coalesce(root.join("awayTeam", JoinType.LEFT).get("name"), cb.literal("")),
+                likePattern
+            ));
+
+            // venue.name 검색 (left join - null 체크 포함)
+            predicates.add(cb.like(
+                cb.coalesce(root.join("venue", JoinType.LEFT).get("name"), cb.literal("")),
                 likePattern
             ));
 
@@ -54,7 +61,7 @@ public class MatchSpecification {
             if (homeTeamId == null) {
                 return cb.conjunction();
             }
-            return cb.equal(root.join("homeTeam").get("id"), homeTeamId);
+            return cb.equal(root.join("homeTeam", JoinType.LEFT).get("id"), homeTeamId);
         };
     }
 
@@ -63,7 +70,7 @@ public class MatchSpecification {
             if (awayTeamId == null) {
                 return cb.conjunction();
             }
-            return cb.equal(root.join("awayTeam").get("id"), awayTeamId);
+            return cb.equal(root.join("awayTeam", JoinType.LEFT).get("id"), awayTeamId);
         };
     }
 
@@ -72,7 +79,7 @@ public class MatchSpecification {
             if (venueId == null) {
                 return cb.conjunction();
             }
-            return cb.equal(root.join("venue").get("id"), venueId);
+            return cb.equal(root.join("venue", JoinType.LEFT).get("id"), venueId);
         };
     }
 
