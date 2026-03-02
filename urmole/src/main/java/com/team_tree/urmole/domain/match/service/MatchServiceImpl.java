@@ -54,7 +54,7 @@ public class MatchServiceImpl implements MatchService {
         }
 
         // 2. Specification 조립
-        Specification<Match> spec = Specification.where(null);
+        Specification<Match> spec = (root, query, cb) -> cb.conjunction();
 
         if (searchDTO.getKeyword() != null && !searchDTO.getKeyword().isBlank()) {
             spec = spec.and(MatchSpecification.withKeyword(searchDTO.getKeyword()));
