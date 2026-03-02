@@ -783,7 +783,7 @@ curl "http://localhost:8080/api/matches/search?keyword=한화&venueId=1&createdA
 ## 구현 완료 기록
 
 ### 구현 상태
-- ✅ **Task 1-12 완료** (2026-03-02)
+- ✅ **Task 1-13 완료** (2026-03-02)
 - 모든 테스트 PASSED
 - 빌드 성공
 
@@ -802,6 +802,7 @@ curl "http://localhost:8080/api/matches/search?keyword=한화&venueId=1&createdA
 | `d7b722c` | fix: replace deprecated Specification.where(null) with conjunction |
 | `c872356` | test: add MatchSpecification unit tests |
 | `cd8ec1c` | test: add search method tests to MatchServiceTests |
+| `3f021e9` | test: add MatchRepository integration tests |
 
 ### 주요 수정사항
 
@@ -866,6 +867,26 @@ public class MatchSearchRequestDTO {
 }
 ```
 
+#### 4. Task 13: MatchSpecification LEFT JOIN 수정 + Repository 통합 테스트
+**원래 계획:** INNER JOIN 사용
+**실제 구현:** LEFT JOIN 사용 + coalesce로 null 처리
+
+**이유:** Team/Venue이 null인 Match 엔티티도 검색 가능하도록
+
+**실제 구현 코드:**
+```java
+// 변경 전 (INNER JOIN)
+predicates.add(cb.like(root.join("homeTeam").get("name"), likePattern));
+
+// 변경 후 (LEFT JOIN + coalesce)
+predicates.add(cb.like(
+    cb.coalesce(root.join("homeTeam", JoinType.LEFT).get("name"), cb.literal("")),
+    likePattern
+));
+```
+
+**추가 작업:** MatchRepositoryTests 통합 테스트 작성 (8개 테스트 케이스)
+
 ### 생성/수정된 파일 목록
 ```
 urmole/src/main/java/com/team_tree/urmole/
@@ -891,6 +912,8 @@ urmole/src/main/java/com/team_tree/urmole/
 urmole/src/test/java/com/team_tree/urmole/domain/match/
 ├── specification/
 │   └── MatchSpecificationTests.java (생성)
+├── repository/
+│   └── MatchRepositoryTests.java (생성: 통합 테스트)
 └── MatchServiceTests.java (수정: search 테스트 추가)
 ```
 
@@ -911,4 +934,42 @@ GET /api/matches/search
 | `createdBefore` | LocalDateTime | 생성일 종료 범위 |
 | `page` | Integer | 페이지 번호 (1부터 시작) |
 | `size` | Integer | 페이지 크기 |
+
+---
+
+## Task 13: MatchRepository 통합 테스트 작성 (추가)
+
+**Files:**
+- Create: `urmole/src/test/java/com/team_tree/urmole/domain/match/repository/MatchRepositoryTests.java`
+
+**Step 1: 테스트 작성**
+
+@DataJpaTest를 사용한 통합 테스트로 실제 DB 동작 확인 (H2 인메모리 DB 사용)
+
+**테스트 케이스:**
+1. `searchWithFilters_noFilter_returnsAllMatches` - 필터 없이 전체 조회
+2. `searchWithFilters_withKeyword_findsMatchingMatches` - 키워드 검색
+3. `searchWithFilters_withTitle_findsMatchingMatches` - 제목 검색
+4. `searchWithFilters_withDateRange_findsMatchesInRange` - 날짜 범위 필터
+5. `searchWithFilters_withPagination_returnsCorrectPage` - 페이지네이션
+6. `searchWithFilters_withMultipleFilters_appliesAllFilters` - 복합 필터
+7. `searchWithFilters_noMatchesFound_returnsEmptyPage` - 검색 결과 없음
+8. `searchWithFilters_withSort_returnsSortedResults` - 정렬
+
+**Step 2: MatchSpecification LEFT JOIN 수정**
+
+Team/Venue이 null인 경우에도 검색 가능하도록 INNER JOIN → LEFT JOIN으로 변경
+
+**Step 3: 테스트 실행**
+
+Run: `./gradlew test --tests MatchRepositoryTests --console=plain`
+Expected: PASSED (8/8)
+
+**Step 4: 커밋**
+
+```bash
+git add urmole/src/test/java/com/team_tree/urmole/domain/match/repository/
+git add urmole/src/main/java/com/team_tree/urmole/domain/match/specification/MatchSpecification.java
+git commit -m "test: add MatchRepository integration tests"
+```
 
