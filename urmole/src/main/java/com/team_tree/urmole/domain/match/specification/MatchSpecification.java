@@ -8,8 +8,8 @@ import org.springframework.data.jpa.domain.Specification;
 
 import com.team_tree.urmole.domain.match.model.Match;
 
-import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.JoinType;
+import jakarta.persistence.criteria.Predicate;
 
 public class MatchSpecification {
 
@@ -42,8 +42,8 @@ public class MatchSpecification {
                 cb.coalesce(root.join("venue", JoinType.LEFT).get("name"), cb.literal("")),
                 likePattern
             ));
-
-            return cb.or(predicates.toArray(new Predicate[0]));
+            
+            return cb.or(predicates.toArray(Predicate[]::new));
         };
     }
 
