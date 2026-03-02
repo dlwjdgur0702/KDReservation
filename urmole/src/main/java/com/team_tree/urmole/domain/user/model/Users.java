@@ -25,8 +25,8 @@ public class Users {
     private String name;
     private String phone;
     private boolean phoneVerified;
-    private String provider;
-    private String providerId;
+    private String provider; //oauth 구글, 카카오, 네이버
+    private String providerId; //oauth 구글, 카카오, 네이버
     private String status;
     private Role role;
     private LocalDateTime createdAt;
