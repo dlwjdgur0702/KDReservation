@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.team_tree.urmole.domain.match.service.interfaces.MatchService;
 import com.team_tree.urmole.interfaces.dto.request.match.MatchCreateDTO;
+import com.team_tree.urmole.interfaces.dto.request.match.MatchSearchRequestDTO;
 import com.team_tree.urmole.interfaces.dto.request.match.MatchUpdateDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageResponseDTO;
@@ -28,6 +29,11 @@ public class MatchController {
     @GetMapping
     public PageResponseDTO<MatchRespDTO> findAll(PageRequestDTO dto) {
         return matchService.findAll(dto);
+    }
+
+    @GetMapping("/search")
+    public PageResponseDTO<MatchRespDTO> search(MatchSearchRequestDTO searchDTO, PageRequestDTO pageDTO) {
+        return matchService.search(searchDTO, pageDTO);
     }
 
     @GetMapping("/{id}")
