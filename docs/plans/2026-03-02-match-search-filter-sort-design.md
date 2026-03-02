@@ -304,3 +304,240 @@ public static MatchRuntimeException invalidSortField() {
 - 기존 Match 엔티티 구조: id, title, homeTeam, awayTeam, venue, createdAt, updatedAt
 - MatchSchedule과의 관계: @ManyToOne (MatchSchedule → Match)
 - 정렬 가능 필드: createdAt, updatedAt, title
+
+---
+
+## 9. 클라이언트 사용법
+
+### 9.1 기본 검색
+
+**통합 검색 (keyword)**
+```bash
+# "한화"가 포함된 모든 경기 검색 (제목, 홈팀, 원정팀, 경기장)
+curl "http://localhost:8080/api/matches/search?keyword=한화&page=1&size=10"
+```
+
+```javascript
+// JavaScript/TypeScript (fetch)
+const response = await fetch(
+  'http://localhost:8080/api/matches/search?keyword=한화&page=1&size=10'
+);
+const data = await response.json();
+console.log(data.content); // 경기 목록
+```
+
+### 9.2 필터 검색
+
+**날짜 범위 필터**
+```bash
+# 2024년 1월 1일 이후 생성된 경기
+curl "http://localhost:8080/api/matches/search?createdAfter=2024-01-01T00:00:00&page=1&size=10"
+
+# 2024년 12월 31일 이전 생성된 경기
+curl "http://localhost:8080/api/matches/search?createdBefore=2024-12-31T23:59:59&page=1&size=10"
+
+# 날짜 범위 내 경기
+curl "http://localhost:8080/api/matches/search?createdAfter=2024-01-01T00:00:00&createdBefore=2024-12-31T23:59:59&page=1&size=10"
+```
+
+**팀 필터**
+```bash
+# 홈팀 ID로 검색
+curl "http://localhost:8080/api/matches/search?homeTeamId=1&page=1&size=10"
+
+# 원정팀 ID로 검색
+curl "http://localhost:8080/api/matches/search?awayTeamId=2&page=1&size=10"
+
+# 특정 팀이 참여한 모든 경기 (홈 또는 원정)
+# 두 번의 API 호출 필요
+```
+
+**경기장 필터**
+```bash
+# 경기장 ID로 검색
+curl "http://localhost:8080/api/matches/search?venueId=1&page=1&size=10"
+```
+
+### 9.3 복합 검색
+
+**여러 필터 조합**
+```bash
+# 키워드 + 날짜 범위
+curl "http://localhost:8080/api/matches/search?keyword=한화&createdAfter=2024-01-01T00:00:00&page=1&size=10"
+
+# 팀 + 경기장 + 날짜
+curl "http://localhost:8080/api/matches/search?homeTeamId=1&venueId=1&createdAfter=2024-01-01T00:00:00&page=1&size=10"
+
+# 모든 조건
+curl "http://localhost:8080/api/matches/search?keyword=롯데&homeTeamId=1&awayTeamId=2&venueId=1&createdAfter=2024-01-01T00:00:00&createdBefore=2024-12-31T23:59:59&page=1&size=10"
+```
+
+### 9.4 페이지네이션
+
+```bash
+# 첫 페이지
+curl "http://localhost:8080/api/matches/search?page=1&size=10"
+
+# 두 번째 페이지
+curl "http://localhost:8080/api/matches/search?page=2&size=10"
+
+# 큰 페이지 크기
+curl "http://localhost:8080/api/matches/search?page=1&size=50"
+```
+
+### 9.5 응답 처리 예시
+
+**JavaScript/TypeScript**
+```typescript
+interface Match {
+  id: number;
+  title: string;
+  homeTeam: { id: number; name: string } | null;
+  awayTeam: { id: number; name: string } | null;
+  venue: { id: number; name: string } | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface PageResponse<T> {
+  content: T[];
+  currentPage: number;
+  size: number;
+  totalCount: number;
+  totalPages: number;
+}
+
+async function searchMatches(keyword: string, page: number = 1): Promise<PageResponse<Match>> {
+  const params = new URLSearchParams({
+    keyword,
+    page: page.toString(),
+    size: '10'
+  });
+
+  const response = await fetch(`http://localhost:8080/api/matches/search?${params}`);
+  if (!response.ok) {
+    throw new Error(`검색 실패: ${response.status}`);
+  }
+
+  return await response.json();
+}
+
+// 사용 예시
+const result = await searchMatches('한화', 1);
+console.log(`총 ${result.totalCount}개의 경기 중 ${result.content.length}개 표시`);
+result.content.forEach(match => {
+  console.log(`${match.title} - ${match.homeTeam?.name} vs ${match.awayTeam?.name}`);
+});
+```
+
+### 9.6 에러 처리
+
+**잘못된 날짜 범위**
+```bash
+# createdAfter가 createdBefore보다 늦은 경우
+curl "http://localhost:8080/api/matches/search?createdAfter=2024-12-31T23:59:59&createdBefore=2024-01-01T00:00:00"
+
+# 응답: 400 Bad Request
+# {
+#   "message": "createdAfter must be before createdBefore",
+#   "code": "INVALID_DATE_RANGE"
+# }
+```
+
+### 9.7 React 훅 예시
+
+```typescript
+import { useState, useEffect } from 'react';
+
+interface UseMatchSearchResult {
+  matches: Match[];
+  loading: boolean;
+  error: string | null;
+  totalCount: number;
+  currentPage: number;
+  totalPages: number;
+  search: (keyword: string, page?: number) => Promise<void>;
+}
+
+function useMatchSearch(): UseMatchSearchResult {
+  const [matches, setMatches] = useState<Match[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [totalCount, setTotalCount] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(0);
+  const [currentKeyword, setCurrentKeyword] = useState('');
+
+  const search = async (keyword: string, page: number = 1) => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const params = new URLSearchParams({
+        keyword,
+        page: page.toString(),
+        size: '10'
+      });
+
+      const response = await fetch(`http://localhost:8080/api/matches/search?${params}`);
+      if (!response.ok) {
+        throw new Error(`검색 실패: ${response.status}`);
+      }
+
+      const data: PageResponse<Match> = await response.json();
+      setMatches(data.content);
+      setTotalCount(data.totalCount);
+      setCurrentPage(data.currentPage);
+      setTotalPages(data.totalPages);
+      setCurrentKeyword(keyword);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '알 수 없는 에러');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return { matches, loading, error, totalCount, currentPage, totalPages, search };
+}
+
+// 컴포넌트에서 사용
+function MatchSearchPage() {
+  const { matches, loading, error, totalCount, currentPage, totalPages, search } = useMatchSearch();
+
+  useEffect(() => {
+    search(''); // 초기 로딩
+  }, []);
+
+  if (loading) return <div>로딩 중...</div>;
+  if (error) return <div>에러: {error}</div>;
+
+  return (
+    <div>
+      <h2>경기 목록 ({totalCount}개)</h2>
+      <ul>
+        {matches.map(match => (
+          <li key={match.id}>{match.title}</li>
+        ))}
+      </ul>
+      <button onClick={() => search(currentKeyword, currentPage - 1)} disabled={currentPage <= 1}>
+        이전
+      </button>
+      <span>{currentPage} / {totalPages}</span>
+      <button onClick={() => search(currentKeyword, currentPage + 1)} disabled={currentPage >= totalPages}>
+        다음
+      </button>
+    </div>
+  );
+}
+```
+
+### 9.8 cURL 요약
+
+| 검색 유형 | cURL 명령어 |
+|----------|------------|
+| 전체 검색 | `curl "/api/matches/search?page=1&size=10"` |
+| 키워드 검색 | `curl "/api/matches/search?keyword=한화&page=1&size=10"` |
+| 날짜 범위 | `curl "/api/matches/search?createdAfter=2024-01-01T00:00:00&createdBefore=2024-12-31T23:59:59&page=1&size=10"` |
+| 홈팀 필터 | `curl "/api/matches/search?homeTeamId=1&page=1&size=10"` |
+| 경기장 필터 | `curl "/api/matches/search?venueId=1&page=1&size=10"` |
+| 복합 검색 | `curl "/api/matches/search?keyword=한화&homeTeamId=1&venueId=1&page=1&size=10"` |
