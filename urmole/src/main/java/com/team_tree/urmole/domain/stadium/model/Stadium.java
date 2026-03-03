@@ -1,6 +1,8 @@
-package com.team_tree.urmole.domain.team.model;
+package com.team_tree.urmole.domain.stadium.model;
 
 import java.time.LocalDateTime;
+
+import com.team_tree.urmole.domain.team.model.Team;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -9,6 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -17,7 +20,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Table
-public class Venue {
+@Builder
+public class Stadium {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
     private Long id;

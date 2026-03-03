@@ -1,4 +1,4 @@
-package com.team_tree.urmole.domain.team.model;
+package com.team_tree.urmole.domain.stadium.model;
 
 import com.team_tree.urmole.domain.seat.model.Seat;
 
@@ -18,7 +18,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Table
-public class VenueViewpoint {
+public class StadiumViewpoint {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
     private Long id;
@@ -31,5 +31,5 @@ public class VenueViewpoint {
     private Seat seats;
 
     @ManyToOne
-    private Venue venue;
+    private Stadium venue;
 }

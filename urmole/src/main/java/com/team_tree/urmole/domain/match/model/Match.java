@@ -2,8 +2,8 @@ package com.team_tree.urmole.domain.match.model;
 
 import java.time.LocalDateTime;
 
+import com.team_tree.urmole.domain.stadium.model.Stadium;
 import com.team_tree.urmole.domain.team.model.Team;
-import com.team_tree.urmole.domain.team.model.Venue;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -37,5 +37,5 @@ public class Match {
     private Team awayTeam;
 
     @ManyToOne
-    private Venue venue;
+    private Stadium venue;
 }

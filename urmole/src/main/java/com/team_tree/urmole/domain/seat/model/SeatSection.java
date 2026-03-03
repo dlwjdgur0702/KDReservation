@@ -1,6 +1,6 @@
 package com.team_tree.urmole.domain.seat.model;
 
-import com.team_tree.urmole.domain.team.model.Venue;
+import com.team_tree.urmole.domain.stadium.model.Stadium;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -29,5 +29,5 @@ public class SeatSection {
     private Number priceMultiplier;
 
     @ManyToOne
-    private Venue venue;
+    private Stadium venue;
 }
