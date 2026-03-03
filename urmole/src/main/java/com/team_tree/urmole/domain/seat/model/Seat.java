@@ -1,6 +1,6 @@
 package com.team_tree.urmole.domain.seat.model;
 
-import com.team_tree.urmole.domain.match.model.MatchSchedule;
+import com.team_tree.urmole.domain.match_schedule.model.MatchSchedule;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

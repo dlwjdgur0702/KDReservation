@@ -1,6 +1,8 @@
-package com.team_tree.urmole.domain.match.model;
+package com.team_tree.urmole.domain.match_schedule.model;
 
 import java.time.LocalDateTime;
+
+import com.team_tree.urmole.domain.match.model.Match;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -24,8 +26,6 @@ public class MatchSchedule {
     private Long id;
 
     private LocalDateTime matchDate;
-
-    private LocalDateTime scheduleDate;
 
     private LocalDateTime createdAt;
 
