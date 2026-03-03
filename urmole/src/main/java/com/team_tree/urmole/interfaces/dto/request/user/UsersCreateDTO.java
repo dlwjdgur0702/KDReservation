@@ -8,7 +8,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 
-public class UserDTO { //request, 가입 및 정보 수정
+public class UsersCreateDTO { //request, 가입 및 정보 수정
 
 @Getter
 @NoArgsConstructor
@@ -43,20 +43,5 @@ public static class OauthLogin { //소셜 로그인 전용 DTO
     private String name;
 
 }
-
-@Getter
-@NoArgsConstructor
-@AllArgsConstructor
-public static class UserUpdate {
-
-    private String name;
-    private String email;
-    private String phone;
-
-
-}
-
-
-
     
 }

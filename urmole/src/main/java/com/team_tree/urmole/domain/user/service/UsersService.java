@@ -1,12 +1,13 @@
 package com.team_tree.urmole.domain.user.service;
 
-import org.modelmapper.ModelMapper;
-import org.springframework.stereotype.Service;
+import com.team_tree.urmole.interfaces.dto.request.user.UsersCreateDTO;
+import com.team_tree.urmole.interfaces.dto.request.user.UsersUpdateDTO;
+import com.team_tree.urmole.interfaces.dto.response.user.UsersRespDTO;
 
 import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.domain.user.repository.UsersRepositroy;
 
-import lombok.RequiredArgsConstructor;
+public interface UsersService {
 
 @Service
 @RequiredArgsConstructor
@@ -26,6 +27,4 @@ public class UsersService {
         // return modelMapper.map(savedMatch, MatchDTO.class);
 
     }
-
-    
 }
