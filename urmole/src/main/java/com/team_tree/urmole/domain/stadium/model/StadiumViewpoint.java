@@ -31,5 +31,5 @@ public class StadiumViewpoint {
     private Seat seats;
 
     @ManyToOne
-    private Stadium venue;
+    private Stadium stadium;
 }
