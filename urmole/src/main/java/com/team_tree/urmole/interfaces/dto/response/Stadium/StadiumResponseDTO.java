@@ -1,11 +1,11 @@
-package com.team_tree.urmole.interfaces.dto.response.Venue;
+package com.team_tree.urmole.interfaces.dto.response.Stadium;
 
 import java.time.LocalDateTime;
 
 import lombok.Data;
 
 @Data
-public class VenueResponseDTO {
+public class StadiumResponseDTO {
 
     private Long id;
 

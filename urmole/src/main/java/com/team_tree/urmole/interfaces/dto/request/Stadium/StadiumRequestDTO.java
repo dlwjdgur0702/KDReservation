@@ -1,11 +1,11 @@
-package com.team_tree.urmole.interfaces.dto.request.venue;
+package com.team_tree.urmole.interfaces.dto.request.Stadium;
 
 import lombok.Builder;
 import lombok.Data;
 
 @Data
 @Builder
-public class VenueRequestDTO {
+public class StadiumRequestDTO {
     
     private String name;
 

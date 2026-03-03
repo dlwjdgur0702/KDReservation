@@ -2,8 +2,8 @@ package com.team_tree.urmole.interfaces.dto.response.match;
 
 import java.time.LocalDateTime;
 
+import com.team_tree.urmole.domain.stadium.model.Stadium;
 import com.team_tree.urmole.domain.team.model.Team;
-import com.team_tree.urmole.domain.team.model.Venue;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -24,5 +24,5 @@ public class MatchRespDTO {
 
     private Team awayTime;
 
-    private Venue venue;
+    private Stadium venue;
 }
