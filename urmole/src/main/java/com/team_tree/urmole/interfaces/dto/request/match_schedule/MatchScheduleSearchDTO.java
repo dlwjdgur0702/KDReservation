@@ -25,4 +25,7 @@ public class MatchScheduleSearchDTO {
 
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     private LocalDateTime createdBefore;
+
+    private String sort;
+    private boolean isDesc;
 }
