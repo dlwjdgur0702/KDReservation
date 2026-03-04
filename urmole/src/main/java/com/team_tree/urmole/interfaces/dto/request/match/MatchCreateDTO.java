@@ -15,5 +15,5 @@ public class MatchCreateDTO {
     
     private Team awayTeam;
 
-    private Stadium venue;
+    private Stadium stadium;
 }

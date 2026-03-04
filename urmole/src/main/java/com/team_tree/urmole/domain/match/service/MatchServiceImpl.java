@@ -108,7 +108,7 @@ public class MatchServiceImpl implements MatchService {
             .title(dto.getTitle())
             .homeTeam(dto.getHomeTeam())
             .awayTeam(dto.getAwayTeam())
-            .venue(dto.getVenue())
+            .stadium(dto.getStadium())
             .createdAt(now)
             .updatedAt(now)
             .build();

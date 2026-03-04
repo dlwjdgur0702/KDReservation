@@ -1,8 +1,20 @@
 package com.team_tree.urmole.domain.match_schedule.service;
 
+import java.util.Optional;
+
+import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 
+import com.team_tree.urmole.domain.match.model.Match;
+import com.team_tree.urmole.domain.match.repository.MatchRepository;
+import com.team_tree.urmole.domain.match_schedule.exception.MatchScheduleRuntimeException;
+import com.team_tree.urmole.domain.match_schedule.model.MatchSchedule;
 import com.team_tree.urmole.domain.match_schedule.repository.MatchScheduleRepository;
+import com.team_tree.urmole.domain.stadium.repository.StadiumRepository;
+import com.team_tree.urmole.domain.team.repository.TeamRepository;
+import com.team_tree.urmole.interfaces.dto.request.match_schedule.MatchScheduleCreateDTO;
+import com.team_tree.urmole.interfaces.dto.response.match.MatchRespDTO;
+import com.team_tree.urmole.interfaces.dto.response.match_schedule.MatchScheduleRespDTO;
 
 import lombok.RequiredArgsConstructor;
 
@@ -11,6 +23,51 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class MatchScheduleServiceImpl implements MatchScheduleService {
     private final MatchScheduleRepository matchScheduleRepository;
+    private final MatchRepository matchRepository;
+    private final TeamRepository teamRepository;
+    private final StadiumRepository stadiumRepository;
+    private final ModelMapper modelMapper;
 
-    
+    @Override
+    public MatchScheduleRespDTO create(MatchScheduleCreateDTO dto) {
+        // dto 값 중 팀들과 경기장 아이디가 없다면 에러처리.
+        if (dto.getHomeTeamId() == null || dto.getAwayTeamId() == null || dto.getStadiumId() == null || dto == null) {
+            throw MatchScheduleRuntimeException.notEnoughParameters();
+        }
+
+        Match match = matchRepository.findByHomeTimeIdAndAwayTimeIdAndStadiumId(
+            dto.getHomeTeamId(),
+            dto.getAwayTeamId(),
+            dto.getStadiumId())
+            .orElse(Match.builder()
+                .awayTeam(teamRepository.findById(dto.getAwayTeamId()).orElseThrow(() -> MatchScheduleRuntimeException.notEnoughParameters()))
+                .homeTeam(teamRepository.findById(dto.getHomeTeamId()).orElseThrow(() -> MatchScheduleRuntimeException.notEnoughParameters()))
+                .stadium(stadiumRepository.findById(dto.getStadiumId()).orElseThrow(() -> MatchScheduleRuntimeException.notEnoughParameters()))
+                .title(dto.getTitle())
+                .build());
+        
+        MatchSchedule saved = MatchSchedule.builder()
+            .match(match)
+            .matchDate(dto.getMatchDate())
+            .build();
+
+        MatchSchedule schedule = matchScheduleRepository.save(saved);
+        
+        return MatchScheduleRespDTO.builder()
+            .id(schedule.getId())
+            .match(MatchRespDTO.builder()
+                .id(match.getId())
+                .title(match.getTitle())
+                .homeTimeId(match.getHomeTeam().getId())
+                .awayTimeId(match.getAwayTeam().getId())
+                .stadiumId(match.getStadium().getId())
+                .createdAt(match.getCreatedAt())
+                .updatedAt(match.getUpdatedAt())
+                .build()
+            )
+            .matchDate(schedule.getMatchDate())
+            .createdAt(schedule.getCreatedAt())
+            .updatedAt(schedule.getUpdatedAt())
+            .build();
+    }
 }

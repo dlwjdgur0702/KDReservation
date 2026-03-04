@@ -50,7 +50,7 @@ class MatchRepositoryTests {
             .updatedAt(now)
             .homeTeam(null)
             .awayTeam(null)
-            .venue(null)
+            .stadium(null)
             .build();
 
         match2 = Match.builder()
@@ -59,7 +59,7 @@ class MatchRepositoryTests {
             .updatedAt(now)
             .homeTeam(null)
             .awayTeam(null)
-            .venue(null)
+            .stadium(null)
             .build();
 
         match3 = Match.builder()
@@ -68,7 +68,7 @@ class MatchRepositoryTests {
             .updatedAt(now)
             .homeTeam(null)
             .awayTeam(null)
-            .venue(null)
+            .stadium(null)
             .build();
 
         List<Match> saved = matchRepository.saveAll(List.of(match1, match2, match3));

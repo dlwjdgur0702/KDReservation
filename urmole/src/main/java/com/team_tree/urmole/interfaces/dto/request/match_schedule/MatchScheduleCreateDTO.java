@@ -2,6 +2,7 @@ package com.team_tree.urmole.interfaces.dto.request.match_schedule;
 
 import java.time.LocalDateTime;
 
+import jakarta.validation.constraints.Min;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -14,11 +15,7 @@ import lombok.NoArgsConstructor;
 public class MatchScheduleCreateDTO {
     private LocalDateTime matchDate;
 
-    @Builder.Default
-    private LocalDateTime createdAt = LocalDateTime.now();
-
-    @Builder.Default
-    private LocalDateTime updatedAt = LocalDateTime.now();
+    private String title;
 
     private Long homeTeamId;
 
