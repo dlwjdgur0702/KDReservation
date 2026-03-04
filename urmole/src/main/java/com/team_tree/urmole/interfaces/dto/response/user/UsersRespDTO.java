@@ -14,6 +14,4 @@ public class UsersRespDTO { //정보 조회
     private String name;
     private String phone;
     //private Role role;
-
-    
 }
