@@ -1,4 +1,4 @@
-package com.team_tree.urmole.domain.match;
+package com.team_tree.urmole.domain.match.service;
 
 import java.util.List;
 import java.util.Optional;

@@ -23,7 +23,7 @@ import lombok.RequiredArgsConstructor;
 
 @Repository
 @RequiredArgsConstructor
-public class MatchScheduleCustomRepoImpl implements MatchScheduleCustomRepository {
+public class MatchScheduleRepositoryImpl implements MatchScheduleCustomRepository {
     private final JPAQueryFactory queryFactory;
 
     public Page<MatchSchedule> search(MatchScheduleSearchDTO searchDTO, Pageable pageable) {

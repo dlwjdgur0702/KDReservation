@@ -18,8 +18,6 @@ import com.team_tree.urmole.domain.match_schedule.repository.MatchScheduleReposi
 import com.team_tree.urmole.domain.stadium.repository.StadiumRepository;
 import com.team_tree.urmole.domain.team.repository.TeamRepository;
 import com.team_tree.urmole.interfaces.dto.request.match_schedule.MatchScheduleCreateDTO;
-import com.team_tree.urmole.interfaces.dto.response.PageRequestDTO;
-import com.team_tree.urmole.interfaces.dto.response.PageResponseDTO;
 import com.team_tree.urmole.interfaces.dto.response.match.MatchRespDTO;
 import com.team_tree.urmole.interfaces.dto.response.match_schedule.MatchScheduleRespDTO;
 
@@ -34,10 +32,11 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
     private final StadiumRepository stadiumRepository;
     private final ModelMapper modelMapper;
 
+    @SuppressWarnings("null")
     @Override
     public MatchScheduleRespDTO create(MatchScheduleCreateDTO dto) {
         // dto 값 중 팀들과 경기장 아이디가 없다면 에러처리.
-        if (dto.getHomeTeamId() == null || dto.getAwayTeamId() == null || dto.getStadiumId() == null || dto == null) {
+        if (dto == null || dto.getHomeTeamId() == null || dto.getAwayTeamId() == null || dto.getStadiumId() == null || dto == null) {
             throw MatchScheduleRuntimeException.notEnoughParameters();
         }
 
@@ -56,7 +55,7 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
             .match(match)
             .matchDate(dto.getMatchDate())
             .build();
-
+        
         MatchSchedule schedule = matchScheduleRepository.save(saved);
         
         return MatchScheduleRespDTO.builder()
@@ -77,4 +76,5 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
             .build();
     }
 
+    
 }
