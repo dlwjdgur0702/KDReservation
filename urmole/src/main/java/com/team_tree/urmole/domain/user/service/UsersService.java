@@ -10,7 +10,7 @@ public interface UsersService {
 
     public UsersRespDTO findById(Long id);
 
-    public UsersRespDTO create(UsersRegisterDTO dto);
+    public UsersRespDTO register(UsersRegisterDTO dto);
 
     public UsersRespDTO update(Long id, UsersUpdateDTO dto);
 
