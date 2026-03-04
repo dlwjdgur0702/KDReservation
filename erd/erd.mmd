@@ -197,8 +197,9 @@ erDiagram
 
     stadiums_viewpoint {
         bigint id PK
-        bigint stadiums_id FK
         bigint seat_id FK
         varchar image_url
         boolean interrupted_sight
+        timestamp created_at
+        timestamp updated_at
     }
