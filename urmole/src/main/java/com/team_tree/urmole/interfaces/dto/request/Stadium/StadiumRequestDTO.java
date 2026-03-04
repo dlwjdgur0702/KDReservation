@@ -13,6 +13,6 @@ public class StadiumRequestDTO {
 
     private int totalSeats;
 
-    private Long team_Id;
+    private Long teamId;
 
 }
