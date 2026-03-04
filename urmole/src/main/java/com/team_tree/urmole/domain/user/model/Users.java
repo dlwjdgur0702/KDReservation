@@ -5,6 +5,8 @@ import java.time.LocalDateTime;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 
+import com.team_tree.urmole.interfaces.dto.request.user.UsersUpdateDTO;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -49,4 +51,18 @@ public class Users {
 
     @LastModifiedDate
     private LocalDateTime updatedAt;
+
+    public void registerUser(String encodedPassword, Role role) {
+        this.password = encodedPassword;
+        this.role = role;
+        this.status = "ACTIVE"; //기본 설정
+    }
+
+    public void updateProfile(UsersUpdateDTO dto) { //프로필 정보 수정 전용 메소드
+        if(dto.getName() != null) this.name = dto.getName();
+        if(dto.getEmail() != null) this.email = dto.getEmail();
+        if(dto.getPhone() != null) this.phone = dto.getPhone();
+
+        if(dto.getPassword() != null) this.password = dto.getPassword();
+    }
 }
