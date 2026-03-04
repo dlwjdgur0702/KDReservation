@@ -5,6 +5,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.team_tree.urmole.domain.user.model.Role;
 import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.domain.user.repository.UsersRepository;
 import com.team_tree.urmole.interfaces.dto.request.user.UsersRegisterDTO;
@@ -30,23 +31,23 @@ public class UsersServiceImpl implements UsersService {
 
     @Override
     @Transactional
-    public UsersRespDTO create(UsersRegisterDTO dto) { //Id 생성
-        dto.setPassword(passwordEncoder.encode(dto.getPassword()));
+    public UsersRespDTO register(UsersRegisterDTO dto) { //Id 생성
         Users user = modelMapper.map(dto, Users.class);
+        String encodedPassword = passwordEncoder.encode(dto.getPassword()); //비번 암호화
+        user.registerUser(encodedPassword, Role.user);
+        
         Users savedUser = usersRepository.save(user);
         return modelMapper.map(savedUser, UsersRespDTO.class);
     }
 
     @Override
     @Transactional
-    public UsersRespDTO update(Long id, UsersUpdateDTO dto) { //Id 수정
-        Users user = usersRepository.findById(id)
+    public UsersRespDTO update(Long id, UsersUpdateDTO dto) { 
+        Users user = usersRepository.findById(id) //사용자 조회
                 .orElseThrow(() -> new RuntimeException("User not found"));
-        modelMapper.map(dto, user);
-        Users updatedUser = usersRepository.save(user);
-        return modelMapper.map(updatedUser, UsersRespDTO.class);
+                user.updateProfile(dto);
+        return modelMapper.map(user, UsersRespDTO.class);
     }
 
 
-    
 }
