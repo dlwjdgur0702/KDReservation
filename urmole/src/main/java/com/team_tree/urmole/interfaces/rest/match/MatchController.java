@@ -31,11 +31,6 @@ public class MatchController {
         return matchService.findAll(dto);
     }
 
-    @GetMapping("/search")
-    public PageResponseDTO<MatchRespDTO> search(MatchSearchRequestDTO searchDTO, PageRequestDTO pageDTO) {
-        return matchService.search(searchDTO, pageDTO);
-    }
-
     @GetMapping("/{id}")
     public MatchRespDTO findById(@PathVariable Long id) {
         return matchService.findById(id);

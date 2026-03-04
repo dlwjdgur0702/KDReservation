@@ -52,7 +52,6 @@ class MatchServiceTests {
     void setUp() {
         match = new Match(
             1L,
-            "Test Match",
             java.time.LocalDateTime.now(),
             java.time.LocalDateTime.now(),
             null,
@@ -61,16 +60,13 @@ class MatchServiceTests {
         );
 
         matchCreateDTO = MatchCreateDTO.builder()
-            .title("Test Match")
             .build();
 
         matchUpdateDTO = MatchUpdateDTO.builder()
-            .title("Test Match")
             .build();
 
         matchResponseDTO = MatchRespDTO.builder()
             .id(1L)
-            .title("Test Match")
             .createdAt(java.time.LocalDateTime.now())
             .updatedAt(java.time.LocalDateTime.now())
             .build();
@@ -210,49 +206,6 @@ class MatchServiceTests {
         assertThrows(
                 MatchRuntimeException.class,
                 () -> matchService.delete(1L)
-        );
-    }
-
-    // ========================
-    // search
-    // ========================
-    @Test
-    void search_success_withAllFilters() {
-        java.time.LocalDateTime startDate = java.time.LocalDateTime.of(2024, 1, 1, 0, 0);
-        java.time.LocalDateTime endDate = java.time.LocalDateTime.of(2024, 12, 31, 23, 59);
-
-        var searchDTO = com.team_tree.urmole.interfaces.dto.request.match.MatchSearchRequestDTO.builder()
-            .keyword("한화")
-            .createdAfter(startDate)
-            .createdBefore(endDate)
-            .build();
-
-        Page<Match> page = new PageImpl<>(List.of(match), Pageable.ofSize(10), 1);
-
-        when(matchRepository.searchWithFilters(any(Specification.class), any(Pageable.class)))
-            .thenReturn(page);
-        when(modelMapper.map(match, MatchRespDTO.class))
-            .thenReturn(matchResponseDTO);
-
-        PageResponseDTO<MatchRespDTO> result = matchService.search(searchDTO, new PageRequestDTO(1, 10));
-
-        assertEquals(1, result.getTotalCount());
-        verify(matchRepository).searchWithFilters(any(Specification.class), any(Pageable.class));
-    }
-
-    @Test
-    void search_invalidDateRange_throwsException() {
-        java.time.LocalDateTime startDate = java.time.LocalDateTime.of(2024, 12, 31, 23, 59);
-        java.time.LocalDateTime endDate = java.time.LocalDateTime.of(2024, 1, 1, 0, 0);
-
-        var searchDTO = com.team_tree.urmole.interfaces.dto.request.match.MatchSearchRequestDTO.builder()
-            .createdAfter(startDate)
-            .createdBefore(endDate)
-            .build();
-
-        assertThrows(
-            MatchRuntimeException.class,
-            () -> matchService.search(searchDTO, new PageRequestDTO(1, 10))
         );
     }
 }
