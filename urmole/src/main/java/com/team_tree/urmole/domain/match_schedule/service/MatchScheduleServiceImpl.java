@@ -8,7 +8,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.security.access.method.P;
 import org.springframework.stereotype.Service;
 
 import com.team_tree.urmole.domain.match.model.Match;
@@ -25,7 +24,6 @@ import com.team_tree.urmole.interfaces.dto.response.match.MatchRespDTO;
 import com.team_tree.urmole.interfaces.dto.response.match_schedule.MatchScheduleRespDTO;
 
 import lombok.RequiredArgsConstructor;
-
 
 @Service
 @RequiredArgsConstructor
@@ -78,21 +76,5 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
             .updatedAt(schedule.getUpdatedAt())
             .build();
     }
-
-    @Override
-    public PageResponseDTO<MatchScheduleRespDTO> page(PageRequestDTO dto) {
-        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize(), Sort.by("id").descending());
-        Page<MatchSchedule> page = matchScheduleRepository.findAll(pageable);
-
-        List<MatchScheduleRespDTO> list = page
-            .getContent()
-            .stream()
-            .map(match -> modelMapper.map(match, MatchScheduleRespDTO.class))
-            .toList();
-        Long totalElements = page.getTotalElements();
-        return new PageResponseDTO<>(list, dto, totalElements);
-    }
-
-    
 
 }
