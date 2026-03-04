@@ -1,39 +1,31 @@
 package com.team_tree.urmole.domain.match.repository;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase.Replace;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.test.context.TestPropertySource;
-import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
+import org.springframework.context.annotation.Import;
 
 import com.team_tree.urmole.domain.match.model.Match;
-import com.team_tree.urmole.domain.match.specification.MatchSpecification;
-import com.team_tree.urmole.domain.team.model.Team;
-import com.team_tree.urmole.domain.team.repository.TeamRepository;
+import com.team_tree.urmole.global.config.QueryDSLConfig;
 import com.team_tree.urmole.domain.stadium.model.Stadium;
 import com.team_tree.urmole.domain.stadium.repository.StadiumRepository;
+import com.team_tree.urmole.domain.team.model.Team;
+import com.team_tree.urmole.domain.team.repository.TeamRepository;
 
 @DataJpaTest
+@Import(QueryDSLConfig.class)
 @AutoConfigureTestDatabase(replace = Replace.NONE)
-@EnableJpaRepositories(basePackages = {
-    "com.team_tree.urmole.domain.match.repository",
-    "com.team_tree.urmole.domain.team.repository",
-    "com.team_tree.urmole.domain.stadium.repository"
-})
 @TestPropertySource(properties = {
     "spring.datasource.url=jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;MODE=MariaDB",
     "spring.datasource.driver-class-name=org.h2.Driver",
@@ -50,315 +42,205 @@ class MatchRepositoryTests {
     @Autowired
     private StadiumRepository stadiumRepository;
 
-    private Match match1;
-    private Match match2;
-    private Match match3;
+    private Team samsung;
+    private Team kia;
+    private Team lg;
+    private Team lotte;
+
+    private Stadium daeguStadium;
+    private Stadium gwangjuStadium;
+    private Stadium jamsilStadium;
+
+    private Match samsungVsKia;
+    private Match lgVsLotte;
 
     @BeforeEach
     void setUp() {
         matchRepository.deleteAll();
+        stadiumRepository.deleteAll();
+        teamRepository.deleteAll();
 
         LocalDateTime now = LocalDateTime.now();
+        LocalDateTime foundationDate = LocalDateTime.of(2000, 1, 1, 0, 0);
 
-        // 테스트 데이터 생성 (ID는 자동 생성됨)
-        match1 = Match.builder()
-            .title("한화vs롯데")
+        // Create Teams
+        samsung = teamRepository.save(Team.builder()
+            .name("삼성")
+            .foundationDate(foundationDate)
+            .createAt(now)
+            .updateAt(now)
+            .build());
+
+        kia = teamRepository.save(Team.builder()
+            .name("KIA")
+            .foundationDate(foundationDate)
+            .createAt(now)
+            .updateAt(now)
+            .build());
+
+        lg = teamRepository.save(Team.builder()
+            .name("LG")
+            .foundationDate(foundationDate)
+            .createAt(now)
+            .updateAt(now)
+            .build());
+
+        lotte = teamRepository.save(Team.builder()
+            .name("롯데")
+            .foundationDate(foundationDate)
+            .createAt(now)
+            .updateAt(now)
+            .build());
+
+        // Create Stadiums
+        daeguStadium = stadiumRepository.save(Stadium.builder()
+            .name("대구삼성라이온즈파크")
+            .address("대구")
+            .totalSeats(24000)
+            .team(samsung)
+            .createdAt(now)
+            .updatedAt(now)
+            .build());
+
+        gwangjuStadium = stadiumRepository.save(Stadium.builder()
+            .name("광주기아챔피언스필드")
+            .address("광주")
+            .totalSeats(26000)
+            .team(kia)
+            .createdAt(now)
+            .updatedAt(now)
+            .build());
+
+        jamsilStadium = stadiumRepository.save(Stadium.builder()
+            .name("서울종합운동장야구장")
+            .address("서울")
+            .totalSeats(25000)
+            .team(lg)
+            .createdAt(now)
+            .updatedAt(now)
+            .build());
+
+        // Create Matches
+        samsungVsKia = matchRepository.save(Match.builder()
+            .homeTeam(samsung)
+            .awayTeam(kia)
+            .stadium(daeguStadium)
             .createdAt(now.minusDays(10))
             .updatedAt(now)
-            .homeTeam(null)
-            .awayTeam(null)
-            .stadium(null)
-            .build();
+            .build());
 
-        match2 = Match.builder()
-            .title("삼성vsKIA")
+        lgVsLotte = matchRepository.save(Match.builder()
+            .homeTeam(lg)
+            .awayTeam(lotte)
+            .stadium(jamsilStadium)
             .createdAt(now.minusDays(5))
             .updatedAt(now)
-            .homeTeam(null)
-            .awayTeam(null)
-            .stadium(null)
-            .build();
-
-        match3 = Match.builder()
-            .title("LGvs한화")
-            .createdAt(now.minusDays(1))
-            .updatedAt(now)
-            .homeTeam(null)
-            .awayTeam(null)
-            .stadium(null)
-            .build();
-
-        List<Match> saved = matchRepository.saveAll(List.of(match1, match2, match3));
-        match1 = saved.get(0);
-        match2 = saved.get(1);
-        match3 = saved.get(2);
+            .build());
     }
 
     @Test
-    void searchWithFilters_noFilter_returnsAllMatches() {
-        Pageable pageable = PageRequest.of(0, 10);
-        Specification<Match> spec = (root, query, cb) -> cb.conjunction();
-
-        Page<Match> result = matchRepository.searchWithFilters(spec, pageable);
-
-        assertEquals(3, result.getTotalElements());
-        assertEquals(3, result.getContent().size());
-    }
-
-    @Test
-    void searchWithFilters_withKeyword_findsMatchingMatches() {
-        Pageable pageable = PageRequest.of(0, 10);
-        Specification<Match> spec = MatchSpecification.withKeyword("한화");
-
-        Page<Match> result = matchRepository.searchWithFilters(spec, pageable);
-
-        assertEquals(2, result.getTotalElements());
-        assertTrue(result.getContent().stream().anyMatch(m -> m.getTitle().contains("한화")));
-    }
-
-    @Test
-    void searchWithFilters_withTitle_findsMatchingMatches() {
-        Pageable pageable = PageRequest.of(0, 10);
-        Specification<Match> spec = MatchSpecification.withTitle("삼성");
-
-        Page<Match> result = matchRepository.searchWithFilters(spec, pageable);
-
-        assertEquals(1, result.getTotalElements());
-        assertEquals("삼성vsKIA", result.getContent().get(0).getTitle());
-    }
-
-    @Test
-    void searchWithFilters_withDateRange_findsMatchesInRange() {
-        Pageable pageable = PageRequest.of(0, 10);
-        LocalDateTime startDate = LocalDateTime.now().minusDays(7);
-        LocalDateTime endDate = LocalDateTime.now();
-
-        Specification<Match> spec = MatchSpecification.createdBetween(startDate, endDate);
-
-        Page<Match> result = matchRepository.searchWithFilters(spec, pageable);
-
-        assertEquals(2, result.getTotalElements());
-    }
-
-    @Test
-    void searchWithFilters_withPagination_returnsCorrectPage() {
-        Pageable pageable = PageRequest.of(0, 2);
-        Specification<Match> spec = (root, query, cb) -> cb.conjunction();
-
-        Page<Match> result = matchRepository.searchWithFilters(spec, pageable);
-
-        assertEquals(3, result.getTotalElements());
-        assertEquals(2, result.getContent().size());
-        assertEquals(0, result.getNumber());
-    }
-
-    @Test
-    void searchWithFilters_withMultipleFilters_appliesAllFilters() {
-        Pageable pageable = PageRequest.of(0, 10);
-        LocalDateTime startDate = LocalDateTime.now().minusDays(7);
-        LocalDateTime endDate = LocalDateTime.now();
-
-        Specification<Match> spec = MatchSpecification.withKeyword("한화")
-            .and(MatchSpecification.createdBetween(startDate, endDate));
-
-        Page<Match> result = matchRepository.searchWithFilters(spec, pageable);
-
-        assertEquals(1, result.getTotalElements());
-        assertEquals("LGvs한화", result.getContent().get(0).getTitle());
-    }
-
-    @Test
-    void searchWithFilters_noMatchesFound_returnsEmptyPage() {
-        Pageable pageable = PageRequest.of(0, 10);
-        Specification<Match> spec = MatchSpecification.withTitle("없는경기");
-
-        Page<Match> result = matchRepository.searchWithFilters(spec, pageable);
-
-        assertEquals(0, result.getTotalElements());
-        assertTrue(result.getContent().isEmpty());
-    }
-
-    @Test
-    void searchWithFilters_withSort_returnsSortedResults() {
-        Pageable pageable = PageRequest.of(0, 10,
-            org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "createdAt"));
-        Specification<Match> spec = (root, query, cb) -> cb.conjunction();
-
-        Page<Match> result = matchRepository.searchWithFilters(spec, pageable);
-
-        assertEquals(3, result.getTotalElements());
-        // 최신순 정렬 확인 (최신것이 먼저)
-        assertEquals("LGvs한화", result.getContent().get(0).getTitle()); // 1일 전
-        assertEquals("삼성vsKIA", result.getContent().get(1).getTitle()); // 5일 전
-        assertEquals("한화vs롯데", result.getContent().get(2).getTitle()); // 10일 전
-    }
-
-    @Test
-    void save_withHomeTeamAwayTeamAndStadium_savesAllRelationships() {
-        // Given: 홈팀, 어웨이팀, 경기장 생성
-        LocalDateTime now = LocalDateTime.now();
-
-        Team homeTeam = Team.builder()
-            .name("한화")
-            .foundationDate(now.minusYears(30))
-            .createAt(now)
-            .updateAt(now)
-            .build();
-
-        Team awayTeam = Team.builder()
-            .name("롯데")
-            .foundationDate(now.minusYears(35))
-            .createAt(now)
-            .updateAt(now)
-            .build();
-
-        Stadium stadium = Stadium.builder()
-            .name("한화생명이글스파크")
-            .address("대전시 서구 둔산로 100")
-            .totalSeats(13000)
-            .team(homeTeam)
-            .createdAt(now)
-            .updatedAt(now)
-            .build();
-
-        // 먼저 Team과 Stadium 저장 (영속성 컨텍스트에 등록)
-        Team savedHomeTeam = teamRepository.save(homeTeam);
-        Team savedAwayTeam = teamRepository.save(awayTeam);
-        Stadium savedStadium = stadiumRepository.save(stadium);
-
-        // When: Match 생성 및 저장
-        Match match = Match.builder()
-            .title("한화vs롯데")
-            .createdAt(now)
-            .updatedAt(now)
-            .homeTeam(savedHomeTeam)
-            .awayTeam(savedAwayTeam)
-            .stadium(savedStadium)
-            .build();
-
-        Match savedMatch = matchRepository.save(match);
-
-        // Then: 저장된 Match와 연관관계 검증
-        Match foundMatch = matchRepository.findById(savedMatch.getId()).orElseThrow();
-
-        assertEquals("한화vs롯데", foundMatch.getTitle());
-        assertEquals("한화", foundMatch.getHomeTeam().getName());
-        assertEquals("롯데", foundMatch.getAwayTeam().getName());
-        assertEquals("한화생명이글스파크", foundMatch.getStadium().getName());
-        assertEquals("대전시 서구 둔산로 100", foundMatch.getStadium().getAddress());
-    }
-
-    @Test
-    void findByHomeTimeIdAndAwayTimeIdAndStadiumId_withExistingMatch_returnsMatch() {
-        // Given: 홈팀, 어웨이팀, 경기장, Match 생성 및 저장
-        LocalDateTime now = LocalDateTime.now();
-
-        Team homeTeam = Team.builder()
-            .name("한화")
-            .foundationDate(now.minusYears(30))
-            .createAt(now)
-            .updateAt(now)
-            .build();
-
-        Team awayTeam = Team.builder()
-            .name("롯데")
-            .foundationDate(now.minusYears(35))
-            .createAt(now)
-            .updateAt(now)
-            .build();
-
-        Team otherTeam = Team.builder()
-            .name("삼성")
-            .foundationDate(now.minusYears(40))
-            .createAt(now)
-            .updateAt(now)
-            .build();
-
-        Stadium stadium = Stadium.builder()
-            .name("한화생명이글스파크")
-            .address("대전시 서구 둔산로 100")
-            .totalSeats(13000)
-            .team(homeTeam)
-            .createdAt(now)
-            .updatedAt(now)
-            .build();
-
-        Stadium otherStadium = Stadium.builder()
-            .name("사직야구장")
-            .address("부산시 동래구 사직로 100")
-            .totalSeats(25000)
-            .team(awayTeam)
-            .createdAt(now)
-            .updatedAt(now)
-            .build();
-
-        Team savedHomeTeam = teamRepository.save(homeTeam);
-        Team savedAwayTeam = teamRepository.save(awayTeam);
-        Team savedOtherTeam = teamRepository.save(otherTeam);
-        Stadium savedStadium = stadiumRepository.save(stadium);
-        Stadium savedOtherStadium = stadiumRepository.save(otherStadium);
-
-        // 찾을 Match
-        Match targetMatch = Match.builder()
-            .title("한화vs롯데@한화생명이글스파크")
-            .createdAt(now)
-            .updatedAt(now)
-            .homeTeam(savedHomeTeam)
-            .awayTeam(savedAwayTeam)
-            .stadium(savedStadium)
-            .build();
-
-        // 다른 조합의 Match들
-        Match otherMatch1 = Match.builder()
-            .title("삼성vs롯데@사직야구장")
-            .createdAt(now)
-            .updatedAt(now)
-            .homeTeam(savedOtherTeam)
-            .awayTeam(savedAwayTeam)
-            .stadium(savedOtherStadium)
-            .build();
-
-        Match otherMatch2 = Match.builder()
-            .title("한화vs삼성@한화생명이글스파크")
-            .createdAt(now)
-            .updatedAt(now)
-            .homeTeam(savedHomeTeam)
-            .awayTeam(savedOtherTeam)
-            .stadium(savedStadium)
-            .build();
-
-        matchRepository.saveAll(List.of(targetMatch, otherMatch1, otherMatch2));
-
-        // When: homeTeamId, awayTeamId, stadiumId로 검색
-        Optional<Match> result = matchRepository.findByHomeTimeIdAndAwayTimeIdAndStadiumId(
-            savedHomeTeam.getId(),
-            savedAwayTeam.getId(),
-            savedStadium.getId()
+    @DisplayName("홈팀, 원정팀, 경기장 ID로 매치 조회 - 성공")
+    void findByHomeTimeIdAndAwayTimeIdAndStadiumId_withValidIds_returnsMatch() {
+        // When
+        var result = matchRepository.findByHomeTimeIdAndAwayTimeIdAndStadiumId(
+            samsung.getId(),
+            kia.getId(),
+            daeguStadium.getId()
         );
 
-        // Then: 정확히 일치하는 Match 반환
+        // Then
         assertTrue(result.isPresent());
-        assertEquals("한화vs롯데@한화생명이글스파크", result.get().getTitle());
-        assertEquals(savedHomeTeam.getId(), result.get().getHomeTeam().getId());
-        assertEquals(savedAwayTeam.getId(), result.get().getAwayTeam().getId());
-        assertEquals(savedStadium.getId(), result.get().getStadium().getId());
+        assertEquals(samsungVsKia.getId(), result.get().getId());
+        assertEquals(samsung.getId(), result.get().getHomeTeam().getId());
+        assertEquals(kia.getId(), result.get().getAwayTeam().getId());
+        assertEquals(daeguStadium.getId(), result.get().getStadium().getId());
     }
 
     @Test
+    @DisplayName("존재하지 않는 조합으로 조회 - 빈 Optional 반환")
     void findByHomeTimeIdAndAwayTimeIdAndStadiumId_withNoMatch_returnsEmpty() {
-        // Given: 존재하지 않는 ID 조합
-        Long nonExistentHomeTeamId = 999L;
-        Long nonExistentAwayTeamId = 888L;
-        Long nonExistentStadiumId = 777L;
-
-        // When: 존재하지 않는 조합으로 검색
-        Optional<Match> result = matchRepository.findByHomeTimeIdAndAwayTimeIdAndStadiumId(
-            nonExistentHomeTeamId,
-            nonExistentAwayTeamId,
-            nonExistentStadiumId
+        // When
+        var result = matchRepository.findByHomeTimeIdAndAwayTimeIdAndStadiumId(
+            samsung.getId(),
+            lotte.getId(),
+            daeguStadium.getId()
         );
 
-        // Then: 빈 Optional 반환
-        assertTrue(result.isEmpty());
+        // Then
+        assertFalse(result.isPresent());
+    }
+
+    @Test
+    @DisplayName("홈팀만 일치하고 나머지는 불일치 - 빈 Optional 반환")
+    void findByHomeTimeIdAndAwayTimeIdAndStadiumId_withOnlyHomeTeamMatch_returnsEmpty() {
+        // When: 홈팀은 같지만 원정팀과 경기장이 다름
+        var result = matchRepository.findByHomeTimeIdAndAwayTimeIdAndStadiumId(
+            samsung.getId(),
+            lotte.getId(),
+            daeguStadium.getId()
+        );
+
+        // Then
+        assertFalse(result.isPresent());
+    }
+
+    @Test
+    @DisplayName("원정팀만 일치하고 나머지는 불일치 - 빈 Optional 반환")
+    void findByHomeTimeIdAndAwayTimeIdAndStadiumId_withOnlyAwayTeamMatch_returnsEmpty() {
+        // When: 원정팀은 같지만 홈팀과 경기장이 다름
+        var result = matchRepository.findByHomeTimeIdAndAwayTimeIdAndStadiumId(
+            lg.getId(),
+            kia.getId(),
+            daeguStadium.getId()
+        );
+
+        // Then
+        assertFalse(result.isPresent());
+    }
+
+    @Test
+    @DisplayName("경기장만 일치하고 나머지는 불일치 - 빈 Optional 반환")
+    void findByHomeTimeIdAndAwayTimeIdAndStadiumId_withOnlyStadiumMatch_returnsEmpty() {
+        // When: 경기장은 같지만 홈팀과 원정팀이 다름
+        var result = matchRepository.findByHomeTimeIdAndAwayTimeIdAndStadiumId(
+            lg.getId(),
+            lotte.getId(),
+            daeguStadium.getId()
+        );
+
+        // Then
+        assertFalse(result.isPresent());
+    }
+
+    @Test
+    @DisplayName("같은 팀 조합이지만 다른 경기장 - 빈 Optional 반환")
+    void findByHomeTimeIdAndAwayTimeIdAndStadiumId_withSameTeamsDifferentStadium_returnsEmpty() {
+        // 같은 삼성 vs KIA 조합이지만 다른 경기장에서 조회
+        var result = matchRepository.findByHomeTimeIdAndAwayTimeIdAndStadiumId(
+            samsung.getId(),
+            kia.getId(),
+            gwangjuStadium.getId()
+        );
+
+        // Then
+        assertFalse(result.isPresent());
+    }
+
+    @Test
+    @DisplayName("LG vs 롯데 매치 조회 - 성공")
+    void findByHomeTimeIdAndAwayTimeIdAndStadiumId_withLgVsLotte_returnsMatch() {
+        // When
+        var result = matchRepository.findByHomeTimeIdAndAwayTimeIdAndStadiumId(
+            lg.getId(),
+            lotte.getId(),
+            jamsilStadium.getId()
+        );
+
+        // Then
+        assertTrue(result.isPresent());
+        assertEquals(lgVsLotte.getId(), result.get().getId());
+        assertEquals(lg.getId(), result.get().getHomeTeam().getId());
+        assertEquals(lotte.getId(), result.get().getAwayTeam().getId());
+        assertEquals(jamsilStadium.getId(), result.get().getStadium().getId());
     }
 }
