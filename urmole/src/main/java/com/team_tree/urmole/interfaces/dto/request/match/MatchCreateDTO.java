@@ -9,11 +9,9 @@ import lombok.Data;
 @Data
 @Builder
 public class MatchCreateDTO {
-    private String title;
-
-    private Team homeTeam;
+    private Long homeTeamId;
     
-    private Team awayTeam;
+    private Long awayTeamId;
 
-    private Stadium stadium;
+    private Long stadiumId;
 }

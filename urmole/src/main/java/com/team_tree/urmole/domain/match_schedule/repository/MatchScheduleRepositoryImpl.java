@@ -1,6 +1,7 @@
 package com.team_tree.urmole.domain.match_schedule.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -46,14 +47,14 @@ public class MatchScheduleRepositoryImpl implements MatchScheduleCustomRepositor
             .where(
                 // Keyword search across multiple fields
                 StringUtils.hasText(searchDTO.getKeyword())
-                    ? match.title.containsIgnoreCase(searchDTO.getKeyword())
+                    ? schedule.title.containsIgnoreCase(searchDTO.getKeyword())
                         .or(homeTeam.name.containsIgnoreCase(searchDTO.getKeyword()))
                         .or(awayTeam.name.containsIgnoreCase(searchDTO.getKeyword()))
                         .or(stadium.name.containsIgnoreCase(searchDTO.getKeyword()))
                     : null,
                 // Title filter
                 StringUtils.hasText(searchDTO.getTitle())
-                    ? match.title.containsIgnoreCase(searchDTO.getTitle())
+                    ? schedule.title.containsIgnoreCase(searchDTO.getTitle())
                     : null,
                 // Home team filter
                 searchDTO.getHomeTeamId() != null
@@ -91,13 +92,13 @@ public class MatchScheduleRepositoryImpl implements MatchScheduleCustomRepositor
             .leftJoin(match.stadium, stadium)
             .where(
                 StringUtils.hasText(searchDTO.getKeyword())
-                    ? match.title.containsIgnoreCase(searchDTO.getKeyword())
+                    ? schedule.title.containsIgnoreCase(searchDTO.getKeyword())
                         .or(homeTeam.name.containsIgnoreCase(searchDTO.getKeyword()))
                         .or(awayTeam.name.containsIgnoreCase(searchDTO.getKeyword()))
                         .or(stadium.name.containsIgnoreCase(searchDTO.getKeyword()))
                     : null,
                 StringUtils.hasText(searchDTO.getTitle())
-                    ? match.title.containsIgnoreCase(searchDTO.getTitle())
+                    ? schedule.title.containsIgnoreCase(searchDTO.getTitle())
                     : null,
                 searchDTO.getHomeTeamId() != null
                     ? match.homeTeam.id.eq(searchDTO.getHomeTeamId())
@@ -118,6 +119,23 @@ public class MatchScheduleRepositoryImpl implements MatchScheduleCustomRepositor
             .fetchOne();
         // TODO: 컨텐츠 null point exception
         return PageableExecutionUtils.getPage(content, pageable, () -> total != null ? total : 0L);
+    }
+
+    @Override
+    public Optional<MatchSchedule> findOne(Long id) {
+        QMatch match = QMatch.match;
+        QTeam homeTeam = QTeam.team;
+        QTeam awayTeam = new QTeam("awayTeam");
+        QStadium stadium = QStadium.stadium;
+        QMatchSchedule schedule = QMatchSchedule.matchSchedule;
+
+        return Optional.ofNullable(queryFactory.selectFrom(schedule)
+            .leftJoin(schedule.match, match).fetchJoin()
+            .leftJoin(match.homeTeam, homeTeam).fetchJoin()
+            .leftJoin(match.awayTeam, awayTeam).fetchJoin()
+            .leftJoin(match.stadium, stadium).fetchJoin()
+            .where(schedule.id.eq(id))
+            .fetchOne());
     }
 
     private OrderSpecifier<?> getOrderSpecifier(Sort pageableSort) {
@@ -143,10 +161,12 @@ public class MatchScheduleRepositoryImpl implements MatchScheduleCustomRepositor
         return switch (field) {
             case "createdAt" -> new OrderSpecifier<>(direction, schedule.createdAt);
             case "updatedAt" -> new OrderSpecifier<>(direction, schedule.updatedAt);
-            case "title" -> new OrderSpecifier<>(direction, match.title);
+            case "title" -> new OrderSpecifier<>(direction, schedule.title);
             case "matchDate" -> new OrderSpecifier<>(direction, schedule.matchDate);
             case "id" -> new OrderSpecifier<>(direction, schedule.id);
             default -> new OrderSpecifier<>(Order.DESC, schedule.createdAt);
         };
     }
+
+    
 }

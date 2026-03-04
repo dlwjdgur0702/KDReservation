@@ -6,6 +6,8 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 
 import com.team_tree.urmole.domain.match.model.Match;
+import com.team_tree.urmole.interfaces.dto.response.match.MatchRespDTO;
+import com.team_tree.urmole.interfaces.dto.response.match_schedule.MatchScheduleRespDTO;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -33,6 +35,8 @@ public class MatchSchedule {
 
     private LocalDateTime matchDate;
 
+    private String title;
+
     @CreatedDate
     @Column(updatable = false)
     private LocalDateTime createdAt;
@@ -42,4 +46,23 @@ public class MatchSchedule {
 
     @ManyToOne
     private Match match;
+
+    @Builder.Default
+    private boolean delFlag = false;
+
+    public void deletion() {
+        this.delFlag = true;
+    }
+
+    public void updateTitle(String title) {
+        this.title = title;
+    }
+
+    public void updateMatch(Match match) {
+        this.match = match;
+    }
+
+    public void updateMatchDate(LocalDateTime matchDate) {
+        this.matchDate = matchDate;
+    }
 }

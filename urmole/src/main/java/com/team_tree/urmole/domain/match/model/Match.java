@@ -30,7 +30,6 @@ public class Match {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
     private Long id;
-    private String title;
 
     @CreatedDate
     @Column(updatable = false)

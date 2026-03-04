@@ -15,7 +15,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class MatchSearchRequestDTO {
     private String keyword;
-    private String title;
     private Long homeTeamId;
     private Long awayTeamId;
     private Long stadiumId;
