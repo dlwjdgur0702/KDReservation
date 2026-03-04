@@ -3,10 +3,14 @@
 ---
 
 ## 버전 정보
-- **버전**: 1.0
+- **버전**: 1.1
 - **작성일**: 2026-03-04
+- **수정일**: 2026-03-04
 - **작성자**: KDReservation Team
 - **상태**: 초안
+- **변경이력**:
+  - v1.1 (2026-03-04): Users 테이블에 password 필드 추가 (이메일+비밀번호 로그인 지원)
+  - v1.0 (2026-03-04): 초기 버전
 
 ---
 
@@ -18,6 +22,7 @@
 ├─────────────────────────────────────────────────────────────────────────┤
 │  id (PK)                │ BIGINT      │ AUTO_INCREMENT                │
 │  email                  │ VARCHAR(255)│ UNIQUE                        │
+│  password               │ VARCHAR(255)│ (NULL 허용, 소셜 로그인 시)    │
 │  name                   │ VARCHAR(100)│                               │
 │  phone                  │ VARCHAR(20) │                               │
 │  phone_verified         │ BOOLEAN     │ DEFAULT FALSE                 │
@@ -195,13 +200,14 @@
 | 컬럼 | 타입 | 제약조건 | 설명 |
 |-----|------|----------|------|
 | id | BIGINT | PK, AUTO_INCREMENT | 사용자 ID |
-| email | VARCHAR(255) | UNIQUE | 이메일 (소셜 로그인 시) |
+| email | VARCHAR(255) | UNIQUE | 이메일 |
+| password | VARCHAR(255) | NULL 허용 | 비밀번호 (암호화, 소셜 로그인 시 NULL) |
 | name | VARCHAR(100) | NOT NULL | 이름 |
 | phone | VARCHAR(20) | UNIQUE | 휴대폰 번호 |
 | phone_verified | BOOLEAN | DEFAULT FALSE | 휴대폰 인증 여부 |
-| provider | VARCHAR(50) | - | 소셜 로그인 제공자 |
+| provider | VARCHAR(50) | - | 소셜 로그인 제공자 (kakao, naver, google, none) |
 | provider_id | VARCHAR(255) | - | 소셜 계정 ID |
-| status | VARCHAR(20) | - | 계정 상태 |
+| status | VARCHAR(20) | - | 계정 상태 (ACTIVE, INACTIVE, WITHDRAWN) |
 | role | VARCHAR(20) | - | 역할 (USER, ADMIN) |
 | created_at | DATETIME | - | 생성일 |
 | updated_at | DATETIME | - | 수정일 |
