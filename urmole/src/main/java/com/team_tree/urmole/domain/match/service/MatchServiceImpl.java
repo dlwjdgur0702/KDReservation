@@ -69,8 +69,8 @@ public class MatchServiceImpl implements MatchService {
             if (searchDTO.getAwayTeamId() != null) {
                 spec = spec.and(MatchSpecification.withAwayTeamId(searchDTO.getAwayTeamId()));
             }
-            if (searchDTO.getVenueId() != null) {
-                spec = spec.and(MatchSpecification.withVenueId(searchDTO.getVenueId()));
+            if (searchDTO.getStadiumId() != null) {
+                spec = spec.and(MatchSpecification.withStadiumId(searchDTO.getStadiumId()));
             }
         }
 

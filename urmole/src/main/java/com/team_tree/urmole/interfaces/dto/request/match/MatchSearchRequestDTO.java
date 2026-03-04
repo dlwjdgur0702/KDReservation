@@ -18,7 +18,7 @@ public class MatchSearchRequestDTO {
     private String title;
     private Long homeTeamId;
     private Long awayTeamId;
-    private Long venueId;
+    private Long stadiumId;
 
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     private LocalDateTime createdAfter;

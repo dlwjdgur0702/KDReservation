@@ -37,9 +37,9 @@ public class MatchSpecification {
                 likePattern
             ));
 
-            // venue.name 검색 (left join - null 체크 포함)
+            // stadium.name 검색 (left join - null 체크 포함)
             predicates.add(cb.like(
-                cb.coalesce(root.join("venue", JoinType.LEFT).get("name"), cb.literal("")),
+                cb.coalesce(root.join("stadium", JoinType.LEFT).get("name"), cb.literal("")),
                 likePattern
             ));
             
@@ -74,12 +74,12 @@ public class MatchSpecification {
         };
     }
 
-    public static Specification<Match> withVenueId(Long venueId) {
+    public static Specification<Match> withStadiumId(Long stadiumId) {
         return (root, query, cb) -> {
-            if (venueId == null) {
+            if (stadiumId == null) {
                 return cb.conjunction();
             }
-            return cb.equal(root.join("venue", JoinType.LEFT).get("id"), venueId);
+            return cb.equal(root.join("stadium", JoinType.LEFT).get("id"), stadiumId);
         };
     }
 

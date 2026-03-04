@@ -66,14 +66,14 @@ class MatchSpecificationTests {
     }
 
     @Test
-    void withVenueId_null_returnsConjunction() {
-        Specification<Match> spec = MatchSpecification.withVenueId(null);
+    void withStadiumId_null_returnsConjunction() {
+        Specification<Match> spec = MatchSpecification.withStadiumId(null);
         assertNotNull(spec);
     }
 
     @Test
-    void withVenueId_valid_returnsSpecification() {
-        Specification<Match> spec = MatchSpecification.withVenueId(1L);
+    void withStadiumId_valid_returnsSpecification() {
+        Specification<Match> spec = MatchSpecification.withStadiumId(1L);
         assertNotNull(spec);
     }
 
