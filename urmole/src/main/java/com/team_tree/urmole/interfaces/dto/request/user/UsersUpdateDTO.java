@@ -11,14 +11,15 @@ import jakarta.validation.constraints.NotBlank;
 @AllArgsConstructor
 public class UsersUpdateDTO {
 
-    @NotBlank(message="이름은 필수 입력 항목입니다.")
+    @NotBlank(message = "이름은 필수 입력 항목입니다.")
     private String name;
 
-    //private String password;
+    @NotBlank(message = "비밀번호는 필수 입력 항목입니다.")
+    private String password;
 
     private String email;
 
     private String phone;
 
-
+    //User 엔티티의 id는 유지하도록 함
 }
