@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class ModelMapperConfig {
     @Bean
-    public ModelMapper modelMapper(){
+    ModelMapper modelMapper(){
         ModelMapper result = new ModelMapper();
         result.getConfiguration()
             // 필드 침입 금지
