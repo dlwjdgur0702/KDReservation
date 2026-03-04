@@ -27,7 +27,7 @@ public class StadiumServiceImpl implements StadiumService{
     @Transactional
     public StadiumResponseDTO create(StadiumRequestDTO dto){
 
-        Team team = teamRepository.findById(dto.getTeam_Id())
+        Team team = teamRepository.findById(dto.getTeamId())
                             .orElseThrow( ()-> new RuntimeException("해당 팀을 찾을 수 없습니다."));
 
         Stadium stadium = Stadium.builder()
@@ -64,7 +64,7 @@ public class StadiumServiceImpl implements StadiumService{
         Stadium stadium = stadiumRepository.findById(id)
                             .orElseThrow( () -> new RuntimeException("수정할 경기장이 없습니다."));
         
-        Team team = teamRepository.findById(dto.getTeam_Id())
+        Team team = teamRepository.findById(dto.getTeamId())
                             .orElseThrow( () -> new RuntimeException("해당 팀을 찾을 수 없습니다."));
 
         stadium = Stadium.builder()
