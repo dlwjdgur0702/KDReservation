@@ -170,7 +170,7 @@ class MatchScheduleCustomRepositoryTests {
 
         // Create Matches
         samsungVsKia = matchRepository.save(Match.builder()
-            .title("삼성 vs KIA")
+            
             .homeTeam(samsung)
             .awayTeam(kia)
             .stadium(daeguStadium)
@@ -179,7 +179,7 @@ class MatchScheduleCustomRepositoryTests {
             .build());
 
         lgVsLotte = matchRepository.save(Match.builder()
-            .title("LG vs 롯데")
+            
             .homeTeam(lg)
             .awayTeam(lotte)
             .stadium(jamsilStadium)
@@ -188,7 +188,7 @@ class MatchScheduleCustomRepositoryTests {
             .build());
 
         hanwhaVsSamsung = matchRepository.save(Match.builder()
-            .title("한화 vs 삼성")
+            
             .homeTeam(hanwha)
             .awayTeam(samsung)
             .stadium(daejeonStadium)
@@ -198,6 +198,7 @@ class MatchScheduleCustomRepositoryTests {
 
         // Create MatchSchedules
         schedule1 = matchScheduleRepository.save(MatchSchedule.builder()
+            .title("삼성 vs KIA")
             .matchDate(now.plusDays(7))
             .match(samsungVsKia)
             .createdAt(now.minusDays(10))
@@ -205,6 +206,7 @@ class MatchScheduleCustomRepositoryTests {
             .build());
 
         schedule2 = matchScheduleRepository.save(MatchSchedule.builder()
+            .title("LG vs 롯데")
             .matchDate(now.plusDays(3))
             .match(lgVsLotte)
             .createdAt(now.minusDays(5))
@@ -212,6 +214,7 @@ class MatchScheduleCustomRepositoryTests {
             .build());
 
         schedule3 = matchScheduleRepository.save(MatchSchedule.builder()
+            .title("한화 vs 삼성")
             .matchDate(now.plusDays(1))
             .match(hanwhaVsSamsung)
             .createdAt(now.minusDays(1))
@@ -220,7 +223,7 @@ class MatchScheduleCustomRepositoryTests {
 
         // Additional schedules for pagination testing
         Match extraMatch1 = matchRepository.save(Match.builder()
-            .title("KIA vs 한화")
+            
             .homeTeam(kia)
             .awayTeam(hanwha)
             .stadium(gwangjuStadium)
@@ -229,7 +232,6 @@ class MatchScheduleCustomRepositoryTests {
             .build());
 
         Match extraMatch2 = matchRepository.save(Match.builder()
-            .title("롯데 vs LG")
             .homeTeam(lotte)
             .awayTeam(lg)
             .stadium(sajangStadium)
@@ -238,6 +240,7 @@ class MatchScheduleCustomRepositoryTests {
             .build());
 
         schedule4 = matchScheduleRepository.save(MatchSchedule.builder()
+            .title("KIA vs 한화")
             .matchDate(now.plusDays(5))
             .match(extraMatch1)
             .createdAt(now.minusDays(15))
@@ -245,6 +248,7 @@ class MatchScheduleCustomRepositoryTests {
             .build());
 
         schedule5 = matchScheduleRepository.save(MatchSchedule.builder()
+            .title("롯데 vs LG")
             .matchDate(now.plusDays(10))
             .match(extraMatch2)
             .createdAt(now.minusDays(20))
@@ -264,7 +268,7 @@ class MatchScheduleCustomRepositoryTests {
 
         assertEquals(2, result.getTotalElements());
         assertTrue(result.getContent().stream()
-            .anyMatch(s -> s.getMatch().getTitle().contains("삼성")));
+            .anyMatch(s -> s.getTitle().contains("삼성")));
     }
 
     @Test
@@ -379,7 +383,7 @@ class MatchScheduleCustomRepositoryTests {
         Page<MatchSchedule> result = matchScheduleRepository.search(searchDTO, pageable);
 
         assertEquals(2, result.getTotalElements());
-        assertTrue(result.getContent().stream().allMatch(s -> s.getMatch().getTitle().contains("한화")));
+        assertTrue(result.getContent().stream().allMatch(s -> s.getTitle().contains("한화")));
     }
 
     @Test
@@ -445,7 +449,7 @@ class MatchScheduleCustomRepositoryTests {
 
         assertEquals(1, result.getTotalElements());
         assertEquals(hanwha.getId(), result.getContent().get(0).getMatch().getHomeTeam().getId());
-        assertTrue(result.getContent().get(0).getMatch().getTitle().contains("삼성"));
+        assertTrue(result.getContent().get(0).getTitle().contains("삼성"));
     }
 
     @Test
@@ -488,8 +492,8 @@ class MatchScheduleCustomRepositoryTests {
 
         assertEquals(5, result.getTotalElements());
         // 가나다순 확인
-        assertTrue(result.getContent().get(0).getMatch().getTitle().startsWith("KIA"));
-        assertTrue(result.getContent().get(4).getMatch().getTitle().startsWith("한화"));
+        assertTrue(result.getContent().get(0).getTitle().startsWith("KIA"));
+        assertTrue(result.getContent().get(4).getTitle().startsWith("한화"));
     }
 
     @Test
@@ -603,7 +607,7 @@ class MatchScheduleCustomRepositoryTests {
 
         // Lazy Loading 없이 연관 엔티티 접근 가능해야 함
         for (MatchSchedule schedule : result.getContent()) {
-            assertNotNull(schedule.getMatch().getTitle());
+            assertNotNull(schedule.getTitle());
             assertNotNull(schedule.getMatch().getHomeTeam().getName());
             assertNotNull(schedule.getMatch().getAwayTeam().getName());
             assertNotNull(schedule.getMatch().getStadium().getName());
