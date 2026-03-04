@@ -1,7 +1,7 @@
 erDiagram
     %% 경기장 관리 영역
-    venues ||--o{ matches : "has"
-    venues ||--o{ seat_sections : "has"
+    stadiums ||--o{ matches : "has"
+    stadiums ||--o{ seat_sections : "has"
 
     matches ||--o{ matches_schedules : "has"
     matches ||--o{ refund_policies : "has"
@@ -26,20 +26,20 @@ erDiagram
     reservations ||--o{ notifications : "triggers"
 
     %% 좌석 별 사진 영역
-    venues ||--o{ venues_viewpoint : "제공"
-    seats ||--o{ venues_viewpoint : "보여줌"
+    stadiums ||--o{ stadiums_viewpoint : "제공"
+    seats ||--o{ stadiums_viewpoint : "보여줌"
 
     %% 팀과의 매치
     teams ||--o{ matches : "홈팀,원정팀 정보"
 
-    teams ||--o{ venues : "구장,팀 정보"
+    teams ||--o{ stadiums : "구장,팀 정보"
 
     %% 좌석 락
     users ||--o{ seats_lock : "이 유저가 락 요청"
     seats ||--o{ seats_lock : "이 좌석의 락"
 
     %% 테이블 정의
-    venues {
+    stadiums {
         bigint id PK
         varchar name
         varchar address
@@ -52,7 +52,7 @@ erDiagram
     matches {
         bigint id PK
         varchar title
-        bigint venue_id FK
+        bigint stadium_id FK
         bigint hometeam_id FK
         bigint awayteam_id FK
         boolean is_home
@@ -77,7 +77,7 @@ erDiagram
 
     seat_sections {
         bigint id PK
-        bigint venue_id FK
+        bigint stadium_id FK
         varchar name
         varchar floor
         decimal price_multiplier
@@ -195,9 +195,9 @@ erDiagram
         timestamp created_at
     }
 
-    venues_viewpoint {
+    stadiums_viewpoint {
         bigint id PK
-        bigint venues_id FK
+        bigint stadiums_id FK
         bigint seat_id FK
         varchar image_url
         boolean interrupted_sight
