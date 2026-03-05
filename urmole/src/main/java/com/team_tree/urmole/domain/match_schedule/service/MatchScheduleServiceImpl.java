@@ -84,6 +84,8 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
         if (dto.getMatchDate() != null) {
             schedule.updateMatchDate(dto.getMatchDate());
         }
+        // 매치가 이미 존재할 수도 있기 때문에 dto에 팀, 경기장의 id중 바뀌는 게 하나라도 있다면 매치 서비스를 이용해 찾습니다.
+        // 매치를 찾았다면 update, 못 찾았다면 매치가 자동으로 생성되어 반환됩니다.
         if (dto.getHomeTeamId() != schedule.getMatch().getHomeTeam().getId() || 
             dto.getAwayTeamId() != schedule.getMatch().getAwayTeam().getId() || 
             dto.getStadiumId() != schedule.getMatch().getStadium().getId()) {
