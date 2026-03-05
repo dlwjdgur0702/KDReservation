@@ -1,0 +1,28 @@
+import { lazy, Suspense } from 'react';
+import teamRouter from './children/teamRouter';
+import { Navigate } from 'react-router-dom';
+
+const DashboardPage = lazy(() => import('../../pages/admin/DashboardPage'));
+const TeamIndex = lazy(() => import('../../pages/admin/team/TeamIndex'));
+
+const LoadingFallback = () => <div>Loading...</div>;
+
+export const adminRouter = [
+    // {
+    //     index: true,
+    //     element: <Suspense fallback={<LoadingFallback />}><DashboardPage /></Suspense>
+    // },
+    {
+        path: 'dash',
+        element: <Suspense fallback={<LoadingFallback />}><DashboardPage /></Suspense>
+    },
+    {
+        path: '',
+        element: <Navigate replace to='dash'></Navigate>
+    },
+    {
+        path: 'teams',
+        element: <Suspense fallback={<LoadingFallback />}><TeamIndex /></Suspense>,
+        children: teamRouter
+    },
+]
