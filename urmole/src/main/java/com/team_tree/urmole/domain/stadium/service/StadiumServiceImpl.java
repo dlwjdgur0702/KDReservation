@@ -1,6 +1,7 @@
 package com.team_tree.urmole.domain.stadium.service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
@@ -69,5 +70,12 @@ public class StadiumServiceImpl implements StadiumService{
     @Transactional
     public void delete(Long id){
         stadiumRepository.deleteById(id);
+    }
+
+    public List<StadiumResponseDTO> findAll(){
+
+        List<StadiumResponseDTO> stadiums = stadiumRepository.findAll().stream().map(stadium -> modelMapper.map(stadium, StadiumResponseDTO.class)).toList();
+
+        return stadiums;
     }
 }
