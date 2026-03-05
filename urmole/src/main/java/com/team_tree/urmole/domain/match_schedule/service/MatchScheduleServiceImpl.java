@@ -53,9 +53,10 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
     @Transactional
     public PageResponseDTO<MatchScheduleRespDTO> search(MatchScheduleSearchDTO searchDTO,
             PageRequestDTO pageRequestDTO) {
-        Sort sort = Sort.by(searchDTO.getSort()).ascending();
-        if (searchDTO.isDesc()) { sort = Sort.by(searchDTO.getSort()).descending(); }
-        Pageable pageable = PageRequest.of(pageRequestDTO.getPage(), pageRequestDTO.getSize(), sort);
+        
+        Sort sort = Sort.by(searchDTO.getSort() == null ? "createdAt" : searchDTO.getSort()).descending();
+        if (!searchDTO.isDesc()) { sort = Sort.by(searchDTO.getSort()).descending(); }
+        Pageable pageable = PageRequest.of(pageRequestDTO.getPage() - 1, pageRequestDTO.getSize(), sort);
 
         Page<MatchSchedule> page = matchScheduleRepository.search(searchDTO, pageable);
         List<MatchScheduleRespDTO> result = page.getContent().stream().map(schedule ->

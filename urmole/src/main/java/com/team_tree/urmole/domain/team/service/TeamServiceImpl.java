@@ -58,7 +58,7 @@ public class TeamServiceImpl implements TeamService {
 
     @Override
     public PageResponseDTO<TeamRespDTO> findAll(PageRequestDTO dto) {
-        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize(),
+        Pageable pageable = PageRequest.of(dto.getPage() - 1, dto.getSize(),
                         Sort.by(Sort.Direction.DESC, "id"));
 
         Page<Team> result = teamRepository.findAll(pageable);

@@ -20,7 +20,7 @@ public class SecurityConfig { //260303
         http
             .authorizeHttpRequests((authorizeHttpRequests) -> authorizeHttpRequests
                 .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers("/api/users/**").authenticated())
+                .requestMatchers("/**").permitAll())
                 // .formLogin((formLogin) -> formLogin
                 //             .loginPage("/users/login")
                 //             .defaultSuccessUrl("/"))

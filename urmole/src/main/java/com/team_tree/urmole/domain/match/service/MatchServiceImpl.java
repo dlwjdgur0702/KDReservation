@@ -8,12 +8,10 @@ import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.team_tree.urmole.domain.match.exception.MatchRuntimeException;
-import com.team_tree.urmole.domain.match.specification.MatchSpecification;
 import com.team_tree.urmole.domain.stadium.model.Stadium;
 import com.team_tree.urmole.domain.stadium.service.StadiumService;
 import com.team_tree.urmole.domain.team.model.Team;
@@ -22,7 +20,6 @@ import com.team_tree.urmole.domain.match.model.Match;
 import com.team_tree.urmole.domain.match.repository.MatchRepository;
 import com.team_tree.urmole.domain.match.service.interfaces.MatchService;
 import com.team_tree.urmole.interfaces.dto.request.match.MatchCreateDTO;
-import com.team_tree.urmole.interfaces.dto.request.match.MatchSearchRequestDTO;
 import com.team_tree.urmole.interfaces.dto.request.match.MatchUpdateDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageResponseDTO;
@@ -43,7 +40,7 @@ public class MatchServiceImpl implements MatchService {
 
     @Override
     public PageResponseDTO<MatchRespDTO> findAll(PageRequestDTO dto) {
-        Pageable pageable = PageRequest.of(dto.getPage(), dto.getSize());
+        Pageable pageable = PageRequest.of(dto.getPage() - 1, dto.getSize());
         Page<Match> result = matchRepository.findAll(pageable);
         List<MatchRespDTO> dtoList = result
             .map(data -> modelMapper.map(data, MatchRespDTO.class))
