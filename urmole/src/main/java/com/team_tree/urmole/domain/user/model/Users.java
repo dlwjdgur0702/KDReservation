@@ -33,7 +33,7 @@ public class Users {
     private Long id;
 
     @Column(unique = true, nullable = false) //이메일은 중복 방지, 필수값
-    private String email;
+    private String email; //우리가 생각하는 id로 사용
     private String name;
     private String password; //암호화된 비번이 저장
     private String phone;
