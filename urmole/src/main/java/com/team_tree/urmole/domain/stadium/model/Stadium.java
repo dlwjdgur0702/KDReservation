@@ -5,14 +5,11 @@ import java.time.LocalDateTime;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 
-import com.team_tree.urmole.domain.team.model.Team;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -35,9 +32,6 @@ public class Stadium {
     private String address;
 
     private int totalSeats;
-
-    @ManyToOne
-    private Team team;
 
     @CreatedDate
     @Column(updatable = false)
