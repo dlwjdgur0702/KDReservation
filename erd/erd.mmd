@@ -1,6 +1,5 @@
 erDiagram
     %% 경기장 관리 영역
-    stadiums ||--o{ matches : "has"
     stadiums ||--o{ seat_sections : "has"
 
     matches ||--o{ matches_schedules : "has"
@@ -32,7 +31,12 @@ erDiagram
     %% 팀과의 매치
     teams ||--o{ matches : "홈팀,원정팀 정보"
 
-    teams ||--o{ stadiums : "구장,팀 정보"
+    teams ||--o{ stadium_team : "작성 대기"
+
+    matches ||--o{ stadium_team : ""
+
+    stadiums ||--o{ stadium_team : ""
+
 
     %% 좌석 락
     users ||--o{ seats_lock : "이 유저가 락 요청"
@@ -48,10 +52,17 @@ erDiagram
         timestamp updated_at
     }
 
+    stadium_team{
+        bigint id PK
+        bigint stadium_id FK
+        bigint teams_id FK
+        bigint stadium_num
+    }
+
     matches {
         bigint id PK
         varchar title
-        bigint stadium_id FK
+        bigint stadium_team_id FK
         bigint hometeam_id FK
         bigint awayteam_id FK
         boolean is_home
