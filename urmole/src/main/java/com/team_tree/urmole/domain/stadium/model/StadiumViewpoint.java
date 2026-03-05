@@ -1,5 +1,7 @@
 package com.team_tree.urmole.domain.stadium.model;
 
+import java.time.LocalDateTime;
+
 import com.team_tree.urmole.domain.seat.model.Seat;
 
 import jakarta.persistence.Entity;
@@ -9,6 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -18,6 +21,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Table
+@Builder
 public class StadiumViewpoint {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
@@ -30,6 +34,7 @@ public class StadiumViewpoint {
     @ManyToOne
     private Seat seats;
 
-    @ManyToOne
-    private Stadium venue;
+    private LocalDateTime created_at;
+
+    private LocalDateTime updated_at;
 }
