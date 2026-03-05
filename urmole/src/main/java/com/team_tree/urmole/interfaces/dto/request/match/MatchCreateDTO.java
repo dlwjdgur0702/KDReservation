@@ -1,8 +1,5 @@
 package com.team_tree.urmole.interfaces.dto.request.match;
 
-import com.team_tree.urmole.domain.team.model.Team;
-import com.team_tree.urmole.domain.stadium.model.Stadium;
-
 import lombok.Builder;
 import lombok.Data;
 

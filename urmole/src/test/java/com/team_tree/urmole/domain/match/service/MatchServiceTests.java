@@ -19,12 +19,10 @@ import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
 
 import com.team_tree.urmole.domain.match.exception.MatchRuntimeException;
 import com.team_tree.urmole.domain.match.model.Match;
 import com.team_tree.urmole.domain.match.repository.MatchRepository;
-import com.team_tree.urmole.domain.match.service.MatchServiceImpl;
 import com.team_tree.urmole.interfaces.dto.request.match.MatchCreateDTO;
 import com.team_tree.urmole.interfaces.dto.request.match.MatchUpdateDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageRequestDTO;

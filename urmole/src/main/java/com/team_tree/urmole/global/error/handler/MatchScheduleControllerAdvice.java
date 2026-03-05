@@ -4,7 +4,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import com.team_tree.urmole.domain.match.exception.MatchRuntimeException;
 import com.team_tree.urmole.domain.match_schedule.exception.MatchScheduleRuntimeException;
 import com.team_tree.urmole.global.common.dto.ErrorResponseDTO;
 

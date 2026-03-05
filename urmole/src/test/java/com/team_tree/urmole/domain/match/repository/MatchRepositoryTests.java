@@ -54,6 +54,7 @@ class MatchRepositoryTests {
     private Match samsungVsKia;
     private Match lgVsLotte;
 
+    @SuppressWarnings("null")
     @BeforeEach
     void setUp() {
         matchRepository.deleteAll();
