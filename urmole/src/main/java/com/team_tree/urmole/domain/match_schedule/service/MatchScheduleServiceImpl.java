@@ -9,6 +9,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.team_tree.urmole.domain.match.model.Match;
 import com.team_tree.urmole.domain.match.service.interfaces.MatchService;
@@ -27,6 +28,7 @@ import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class MatchScheduleServiceImpl implements MatchScheduleService {
     private final MatchScheduleRepository matchScheduleRepository;
     private final MatchService matchService;
@@ -34,6 +36,7 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
 
     @SuppressWarnings("null")
     @Override
+    @Transactional
     public MatchScheduleRespDTO create(MatchScheduleCreateDTO dto) {
         MatchRespDTO match = matchService.findByTeamsAndStadiumOrCreate(dto.getHomeTeamId(), dto.getAwayTeamId(), dto.getStadiumId());
         MatchSchedule saved = MatchSchedule.builder()
@@ -47,6 +50,7 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
     }
 
     @Override
+    @Transactional
     public PageResponseDTO<MatchScheduleRespDTO> search(MatchScheduleSearchDTO searchDTO,
             PageRequestDTO pageRequestDTO) {
         Sort sort = Sort.by(searchDTO.getSort()).ascending();
@@ -68,6 +72,7 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
     }
 
     @Override
+    @Transactional
     public MatchScheduleRespDTO update(Long id, MatchScheduleUpdateDTO dto) {
         if (dto == null) { throw MatchScheduleRuntimeException.noDataExsist(); }
         MatchSchedule schedule = matchScheduleRepository.findOne(id).orElseThrow();
@@ -92,6 +97,7 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
     }
 
     @Override
+    @Transactional
     public void delete(Long id) {
         MatchSchedule schedule = matchScheduleRepository.findById(id).orElseThrow();
         if (schedule.isDelFlag()) { throw MatchScheduleRuntimeException.deleteFlagOn(); }
