@@ -1,5 +1,7 @@
 package com.team_tree.urmole.domain.stadium.model;
 
+import java.time.LocalDateTime;
+
 import com.team_tree.urmole.domain.seat.model.Seat;
 
 import jakarta.persistence.Entity;
@@ -32,6 +34,7 @@ public class StadiumViewpoint {
     @ManyToOne
     private Seat seats;
 
-    @ManyToOne
-    private Stadium stadium;
+    private LocalDateTime created_at;
+
+    private LocalDateTime updated_at;
 }
