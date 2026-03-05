@@ -2,7 +2,7 @@ package com.team_tree.urmole.domain.stadium.service;
 
 import java.util.List;
 
-import com.team_tree.urmole.interfaces.dto.request.Stadium.StadiumRequestDTO;
+import com.team_tree.urmole.interfaces.dto.request.stadium.StadiumRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.Stadium.StadiumResponseDTO;
 
 public interface StadiumService {

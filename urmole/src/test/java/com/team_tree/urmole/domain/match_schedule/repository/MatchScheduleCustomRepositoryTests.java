@@ -127,7 +127,7 @@ class MatchScheduleCustomRepositoryTests {
             .name("대구삼성라이온즈파크")
             .address("대구")
             .totalSeats(24000)
-            .team(samsung)
+            // .team(samsung)
             .createdAt(now)
             .updatedAt(now)
             .build());
@@ -136,7 +136,7 @@ class MatchScheduleCustomRepositoryTests {
             .name("광주기아챔피언스필드")
             .address("광주")
             .totalSeats(26000)
-            .team(kia)
+            // .team(kia)
             .createdAt(now)
             .updatedAt(now)
             .build());
@@ -145,7 +145,7 @@ class MatchScheduleCustomRepositoryTests {
             .name("서울종합운동장야구장")
             .address("서울")
             .totalSeats(25000)
-            .team(lg)
+            // .team(lg)
             .createdAt(now)
             .updatedAt(now)
             .build());
@@ -154,7 +154,7 @@ class MatchScheduleCustomRepositoryTests {
             .name("사직야구장")
             .address("부산")
             .totalSeats(23000)
-            .team(lotte)
+            // .team(lotte)
             .createdAt(now)
             .updatedAt(now)
             .build());
@@ -163,7 +163,7 @@ class MatchScheduleCustomRepositoryTests {
             .name("한화생명이글스파크")
             .address("대전")
             .totalSeats(13000)
-            .team(hanwha)
+            // .team(hanwha)
             .createdAt(now)
             .updatedAt(now)
             .build());

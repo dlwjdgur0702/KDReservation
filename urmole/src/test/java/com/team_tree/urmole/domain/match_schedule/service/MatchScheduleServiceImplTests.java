@@ -92,7 +92,7 @@ class MatchScheduleServiceImplTests {
             .name("대구삼성라이온즈파크")
             .address("대구")
             .totalSeats(24000)
-            .team(homeTeam)
+            // .team(homeTeam)
             .createdAt(now)
             .updatedAt(now)
             .build();

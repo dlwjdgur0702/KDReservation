@@ -1,4 +1,4 @@
-package com.team_tree.urmole.interfaces.dto.request.Stadium;
+package com.team_tree.urmole.interfaces.dto.request.stadium;
 
 import lombok.Builder;
 import lombok.Data;
