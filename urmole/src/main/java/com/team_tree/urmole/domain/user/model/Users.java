@@ -15,7 +15,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -41,7 +40,7 @@ public class Users {
     private boolean phoneVerified;
     private String provider; //oauth 구글, 카카오, 네이버
     private String providerId; //oauth 구글, 카카오, 네이버
-    private String status;
+    private String status; 
 
     @Enumerated(EnumType.STRING) //Enum을 문자열로 저장
     private Role role;
@@ -53,17 +52,5 @@ public class Users {
     @LastModifiedDate
     private LocalDateTime updatedAt;
 
-    public void registerUser(String encodedPassword, Role role) {
-        this.password = encodedPassword;
-        this.role = role;
-        this.status = "ACTIVE"; //기본 설정
-    }
-
-    public void updateProfile(UsersUpdateDTO dto) { //프로필 정보 수정 전용 메소드
-        if(dto.getName() != null) this.name = dto.getName();
-        if(dto.getEmail() != null) this.email = dto.getEmail();
-        if(dto.getPhone() != null) this.phone = dto.getPhone();
-
-        if(dto.getPassword() != null) this.password = dto.getPassword();
-    }
 }
+
