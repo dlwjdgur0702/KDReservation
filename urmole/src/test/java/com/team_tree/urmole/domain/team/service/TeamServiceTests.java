@@ -1,30 +1,34 @@
 package com.team_tree.urmole.domain.team.service;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import static org.mockito.ArgumentMatchers.any;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.modelmapper.ModelMapper;
 
+import com.team_tree.urmole.domain.stadium.model.Stadium;
+import com.team_tree.urmole.domain.stadium.repository.StadiumRepository;
+import com.team_tree.urmole.domain.stadium_team.model.StadiumTeam;
 import com.team_tree.urmole.domain.team.exception.TeamRuntimeException;
 import com.team_tree.urmole.domain.team.model.Team;
 import com.team_tree.urmole.domain.team.repository.TeamRepository;
 import com.team_tree.urmole.interfaces.dto.request.stadium.StadiumRequestDTO;
 import com.team_tree.urmole.interfaces.dto.request.team.TeamCreateReqDTO;
 import com.team_tree.urmole.interfaces.dto.request.team.TeamUpdateReqDTO;
+import com.team_tree.urmole.interfaces.dto.response.stadium.StadiumResponseDTO;
 import com.team_tree.urmole.interfaces.dto.response.stadium_team.StadiumTeamRespDTO;
 import com.team_tree.urmole.interfaces.dto.response.team.TeamRespDTO;
 import com.team_tree.urmole.interfaces.dto.response.team.TeamWithStadiumRespDTO;
@@ -34,6 +38,9 @@ class TeamServiceTests {
 
     @Mock
     private TeamRepository teamRepository;
+
+    @Mock
+    private StadiumRepository stadiumRepository;
 
     @Mock
     private ModelMapper modelMapper;
@@ -51,18 +58,55 @@ class TeamServiceTests {
     @BeforeEach
     void setUp() {
         LocalDateTime now = LocalDateTime.now();
+        LocalDate today = LocalDate.now();
+
+        // Create Stadium
+        Stadium stadium = Stadium.builder()
+            .id(1L)
+            .name("Test Stadium")
+            .address("Test Address")
+            .totalSeats(100)
+            .createdAt(now)
+            .updatedAt(now)
+            .build();
+
+        // Create StadiumTeam entity
+        StadiumTeam stadiumTeam = StadiumTeam.builder()
+                .id(1L)
+                .stadium(stadium)
+                .isHome(false)
+                .priority(1)
+                .build();
+
+        List<StadiumTeam> stadiumTeams = List.of(stadiumTeam);
+
+        // Create StadiumTeam
+        StadiumTeamRespDTO stadiumTeamRespDTO = StadiumTeamRespDTO.builder()
+                .id(1L)
+                .stadium(StadiumResponseDTO.builder()
+                    .id(1L)
+                    .name("Test Stadium")
+                    .address("Test Address")
+                    .totalSeats(100)
+                    .createdAt(now)
+                    .updatedAt(now)
+                    .build())
+                .isHome(false)
+                .priority(1)
+                .build();
 
         team = Team.builder()
             .id(1L)
             .name("Test Team")
-            .foundationDate(now)
+            .foundationDate(today)
+            .stadiumTeams(stadiumTeams)
             .createdAt(now)
             .updatedAt(now)
             .build();
 
         teamCreateDTO = TeamCreateReqDTO.builder()
             .name("Test Team")
-            .foundationDate(now)
+            .foundationDate(today)
             .stadium(StadiumRequestDTO.builder()
                 .name("Test Stadium")
                 .address("Test Address")
@@ -79,24 +123,15 @@ class TeamServiceTests {
         teamResponseDTO = TeamRespDTO.builder()
                 .id(1L)
                 .name("Test Team")
-                .foundationDate(now)
+                .foundationDate(today)
                 .createdAt(now)
                 .updatedAt(now)
-                .build();
-
-        // Create StadiumTeamRespDTO directly without modelMapper
-        StadiumTeamRespDTO stadiumTeamRespDTO = StadiumTeamRespDTO.builder()
-                .id(1L)
-                .stadium(null) // Will be mocked in tests
-                .team(null)   // Will be mocked in tests
-                .isHome(false)
-                .priority(1)
                 .build();
 
         teamWithStadiumResponseDTO = TeamWithStadiumRespDTO.builder()
                 .id(1L)
                 .name("Test Team")
-                .foundationDate(now)
+                .foundationDate(today)
                 .stadiumTeams(List.of(stadiumTeamRespDTO))
                 .createdAt(now)
                 .updatedAt(now)
@@ -112,16 +147,12 @@ class TeamServiceTests {
 
         when(teamRepository.findAllWithStadiums()).thenReturn(list);
 
-        when(modelMapper.map(team, TeamWithStadiumRespDTO.class))
-                .thenReturn(teamWithStadiumResponseDTO);
-
         List<TeamWithStadiumRespDTO> result = teamService.findAll();
 
         assertEquals(1, result.size());
         assertEquals("Test Team", result.get(0).getName());
         assertEquals(1, result.get(0).getStadiumTeams().size());
         verify(teamRepository).findAllWithStadiums();
-        verify(modelMapper).map(team, TeamWithStadiumRespDTO.class);
     }
 
     // ========================
@@ -164,6 +195,17 @@ class TeamServiceTests {
     // ========================
     @Test
     void create_success() {
+        com.team_tree.urmole.domain.stadium.model.Stadium stadium = com.team_tree.urmole.domain.stadium.model.Stadium.builder()
+            .id(1L)
+            .name("Test Stadium")
+            .address("Test Address")
+            .totalSeats(100)
+            .createdAt(java.time.LocalDateTime.now())
+            .updatedAt(java.time.LocalDateTime.now())
+            .build();
+
+        when(stadiumRepository.save(any(com.team_tree.urmole.domain.stadium.model.Stadium.class)))
+                .thenReturn(stadium);
 
         when(teamRepository.save(any(Team.class)))
                 .thenReturn(team);
@@ -183,29 +225,25 @@ class TeamServiceTests {
     // ========================
     @Test
     void findWithStadiumById_success() {
-        when(teamRepository.findWithStadiumById(1L))
+        when(teamRepository.findWithStadiumsById(1L))
                 .thenReturn(Optional.of(team));
 
-        when(modelMapper.map(team, TeamWithStadiumRespDTO.class))
-                .thenReturn(teamWithStadiumResponseDTO);
-
-        TeamWithStadiumRespDTO result = teamService.findWithStadiumById(1L);
+        TeamWithStadiumRespDTO result = teamService.findWithStadiumsById(1L);
 
         assertEquals(1L, result.getId());
         assertEquals("Test Team", result.getName());
         assertEquals(1, result.getStadiumTeams().size());
-        verify(teamRepository).findWithStadiumById(1L);
-        verify(modelMapper).map(team, TeamWithStadiumRespDTO.class);
+        verify(teamRepository).findWithStadiumsById(1L);
     }
 
     @Test
     void findWithStadiumById_notFound_throwException() {
-        when(teamRepository.findWithStadiumById(1L))
+        when(teamRepository.findWithStadiumsById(1L))
                 .thenReturn(Optional.empty());
 
         assertThrows(
                 TeamRuntimeException.class,
-                () -> teamService.findWithStadiumById(1L)
+                () -> teamService.findWithStadiumsById(1L)
         );
     }
 

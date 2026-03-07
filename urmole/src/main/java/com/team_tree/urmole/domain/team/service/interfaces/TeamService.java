@@ -10,7 +10,7 @@ import com.team_tree.urmole.interfaces.dto.response.team.TeamWithStadiumRespDTO;
 public interface TeamService {
     public TeamRespDTO create(TeamCreateReqDTO dto);
 
-    public TeamWithStadiumRespDTO findWithStadiumById(Long id);
+    public TeamWithStadiumRespDTO findWithStadiumsById(Long id);
 
     public TeamRespDTO findById(Long id);
 

@@ -1,5 +1,6 @@
 package com.team_tree.urmole.domain.team.model;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,9 +20,11 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @Entity
 @Getter
+@ToString
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
@@ -33,7 +36,7 @@ public class Team {
 
     private String name;
 
-    private LocalDateTime foundationDate;
+    private LocalDate foundationDate;
 
     private LocalDateTime createdAt;
 
@@ -47,7 +50,7 @@ public class Team {
         this.name = name;
     }
 
-    public void updateFoundationDate(LocalDateTime foundationDate) {
+    public void updateFoundationDate(LocalDate foundationDate) {
         this.foundationDate = foundationDate;
     }
 

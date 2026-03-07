@@ -1,19 +1,20 @@
 package com.team_tree.urmole.domain.team.repository;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import java.time.LocalDateTime;
-import java.util.List;
-
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase.Replace;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.transaction.annotation.Propagation;
@@ -24,9 +25,11 @@ import com.team_tree.urmole.domain.stadium.repository.StadiumRepository;
 import com.team_tree.urmole.domain.stadium_team.model.StadiumTeam;
 import com.team_tree.urmole.domain.stadium_team.repository.StadiumTeamRepository;
 import com.team_tree.urmole.domain.team.model.Team;
+import com.team_tree.urmole.global.config.QueryDSLConfig;
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = Replace.NONE)
+@Import(QueryDSLConfig.class)
 @EnableJpaRepositories(basePackages = {
     "com.team_tree.urmole.domain.team.repository",
     "com.team_tree.urmole.domain.stadium.repository",
@@ -70,7 +73,7 @@ public class TeamRepositoryTests {
         // Team 생성
         Team team = Team.builder()
             .name("Test Team")
-            .foundationDate(now)
+            .foundationDate(LocalDate.now())
             .createdAt(now)
             .updatedAt(now)
             .build();
@@ -82,7 +85,6 @@ public class TeamRepositoryTests {
             .stadium(stadium)
             .isHome(true)
             .priority(1)
-            .delFlag(false)
             .build();
         stadiumTeamRepository.save(stadiumTeam);
 
@@ -106,13 +108,13 @@ public class TeamRepositoryTests {
     }
 
     @Test
-    @DisplayName("모든 팀과 경기장 정보 조회 - stadiumTeams가 없는 경우 빈 리스트 반환")
+    @DisplayName("모든 팀과 경기장 정보 조회 - stadiumTeams가 없는 경우 빈 stadiumTeams로 반환")
     void findAllWithStadiums_empty_whenNoStadiumTeams() {
         // Given - Stadium 없이 Team만 생성
         LocalDateTime now = LocalDateTime.now();
         Team team = Team.builder()
             .name("Team Without Stadium")
-            .foundationDate(now)
+            .foundationDate(LocalDate.now())
             .createdAt(now)
             .updatedAt(now)
             .build();
@@ -121,9 +123,10 @@ public class TeamRepositoryTests {
         // When
         List<Team> result = teamRepository.findAllWithStadiums();
 
-        // Then - stadiumTeams가 없는 팀은 조회되지 않음 (inner join이므로)
+        // Then - leftJoin이므로 stadiumTeams가 없는 팀도 조회됨
         assertNotNull(result);
-        assertTrue(result.isEmpty());
+        assertEquals(1, result.size());
+        assertTrue(result.get(0).getStadiumTeams().isEmpty());
     }
 
     @Test
@@ -152,7 +155,7 @@ public class TeamRepositoryTests {
 
         Team team1 = Team.builder()
             .name("Team 1")
-            .foundationDate(now)
+            .foundationDate(LocalDate.now())
             .createdAt(now)
             .updatedAt(now)
             .build();
@@ -160,7 +163,7 @@ public class TeamRepositoryTests {
 
         Team team2 = Team.builder()
             .name("Team 2")
-            .foundationDate(now)
+            .foundationDate(LocalDate.now())
             .createdAt(now)
             .updatedAt(now)
             .build();
@@ -171,7 +174,6 @@ public class TeamRepositoryTests {
             .stadium(stadium1)
             .isHome(true)
             .priority(1)
-            .delFlag(false)
             .build();
         stadiumTeamRepository.save(stadiumTeam1);
 
@@ -180,7 +182,6 @@ public class TeamRepositoryTests {
             .stadium(stadium2)
             .isHome(true)
             .priority(1)
-            .delFlag(false)
             .build();
         stadiumTeamRepository.save(stadiumTeam2);
 
@@ -211,7 +212,7 @@ public class TeamRepositoryTests {
 
         Team activeTeam = Team.builder()
             .name("Active Team")
-            .foundationDate(now)
+            .foundationDate(LocalDate.now())
             .createdAt(now)
             .updatedAt(now)
             .build();
@@ -222,7 +223,6 @@ public class TeamRepositoryTests {
             .stadium(stadium)
             .isHome(true)
             .priority(1)
-            .delFlag(false)
             .build();
         stadiumTeamRepository.save(activeStadiumTeam);
 

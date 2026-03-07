@@ -33,7 +33,7 @@ public class TeamController {
 
     @GetMapping("/{id}")
     public TeamWithStadiumRespDTO findWithStadiumById(@PathVariable Long id) {
-        return teamService.findWithStadiumById(id);
+        return teamService.findWithStadiumsById(id);
     }
 
     @PostMapping

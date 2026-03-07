@@ -34,5 +34,4 @@ public class StadiumTeam {
 
     private boolean isHome;
     private Integer priority;
-    private boolean delFlag;
 }

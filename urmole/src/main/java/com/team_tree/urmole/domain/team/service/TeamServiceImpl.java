@@ -20,9 +20,11 @@ import com.team_tree.urmole.interfaces.dto.response.team.TeamRespDTO;
 import com.team_tree.urmole.interfaces.dto.response.team.TeamWithStadiumRespDTO;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
 
 @Service
 @RequiredArgsConstructor
+@Log4j2
 @Transactional(readOnly = true)
 public class TeamServiceImpl implements TeamService {
 
@@ -72,8 +74,8 @@ public class TeamServiceImpl implements TeamService {
 
     @Override
     @Transactional
-    public TeamWithStadiumRespDTO findWithStadiumById(Long id) {
-        Team team = teamRepository.findWithStadiumById(id)
+    public TeamWithStadiumRespDTO findWithStadiumsById(Long id) {
+        Team team = teamRepository.findWithStadiumsById(id)
                 .orElseThrow(() -> TeamRuntimeException.noEntityInDatabase());
         return team.toDTO();
     }
@@ -82,7 +84,6 @@ public class TeamServiceImpl implements TeamService {
     @Transactional
     public List<TeamWithStadiumRespDTO> findAll() {
         List<Team> result = teamRepository.findAllWithStadiums();
-
         return result.stream()
             .map(team -> team.toDTO())
             .toList();

@@ -1,23 +1,28 @@
 import { lazy, Suspense } from 'react';
-import { Navigate } from 'react-router-dom';
-import AddPage from '../../../pages/admin/team/AddPage';
 
-const HomePage = lazy(() => import('../../../pages/admin/team/HomePage'));
+const HomePage = lazy(() => import('../../../pages/admin/team/HomePage'))
+const AddPage = lazy(() => import('../../../pages/admin/team/AddPage'))
+const DetailPage = lazy(() => import('../../../pages/admin/team/DetailPage'))
+const EditPage = lazy(() => import('../../../pages/admin/team/EditPage'))
 
 const LoadingFallback = () => <div>Loading...</div>;
 
 const teamRouter = [
     {
         path: '',
-        element: <Navigate replace to={'home'}></Navigate>
-    },
-    {
-        path: 'home',
         element: <Suspense fallback={<LoadingFallback />}><HomePage /></Suspense>
     },
     {
         path: 'add',
-        element: <Suspense fallback={<LoadingFallback />}><AddPage></AddPage></Suspense>
+        element: <Suspense fallback={<LoadingFallback />}><AddPage /></Suspense>
+    },
+    {
+        path: ':teamId',
+        element: <Suspense fallback={<LoadingFallback />}><DetailPage /></Suspense>
+    },
+    {
+        path: ':teamId/edit',
+        element: <Suspense fallback={<LoadingFallback />}><EditPage /></Suspense>
     }
 ]
 

@@ -19,7 +19,8 @@ public class StadiumTeamRespDTO {
 
     private StadiumResponseDTO stadium;
 
-    private boolean isHome;
+    private Boolean isHome;
+
     private Integer priority;
 }
 

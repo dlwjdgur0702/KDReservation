@@ -1,6 +1,6 @@
 package com.team_tree.urmole.interfaces.dto.request.team;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 import com.team_tree.urmole.interfaces.dto.request.stadium.StadiumRequestDTO;
 
@@ -18,7 +18,7 @@ public class TeamCreateReqDTO {
     @NotBlank(message = "팀 이름은 필수입니다.")
     private String name;
 
-    private LocalDateTime foundationDate;
+    private LocalDate foundationDate;
 
     private StadiumRequestDTO stadium;
 

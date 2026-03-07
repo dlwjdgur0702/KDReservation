@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -63,7 +64,7 @@ class MatchScheduleControllerTest {
         TeamRespDTO homeTeamDTO = TeamRespDTO.builder()
             .id(1L)
             .name("삼성")
-            .foundationDate(now)
+            .foundationDate(LocalDate.now())
             .createdAt(now)
             .updatedAt(now)
             .build();
@@ -71,7 +72,7 @@ class MatchScheduleControllerTest {
         TeamRespDTO awayTeamDTO = TeamRespDTO.builder()
             .id(2L)
             .name("KIA")
-            .foundationDate(now)
+            .foundationDate(LocalDate.now())
             .createdAt(now)
             .updatedAt(now)
             .build();

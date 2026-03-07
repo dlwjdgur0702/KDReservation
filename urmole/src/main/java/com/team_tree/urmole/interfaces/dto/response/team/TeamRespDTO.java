@@ -1,5 +1,6 @@
 package com.team_tree.urmole.interfaces.dto.response.team;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import lombok.AllArgsConstructor;
@@ -14,7 +15,7 @@ import lombok.NoArgsConstructor;
 public class TeamRespDTO {
     private Long id;
     private String name;
-    private LocalDateTime foundationDate;
+    private LocalDate foundationDate;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

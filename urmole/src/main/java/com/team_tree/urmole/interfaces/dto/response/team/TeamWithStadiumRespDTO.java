@@ -1,5 +1,6 @@
 package com.team_tree.urmole.interfaces.dto.response.team;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,7 +20,7 @@ import lombok.NoArgsConstructor;
 public class TeamWithStadiumRespDTO {
     private Long id;
     private String name;
-    private LocalDateTime foundationDate;
+    private LocalDate foundationDate;
 
     @Builder.Default
     private List<StadiumTeamRespDTO> stadiumTeams = new ArrayList<>();

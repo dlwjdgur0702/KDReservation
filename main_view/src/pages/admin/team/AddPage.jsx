@@ -149,7 +149,7 @@ const AddPage = () => {
 
             {/* 에러 메시지 */}
             {error && (
-                <div className="mb-6 p-4 bg-red-500/10 border border-red-500/30 rounded-xl flex items-start gap-3 animate-fadeIn">
+                <div className="mb-6 p-4 bg-red-500/10 border border-red-500/30 rounded-xl flex items-start gap-3 animate-fade-in">
                     <Icons.error />
                     <div className="flex-1">
                         <p className="text-red-400 font-medium">입력 오류</p>
@@ -328,21 +328,6 @@ const AddPage = () => {
             </form>
 
             {/* 애니메이션 스타일 */}
-            <style jsx>{`
-                @keyframes fadeIn {
-                    from {
-                        opacity: 0;
-                        transform: translateY(-10px);
-                    }
-                    to {
-                        opacity: 1;
-                        transform: translateY(0);
-                    }
-                }
-                .animate-fadeIn {
-                    animation: fadeIn 0.3s ease-out;
-                }
-            `}</style>
         </div>
     );
 };

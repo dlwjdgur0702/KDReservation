@@ -8,6 +8,7 @@ import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -74,7 +75,7 @@ class MatchScheduleServiceImplTests {
         homeTeam = Team.builder()
             .id(1L)
             .name("삼성")
-            .foundationDate(now)
+            .foundationDate(LocalDate.now())
             .createdAt(now)
             .updatedAt(now)
             .build();
@@ -82,7 +83,7 @@ class MatchScheduleServiceImplTests {
         awayTeam = Team.builder()
             .id(2L)
             .name("KIA")
-            .foundationDate(now)
+            .foundationDate(LocalDate.now())
             .createdAt(now)
             .updatedAt(now)
             .build();

@@ -15,7 +15,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -41,7 +40,7 @@ public class Stadium {
 
     @OneToMany(mappedBy = "stadium")
     @Builder.Default
-    private List<StadiumTeam> stadiumTeams = new ArrayList<>();
+    private final List<StadiumTeam> stadiumTeams = new ArrayList<>();
 
     @CreatedDate
     @Column(updatable = false)

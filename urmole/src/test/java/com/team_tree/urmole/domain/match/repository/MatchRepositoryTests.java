@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -62,7 +63,7 @@ class MatchRepositoryTests {
         teamRepository.deleteAll();
 
         LocalDateTime now = LocalDateTime.now();
-        LocalDateTime foundationDate = LocalDateTime.of(2000, 1, 1, 0, 0);
+        LocalDate foundationDate = LocalDate.of(2000, 1, 1);
 
         // Create Teams
         samsung = teamRepository.save(Team.builder()

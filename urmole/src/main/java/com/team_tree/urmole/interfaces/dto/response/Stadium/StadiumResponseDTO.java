@@ -19,7 +19,7 @@ public class StadiumResponseDTO {
 
     private String address;
 
-    private int totalSeats;
+    private Integer totalSeats;
 
     private LocalDateTime createdAt;
 
