@@ -32,9 +32,17 @@ public class UsersServiceImpl implements UsersService {
     @Override
     @Transactional
     public UsersRespDTO register(UsersRegisterDTO dto) { //Id 생성
-        Users user = modelMapper.map(dto, Users.class);
         String encodedPassword = passwordEncoder.encode(dto.getPassword()); //비번 암호화
-        user.registerUser(encodedPassword, Role.user);
+        Users user = Users.builder()
+            .email(dto.getEmail())
+            .password(encodedPassword)
+            .name(dto.getName())
+            .phone(null)
+            .phoneVerified(false)
+            .provider(null)
+            .providerId(null)
+            .role(Role.user)
+            .build();
         
         Users savedUser = usersRepository.save(user);
         return modelMapper.map(savedUser, UsersRespDTO.class);
