@@ -29,5 +29,5 @@ public class SeatSection {
     private Number priceMultiplier;
 
     @ManyToOne
-    private Stadium venue;
+    private Stadium stadium;
 }
