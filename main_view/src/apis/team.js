@@ -1,9 +1,8 @@
 import api from './axios.js';
 
 // 팀 목록 조회
-export const getTeams = async (pageParams) => {
-    const {page, size} = pageParams;
-    const response = await api.get('/teams', { params: {page:page, size:size} });
+export const getTeams = async () => {
+    const response = await api.get('/teams');
     return response.data;
 };
 

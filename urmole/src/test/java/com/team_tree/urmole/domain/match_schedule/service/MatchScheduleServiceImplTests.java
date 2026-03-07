@@ -75,16 +75,16 @@ class MatchScheduleServiceImplTests {
             .id(1L)
             .name("삼성")
             .foundationDate(now)
-            .createAt(now)
-            .updateAt(now)
+            .createdAt(now)
+            .updatedAt(now)
             .build();
 
         awayTeam = Team.builder()
             .id(2L)
             .name("KIA")
             .foundationDate(now)
-            .createAt(now)
-            .updateAt(now)
+            .createdAt(now)
+            .updatedAt(now)
             .build();
 
         stadium = Stadium.builder()

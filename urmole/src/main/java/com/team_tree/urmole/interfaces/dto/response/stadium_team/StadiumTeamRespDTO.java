@@ -1,6 +1,7 @@
 package com.team_tree.urmole.interfaces.dto.response.stadium_team;
 
-import com.team_tree.urmole.interfaces.dto.response.Stadium.StadiumResponseDTO;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.team_tree.urmole.interfaces.dto.response.stadium.StadiumResponseDTO;
 import com.team_tree.urmole.interfaces.dto.response.team.TeamRespDTO;
 
 import lombok.AllArgsConstructor;
@@ -13,7 +14,13 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class StadiumTeamRespDTO {
+    private Long id;
+
     private TeamRespDTO team;
 
     private StadiumResponseDTO stadium;
+
+    private boolean isHome;
+    private Integer priority;
 }
+

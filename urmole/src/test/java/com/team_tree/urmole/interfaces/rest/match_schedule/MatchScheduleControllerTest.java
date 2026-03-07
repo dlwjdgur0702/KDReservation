@@ -32,7 +32,7 @@ import com.team_tree.urmole.interfaces.dto.response.PageRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageResponseDTO;
 import com.team_tree.urmole.interfaces.dto.response.match.MatchRespDTO;
 import com.team_tree.urmole.interfaces.dto.response.match_schedule.MatchScheduleRespDTO;
-import com.team_tree.urmole.interfaces.dto.response.Stadium.StadiumResponseDTO;
+import com.team_tree.urmole.interfaces.dto.response.stadium.StadiumResponseDTO;
 import com.team_tree.urmole.interfaces.dto.response.team.TeamRespDTO;
 
 @WebMvcTest(MatchScheduleController.class)
@@ -79,8 +79,8 @@ class MatchScheduleControllerTest {
         StadiumResponseDTO stadiumDTO = new StadiumResponseDTO();
         stadiumDTO.setId(1L);
         stadiumDTO.setName("대구삼성라이온즈파크");
-        stadiumDTO.setCreateAt(now);
-        stadiumDTO.setUpdateAt(now);
+        stadiumDTO.setCreatedAt(now);
+        stadiumDTO.setUpdatedAt(now);
 
         MatchRespDTO matchRespDTO = MatchRespDTO.builder()
             .id(1L)

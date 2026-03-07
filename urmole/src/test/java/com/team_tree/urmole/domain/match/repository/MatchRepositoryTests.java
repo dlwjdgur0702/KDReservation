@@ -68,29 +68,29 @@ class MatchRepositoryTests {
         samsung = teamRepository.save(Team.builder()
             .name("삼성")
             .foundationDate(foundationDate)
-            .createAt(now)
-            .updateAt(now)
+            .createdAt(now)
+            .updatedAt(now)
             .build());
 
         kia = teamRepository.save(Team.builder()
             .name("KIA")
             .foundationDate(foundationDate)
-            .createAt(now)
-            .updateAt(now)
+            .createdAt(now)
+            .updatedAt(now)
             .build());
 
         lg = teamRepository.save(Team.builder()
             .name("LG")
             .foundationDate(foundationDate)
-            .createAt(now)
-            .updateAt(now)
+            .createdAt(now)
+            .updatedAt(now)
             .build());
 
         lotte = teamRepository.save(Team.builder()
             .name("롯데")
             .foundationDate(foundationDate)
-            .createAt(now)
-            .updateAt(now)
+            .createdAt(now)
+            .updatedAt(now)
             .build());
 
         // Create Stadiums

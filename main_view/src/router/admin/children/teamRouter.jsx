@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Navigate } from 'react-router-dom';
+import AddPage from '../../../pages/admin/team/AddPage';
 
 const HomePage = lazy(() => import('../../../pages/admin/team/HomePage'));
 
@@ -13,6 +14,10 @@ const teamRouter = [
     {
         path: 'home',
         element: <Suspense fallback={<LoadingFallback />}><HomePage /></Suspense>
+    },
+    {
+        path: 'add',
+        element: <Suspense fallback={<LoadingFallback />}><AddPage></AddPage></Suspense>
     }
 ]
 

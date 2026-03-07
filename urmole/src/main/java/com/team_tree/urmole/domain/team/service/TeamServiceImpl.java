@@ -4,22 +4,22 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import org.modelmapper.ModelMapper;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.team_tree.urmole.domain.stadium.model.Stadium;
+import com.team_tree.urmole.domain.stadium_team.model.StadiumTeam;
 import com.team_tree.urmole.domain.team.exception.TeamRuntimeException;
 import com.team_tree.urmole.domain.team.model.Team;
+import com.team_tree.urmole.domain.stadium.repository.StadiumRepository;
 import com.team_tree.urmole.domain.team.repository.TeamRepository;
 import com.team_tree.urmole.domain.team.service.interfaces.TeamService;
-import com.team_tree.urmole.interfaces.dto.request.team.TeamCreateDTO;
-import com.team_tree.urmole.interfaces.dto.request.team.TeamUpdateDTO;
-import com.team_tree.urmole.interfaces.dto.response.PageRequestDTO;
-import com.team_tree.urmole.interfaces.dto.response.PageResponseDTO;
+import com.team_tree.urmole.interfaces.dto.request.team.TeamCreateReqDTO;
+import com.team_tree.urmole.interfaces.dto.request.team.TeamUpdateReqDTO;
+import com.team_tree.urmole.interfaces.dto.response.stadium.StadiumResponseDTO;
+import com.team_tree.urmole.interfaces.dto.response.stadium_team.StadiumTeamRespDTO;
 import com.team_tree.urmole.interfaces.dto.response.team.TeamRespDTO;
+import com.team_tree.urmole.interfaces.dto.response.team.TeamWithStadiumRespDTO;
 
 import lombok.RequiredArgsConstructor;
 
@@ -29,21 +29,37 @@ import lombok.RequiredArgsConstructor;
 public class TeamServiceImpl implements TeamService {
 
     private final TeamRepository teamRepository;
+    private final StadiumRepository stadiumRepository;
     private final ModelMapper modelMapper;
 
     @Override
     @Transactional
-    public TeamRespDTO create(TeamCreateDTO dto) {
+    public TeamRespDTO create(TeamCreateReqDTO dto) {
         LocalDateTime now = LocalDateTime.now();
-        
+        Stadium stadium = Stadium.builder()
+            .name(dto.getStadium().getName())
+            .address(dto.getStadium().getAddress())
+            .totalSeats(dto.getStadium().getTotalSeats())
+            .build();
+
+        Stadium savedStadium = stadiumRepository.save(stadium);
+
         Team team = Team.builder()
             .name(dto.getName())
             .foundationDate(dto.getFoundationDate())
-            .createAt(now)
-            .updateAt(now)
+            .createdAt(now)
+            .updatedAt(now)
             .build();
 
-        if (team == null) { throw TeamRuntimeException.initError(); }
+        StadiumTeam stadiumTeam = StadiumTeam.builder()
+            .stadium(savedStadium)
+            .team(team)
+            .isHome(dto.isHome())
+            .priority(dto.getPriority())
+            .build();
+
+        team.addStadiumTeam(stadiumTeam);
+        savedStadium.addStadiumTeam(stadiumTeam);
 
         Team saved = teamRepository.save(team);
 
@@ -57,22 +73,75 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
-    public PageResponseDTO<TeamRespDTO> findAll(PageRequestDTO dto) {
-        Pageable pageable = PageRequest.of(dto.getPage() - 1, dto.getSize(),
-                        Sort.by(Sort.Direction.DESC, "id"));
+    @Transactional
+    public TeamWithStadiumRespDTO findWithStadiumById(Long id) {
+        Team team = teamRepository.findWithStadiumById(id)
+                .orElseThrow(() -> TeamRuntimeException.noEntityInDatabase());
 
-        Page<Team> result = teamRepository.findAll(pageable);
-
-        List<TeamRespDTO> dtoList = result
-            .map(data -> modelMapper.map(data, TeamRespDTO.class))
+        List<StadiumTeamRespDTO> stadiumTeamDTOs = team.getStadiumTeams().stream()
+            .map(st -> StadiumTeamRespDTO.builder()
+                .id(st.getId())
+                .isHome(st.isHome())
+                .priority(st.getPriority())
+                .stadium(StadiumResponseDTO.builder()
+                    .id(st.getStadium().getId())
+                    .name(st.getStadium().getName())
+                    .address(st.getStadium().getAddress())
+                    .totalSeats(st.getStadium().getTotalSeats())
+                    .createdAt(st.getStadium().getCreatedAt())
+                    .updatedAt(st.getStadium().getUpdatedAt())
+                    .build())
+                .build())
             .toList();
-        
-        return new PageResponseDTO<>(dtoList, dto, result.getNumberOfElements());
+
+        return TeamWithStadiumRespDTO.builder()
+            .id(team.getId())
+            .name(team.getName())
+            .foundationDate(team.getFoundationDate())
+            .stadiumTeams(stadiumTeamDTOs)
+            .createdAt(team.getCreatedAt())
+            .updatedAt(team.getUpdatedAt())
+            .build();
     }
 
     @Override
     @Transactional
-    public TeamRespDTO update(Long id, TeamUpdateDTO dto) {
+    public List<TeamWithStadiumRespDTO> findAll() {
+        List<Team> result = teamRepository.findAllWithStadiums();
+
+        return result.stream()
+            .map(team -> {
+                List<StadiumTeamRespDTO> stadiumTeamDTOs = team.getStadiumTeams().stream()
+                    .map(st -> StadiumTeamRespDTO.builder()
+                        .id(st.getId())
+                        .isHome(st.isHome())
+                        .priority(st.getPriority())
+                        .stadium(StadiumResponseDTO.builder()
+                            .id(st.getStadium().getId())
+                            .name(st.getStadium().getName())
+                            .address(st.getStadium().getAddress())
+                            .totalSeats(st.getStadium().getTotalSeats())
+                            .createdAt(st.getStadium().getCreatedAt())
+                            .updatedAt(st.getStadium().getUpdatedAt())
+                            .build())
+                        .build())
+                    .toList();
+
+                return TeamWithStadiumRespDTO.builder()
+                    .id(team.getId())
+                    .name(team.getName())
+                    .foundationDate(team.getFoundationDate())
+                    .stadiumTeams(stadiumTeamDTOs)
+                    .createdAt(team.getCreatedAt())
+                    .updatedAt(team.getUpdatedAt())
+                    .build();
+            })
+            .toList();
+    }
+
+    @Override
+    @Transactional
+    public TeamRespDTO update(Long id, TeamUpdateReqDTO dto) {
         Team team = getTeam(id);
 
         modelMapper.map(dto, team);

@@ -4,18 +4,29 @@ import { getTeams } from "../../../apis/team";
 import useCustomMove from "../../../hooks/useCustomMove";
 
 
-const initState =  {
-    dtoList: [],
-    pageNumberList: [],
-    pageRequestDTO: null,
-    prev: false,
-    next: false,
-    totalCount: 0,
-    prevPage:0,
-    nextPage:0,
-    totalPage:0,
-    current:0
+/* 
+{
+    id: long
+    name: string
+    foundationDate: date
+    stadiumTeam: {
+        id: long
+        team: { current Team }
+        stadium: {
+            id: long
+            name: string
+            address: string
+            totalSeats: int
+            createAt: date
+            updateAt: date
+        }
+        idHome: bool
+        priority: int
+    }
 }
+
+*/
+const initState = []
 
 const HomePage = () => {
     const navigate = useNavigate();
@@ -44,7 +55,7 @@ const HomePage = () => {
 
     // 팀 추가 버튼 클릭 핸들러
     const handleAddTeam = () => {
-        navigate('/admin/teams/new');
+        navigate('/admin/teams/add');
     };
 
     // 팀 카드 클릭 핸들러
