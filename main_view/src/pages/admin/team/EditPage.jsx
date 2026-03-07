@@ -1,46 +1,11 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { getTeam, updateTeam } from "../../../apis/team";
-
-// SVG 아이콘 컴포넌트
-const Icons = {
-    arrowLeft: () => (
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-        </svg>
-    ),
-    team: () => (
-        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
-        </svg>
-    ),
-    stadium: () => (
-        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 3h19.5M2.25 19.5h19.5M2.25 9l9-6.75 9 6.75m-18 6L12 12.75l9 2.25" />
-        </svg>
-    ),
-    check: () => (
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-        </svg>
-    ),
-    x: () => (
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-        </svg>
-    ),
-    error: () => (
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008h-.008v-.008z" />
-        </svg>
-    ),
-    loading: () => (
-        <svg className="animate-spin" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-        </svg>
-    ),
-};
+import Icons from "../../../components/team/Icons";
+import ErrorMessage from "../../../components/common/ErrorMessage";
+import BackButton from "../../../components/team/BackButton";
+import SectionCard from "../../../components/team/SectionCard";
+import FormButtonGroup from "../../../components/team/FormButtonGroup";
 
 const EditPage = () => {
     const { teamId } = useParams();
@@ -177,14 +142,7 @@ const EditPage = () => {
         <div className="p-6 md:p-8 max-w-3xl mx-auto">
             {/* 헤더 */}
             <div className="mb-8">
-                {/* 뒤로가기 버튼 */}
-                <button
-                    onClick={handleCancel}
-                    className="flex items-center gap-2 text-gray-400 hover:text-primary transition-colors mb-4 group"
-                >
-                    <span className="group-hover:-translate-x-1 transition-transform">←</span>
-                    <span className="text-sm">상세로</span>
-                </button>
+                <BackButton onClick={handleCancel} text="상세로" />
 
                 {/* 타이틀 */}
                 <div className="flex items-center gap-4">
@@ -199,28 +157,11 @@ const EditPage = () => {
             </div>
 
             {/* 에러 메시지 */}
-            {error && (
-                <div className="mb-6 p-4 bg-red-500/10 border border-red-500/30 rounded-xl flex items-start gap-3 animate-fade-in">
-                    <Icons.error />
-                    <div className="flex-1">
-                        <p className="text-red-400 font-medium">입력 오류</p>
-                        <p className="text-red-300/80 text-sm mt-1">{error}</p>
-                    </div>
-                </div>
-            )}
+            <ErrorMessage message={error} />
 
             <form onSubmit={handleSubmit} className="space-y-6">
                 {/* 팀 정보 섹션 */}
-                <div className="bg-dark-surface/50 backdrop-blur-sm border border-dark-border/50 rounded-2xl overflow-hidden">
-                    <div className="px-6 py-4 border-b border-dark-border/50 bg-gradient-to-r from-primary/10 to-transparent">
-                        <div className="flex items-center gap-3">
-                            <div className="p-2 rounded-lg bg-primary/20">
-                                <Icons.team />
-                            </div>
-                            <h2 className="text-lg font-semibold text-white">팀 정보</h2>
-                        </div>
-                    </div>
-
+                <SectionCard icon="team" title="팀 정보">
                     <div className="p-6 space-y-5">
                         {/* 팀 이름 */}
                         <div className="group">
@@ -285,19 +226,10 @@ const EditPage = () => {
                             </label>
                         </div>
                     </div>
-                </div>
+                </SectionCard>
 
                 {/* 경기장 정보 섹션 */}
-                <div className="bg-dark-surface/50 backdrop-blur-sm border border-dark-border/50 rounded-2xl overflow-hidden">
-                    <div className="px-6 py-4 border-b border-dark-border/50 bg-gradient-to-r from-primary/10 to-transparent">
-                        <div className="flex items-center gap-3">
-                            <div className="p-2 rounded-lg bg-primary/20">
-                                <Icons.stadium />
-                            </div>
-                            <h2 className="text-lg font-semibold text-white">경기장 정보</h2>
-                        </div>
-                    </div>
-
+                <SectionCard icon="stadium" title="경기장 정보">
                     <div className="p-6 space-y-5">
                         {/* 경기장 이름 */}
                         <div>
@@ -345,37 +277,14 @@ const EditPage = () => {
                             />
                         </div>
                     </div>
-                </div>
+                </SectionCard>
 
                 {/* 버튼 그룹 */}
-                <div className="flex justify-end gap-3 pt-2">
-                    <button
-                        type="button"
-                        onClick={handleCancel}
-                        disabled={loading}
-                        className="flex items-center gap-2 px-6 py-3 border border-dark-border text-gray-300 rounded-xl hover:border-gray-500 hover:text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                        <Icons.x />
-                        <span>취소</span>
-                    </button>
-                    <button
-                        type="submit"
-                        disabled={loading}
-                        className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-primary to-primary-hover text-white rounded-xl hover:shadow-lg hover:shadow-primary/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                        {loading ? (
-                            <>
-                                <Icons.loading />
-                                <span>저장 중...</span>
-                            </>
-                        ) : (
-                            <>
-                                <Icons.check />
-                                <span>저장</span>
-                            </>
-                        )}
-                    </button>
-                </div>
+                <FormButtonGroup
+                    onCancel={handleCancel}
+                    loading={loading}
+                    submitText="저장"
+                />
             </form>
         </div>
     );

@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getTeams } from "../../../apis/team";
-import useCustomMove from "../../../hooks/useCustomMove";
 
 /*
 {
