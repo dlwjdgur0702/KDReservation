@@ -11,8 +11,6 @@ public class StadiumViewpointRequestDTO {
 
     private boolean interruptedSight;
 
-    private Long seatsId;
-
-    private Long stadiumId;
+    private Long seatId;
 
 }
