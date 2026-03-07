@@ -11,7 +11,7 @@ import com.team_tree.urmole.domain.stadium_team.service.interfaces.StadiumTeamSe
 import com.team_tree.urmole.domain.team.model.Team;
 import com.team_tree.urmole.domain.team.service.interfaces.TeamService;
 import com.team_tree.urmole.interfaces.dto.request.stadium_team.StadiumTeamReqDTO;
-import com.team_tree.urmole.interfaces.dto.response.Stadium.StadiumResponseDTO;
+import com.team_tree.urmole.interfaces.dto.response.stadium.StadiumResponseDTO;
 import com.team_tree.urmole.interfaces.dto.response.stadium_team.StadiumTeamRespDTO;
 import com.team_tree.urmole.interfaces.dto.response.team.TeamRespDTO;
 

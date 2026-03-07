@@ -1,4 +1,4 @@
-package com.team_tree.urmole.interfaces.dto.response.Stadium;
+package com.team_tree.urmole.interfaces.dto.response.stadium;
 
 import java.time.LocalDateTime;
 

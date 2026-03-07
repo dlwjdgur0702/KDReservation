@@ -1,7 +1,7 @@
 package com.team_tree.urmole.domain.stadium.service;
 
 import com.team_tree.urmole.interfaces.dto.request.stadium.StadiumViewpointRequestDTO;
-import com.team_tree.urmole.interfaces.dto.response.Stadium.StadiumViewpointResponseDTO;
+import com.team_tree.urmole.interfaces.dto.response.stadium.StadiumViewpointResponseDTO;
 
 public interface StadiumViewpointService {
     
