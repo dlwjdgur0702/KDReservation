@@ -91,7 +91,7 @@ erDiagram
         varchar name
         varchar floor
         decimal price_multiplier
-        int popularity_score
+        bigint price
     }
 
     seats {
@@ -99,7 +99,6 @@ erDiagram
         bigint section_id FK
         varchar row_name
         int seat_number
-        int price
         varchar status
         int version
     }
