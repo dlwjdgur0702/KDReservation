@@ -25,11 +25,11 @@ public class StadiumTeam {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "team_id")
+    @JoinColumn(name = "team_id", nullable=false)
     private Team team;
 
     @ManyToOne
-    @JoinColumn(name = "stadium_id")
+    @JoinColumn(name = "stadium_id", nullable=false)
     private Stadium stadium;
 
     private boolean isHome;

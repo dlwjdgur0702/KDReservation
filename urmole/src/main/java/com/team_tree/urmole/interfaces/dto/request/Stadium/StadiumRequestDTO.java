@@ -6,10 +6,12 @@ import lombok.Data;
 @Data
 @Builder
 public class StadiumRequestDTO {
+    private Long id;
     
     private String name;
 
     private String address;
 
     private int totalSeats;
+
 }

@@ -5,11 +5,15 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+
 import com.team_tree.urmole.domain.stadium_team.model.StadiumTeam;
 import com.team_tree.urmole.interfaces.dto.response.stadium.StadiumResponseDTO;
 import com.team_tree.urmole.interfaces.dto.response.stadium_team.StadiumTeamRespDTO;
 import com.team_tree.urmole.interfaces.dto.response.team.TeamWithStadiumRespDTO;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -38,8 +42,11 @@ public class Team {
 
     private LocalDate foundationDate;
 
+    @CreatedDate
+    @Column(updatable = false)
     private LocalDateTime createdAt;
 
+    @LastModifiedDate
     private LocalDateTime updatedAt;
 
     @OneToMany(mappedBy = "team")
@@ -56,6 +63,16 @@ public class Team {
 
     public void addStadiumTeam(StadiumTeam stadiumTeam) {
         this.stadiumTeams.add(stadiumTeam);
+    }
+
+    public static Team toEntity(String name, LocalDate foundationDate) {
+        LocalDateTime now = LocalDateTime.now();
+        return Team.builder()
+            .name(name)
+            .foundationDate(foundationDate)
+            .createdAt(now)
+            .updatedAt(now)
+            .build();
     }
 
     public TeamWithStadiumRespDTO toDTO() {

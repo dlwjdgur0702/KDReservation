@@ -1,8 +1,10 @@
 package com.team_tree.urmole.interfaces.dto.request.team;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
-import com.team_tree.urmole.interfaces.dto.request.stadium.StadiumRequestDTO;
+import com.team_tree.urmole.interfaces.dto.request.stadium_team.StadiumTeamReqDTO;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
@@ -19,10 +21,7 @@ public class TeamCreateReqDTO {
     private String name;
 
     private LocalDate foundationDate;
-
-    private StadiumRequestDTO stadium;
-
-    private boolean isHome;
-
-    private Integer priority;
+    
+    @Builder.Default
+    private List<StadiumTeamReqDTO> stadiumTeams = new ArrayList<>();
 }

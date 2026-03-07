@@ -37,8 +37,8 @@ public class TeamController {
     }
 
     @PostMapping
-    public TeamRespDTO create(@Valid @RequestBody TeamCreateReqDTO dto) {
-        return teamService.create(dto);
+    public TeamWithStadiumRespDTO create(@Valid @RequestBody TeamCreateReqDTO dto) {
+        return teamService.createWithStadium(dto);
     }
 
     @PatchMapping("/{id}")

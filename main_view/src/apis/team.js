@@ -26,6 +26,6 @@ export const updateTeam = async (teamId, teamData) => {
 
 // 팀 삭제
 export const deleteTeam = async (teamId) => {
-    const response = await api.delete(`/${teamId}`);
+    const response = await api.delete(`/teams/${teamId}`);
     return response.data;
 };

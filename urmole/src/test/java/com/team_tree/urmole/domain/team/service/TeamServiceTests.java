@@ -22,10 +22,12 @@ import org.modelmapper.ModelMapper;
 import com.team_tree.urmole.domain.stadium.model.Stadium;
 import com.team_tree.urmole.domain.stadium.repository.StadiumRepository;
 import com.team_tree.urmole.domain.stadium_team.model.StadiumTeam;
+import com.team_tree.urmole.domain.stadium_team.repository.StadiumTeamRepository;
 import com.team_tree.urmole.domain.team.exception.TeamRuntimeException;
 import com.team_tree.urmole.domain.team.model.Team;
 import com.team_tree.urmole.domain.team.repository.TeamRepository;
 import com.team_tree.urmole.interfaces.dto.request.stadium.StadiumRequestDTO;
+import com.team_tree.urmole.interfaces.dto.request.stadium_team.StadiumTeamReqDTO;
 import com.team_tree.urmole.interfaces.dto.request.team.TeamCreateReqDTO;
 import com.team_tree.urmole.interfaces.dto.request.team.TeamUpdateReqDTO;
 import com.team_tree.urmole.interfaces.dto.response.stadium.StadiumResponseDTO;
@@ -41,6 +43,9 @@ class TeamServiceTests {
 
     @Mock
     private StadiumRepository stadiumRepository;
+
+    @Mock
+    private StadiumTeamRepository stadiumTeamRepository;
 
     @Mock
     private ModelMapper modelMapper;
@@ -62,13 +67,13 @@ class TeamServiceTests {
 
         // Create Stadium
         Stadium stadium = Stadium.builder()
-            .id(1L)
-            .name("Test Stadium")
-            .address("Test Address")
-            .totalSeats(100)
-            .createdAt(now)
-            .updatedAt(now)
-            .build();
+                .id(1L)
+                .name("Test Stadium")
+                .address("Test Address")
+                .totalSeats(100)
+                .createdAt(now)
+                .updatedAt(now)
+                .build();
 
         // Create StadiumTeam entity
         StadiumTeam stadiumTeam = StadiumTeam.builder()
@@ -84,36 +89,41 @@ class TeamServiceTests {
         StadiumTeamRespDTO stadiumTeamRespDTO = StadiumTeamRespDTO.builder()
                 .id(1L)
                 .stadium(StadiumResponseDTO.builder()
-                    .id(1L)
-                    .name("Test Stadium")
-                    .address("Test Address")
-                    .totalSeats(100)
-                    .createdAt(now)
-                    .updatedAt(now)
-                    .build())
+                        .id(1L)
+                        .name("Test Stadium")
+                        .address("Test Address")
+                        .totalSeats(100)
+                        .createdAt(now)
+                        .updatedAt(now)
+                        .build())
                 .isHome(false)
                 .priority(1)
                 .build();
 
         team = Team.builder()
-            .id(1L)
-            .name("Test Team")
-            .foundationDate(today)
-            .stadiumTeams(stadiumTeams)
-            .createdAt(now)
-            .updatedAt(now)
-            .build();
+                .id(1L)
+                .name("Test Team")
+                .foundationDate(today)
+                .stadiumTeams(stadiumTeams)
+                .createdAt(now)
+                .updatedAt(now)
+                .build();
 
         teamCreateDTO = TeamCreateReqDTO.builder()
             .name("Test Team")
             .foundationDate(today)
-            .stadium(StadiumRequestDTO.builder()
-                .name("Test Stadium")
-                .address("Test Address")
-                .totalSeats(100)
-                .build())
-            .isHome(false)
-            .priority(1)
+            .stadiumTeams(List.of(
+                StadiumTeamReqDTO.builder()
+                        .priority(1)
+                        .isHome(false)
+                        .stadium(StadiumRequestDTO.builder()
+                                .id(1L)
+                                .name("Test Stadium")
+                                .address("Test Address")
+                                .totalSeats(100)
+                                .build())
+                        .build()
+            ))
             .build();
 
         teamUpdateDTO = TeamUpdateReqDTO.builder()
@@ -195,7 +205,7 @@ class TeamServiceTests {
     // ========================
     @Test
     void create_success() {
-        com.team_tree.urmole.domain.stadium.model.Stadium stadium = com.team_tree.urmole.domain.stadium.model.Stadium.builder()
+        Stadium stadium = Stadium.builder()
             .id(1L)
             .name("Test Stadium")
             .address("Test Address")
@@ -204,16 +214,26 @@ class TeamServiceTests {
             .updatedAt(java.time.LocalDateTime.now())
             .build();
 
-        when(stadiumRepository.save(any(com.team_tree.urmole.domain.stadium.model.Stadium.class)))
+        StadiumTeam stadiumTeam = StadiumTeam.builder()
+                .id(1L)
+                .team(team)
+                .stadium(stadium)
+                .isHome(false)
+                .priority(1)
+                .build();
+
+        when(stadiumRepository.save(any(Stadium.class)))
                 .thenReturn(stadium);
 
         when(teamRepository.save(any(Team.class)))
                 .thenReturn(team);
 
-        when(modelMapper.map(team, TeamRespDTO.class))
-                .thenReturn(teamResponseDTO);
+        when(stadiumTeamRepository.save(any(StadiumTeam.class))).thenReturn(stadiumTeam);
 
-        TeamRespDTO result = teamService.create(teamCreateDTO);
+        when(modelMapper.map(team, TeamWithStadiumRespDTO.class))
+                .thenReturn(teamWithStadiumResponseDTO);
+
+        TeamWithStadiumRespDTO result = teamService.createWithStadium(teamCreateDTO);
 
         assertEquals(1L, result.getId());
 
