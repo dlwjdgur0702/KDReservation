@@ -8,16 +8,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.team_tree.urmole.domain.stadium.model.Stadium;
+import com.team_tree.urmole.domain.stadium.repository.StadiumRepository;
 import com.team_tree.urmole.domain.stadium_team.model.StadiumTeam;
 import com.team_tree.urmole.domain.team.exception.TeamRuntimeException;
 import com.team_tree.urmole.domain.team.model.Team;
-import com.team_tree.urmole.domain.stadium.repository.StadiumRepository;
 import com.team_tree.urmole.domain.team.repository.TeamRepository;
 import com.team_tree.urmole.domain.team.service.interfaces.TeamService;
 import com.team_tree.urmole.interfaces.dto.request.team.TeamCreateReqDTO;
 import com.team_tree.urmole.interfaces.dto.request.team.TeamUpdateReqDTO;
-import com.team_tree.urmole.interfaces.dto.response.stadium.StadiumResponseDTO;
-import com.team_tree.urmole.interfaces.dto.response.stadium_team.StadiumTeamRespDTO;
 import com.team_tree.urmole.interfaces.dto.response.team.TeamRespDTO;
 import com.team_tree.urmole.interfaces.dto.response.team.TeamWithStadiumRespDTO;
 
@@ -77,31 +75,7 @@ public class TeamServiceImpl implements TeamService {
     public TeamWithStadiumRespDTO findWithStadiumById(Long id) {
         Team team = teamRepository.findWithStadiumById(id)
                 .orElseThrow(() -> TeamRuntimeException.noEntityInDatabase());
-
-        List<StadiumTeamRespDTO> stadiumTeamDTOs = team.getStadiumTeams().stream()
-            .map(st -> StadiumTeamRespDTO.builder()
-                .id(st.getId())
-                .isHome(st.isHome())
-                .priority(st.getPriority())
-                .stadium(StadiumResponseDTO.builder()
-                    .id(st.getStadium().getId())
-                    .name(st.getStadium().getName())
-                    .address(st.getStadium().getAddress())
-                    .totalSeats(st.getStadium().getTotalSeats())
-                    .createdAt(st.getStadium().getCreatedAt())
-                    .updatedAt(st.getStadium().getUpdatedAt())
-                    .build())
-                .build())
-            .toList();
-
-        return TeamWithStadiumRespDTO.builder()
-            .id(team.getId())
-            .name(team.getName())
-            .foundationDate(team.getFoundationDate())
-            .stadiumTeams(stadiumTeamDTOs)
-            .createdAt(team.getCreatedAt())
-            .updatedAt(team.getUpdatedAt())
-            .build();
+        return team.toDTO();
     }
 
     @Override
@@ -110,32 +84,7 @@ public class TeamServiceImpl implements TeamService {
         List<Team> result = teamRepository.findAllWithStadiums();
 
         return result.stream()
-            .map(team -> {
-                List<StadiumTeamRespDTO> stadiumTeamDTOs = team.getStadiumTeams().stream()
-                    .map(st -> StadiumTeamRespDTO.builder()
-                        .id(st.getId())
-                        .isHome(st.isHome())
-                        .priority(st.getPriority())
-                        .stadium(StadiumResponseDTO.builder()
-                            .id(st.getStadium().getId())
-                            .name(st.getStadium().getName())
-                            .address(st.getStadium().getAddress())
-                            .totalSeats(st.getStadium().getTotalSeats())
-                            .createdAt(st.getStadium().getCreatedAt())
-                            .updatedAt(st.getStadium().getUpdatedAt())
-                            .build())
-                        .build())
-                    .toList();
-
-                return TeamWithStadiumRespDTO.builder()
-                    .id(team.getId())
-                    .name(team.getName())
-                    .foundationDate(team.getFoundationDate())
-                    .stadiumTeams(stadiumTeamDTOs)
-                    .createdAt(team.getCreatedAt())
-                    .updatedAt(team.getUpdatedAt())
-                    .build();
-            })
+            .map(team -> team.toDTO())
             .toList();
     }
 

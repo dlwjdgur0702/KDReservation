@@ -5,13 +5,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.team_tree.urmole.domain.stadium_team.model.StadiumTeam;
+import com.team_tree.urmole.interfaces.dto.response.stadium.StadiumResponseDTO;
+import com.team_tree.urmole.interfaces.dto.response.stadium_team.StadiumTeamRespDTO;
+import com.team_tree.urmole.interfaces.dto.response.team.TeamWithStadiumRespDTO;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -37,10 +39,9 @@ public class Team {
 
     private LocalDateTime updatedAt;
 
-    @OneToMany(mappedBy = "team", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "team")
     @Builder.Default
-    private List<StadiumTeam> stadiumTeams = new ArrayList<>();
-
+    private final List<StadiumTeam> stadiumTeams = new ArrayList<>();
 
     public void updateName(String name) {
         this.name = name;
@@ -52,5 +53,32 @@ public class Team {
 
     public void addStadiumTeam(StadiumTeam stadiumTeam) {
         this.stadiumTeams.add(stadiumTeam);
+    }
+
+    public TeamWithStadiumRespDTO toDTO() {
+        List<StadiumTeamRespDTO> stadiumTeamDTOs = this.getStadiumTeams().stream()
+            .map(st -> StadiumTeamRespDTO.builder()
+                .id(st.getId())
+                .isHome(st.isHome())
+                .priority(st.getPriority())
+                .stadium(StadiumResponseDTO.builder()
+                    .id(st.getStadium().getId())
+                    .name(st.getStadium().getName())
+                    .address(st.getStadium().getAddress())
+                    .totalSeats(st.getStadium().getTotalSeats())
+                    .createdAt(st.getStadium().getCreatedAt())
+                    .updatedAt(st.getStadium().getUpdatedAt())
+                    .build())
+                .build())
+            .toList();
+        
+        return TeamWithStadiumRespDTO.builder()
+            .id(this.getId())
+            .name(this.getName())
+            .foundationDate(this.getFoundationDate())
+            .stadiumTeams(stadiumTeamDTOs)
+            .createdAt(this.getCreatedAt())
+            .updatedAt(this.getUpdatedAt())
+            .build();
     }
 }
