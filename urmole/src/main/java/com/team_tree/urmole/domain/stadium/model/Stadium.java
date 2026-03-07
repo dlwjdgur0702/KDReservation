@@ -9,6 +9,7 @@ import org.springframework.data.annotation.LastModifiedDate;
 
 import com.team_tree.urmole.domain.stadium_team.model.StadiumTeam;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -38,7 +39,7 @@ public class Stadium {
 
     private int totalSeats;
 
-    @OneToMany(mappedBy = "stadium")
+    @OneToMany(mappedBy = "stadium", cascade = CascadeType.ALL)
     @Builder.Default
     private final List<StadiumTeam> stadiumTeams = new ArrayList<>();
 

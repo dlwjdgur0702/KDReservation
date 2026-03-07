@@ -117,8 +117,7 @@ public class TeamServiceImpl implements TeamService {
     @Override
     @Transactional
     public void delete(Long id) {
-        Team team = getTeam(id);
-        teamRepository.delete(team);
+        teamRepository.deleteById(id);
     }
 
     private Team getTeam(Long id) {
