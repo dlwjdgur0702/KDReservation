@@ -1,13 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { searchSchedules, deleteSchedule } from '../../../../apis/schedule';
-import { getTeams } from '../../../../apis/team';
-import { getStadiums } from '../../../../apis/stadium';
-import Icons from '../../../../components/team/Icons';
-import ErrorMessage from '../../../../components/common/ErrorMessage';
-import SearchFilterBar from './components/SearchFilterBar';
-import ScheduleTable from './components/ScheduleTable';
-import DeleteConfirmModal from './components/DeleteConfirmModal';
+import { searchSchedules, deleteSchedule } from '../../../apis/schedule';
+import { getTeams } from '../../../apis/team';
+import { getStadiums } from '../../../apis/stadium';
+import Icons from '../../../components/team/Icons';
+import ErrorMessage from '../../../components/common/ErrorMessage';
+import SearchFilterBar from '@/components/schedules/SearchFilterBar.jsx';
+import ScheduleTable from '@/components/schedules/ScheduleTable.jsx';
+import DeleteConfirmModal from '@/components/schedules/DeleteConfirmModal.jsx';
 
 const ListPage = () => {
     const navigate = useNavigate();

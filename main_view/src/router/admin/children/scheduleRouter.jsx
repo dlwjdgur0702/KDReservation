@@ -1,6 +1,6 @@
 import { lazy } from 'react';
 
-const ListPage = lazy(() => import('../../pages/admin/schedules/ListPage'));
+const ListPage = lazy(() => import('../../../pages/admin/schedules/ListPage'));
 
 export default [
     {

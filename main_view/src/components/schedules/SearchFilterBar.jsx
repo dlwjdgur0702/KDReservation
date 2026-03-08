@@ -1,4 +1,4 @@
-import Icons from '../../../../components/team/Icons';
+import Icons from '../team/Icons';
 
 const SearchFilterBar = ({
     filters,
