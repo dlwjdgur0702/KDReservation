@@ -250,14 +250,8 @@ const AddPage = () => {
                                         <div className="flex items-start justify-between">
                                             <div className="flex-1">
                                                 <div className="flex items-center gap-2 mb-1">
-                                                    <span className="text-white font-medium">
-                                                        {item.stadium?.name || "경기장"}
-                                                    </span>
-                                                    {item.isHome && (
-                                                        <span className="px-2 py-0.5 bg-primary/20 text-primary text-xs rounded-full">
-                                                            홈
-                                                        </span>
-                                                    )}
+                                                    <span className="text-white font-medium">{item.stadium?.name || "경기장"}</span>
+                                                    {item.isHome && (<span className="px-2 py-0.5 bg-primary/20 text-primary text-xs rounded-full">홈</span>)}
                                                 </div>
                                                 <p className="text-sm text-gray-400">
                                                     {item.stadium?.address || "-"} • {item.stadium?.totalSeats?.toLocaleString()}석
@@ -318,9 +312,7 @@ const AddPage = () => {
                                     >
                                         <option value="">기존 경기장 선택</option>
                                         {existingStadiums.map(stadium => (
-                                            <option key={stadium.id} value={stadium.id}>
-                                                {stadium.name} ({stadium.address})
-                                            </option>
+                                            <option key={stadium.id} value={stadium.id}>{stadium.name} ({stadium.address})</option>
                                         ))}
                                     </select>
                                     <button

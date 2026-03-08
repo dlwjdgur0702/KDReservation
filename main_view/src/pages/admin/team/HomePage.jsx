@@ -83,19 +83,6 @@ const HomePage = () => {
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
-            {/* 배경 데코레이션 - 스트라이프 패턴 */}
-            <div className="fixed inset-0 opacity-5 pointer-events-none overflow-hidden">
-                <div className="absolute inset-0" style={{
-                    backgroundImage: `repeating-linear-gradient(
-                        45deg,
-                        transparent,
-                        transparent 10px,
-                        rgba(132, 177, 121, 0.1) 10px,
-                        rgba(132, 177, 121, 0.1) 20px
-                    )`
-                }} />
-            </div>
-
             <div className="relative z-10 p-6 md:p-10 max-w-7xl mx-auto">
                 {/* 헤더 섹션 */}
                 <header className="mb-10">
