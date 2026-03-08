@@ -1,10 +1,11 @@
-import { lazy } from 'react';
+import { lazy, Suspense } from 'react';
 
 const ListPage = lazy(() => import('../../../pages/admin/schedules/ListPage'));
+const LoadingFallback = () => <div>Loading...</div>;
 
 export default [
     {
         index: true,
-        element: <ListPage />
+        element: <Suspense fallback={<LoadingFallback />}><ListPage /></Suspense>
     }
 ];
