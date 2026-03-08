@@ -34,4 +34,12 @@ public class StadiumTeam {
 
     private boolean isHome;
     private Integer priority;
+
+    public void setIsHome(boolean value) {
+        this.isHome = value;
+    }
+
+    public void setPriority(Integer value) {
+        this.priority = value < 0 ? 0 : value;
+    }
 }

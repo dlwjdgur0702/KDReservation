@@ -9,6 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import static org.mockito.Mockito.doNothing;
@@ -23,17 +24,29 @@ import org.springframework.data.domain.Pageable;
 import com.team_tree.urmole.domain.match.exception.MatchRuntimeException;
 import com.team_tree.urmole.domain.match.model.Match;
 import com.team_tree.urmole.domain.match.repository.MatchRepository;
+import com.team_tree.urmole.domain.stadium.model.Stadium;
+import com.team_tree.urmole.domain.stadium.service.StadiumService;
+import com.team_tree.urmole.domain.team.model.Team;
+import com.team_tree.urmole.domain.team.service.interfaces.TeamService;
 import com.team_tree.urmole.interfaces.dto.request.match.MatchCreateDTO;
 import com.team_tree.urmole.interfaces.dto.request.match.MatchUpdateDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageResponseDTO;
 import com.team_tree.urmole.interfaces.dto.response.match.MatchRespDTO;
+import com.team_tree.urmole.interfaces.dto.response.stadium.StadiumResponseDTO;
+import com.team_tree.urmole.interfaces.dto.response.team.TeamRespDTO;
 
 @ExtendWith(MockitoExtension.class)
 class MatchServiceTests {
 
     @Mock
     private MatchRepository matchRepository;
+
+    @Mock
+    private TeamService teamService;
+
+    @Mock
+    private StadiumService stadiumService;
 
     @Mock
     private ModelMapper modelMapper;
@@ -58,6 +71,9 @@ class MatchServiceTests {
         );
 
         matchCreateDTO = MatchCreateDTO.builder()
+            .homeTeamId(1L)
+            .awayTeamId(2L)
+            .stadiumId(1L)
             .build();
 
         matchUpdateDTO = MatchUpdateDTO.builder()
@@ -82,11 +98,11 @@ class MatchServiceTests {
         when(modelMapper.map(match, MatchRespDTO.class))
                 .thenReturn(matchResponseDTO);
 
-        PageResponseDTO<MatchRespDTO> result = matchService.findAll(new PageRequestDTO(0, 10));
+        PageResponseDTO<MatchRespDTO> result = matchService.findAll(new PageRequestDTO(1, 10));
 
         assertEquals(1, result.getTotalCount());
         assertEquals(1, result.getDtoList().size());
-        assertEquals(0, result.getCurrent());
+        assertEquals(1, result.getCurrent());
         assertEquals(10, result.getPageRequestDTO().getSize());
         verify(matchRepository).findAll(any(Pageable.class));
     }
@@ -131,6 +147,21 @@ class MatchServiceTests {
     // ========================
     @Test
     void create_success() {
+        // teamService.findById mock
+        when(teamService.findById(any(Long.class)))
+                .thenReturn(TeamRespDTO.builder().id(1L).build());
+
+        // stadiumService.findById mock
+        when(stadiumService.findById(any(Long.class)))
+                .thenReturn(StadiumResponseDTO.builder().id(1L).build());
+
+        // modelMapper.map TeamRespDTO -> Team
+        when(modelMapper.map(any(TeamRespDTO.class), eq(Team.class)))
+                .thenReturn(Team.builder().id(1L).build());
+
+        // modelMapper.map StadiumResponseDTO -> Stadium
+        when(modelMapper.map(any(StadiumResponseDTO.class), eq(Stadium.class)))
+                .thenReturn(Stadium.builder().id(1L).build());
 
         when(matchRepository.save(any(Match.class)))
                 .thenReturn(match);

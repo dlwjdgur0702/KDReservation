@@ -50,7 +50,7 @@ public class Team {
     @LastModifiedDate
     private LocalDateTime updatedAt;
 
-    @OneToMany(mappedBy = "team", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "team", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private final List<StadiumTeam> stadiumTeams = new ArrayList<>();
 

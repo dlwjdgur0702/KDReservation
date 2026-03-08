@@ -20,7 +20,6 @@ const DetailPage = () => {
         try {
             setLoading(true);
             const data = await getTeam(teamId);
-            console.log(data)
             setTeam(data);
         } catch (err) {
             setError(err.message || "팀 정보를 불러오는데 실패했습니다.");
@@ -64,11 +63,10 @@ const DetailPage = () => {
         return num.toLocaleString('ko-KR');
     };
 
-    // 홈 경기장 찾기 (isHome이 true인 첫 번째 stadiumTeam의 stadium)
-    const getHomeStadium = (stadiumTeams) => {
+    // 홈 경기장 찾기 (isHome이 true인 첫 번째 stadiumTeam)
+    const getHomeStadiumTeam = (stadiumTeams) => {
         if (!stadiumTeams || stadiumTeams.length === 0) return null;
-        const homeTeam = stadiumTeams.find(st => st.isHome);
-        return homeTeam ? homeTeam.stadium : stadiumTeams[0].stadium;
+        return stadiumTeams.find(st => st.isHome) || stadiumTeams[0];
     };
 
     if (loading) {
@@ -102,10 +100,11 @@ const DetailPage = () => {
         return null;
     }
 
-    const homeStadium = getHomeStadium(team.stadiumTeams);
+    const homeStadiumTeam = getHomeStadiumTeam(team.stadiumTeams);
+    const hasStadiums = team.stadiumTeams && team.stadiumTeams.length > 0;
 
     return (
-        <div className="p-6 md:p-8 max-w-4xl mx-auto">
+        <div className="p-6 md:p-8 max-w-5xl mx-auto">
             {/* 헤더 */}
             <div className="mb-8">
                 <BackButton onClick={() => navigate('/admin/teams')} />
@@ -120,7 +119,9 @@ const DetailPage = () => {
                         </div>
                         <div>
                             <h1 className="text-3xl font-bold text-white">{team.name}</h1>
-                            <p className="text-gray-400 text-sm mt-1">팀 상세 정보</p>
+                            <p className="text-gray-400 text-sm mt-1">
+                                {hasStadiums ? `등록 경기장 ${team.stadiumTeams.length}개` : '등록된 경기장 없음'}
+                            </p>
                         </div>
                     </div>
 
@@ -143,8 +144,8 @@ const DetailPage = () => {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {/* 팀 정보 카드 */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                {/* 팀 기본 정보 카드 */}
                 <SectionCard icon="team" title="팀 정보">
                     <div className="p-6 space-y-5">
                         {/* 팀 이름 */}
@@ -169,46 +170,22 @@ const DetailPage = () => {
                             </div>
                         </div>
 
-                        {/* 우선순위 & 홈 팀 여부 */}
-                        <div className="grid grid-cols-2 gap-4">
-                            <div className="flex items-start gap-3">
-                                <div className="p-2 rounded-lg bg-dark-bg/50">
-                                    <span className="text-primary font-bold text-sm">#</span>
-                                </div>
-                                <div className="flex-1">
-                                    <p className="text-xs text-gray-500 mb-1">우선순위</p>
-                                    <p className="text-white font-medium">{team.stadiumTeam?.priority ?? '-'}</p>
-                                </div>
+                        {/* 등록일 */}
+                        <div className="flex items-start gap-3">
+                            <div className="p-2 rounded-lg bg-dark-bg/50">
+                                <Icons.clock />
                             </div>
-
-                            <div className="flex items-start gap-3">
-                                <div className="p-2 rounded-lg bg-dark-bg/50">
-                                    <Icons.home />
-                                </div>
-                                <div className="flex-1">
-                                    <p className="text-xs text-gray-500 mb-1">홈 팀</p>
-                                    <div className="flex items-center gap-2">
-                                        {team.stadiumTeam?.isHome ? (
-                                            <>
-                                                <span className="w-2 h-2 rounded-full bg-primary" />
-                                                <span className="text-white font-medium">예</span>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <span className="w-2 h-2 rounded-full bg-gray-500" />
-                                                <span className="text-gray-400 font-medium">아니오</span>
-                                            </>
-                                        )}
-                                    </div>
-                                </div>
+                            <div className="flex-1">
+                                <p className="text-xs text-gray-500 mb-1">등록일</p>
+                                <p className="text-white font-medium">{formatDate(team.createdAt)}</p>
                             </div>
                         </div>
                     </div>
                 </SectionCard>
 
-                {/* 경기장 정보 카드 */}
-                <SectionCard icon="stadium" title="경기장 정보">
-                    {homeStadium ? (
+                {/* 홈 경기장 정보 카드 */}
+                <SectionCard icon="home" title="홈 경기장">
+                    {homeStadiumTeam ? (
                         <div className="p-6 space-y-5">
                             {/* 경기장 이름 */}
                             <div className="flex items-start gap-3">
@@ -217,7 +194,7 @@ const DetailPage = () => {
                                 </div>
                                 <div className="flex-1">
                                     <p className="text-xs text-gray-500 mb-1">경기장 이름</p>
-                                    <p className="text-white font-medium">{homeStadium.name || '-'}</p>
+                                    <p className="text-white font-medium">{homeStadiumTeam.stadium?.name || '-'}</p>
                                 </div>
                             </div>
 
@@ -228,7 +205,7 @@ const DetailPage = () => {
                                 </div>
                                 <div className="flex-1">
                                     <p className="text-xs text-gray-500 mb-1">경기장 주소</p>
-                                    <p className="text-white font-medium">{homeStadium.address || '-'}</p>
+                                    <p className="text-white font-medium text-sm">{homeStadiumTeam.stadium?.address || '-'}</p>
                                 </div>
                             </div>
 
@@ -239,24 +216,64 @@ const DetailPage = () => {
                                 </div>
                                 <div className="flex-1">
                                     <p className="text-xs text-gray-500 mb-1">좌석 수</p>
-                                    <p className="text-white font-medium">{formatNumber(homeStadium.totalSeats)}석</p>
+                                    <p className="text-white font-medium">{formatNumber(homeStadiumTeam.stadium?.totalSeats)}석</p>
                                 </div>
                             </div>
 
-                            {/* 등록일 */}
+                            {/* 우선순위 */}
                             <div className="flex items-start gap-3">
                                 <div className="p-2 rounded-lg bg-dark-bg/50">
-                                    <Icons.calendar />
+                                    <span className="text-primary font-bold text-sm">#</span>
                                 </div>
                                 <div className="flex-1">
-                                    <p className="text-xs text-gray-500 mb-1">등록일</p>
-                                    <p className="text-white font-medium">{formatDate(homeStadium.createdAt)}</p>
+                                    <p className="text-xs text-gray-500 mb-1">우선순위</p>
+                                    <p className="text-white font-medium">{homeStadiumTeam.priority ?? '-'}</p>
                                 </div>
                             </div>
                         </div>
                     ) : (
                         <div className="p-6 text-center text-gray-500">
-                            등록된 경기장 정보가 없습니다.
+                            홈 경기장으로 지정된 경기장이 없습니다.
+                        </div>
+                    )}
+                </SectionCard>
+
+                {/* 전체 경기장 목록 카드 */}
+                <SectionCard icon="stadium" title="전체 경기장" badge={hasStadiums ? team.stadiumTeams.length : 0}>
+                    {hasStadiums ? (
+                        <div className="p-4 space-y-3 max-h-80 overflow-y-auto">
+                            {team.stadiumTeams.map((stadiumTeam) => (
+                                <div
+                                    key={stadiumTeam.id}
+                                    className="p-4 rounded-xl bg-dark-bg/30 border border-dark-border/30 hover:border-primary/30 transition-all"
+                                >
+                                    <div className="flex items-start justify-between gap-3">
+                                        <div className="flex-1 min-w-0">
+                                            <div className="flex items-center gap-2 mb-2">
+                                                <p className="text-white font-medium truncate">
+                                                    {stadiumTeam.stadium?.name || '-'}
+                                                </p>
+                                                {stadiumTeam.isHome && (
+                                                    <span className="flex-shrink-0 px-2 py-0.5 text-xs bg-primary/20 text-primary rounded-full">
+                                                        홈
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <p className="text-xs text-gray-500 truncate">
+                                                {stadiumTeam.stadium?.address || '-'}
+                                            </p>
+                                        </div>
+                                        <div className="flex-shrink-0 text-right">
+                                            <p className="text-xs text-gray-500">우선순위</p>
+                                            <p className="text-sm text-white font-medium">{stadiumTeam.priority ?? '-'}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="p-6 text-center text-gray-500">
+                            등록된 경기장이 없습니다.
                         </div>
                     )}
                 </SectionCard>

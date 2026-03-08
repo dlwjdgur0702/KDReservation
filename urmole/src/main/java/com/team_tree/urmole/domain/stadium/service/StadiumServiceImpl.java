@@ -2,6 +2,7 @@ package com.team_tree.urmole.domain.stadium.service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
@@ -46,6 +47,11 @@ public class StadiumServiceImpl implements StadiumService{
         StadiumResponseDTO responseDTO = modelMapper.map(stadium, StadiumResponseDTO.class);
 
         return responseDTO;
+    }
+
+    public Optional<StadiumResponseDTO> findOptionalById(Long id) {
+        if (id == null) { return Optional.empty();}
+        return Optional.of(modelMapper.map(stadiumRepository.findById(id), StadiumResponseDTO.class));
     }
 
     @Transactional

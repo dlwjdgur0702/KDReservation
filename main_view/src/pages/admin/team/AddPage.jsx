@@ -305,16 +305,23 @@ const AddPage = () => {
                             {/* 기존 경기장 선택 */}
                             {!showNewStadiumForm && existingStadiums.length > 0 && (
                                 <div className="flex gap-2">
-                                    <select
-                                        value={selectedStadiumId}
-                                        onChange={(e) => setSelectedStadiumId(e.target.value)}
-                                        className="flex-1 px-4 py-3 bg-dark-bg/50 border border-dark-border rounded-xl text-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
-                                    >
-                                        <option value="">기존 경기장 선택</option>
-                                        {existingStadiums.map(stadium => (
-                                            <option key={stadium.id} value={stadium.id}>{stadium.name} ({stadium.address})</option>
-                                        ))}
-                                    </select>
+                                    <div className="flex-1 relative">
+                                        <select
+                                            value={selectedStadiumId}
+                                            onChange={(e) => setSelectedStadiumId(e.target.value)}
+                                            className="w-full px-4 py-3 pr-12 appearance-none bg-dark-bg/50 border border-dark-border rounded-xl text-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                                        >
+                                            <option value="">기존 경기장 선택</option>
+                                            {existingStadiums.map(stadium => (
+                                                <option key={stadium.id} value={stadium.id}>{stadium.name} ({stadium.address})</option>
+                                            ))}
+                                        </select>
+                                        <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+                                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                                            </svg>
+                                        </div>
+                                    </div>
                                     <button
                                         type="button"
                                         onClick={handleAddExistingStadium}

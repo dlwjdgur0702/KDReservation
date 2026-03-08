@@ -150,7 +150,7 @@ class MatchScheduleServiceImplTests {
             .isDesc(false)
             .build();
 
-        pageRequestDTO = new PageRequestDTO(0, 10);
+        pageRequestDTO = new PageRequestDTO(1, 10);
     }
 
     // ========================
@@ -221,7 +221,7 @@ class MatchScheduleServiceImplTests {
         assertNotNull(result);
         assertEquals(1, result.getTotalCount());
         assertEquals(1, result.getDtoList().size());
-        assertEquals(0, result.getCurrent());
+        assertEquals(1, result.getCurrent());
         verify(matchScheduleRepository).search(any(MatchScheduleSearchDTO.class), any(Pageable.class));
     }
 

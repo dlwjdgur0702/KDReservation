@@ -16,7 +16,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class TeamCreateReqDTO {
+public class TeamRequestDTO {
     @NotBlank(message = "팀 이름은 필수입니다.")
     private String name;
 
