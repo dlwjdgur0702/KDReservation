@@ -15,6 +15,8 @@ public interface TeamService {
 
     public List<TeamWithStadiumRespDTO> findAll();
 
+    public List<TeamRespDTO> findAllWithoutStadiums();
+
     public TeamWithStadiumRespDTO update(Long id, TeamRequestDTO dto);
 
     public void delete(Long id);

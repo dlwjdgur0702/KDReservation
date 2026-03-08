@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.team_tree.urmole.domain.team.service.interfaces.TeamService;
 import com.team_tree.urmole.interfaces.dto.request.team.TeamRequestDTO;
+import com.team_tree.urmole.interfaces.dto.response.team.TeamRespDTO;
 import com.team_tree.urmole.interfaces.dto.response.team.TeamWithStadiumRespDTO;
 
 import jakarta.validation.Valid;
@@ -27,6 +28,11 @@ public class TeamController {
     @GetMapping
     public List<TeamWithStadiumRespDTO> findAll() {
         return teamService.findAll();
+    }
+
+    @GetMapping("/without")
+    public List<TeamRespDTO> findAllWithoutStadiums() {
+        return teamService.findAllWithoutStadiums();
     }
 
     @GetMapping("/{id}")

@@ -112,6 +112,11 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
+    public List<TeamRespDTO> findAllWithoutStadiums() {
+        return teamRepository.findAll().stream().map(team -> modelMapper.map(team, TeamRespDTO.class)).toList();
+    }
+
+    @Override
     @Transactional
     public TeamWithStadiumRespDTO update(Long id, TeamRequestDTO dto) {
         if (id == null) { throw TeamRuntimeException.noId(); }
