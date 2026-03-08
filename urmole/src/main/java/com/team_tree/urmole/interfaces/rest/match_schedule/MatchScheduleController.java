@@ -31,7 +31,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 public class MatchScheduleController {
     private final MatchScheduleService matchScheduleService;
 
-    @GetMapping("/")
+    @GetMapping
     public PageResponseDTO<MatchScheduleRespDTO> search(@ModelAttribute MatchScheduleSearchDTO searchDTO, @ModelAttribute PageRequestDTO pageRequestDTO) {
         return matchScheduleService.search(searchDTO, pageRequestDTO);
     }
@@ -41,7 +41,7 @@ public class MatchScheduleController {
         return matchScheduleService.findOne(id);
     }
     
-    @PostMapping("/")
+    @PostMapping
     public MatchScheduleRespDTO create(@Valid @RequestBody MatchScheduleCreateDTO createDTO) {
         return matchScheduleService.create(createDTO);
     }

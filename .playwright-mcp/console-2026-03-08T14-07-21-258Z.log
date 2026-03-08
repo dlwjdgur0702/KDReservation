@@ -1,0 +1,46 @@
+[     425ms] [ERROR] Failed to load resource: the server responded with a status of 500 () @ http://localhost:8080/api/schedules/?sort=createdAt&isDesc=true&page=1&size=10:0
+[     425ms] [ERROR] 경기 일정 목록 조회 실패: AxiosError: Request failed with status code 500
+    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=840e13dd:1319:7)
+    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=840e13dd:1682:7)
+    at Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=840e13dd:2328:41)
+    at async searchSchedules (http://localhost:5173/src/apis/schedule.js:20:22)
+    at async fetchSchedules (http://localhost:5173/src/pages/admin/schedules/ListPage.jsx?t=1772978821376:60:24) @ http://localhost:5173/src/pages/admin/schedules/ListPage.jsx?t=1772978821376:64
+[     430ms] [ERROR] Failed to load resource: the server responded with a status of 500 () @ http://localhost:8080/api/schedules/?sort=createdAt&isDesc=true&page=1&size=10:0
+[     432ms] [ERROR] 경기 일정 목록 조회 실패: AxiosError: Request failed with status code 500
+    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=840e13dd:1319:7)
+    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=840e13dd:1682:7)
+    at Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=840e13dd:2328:41)
+    at async searchSchedules (http://localhost:5173/src/apis/schedule.js:20:22)
+    at async fetchSchedules (http://localhost:5173/src/pages/admin/schedules/ListPage.jsx?t=1772978821376:60:24) @ http://localhost:5173/src/pages/admin/schedules/ListPage.jsx?t=1772978821376:64
+[   30613ms] [ERROR] Failed to load resource: the server responded with a status of 500 () @ http://localhost:8080/api/schedules/?sort=createdAt&isDesc=true&page=1&size=10:0
+[   30614ms] [ERROR] 경기 일정 목록 조회 실패: AxiosError: Request failed with status code 500
+    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=840e13dd:1319:7)
+    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=840e13dd:1682:7)
+    at Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=840e13dd:2328:41)
+    at async searchSchedules (http://localhost:5173/src/apis/schedule.js:20:22)
+    at async fetchSchedules (http://localhost:5173/src/pages/admin/schedules/ListPage.jsx?t=1772978821376:60:24) @ http://localhost:5173/src/pages/admin/schedules/ListPage.jsx?t=1772978821376:64
+[   30622ms] [ERROR] Failed to load resource: the server responded with a status of 500 () @ http://localhost:8080/api/schedules/?sort=createdAt&isDesc=true&page=1&size=10:0
+[   30623ms] [ERROR] 경기 일정 목록 조회 실패: AxiosError: Request failed with status code 500
+    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=840e13dd:1319:7)
+    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=840e13dd:1682:7)
+    at Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=840e13dd:2328:41)
+    at async searchSchedules (http://localhost:5173/src/apis/schedule.js:20:22)
+    at async fetchSchedules (http://localhost:5173/src/pages/admin/schedules/ListPage.jsx?t=1772978821376:60:24) @ http://localhost:5173/src/pages/admin/schedules/ListPage.jsx?t=1772978821376:64
+[  141641ms] [WARNING] No routes matched location "/admin/schedules/new"  @ http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=5c9f4cbc:646
+[  141641ms] [WARNING] No routes matched location "/admin/schedules/new"  @ http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=5c9f4cbc:646
+[  141642ms] [ERROR] Error handled by React Router default ErrorBoundary: ErrorResponseImpl @ http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=5c9f4cbc:6231
+[  141642ms] [ERROR] Error handled by React Router default ErrorBoundary: ErrorResponseImpl @ http://localhost:5173/node_modules/.vite/deps/react-router-dom.js?v=5c9f4cbc:6231
+[  154165ms] [ERROR] Failed to load resource: the server responded with a status of 500 () @ http://localhost:8080/api/schedules?keyword=qwe&sort=createdAt&isDesc=true&page=0&size=10:0
+[  154166ms] [ERROR] 경기 일정 목록 조회 실패: AxiosError: Request failed with status code 500
+    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=840e13dd:1319:7)
+    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=840e13dd:1682:7)
+    at Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=840e13dd:2328:41)
+    at async searchSchedules (http://localhost:5173/src/apis/schedule.js?t=1772978975303:20:22)
+    at async fetchSchedules (http://localhost:5173/src/pages/admin/schedules/ListPage.jsx?t=1772978975303:60:24) @ http://localhost:5173/src/pages/admin/schedules/ListPage.jsx?t=1772978975303:64
+[  160089ms] [ERROR] Failed to load resource: the server responded with a status of 500 () @ http://localhost:8080/api/schedules?keyword=qwe&sort=createdAt&isDesc=true&page=0&size=10:0
+[  160090ms] [ERROR] 경기 일정 목록 조회 실패: AxiosError: Request failed with status code 500
+    at settle (http://localhost:5173/node_modules/.vite/deps/axios.js?v=840e13dd:1319:7)
+    at XMLHttpRequest.onloadend (http://localhost:5173/node_modules/.vite/deps/axios.js?v=840e13dd:1682:7)
+    at Axios.request (http://localhost:5173/node_modules/.vite/deps/axios.js?v=840e13dd:2328:41)
+    at async searchSchedules (http://localhost:5173/src/apis/schedule.js?t=1772978975303:20:22)
+    at async fetchSchedules (http://localhost:5173/src/pages/admin/schedules/ListPage.jsx?t=1772978975303:60:24) @ http://localhost:5173/src/pages/admin/schedules/ListPage.jsx?t=1772978975303:64

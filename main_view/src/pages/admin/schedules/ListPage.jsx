@@ -35,7 +35,7 @@ const ListPage = () => {
     });
 
     // 페이징 상태
-    const [page, setPage] = useState(0);
+    const [page, setPage] = useState(1);
     const [size] = useState(10);
     const [totalPages, setTotalPages] = useState(0);
 
@@ -74,8 +74,8 @@ const ListPage = () => {
             });
 
             const response = await searchSchedules(params);
-            setSchedules(response.content || response.data || []);
-            setTotalPages(response.totalPages || 0);
+            setSchedules(response.dtoList || []);
+            setTotalPages(response.totalPage || 0);
         } catch (err) {
             setError(err.message || '경기 일정 목록을 불러오는데 실패했습니다.');
             console.error('경기 일정 목록 조회 실패:', err);
@@ -111,7 +111,7 @@ const ListPage = () => {
 
     // 검색 핸들러
     const handleSearch = () => {
-        setPage(0);
+        setPage(1);
         fetchSchedules(filters, 0);
     };
 
@@ -129,7 +129,7 @@ const ListPage = () => {
             isDesc: true
         };
         setFilters(resetFilters);
-        setPage(0);
+        setPage(1);
         fetchSchedules(resetFilters, 0);
     };
 
@@ -239,9 +239,9 @@ const ListPage = () => {
                         {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
                             <button
                                 key={pageNum}
-                                onClick={() => handlePageChange(pageNum - 1)}
+                                onClick={() => handlePageChange(pageNum)}
                                 className={`min-w-[40px] h-10 rounded-lg transition-all ${
-                                    page === pageNum - 1
+                                    page === pageNum
                                         ? 'bg-primary text-white'
                                         : 'border border-dark-border text-gray-300 hover:border-gray-500 hover:text-white'
                                 }`}
@@ -253,7 +253,7 @@ const ListPage = () => {
 
                     <button
                         onClick={() => handlePageChange(page + 1)}
-                        disabled={page >= totalPages - 1}
+                        disabled={page >= totalPages}
                         className="px-4 py-2 border border-dark-border text-gray-300 rounded-lg hover:border-gray-500 hover:text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         다음

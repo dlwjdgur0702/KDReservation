@@ -17,7 +17,7 @@ export const searchSchedules = async (searchParams) => {
     if (searchParams.page !== undefined) params.append('page', searchParams.page);
     if (searchParams.size !== undefined) params.append('size', searchParams.size);
 
-    const response = await api.get(`/schedules/?${params.toString()}`);
+    const response = await api.get(`/schedules?${params.toString()}`);
     return response.data;
 };
 
