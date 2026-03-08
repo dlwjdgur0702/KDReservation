@@ -85,9 +85,9 @@ class MatchScheduleControllerTest {
 
         MatchRespDTO matchRespDTO = MatchRespDTO.builder()
             .id(1L)
-            .homeTimeId(homeTeamDTO)
-            .awayTimeId(awayTeamDTO)
-            .stadiumId(stadiumDTO)
+            .homeTeam(homeTeamDTO)
+            .awayTeam(awayTeamDTO)
+            .stadium(stadiumDTO)
             .createdAt(now)
             .updatedAt(now)
             .build();

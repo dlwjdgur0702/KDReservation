@@ -30,7 +30,7 @@ public class TeamController {
         return teamService.findAll();
     }
 
-    @GetMapping("/without")
+    @GetMapping("without")
     public List<TeamRespDTO> findAllWithoutStadiums() {
         return teamService.findAllWithoutStadiums();
     }

@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.team_tree.urmole.domain.match.model.Match;
+import com.team_tree.urmole.domain.match.repository.MatchRepository;
 import com.team_tree.urmole.domain.match.service.interfaces.MatchService;
 import com.team_tree.urmole.domain.match_schedule.exception.MatchScheduleRuntimeException;
 import com.team_tree.urmole.domain.match_schedule.model.MatchSchedule;
@@ -32,15 +33,18 @@ import lombok.RequiredArgsConstructor;
 public class MatchScheduleServiceImpl implements MatchScheduleService {
     private final MatchScheduleRepository matchScheduleRepository;
     private final MatchService matchService;
+    private final MatchRepository matchRepository;
     private final ModelMapper modelMapper;
 
     @SuppressWarnings("null")
     @Override
     @Transactional
     public MatchScheduleRespDTO create(MatchScheduleCreateDTO dto) {
-        MatchRespDTO match = matchService.findByTeamsAndStadiumOrCreate(dto.getHomeTeamId(), dto.getAwayTeamId(), dto.getStadiumId());
+        MatchRespDTO matchResp = matchService.findByTeamsAndStadiumOrCreate(dto.getHomeTeamId(), dto.getAwayTeamId(), dto.getStadiumId());
+        Match match = matchRepository.findById(matchResp.getId())
+            .orElseThrow(() -> MatchScheduleRuntimeException.noDataExsist());
         MatchSchedule saved = MatchSchedule.builder()
-            .match(modelMapper.map(match, Match.class))
+            .match(match)
             .matchDate(dto.getMatchDate())
             .build();
 
@@ -89,11 +93,13 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
         }
         // 매치가 이미 존재할 수도 있기 때문에 dto에 팀, 경기장의 id중 바뀌는 게 하나라도 있다면 매치 서비스를 이용해 찾습니다.
         // 매치를 찾았다면 update, 못 찾았다면 매치가 자동으로 생성되어 반환됩니다.
-        if (dto.getHomeTeamId() != schedule.getMatch().getHomeTeam().getId() || 
-            dto.getAwayTeamId() != schedule.getMatch().getAwayTeam().getId() || 
+        if (dto.getHomeTeamId() != schedule.getMatch().getHomeTeam().getId() ||
+            dto.getAwayTeamId() != schedule.getMatch().getAwayTeam().getId() ||
             dto.getStadiumId() != schedule.getMatch().getStadium().getId()) {
             MatchRespDTO matchDto = matchService.findByTeamsAndStadiumOrCreate(dto.getHomeTeamId(), dto.getAwayTeamId(), dto.getStadiumId());
-            schedule.updateMatch(modelMapper.map(matchDto, Match.class));
+            Match match = matchRepository.findById(matchDto.getId())
+                .orElseThrow(() -> MatchScheduleRuntimeException.noDataExsist());
+            schedule.updateMatch(match);
         }
 
         matchScheduleRepository.save(schedule);

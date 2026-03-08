@@ -9,6 +9,6 @@ import org.springframework.data.repository.query.Param;
 import com.team_tree.urmole.domain.match.model.Match;
 
 public interface MatchRepository extends JpaRepository<Match, Long> {
-    @Query("select m from Match m where m.homeTeam.id = :homeTimeId and m.awayTeam.id = :awayTimeId and m.stadium.id = :stadiumId")
-    Optional<Match> findByHomeTimeIdAndAwayTimeIdAndStadiumId(@Param("homeTimeId") Long homeTimeId, @Param("awayTimeId") Long awayTimeId, @Param("stadiumId") Long stadiumId);
+    @Query("select m from Match m where m.homeTeam.id = :homeTeamId and m.awayTeam.id = :awayTeamId and m.stadium.id = :stadiumId")
+    Optional<Match> findByHomeTeamIdAndAwayTeamIdAndStadiumId(@Param("homeTeamId") Long homeTeamId, @Param("awayTeamId") Long awayTeamId, @Param("stadiumId") Long stadiumId);
 }

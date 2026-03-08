@@ -34,8 +34,8 @@ const ScheduleTable = ({
 
     // 제목 생성
     const getTitle = (schedule) => {
-        const homeTeam = schedule.homeTeam?.name || '홈팀';
-        const awayTeam = schedule.awayTeam?.name || '어웨이팀';
+        const homeTeam = schedule.match?.homeTeam?.name || '홈팀';
+        const awayTeam = schedule.match?.awayTeam?.name || '어웨이팀';
         return `${homeTeam} vs ${awayTeam}`;
     };
 
@@ -81,9 +81,9 @@ const ScheduleTable = ({
                             >
                                 <td className="px-4 py-4 text-sm text-gray-400">{schedule.id}</td>
                                 <td className="px-4 py-4 text-sm font-medium text-white">{getTitle(schedule)}</td>
-                                <td className="px-4 py-4 text-sm text-gray-300">{schedule.homeTeam?.name || '-'}</td>
-                                <td className="px-4 py-4 text-sm text-gray-300">{schedule.awayTeam?.name || '-'}</td>
-                                <td className="px-4 py-4 text-sm text-gray-300">{schedule.stadium?.name || '-'}</td>
+                                <td className="px-4 py-4 text-sm text-gray-300">{schedule.match?.homeTeam?.name || '-'}</td>
+                                <td className="px-4 py-4 text-sm text-gray-300">{schedule.match?.awayTeam?.name || '-'}</td>
+                                <td className="px-4 py-4 text-sm text-gray-300">{schedule.match?.stadium?.name || '-'}</td>
                                 <td className="px-4 py-4 text-sm text-gray-300">{formatDateTime(schedule.matchDate)}</td>
                                 <td className="px-4 py-4">
                                     <span className={`px-2 py-1 text-xs rounded-full ${status.className}`}>

@@ -25,7 +25,6 @@ public class StadiumServiceImpl implements StadiumService{
     
     @Transactional
     public StadiumResponseDTO create(StadiumRequestDTO dto){
-
         Stadium stadium = Stadium.builder()
             .name(dto.getName())
             .address(dto.getAddress())

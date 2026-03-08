@@ -13,8 +13,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.team_tree.urmole.domain.match.exception.MatchRuntimeException;
 import com.team_tree.urmole.domain.stadium.model.Stadium;
+import com.team_tree.urmole.domain.stadium.repository.StadiumRepository;
 import com.team_tree.urmole.domain.stadium.service.StadiumService;
 import com.team_tree.urmole.domain.team.model.Team;
+import com.team_tree.urmole.domain.team.repository.TeamRepository;
 import com.team_tree.urmole.domain.team.service.interfaces.TeamService;
 import com.team_tree.urmole.domain.match.model.Match;
 import com.team_tree.urmole.domain.match.repository.MatchRepository;
@@ -36,6 +38,8 @@ public class MatchServiceImpl implements MatchService {
     private final MatchRepository matchRepository;
     private final TeamService teamService;
     private final StadiumService stadiumService;
+    private final TeamRepository teamRepository;
+    private final StadiumRepository stadiumRepository;
     private final ModelMapper modelMapper;
 
     @Override
@@ -60,13 +64,16 @@ public class MatchServiceImpl implements MatchService {
     @Transactional
     public MatchRespDTO create(MatchCreateDTO dto) {
         LocalDateTime now = LocalDateTime.now();
-        TeamRespDTO homeTeam = teamService.findById(dto.getHomeTeamId());
-        TeamRespDTO awayTeam = teamService.findById(dto.getAwayTeamId());
-        StadiumResponseDTO stadium = stadiumService.findById(dto.getStadiumId());
+        Team homeTeam = teamRepository.findById(dto.getHomeTeamId())
+                .orElseThrow(() -> MatchRuntimeException.noEntityInDatabase());
+        Team awayTeam = teamRepository.findById(dto.getAwayTeamId())
+                .orElseThrow(() -> MatchRuntimeException.noEntityInDatabase());
+        Stadium stadium = stadiumRepository.findById(dto.getStadiumId())
+                .orElseThrow(() -> MatchRuntimeException.noEntityInDatabase());
         Match match = Match.builder()
-            .homeTeam(modelMapper.map(homeTeam, Team.class))
-            .awayTeam(modelMapper.map(awayTeam, Team.class))
-            .stadium(modelMapper.map(stadium, Stadium.class))
+            .homeTeam(homeTeam)
+            .awayTeam(awayTeam)
+            .stadium(stadium)
             .createdAt(now)
             .updatedAt(now)
             .build();
@@ -106,18 +113,24 @@ public class MatchServiceImpl implements MatchService {
     @Override
     @Transactional
     public MatchRespDTO findByTeamsAndStadiumOrCreate(Long homeTeamId, Long awayTeamId, Long stadiumId) {
+        LocalDateTime now = LocalDateTime.now();
         // TODO: 에러처리
-        Optional<Match> om = matchRepository.findByHomeTimeIdAndAwayTimeIdAndStadiumId(homeTeamId, awayTeamId, stadiumId);
+        Optional<Match> om = matchRepository.findByHomeTeamIdAndAwayTeamIdAndStadiumId(homeTeamId, awayTeamId, stadiumId);
         if (om.isPresent()) {
             return modelMapper.map(om.get(), MatchRespDTO.class);
         } else {
-            TeamRespDTO homeTeam = teamService.findById(homeTeamId);
-            TeamRespDTO awayTeam = teamService.findById(awayTeamId);
-            StadiumResponseDTO stadium = stadiumService.findById(stadiumId);
+            Team homeTeam = teamRepository.findById(homeTeamId)
+                .orElseThrow(() -> MatchRuntimeException.noEntityInDatabase());
+            Team awayTeam = teamRepository.findById(awayTeamId)
+                .orElseThrow(() -> MatchRuntimeException.noEntityInDatabase());
+            Stadium stadium = stadiumRepository.findById(stadiumId)
+                .orElseThrow(() -> MatchRuntimeException.noEntityInDatabase());
             Match saved = Match.builder()
-                .homeTeam(modelMapper.map(homeTeam, Team.class))
-                .awayTeam(modelMapper.map(awayTeam, Team.class))
-                .stadium(modelMapper.map(stadium, Stadium.class))
+                .homeTeam(homeTeam)
+                .awayTeam(awayTeam)
+                .stadium(stadium)
+                .createdAt(now)
+                .updatedAt(now)
                 .build();
             Match match = matchRepository.save(saved);
             return modelMapper.map(match, MatchRespDTO.class);

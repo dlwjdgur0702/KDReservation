@@ -6,6 +6,11 @@ export const getTeams = async () => {
     return response.data;
 };
 
+export const getTeamsWithoutStadiums = async () => {
+    const response = await api.get('/teams/without');
+    return response.data;
+};
+
 // 팀 상세 조회
 export const getTeam = async (teamId) => {
     const response = await api.get(`/teams/${teamId}`);

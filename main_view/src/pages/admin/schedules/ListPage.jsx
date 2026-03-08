@@ -34,7 +34,7 @@ const ListPage = () => {
         isDesc: true
     });
 
-    // 페이징 상태
+    // 페이징 상태 (1-based)
     const [page, setPage] = useState(1);
     const [size] = useState(10);
     const [totalPages, setTotalPages] = useState(0);
@@ -112,7 +112,9 @@ const ListPage = () => {
     // 검색 핸들러
     const handleSearch = () => {
         setPage(1);
-        fetchSchedules(filters, 0);
+        fetchSchedules(filters, 1);
+        // 페이지 상단으로 스크롤
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     // 초기화 핸들러
@@ -130,13 +132,15 @@ const ListPage = () => {
         };
         setFilters(resetFilters);
         setPage(1);
-        fetchSchedules(resetFilters, 0);
+        fetchSchedules(resetFilters, 1);
     };
 
     // 페이지 변경 핸들러
     const handlePageChange = (newPage) => {
         setPage(newPage);
         fetchSchedules(filters, newPage);
+        // 페이지 상단으로 스크롤
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     // 수정 핸들러
@@ -147,8 +151,8 @@ const ListPage = () => {
     // 삭제 모달 열기
     const handleDeleteClick = (id) => {
         const schedule = schedules.find(s => s.id === id);
-        const homeTeam = schedule?.homeTeam?.name || '홈팀';
-        const awayTeam = schedule?.awayTeam?.name || '어웨이팀';
+        const homeTeam = schedule?.match?.homeTeam?.name || '홈팀';
+        const awayTeam = schedule?.match?.awayTeam?.name || '어웨이팀';
         setDeleteModal({
             isOpen: true,
             scheduleId: id,
@@ -229,7 +233,7 @@ const ListPage = () => {
                 <div className="mt-6 flex items-center justify-center gap-2">
                     <button
                         onClick={() => handlePageChange(page - 1)}
-                        disabled={page === 0}
+                        disabled={page === 1}
                         className="px-4 py-2 border border-dark-border text-gray-300 rounded-lg hover:border-gray-500 hover:text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         이전

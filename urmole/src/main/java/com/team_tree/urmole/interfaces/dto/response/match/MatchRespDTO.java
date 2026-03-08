@@ -19,9 +19,9 @@ public class MatchRespDTO {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    private TeamRespDTO homeTimeId;
+    private TeamRespDTO homeTeam;
 
-    private TeamRespDTO awayTimeId;
+    private TeamRespDTO awayTeam;
 
-    private StadiumResponseDTO stadiumId;
+    private StadiumResponseDTO stadium;
 }
