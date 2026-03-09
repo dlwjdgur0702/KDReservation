@@ -6,6 +6,10 @@ import Icons from "../../../components/team/Icons";
 import ErrorMessage from "../../../components/common/ErrorMessage";
 import BackButton from "../../../components/team/BackButton";
 import SectionCard from "../../../components/team/SectionCard";
+import MediumHeader from "../../../components/header/MediumHeader";
+import LabelTextInput from "../../../components/input/LabelTextInput";
+import DatePicker from "../../../components/input/LabelDatePicker";
+import OutlineButton from "../../../components/button/OutlineButton";
 
 const AddPage = () => {
     const navigate = useNavigate();
@@ -186,15 +190,10 @@ const AddPage = () => {
                 <BackButton onClick={handleCancel} />
 
                 {/* 타이틀 */}
-                <div className="flex items-center gap-4">
-                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center border border-primary/20">
-                        <Icons.team />
-                    </div>
-                    <div>
-                        <h1 className="text-3xl font-bold text-white">새 팀 추가</h1>
-                        <p className="text-gray-400 text-sm mt-1">팀과 경기장 정보를 입력하세요</p>
-                    </div>
-                </div>
+                <MediumHeader 
+                    icon={"team"} 
+                    title={"새 팀 추가"} 
+                    summery={"팀과 경기장 정보를 입력하세요"} />
             </div>
 
             {/* 에러 메시지 */}
@@ -205,19 +204,7 @@ const AddPage = () => {
                 <SectionCard icon="team" title="팀 정보">
                     <div className="p-6 space-y-5">
                         {/* 팀 이름 */}
-                        <div>
-                            <label className="text-sm font-medium text-gray-300 mb-2 flex items-center gap-2">
-                                팀 이름
-                                <span className="text-primary">*</span>
-                            </label>
-                            <input
-                                type="text"
-                                value={teamName}
-                                onChange={(e) => setTeamName(e.target.value)}
-                                placeholder="예: 삼성 라이온즈"
-                                className="w-full px-4 py-3 bg-dark-bg/50 border border-dark-border rounded-xl text-white placeholder-gray-500 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
-                            />
-                        </div>
+                        <LabelTextInput label={"팀 이름"} required value={teamName} onChange={(e) => setTeamName(e.target.value)} />
 
                         {/* 팀 설립일 */}
                         <div>
@@ -243,10 +230,7 @@ const AddPage = () => {
                             <div className="space-y-3">
                                 <label className="text-sm font-medium text-gray-300">추가된 경기장</label>
                                 {stadiums.map((item, index) => (
-                                    <div
-                                        key={index}
-                                        className="p-4 bg-dark-bg/50 border border-dark-border/50 rounded-xl space-y-3"
-                                    >
+                                    <div key={index} className="p-4 bg-dark-bg/50 border border-dark-border/50 rounded-xl space-y-3">
                                         <div className="flex items-start justify-between">
                                             <div className="flex-1">
                                                 <div className="flex items-center gap-2 mb-1">
@@ -257,11 +241,7 @@ const AddPage = () => {
                                                     {item.stadium?.address || "-"} • {item.stadium?.totalSeats?.toLocaleString()}석
                                                 </p>
                                             </div>
-                                            <button
-                                                type="button"
-                                                onClick={() => handleRemoveStadium(index)}
-                                                className="p-2 text-gray-400 hover:text-red-400 transition-colors"
-                                            >
+                                            <button type="button" onClick={() => handleRemoveStadium(index)} className="p-2 text-gray-400 hover:text-red-400 transition-colors">
                                                 <Icons.trash />
                                             </button>
                                         </div>
@@ -425,7 +405,8 @@ const AddPage = () => {
 
                 {/* 버튼 그룹 */}
                 <div className="flex justify-end gap-3 pt-2">
-                    <button
+                    <OutlineButton icon={"x"} title={"취소"} disabled={loading} onClick={handleCancel} />
+                    {/* <button
                         type="button"
                         onClick={handleCancel}
                         disabled={loading}
@@ -433,7 +414,7 @@ const AddPage = () => {
                     >
                         <Icons.x />
                         <span>취소</span>
-                    </button>
+                    </button> */}
                     <button
                         type="submit"
                         disabled={loading}

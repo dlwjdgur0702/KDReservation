@@ -6,3 +6,5 @@ CLAUDE.md
 skills-lock.json
 .mcp.json
 !.vscode/extensions.json
+# React Component Preview
+previewConfig.json
