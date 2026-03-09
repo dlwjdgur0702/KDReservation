@@ -11,11 +11,7 @@ public class SeatRequestDTO {
 
     private int seatNumber;
 
-    private int price;
-
     private String status;
-
-    private int version;
 
     private Long sectionId;
 }
