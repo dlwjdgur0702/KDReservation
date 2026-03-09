@@ -1,6 +1,8 @@
 package com.team_tree.urmole.domain.user.service;
 
 import org.modelmapper.ModelMapper;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -9,7 +11,7 @@ import com.team_tree.urmole.domain.user.model.Role;
 import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.domain.user.repository.UsersRepository;
 import com.team_tree.urmole.interfaces.dto.request.user.UsersRegisterDTO;
-import com.team_tree.urmole.interfaces.dto.request.user.UsersUpdateDTO;
+import com.team_tree.urmole.interfaces.dto.request.user.UsersResetPasswordReqDTO;
 import com.team_tree.urmole.interfaces.dto.response.user.UsersRespDTO;
 
 import lombok.RequiredArgsConstructor;
@@ -49,13 +51,21 @@ public class UsersServiceImpl implements UsersService {
     }
 
     @Override
-    @Transactional
-    public UsersRespDTO update(Long id, UsersUpdateDTO dto) { 
-        Users user = usersRepository.findById(id) //사용자 조회
-                .orElseThrow(() -> new RuntimeException("User not found"));
-                user.updateProfile(dto);
-        return modelMapper.map(user, UsersRespDTO.class);
+    public Page<UsersRespDTO> findAll(Pageable pageable) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'findAll'");
     }
 
+    @Override
+    public boolean resetPassword(UsersResetPasswordReqDTO dto) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'resetPassword'");
+    }
+
+    @Override
+    public boolean verifyPhoneNumber() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'verifyPhoneNumber'");
+    }
 
 }

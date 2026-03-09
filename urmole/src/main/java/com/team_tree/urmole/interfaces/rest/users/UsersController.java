@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.team_tree.urmole.domain.user.service.UsersService;
 import com.team_tree.urmole.interfaces.dto.request.user.UsersRegisterDTO;
-import com.team_tree.urmole.interfaces.dto.request.user.UsersUpdateDTO;
 import com.team_tree.urmole.interfaces.dto.response.user.UsersRespDTO;
 
 import jakarta.validation.Valid;
@@ -39,18 +38,4 @@ public class UsersController {
         UsersRespDTO registerUser = usersService.register(usersRegisterDTO);
         return Map.of("email", registerUser.getEmail());
     }
-
-    @GetMapping("/update/{id}") //이메일이나 ID를 경로 변수로 받음
-    public ResponseEntity<UsersRespDTO> update(
-        @PathVariable("id") Long id,
-        @Valid @RequestBody UsersUpdateDTO dto) {
-
-        log.info("수정 페이지 데이터 조회중... 대상 ID : " + id);
-
-        //서비스로 기존 사용자 정보를 DTO로 변환하여 가져옴
-        UsersRespDTO updatedUser = usersService.update(id, dto);
-
-        return ResponseEntity.ok(updatedUser);
-    }
-
 }

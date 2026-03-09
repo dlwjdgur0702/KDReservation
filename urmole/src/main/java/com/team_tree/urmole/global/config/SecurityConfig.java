@@ -19,7 +19,7 @@ public class SecurityConfig { //260303
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .authorizeHttpRequests((authorizeHttpRequests) -> authorizeHttpRequests
-                .requestMatchers("/api/auth/**").permitAll()
+                .requestMatchers("/api/auth/**").permitAll() //로그인, 회원가입
                 .requestMatchers("/**").permitAll())
                 // .formLogin((formLogin) -> formLogin
                 //             .loginPage("/users/login")
