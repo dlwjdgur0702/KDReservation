@@ -59,6 +59,51 @@ const DetailPage = () => {
         fetchTeamsAndStadiums();
     }, [scheduleId]);
 
+    // Helper: Format date/time for display
+    const formatDateTime = (dateString) => {
+        if (!dateString) return '-';
+        const date = new Date(dateString);
+        return date.toLocaleString('ko-KR', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+        });
+    };
+
+    // Helper: Format date for display
+    const formatDate = (dateString) => {
+        if (!dateString) return '-';
+        const date = new Date(dateString);
+        return date.toLocaleDateString('ko-KR', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+    };
+
+    // Helper: Get match status
+    const getMatchStatus = (matchDate) => {
+        const now = new Date();
+        const match = new Date(matchDate);
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const matchDay = new Date(match.getFullYear(), match.getMonth(), match.getDate());
+
+        if (matchDay < today) return { label: '종료', className: 'bg-gray-500/20 text-gray-400' };
+        if (matchDay.getTime() === today.getTime()) return { label: '진행중', className: 'bg-primary/20 text-primary' };
+        return { label: '예정', className: 'bg-blue-500/20 text-blue-400' };
+    };
+
+    // Helper: Get match title
+    const getMatchTitle = (schedule) => {
+        if (!schedule?.match) return '-';
+        const homeTeam = schedule.match.homeTeam?.name || '홈팀';
+        const awayTeam = schedule.match.awayTeam?.name || '어웨이팀';
+        return `${homeTeam} vs ${awayTeam}`;
+    };
+
     // ... rest of component will be added in next tasks
 
     return (
