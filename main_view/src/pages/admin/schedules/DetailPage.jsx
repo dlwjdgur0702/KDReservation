@@ -24,6 +24,41 @@ const DetailPage = () => {
         loading: false
     });
 
+    // Fetch schedule detail data
+    const fetchSchedule = async () => {
+        try {
+            setLoading(true);
+            setError(null);
+            const data = await getSchedule(scheduleId);
+            setSchedule(data);
+        } catch (err) {
+            setError(err.message || '경기 일정을 불러오는데 실패했습니다.');
+            console.error('경기 일정 상세 조회 실패:', err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    // Fetch teams and stadiums for dropdowns
+    const fetchTeamsAndStadiums = async () => {
+        try {
+            const [teamsData, stadiumsData] = await Promise.all([
+                getTeams(),
+                getStadiums()
+            ]);
+            setTeams(teamsData || []);
+            setStadiums(stadiumsData || []);
+        } catch (err) {
+            console.error('팀/경기장 목록 조회 실패:', err);
+        }
+    };
+
+    // Load data on mount
+    useEffect(() => {
+        fetchSchedule();
+        fetchTeamsAndStadiums();
+    }, [scheduleId]);
+
     // ... rest of component will be added in next tasks
 
     return (
