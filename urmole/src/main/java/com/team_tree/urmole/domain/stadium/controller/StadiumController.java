@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.team_tree.urmole.domain.stadium.service.StadiumService;
 import com.team_tree.urmole.interfaces.dto.request.stadium.StadiumRequestDTO;
-import com.team_tree.urmole.interfaces.dto.response.Stadium.StadiumResponseDTO;
+import com.team_tree.urmole.interfaces.dto.response.stadium.StadiumResponseDTO;
 
 import lombok.RequiredArgsConstructor;
 
