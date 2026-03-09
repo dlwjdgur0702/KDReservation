@@ -25,11 +25,7 @@ public class Seat {
 
     private Integer seatNumber;
 
-    private Integer price;
-
     private SeatStatus seatStatus;
-
-    private Integer version;
 
     @ManyToOne
     private SeatSection section;
