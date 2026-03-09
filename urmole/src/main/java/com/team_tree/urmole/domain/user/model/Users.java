@@ -5,8 +5,6 @@ import java.time.LocalDateTime;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 
-import com.team_tree.urmole.interfaces.dto.request.user.UsersUpdateDTO;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -40,7 +38,6 @@ public class Users {
     private boolean phoneVerified;
     private String provider; //oauth 구글, 카카오, 네이버
     private String providerId; //oauth 구글, 카카오, 네이버
-    private String status; 
 
     @Enumerated(EnumType.STRING) //Enum을 문자열로 저장
     private Role role;
