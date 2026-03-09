@@ -52,6 +52,7 @@ public class StadiumViewpointServiceImpl implements StadiumViewpointService {
 
     }
 
+    @Transactional
     public StadiumViewpointResponseDTO update(Long id, StadiumViewpointRequestDTO dto){
 
         StadiumViewpoint stadiumViewpoint = stadiumViewpointRepository.findById(id)
@@ -73,6 +74,7 @@ public class StadiumViewpointServiceImpl implements StadiumViewpointService {
         return modelMapper.map(updateViewpoint, StadiumViewpointResponseDTO.class);
     }
 
+    @Transactional
     public void delete(Long id){
 
         stadiumViewpointRepository.deleteById(id);
