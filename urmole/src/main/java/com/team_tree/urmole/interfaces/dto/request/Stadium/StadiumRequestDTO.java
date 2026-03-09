@@ -17,6 +17,4 @@ public class StadiumRequestDTO {
     private String address;
 
     private int totalSeats;
-
-    
 }
