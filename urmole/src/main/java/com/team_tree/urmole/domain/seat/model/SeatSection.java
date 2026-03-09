@@ -28,6 +28,8 @@ public class SeatSection {
 
     private Number priceMultiplier;
 
+    private int price;
+
     @ManyToOne
     private Stadium stadium;
 }
