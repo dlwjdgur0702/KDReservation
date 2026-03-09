@@ -6,8 +6,6 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 
 import com.team_tree.urmole.domain.match.model.Match;
-import com.team_tree.urmole.interfaces.dto.response.match.MatchRespDTO;
-import com.team_tree.urmole.interfaces.dto.response.match_schedule.MatchScheduleRespDTO;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

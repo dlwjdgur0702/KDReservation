@@ -1,9 +1,13 @@
 import api from './axios.js';
 
 // 팀 목록 조회
-export const getTeams = async (pageParams) => {
-    const {page, size} = pageParams;
-    const response = await api.get('/teams', { params: {page:page, size:size} });
+export const getTeams = async () => {
+    const response = await api.get('/teams');
+    return response.data;
+};
+
+export const getTeamsWithoutStadiums = async () => {
+    const response = await api.get('/teams/without');
     return response.data;
 };
 
@@ -27,6 +31,6 @@ export const updateTeam = async (teamId, teamData) => {
 
 // 팀 삭제
 export const deleteTeam = async (teamId) => {
-    const response = await api.delete(`/${teamId}`);
+    const response = await api.delete(`/teams/${teamId}`);
     return response.data;
 };

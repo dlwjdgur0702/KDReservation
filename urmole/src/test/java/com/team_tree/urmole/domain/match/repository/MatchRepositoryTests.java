@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -62,35 +63,35 @@ class MatchRepositoryTests {
         teamRepository.deleteAll();
 
         LocalDateTime now = LocalDateTime.now();
-        LocalDateTime foundationDate = LocalDateTime.of(2000, 1, 1, 0, 0);
+        LocalDate foundationDate = LocalDate.of(2000, 1, 1);
 
         // Create Teams
         samsung = teamRepository.save(Team.builder()
             .name("삼성")
             .foundationDate(foundationDate)
-            .createAt(now)
-            .updateAt(now)
+            .createdAt(now)
+            .updatedAt(now)
             .build());
 
         kia = teamRepository.save(Team.builder()
             .name("KIA")
             .foundationDate(foundationDate)
-            .createAt(now)
-            .updateAt(now)
+            .createdAt(now)
+            .updatedAt(now)
             .build());
 
         lg = teamRepository.save(Team.builder()
             .name("LG")
             .foundationDate(foundationDate)
-            .createAt(now)
-            .updateAt(now)
+            .createdAt(now)
+            .updatedAt(now)
             .build());
 
         lotte = teamRepository.save(Team.builder()
             .name("롯데")
             .foundationDate(foundationDate)
-            .createAt(now)
-            .updateAt(now)
+            .createdAt(now)
+            .updatedAt(now)
             .build());
 
         // Create Stadiums
@@ -141,9 +142,9 @@ class MatchRepositoryTests {
 
     @Test
     @DisplayName("홈팀, 원정팀, 경기장 ID로 매치 조회 - 성공")
-    void findByHomeTimeIdAndAwayTimeIdAndStadiumId_withValidIds_returnsMatch() {
+    void findByHomeTeamIdAndAwayTeamIdAndStadiumId_withValidIds_returnsMatch() {
         // When
-        var result = matchRepository.findByHomeTimeIdAndAwayTimeIdAndStadiumId(
+        var result = matchRepository.findByHomeTeamIdAndAwayTeamIdAndStadiumId(
             samsung.getId(),
             kia.getId(),
             daeguStadium.getId()
@@ -159,9 +160,9 @@ class MatchRepositoryTests {
 
     @Test
     @DisplayName("존재하지 않는 조합으로 조회 - 빈 Optional 반환")
-    void findByHomeTimeIdAndAwayTimeIdAndStadiumId_withNoMatch_returnsEmpty() {
+    void findByHomeTeamIdAndAwayTeamIdAndStadiumId_withNoMatch_returnsEmpty() {
         // When
-        var result = matchRepository.findByHomeTimeIdAndAwayTimeIdAndStadiumId(
+        var result = matchRepository.findByHomeTeamIdAndAwayTeamIdAndStadiumId(
             samsung.getId(),
             lotte.getId(),
             daeguStadium.getId()
@@ -173,9 +174,9 @@ class MatchRepositoryTests {
 
     @Test
     @DisplayName("홈팀만 일치하고 나머지는 불일치 - 빈 Optional 반환")
-    void findByHomeTimeIdAndAwayTimeIdAndStadiumId_withOnlyHomeTeamMatch_returnsEmpty() {
+    void findByHomeTeamIdAndAwayTeamIdAndStadiumId_withOnlyHomeTeamMatch_returnsEmpty() {
         // When: 홈팀은 같지만 원정팀과 경기장이 다름
-        var result = matchRepository.findByHomeTimeIdAndAwayTimeIdAndStadiumId(
+        var result = matchRepository.findByHomeTeamIdAndAwayTeamIdAndStadiumId(
             samsung.getId(),
             lotte.getId(),
             daeguStadium.getId()
@@ -187,9 +188,9 @@ class MatchRepositoryTests {
 
     @Test
     @DisplayName("원정팀만 일치하고 나머지는 불일치 - 빈 Optional 반환")
-    void findByHomeTimeIdAndAwayTimeIdAndStadiumId_withOnlyAwayTeamMatch_returnsEmpty() {
+    void findByHomeTeamIdAndAwayTeamIdAndStadiumId_withOnlyAwayTeamMatch_returnsEmpty() {
         // When: 원정팀은 같지만 홈팀과 경기장이 다름
-        var result = matchRepository.findByHomeTimeIdAndAwayTimeIdAndStadiumId(
+        var result = matchRepository.findByHomeTeamIdAndAwayTeamIdAndStadiumId(
             lg.getId(),
             kia.getId(),
             daeguStadium.getId()
@@ -201,9 +202,9 @@ class MatchRepositoryTests {
 
     @Test
     @DisplayName("경기장만 일치하고 나머지는 불일치 - 빈 Optional 반환")
-    void findByHomeTimeIdAndAwayTimeIdAndStadiumId_withOnlyStadiumMatch_returnsEmpty() {
+    void findByHomeTeamIdAndAwayTeamIdAndStadiumId_withOnlyStadiumMatch_returnsEmpty() {
         // When: 경기장은 같지만 홈팀과 원정팀이 다름
-        var result = matchRepository.findByHomeTimeIdAndAwayTimeIdAndStadiumId(
+        var result = matchRepository.findByHomeTeamIdAndAwayTeamIdAndStadiumId(
             lg.getId(),
             lotte.getId(),
             daeguStadium.getId()
@@ -215,9 +216,9 @@ class MatchRepositoryTests {
 
     @Test
     @DisplayName("같은 팀 조합이지만 다른 경기장 - 빈 Optional 반환")
-    void findByHomeTimeIdAndAwayTimeIdAndStadiumId_withSameTeamsDifferentStadium_returnsEmpty() {
+    void findByHomeTeamIdAndAwayTeamIdAndStadiumId_withSameTeamsDifferentStadium_returnsEmpty() {
         // 같은 삼성 vs KIA 조합이지만 다른 경기장에서 조회
-        var result = matchRepository.findByHomeTimeIdAndAwayTimeIdAndStadiumId(
+        var result = matchRepository.findByHomeTeamIdAndAwayTeamIdAndStadiumId(
             samsung.getId(),
             kia.getId(),
             gwangjuStadium.getId()
@@ -229,9 +230,9 @@ class MatchRepositoryTests {
 
     @Test
     @DisplayName("LG vs 롯데 매치 조회 - 성공")
-    void findByHomeTimeIdAndAwayTimeIdAndStadiumId_withLgVsLotte_returnsMatch() {
+    void findByHomeTeamIdAndAwayTeamIdAndStadiumId_withLgVsLotte_returnsMatch() {
         // When
-        var result = matchRepository.findByHomeTimeIdAndAwayTimeIdAndStadiumId(
+        var result = matchRepository.findByHomeTeamIdAndAwayTeamIdAndStadiumId(
             lg.getId(),
             lotte.getId(),
             jamsilStadium.getId()

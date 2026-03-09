@@ -8,7 +8,7 @@ public interface StadiumTeamService {
 
     public StadiumTeamRespDTO findById(Long id);
 
-    public StadiumTeamRespDTO update(Long id, StadiumTeamReqDTO dto);
-
     public void delete(Long id);
+
+    public void deleteByTeamId(Long teamId);
 }

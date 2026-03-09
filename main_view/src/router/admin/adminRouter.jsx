@@ -1,9 +1,11 @@
 import { lazy, Suspense } from 'react';
 import teamRouter from './children/teamRouter';
+import scheduleRouter from './children/scheduleRouter';
 import { Navigate } from 'react-router-dom';
 
 const DashboardPage = lazy(() => import('../../pages/admin/DashboardPage'));
 const TeamIndex = lazy(() => import('../../pages/admin/team/TeamIndex'));
+const ScheduleIndex = lazy(() => import('../../pages/admin/schedules/ScheduleIndex'));
 
 const LoadingFallback = () => <div>Loading...</div>;
 
@@ -24,5 +26,10 @@ export const adminRouter = [
         path: 'teams',
         element: <Suspense fallback={<LoadingFallback />}><TeamIndex /></Suspense>,
         children: teamRouter
+    },
+    {
+        path: 'schedules',
+        element: <Suspense fallback={<LoadingFallback />}><ScheduleIndex /></Suspense>,
+        children: scheduleRouter
     },
 ]

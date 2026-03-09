@@ -8,6 +8,7 @@ import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -74,17 +75,17 @@ class MatchScheduleServiceImplTests {
         homeTeam = Team.builder()
             .id(1L)
             .name("삼성")
-            .foundationDate(now)
-            .createAt(now)
-            .updateAt(now)
+            .foundationDate(LocalDate.now())
+            .createdAt(now)
+            .updatedAt(now)
             .build();
 
         awayTeam = Team.builder()
             .id(2L)
             .name("KIA")
-            .foundationDate(now)
-            .createAt(now)
-            .updateAt(now)
+            .foundationDate(LocalDate.now())
+            .createdAt(now)
+            .updatedAt(now)
             .build();
 
         stadium = Stadium.builder()
@@ -149,7 +150,7 @@ class MatchScheduleServiceImplTests {
             .isDesc(false)
             .build();
 
-        pageRequestDTO = new PageRequestDTO(0, 10);
+        pageRequestDTO = new PageRequestDTO(1, 10);
     }
 
     // ========================
@@ -220,7 +221,7 @@ class MatchScheduleServiceImplTests {
         assertNotNull(result);
         assertEquals(1, result.getTotalCount());
         assertEquals(1, result.getDtoList().size());
-        assertEquals(0, result.getCurrent());
+        assertEquals(1, result.getCurrent());
         verify(matchScheduleRepository).search(any(MatchScheduleSearchDTO.class), any(Pageable.class));
     }
 

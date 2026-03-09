@@ -7,6 +7,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -24,7 +25,21 @@ public class StadiumTeam {
     private Long id;
 
     @ManyToOne
+    @JoinColumn(name = "team_id", nullable=false)
     private Team team;
+
     @ManyToOne
+    @JoinColumn(name = "stadium_id", nullable=false)
     private Stadium stadium;
+
+    private boolean isHome;
+    private Integer priority;
+
+    public void setIsHome(boolean value) {
+        this.isHome = value;
+    }
+
+    public void setPriority(Integer value) {
+        this.priority = value < 0 ? 0 : value;
+    }
 }

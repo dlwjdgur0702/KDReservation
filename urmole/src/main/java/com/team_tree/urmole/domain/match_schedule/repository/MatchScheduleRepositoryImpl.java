@@ -27,6 +27,7 @@ import lombok.RequiredArgsConstructor;
 public class MatchScheduleRepositoryImpl implements MatchScheduleCustomRepository {
     private final JPAQueryFactory queryFactory;
 
+    @Override
     public Page<MatchSchedule> search(MatchScheduleSearchDTO searchDTO, Pageable pageable) {
         QMatchSchedule schedule = QMatchSchedule.matchSchedule;
         QMatch match = QMatch.match;
@@ -156,7 +157,7 @@ public class MatchScheduleRepositoryImpl implements MatchScheduleCustomRepositor
 
     private OrderSpecifier<?> createOrderSpecifier(String field, Order direction) {
         QMatchSchedule schedule = QMatchSchedule.matchSchedule;
-        QMatch match = QMatch.match;
+        // QMatch match = QMatch.match;
 
         return switch (field) {
             case "createdAt" -> new OrderSpecifier<>(direction, schedule.createdAt);

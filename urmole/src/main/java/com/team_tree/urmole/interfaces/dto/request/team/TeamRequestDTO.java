@@ -1,6 +1,10 @@
 package com.team_tree.urmole.interfaces.dto.request.team;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+import com.team_tree.urmole.interfaces.dto.request.stadium_team.StadiumTeamReqDTO;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
@@ -12,9 +16,12 @@ import lombok.NoArgsConstructor;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class TeamCreateDTO {
+public class TeamRequestDTO {
     @NotBlank(message = "팀 이름은 필수입니다.")
     private String name;
 
-    private LocalDateTime foundationDate;
+    private LocalDate foundationDate;
+    
+    @Builder.Default
+    private List<StadiumTeamReqDTO> stadiumTeams = new ArrayList<>();
 }

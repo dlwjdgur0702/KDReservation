@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -63,7 +64,7 @@ class MatchScheduleControllerTest {
         TeamRespDTO homeTeamDTO = TeamRespDTO.builder()
             .id(1L)
             .name("삼성")
-            .foundationDate(now)
+            .foundationDate(LocalDate.now())
             .createdAt(now)
             .updatedAt(now)
             .build();
@@ -71,7 +72,7 @@ class MatchScheduleControllerTest {
         TeamRespDTO awayTeamDTO = TeamRespDTO.builder()
             .id(2L)
             .name("KIA")
-            .foundationDate(now)
+            .foundationDate(LocalDate.now())
             .createdAt(now)
             .updatedAt(now)
             .build();
@@ -79,14 +80,14 @@ class MatchScheduleControllerTest {
         StadiumResponseDTO stadiumDTO = new StadiumResponseDTO();
         stadiumDTO.setId(1L);
         stadiumDTO.setName("대구삼성라이온즈파크");
-        stadiumDTO.setCreateAt(now);
-        stadiumDTO.setUpdateAt(now);
+        stadiumDTO.setCreatedAt(now);
+        stadiumDTO.setUpdatedAt(now);
 
         MatchRespDTO matchRespDTO = MatchRespDTO.builder()
             .id(1L)
-            .homeTimeId(homeTeamDTO)
-            .awayTimeId(awayTeamDTO)
-            .stadiumId(stadiumDTO)
+            .homeTeam(homeTeamDTO)
+            .awayTeam(awayTeamDTO)
+            .stadium(stadiumDTO)
             .createdAt(now)
             .updatedAt(now)
             .build();
