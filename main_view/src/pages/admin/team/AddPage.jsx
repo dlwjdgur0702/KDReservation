@@ -406,15 +406,7 @@ const AddPage = () => {
                 {/* 버튼 그룹 */}
                 <div className="flex justify-end gap-3 pt-2">
                     <OutlineButton icon={"x"} title={"취소"} disabled={loading} onClick={handleCancel} />
-                    {/* <button
-                        type="button"
-                        onClick={handleCancel}
-                        disabled={loading}
-                        className="flex items-center gap-2 px-6 py-3 border border-dark-border text-gray-300 rounded-xl hover:border-gray-500 hover:text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                        <Icons.x />
-                        <span>취소</span>
-                    </button> */}
+                    
                     <button
                         type="submit"
                         disabled={loading}
