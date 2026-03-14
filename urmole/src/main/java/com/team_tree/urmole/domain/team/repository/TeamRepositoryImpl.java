@@ -29,7 +29,8 @@ public class TeamRepositoryImpl implements CustomTeamRepository {
             .from(team)
             .leftJoin(team.stadiumTeams, stadiumTeam).fetchJoin()
             .leftJoin(stadiumTeam.stadium, stadium).fetchJoin()
-            .where(team.id.eq(id))
+            .where(team.id.eq(id)
+                .and(team.isDeleted.isFalse()))
             .fetchOne();
 
         return Optional.ofNullable(result);
@@ -46,6 +47,7 @@ public class TeamRepositoryImpl implements CustomTeamRepository {
             .from(team)
             .leftJoin(team.stadiumTeams, stadiumTeam).fetchJoin()
             .leftJoin(stadiumTeam.stadium, stadium).fetchJoin()
+            .where(team.isDeleted.isFalse())
             .fetch();
     }
 

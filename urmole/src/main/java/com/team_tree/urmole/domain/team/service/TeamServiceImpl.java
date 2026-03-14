@@ -1,21 +1,13 @@
 package com.team_tree.urmole.domain.team.service;
 
-import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.team_tree.urmole.domain.stadium.model.Stadium;
 import com.team_tree.urmole.domain.stadium.service.StadiumService;
-import com.team_tree.urmole.domain.stadium_team.model.StadiumTeam;
 import com.team_tree.urmole.domain.stadium_team.service.interfaces.StadiumTeamService;
 import com.team_tree.urmole.domain.team.exception.TeamRuntimeException;
 import com.team_tree.urmole.domain.team.model.Team;
@@ -142,49 +134,49 @@ public class TeamServiceImpl implements TeamService {
         return team.toDTO();
     }
 
-    private void updateStadiumTeamsEfficient(Team team, List<StadiumTeamReqDTO> newStadiumTeams) {
-        Map<Long, StadiumTeam> existingMap = team.getStadiumTeams().stream()
-            .collect(Collectors.toMap(st -> st.getStadium().getId(), Function.identity()));
+    // private void updateStadiumTeamsEfficient(Team team, List<StadiumTeamReqDTO> newStadiumTeams) {
+    //     Map<Long, StadiumTeam> existingMap = team.getStadiumTeams().stream()
+    //         .collect(Collectors.toMap(st -> st.getStadium().getId(), Function.identity()));
         
-        Set<Long> processedStadiumIds = new HashSet<>();
+    //     Set<Long> processedStadiumIds = new HashSet<>();
         
-        for (StadiumTeamReqDTO dto : newStadiumTeams) {
-            Long stadiumId = dto.getStadium().getId();
-            processedStadiumIds.add(stadiumId);
+    //     for (StadiumTeamReqDTO dto : newStadiumTeams) {
+    //         Long stadiumId = dto.getStadium().getId();
+    //         processedStadiumIds.add(stadiumId);
             
-            StadiumTeam existing = existingMap.get(stadiumId);
+    //         StadiumTeam existing = existingMap.get(stadiumId);
             
-            if (existing == null) {
-                // 새것 추가
-                StadiumResponseDTO stadiumDto = stadiumService.findById(stadiumId);
-                if (stadiumDto == null) { stadiumDto = stadiumService.create(dto.getStadium()); }
-                Stadium stadium = modelMapper.map(stadiumDto, Stadium.class);
-                // StadiumTeam newStadiumTeam = StadiumTeam.builder()
-                //     .team(team)
-                //     .stadium(stadium)
-                //     .isHome(dto.getIsHome() != null ? dto.getIsHome() : false)
-                //     .priority(dto.getPriority() != null ? dto.getPriority() : 0)
-                //     .build();
-                StadiumTeam newStadiumTeam = modelMapper.map(stadiumTeamService.create(dto), StadiumTeam.class);
+    //         if (existing == null) {
+    //             // 새것 추가
+    //             StadiumResponseDTO stadiumDto = stadiumService.findById(stadiumId);
+    //             if (stadiumDto == null) { stadiumDto = stadiumService.create(dto.getStadium()); }
+    //             Stadium stadium = modelMapper.map(stadiumDto, Stadium.class);
+    //             // StadiumTeam newStadiumTeam = StadiumTeam.builder()
+    //             //     .team(team)
+    //             //     .stadium(stadium)
+    //             //     .isHome(dto.getIsHome() != null ? dto.getIsHome() : false)
+    //             //     .priority(dto.getPriority() != null ? dto.getPriority() : 0)
+    //             //     .build();
+    //             StadiumTeam newStadiumTeam = modelMapper.map(stadiumTeamService.create(dto), StadiumTeam.class);
                 
-                team.addStadiumTeam(newStadiumTeam);
-            } else {
-                if (existing.isHome() != dto.getIsHome()) { existing.setIsHome(dto.getIsHome()); }
-                if (existing.getPriority() != dto.getPriority()) { existing.setPriority(dto.getPriority()); }
+    //             team.addStadiumTeam(newStadiumTeam);
+    //         } else {
+    //             if (existing.isHome() != dto.getIsHome()) { existing.setIsHome(dto.getIsHome()); }
+    //             if (existing.getPriority() != dto.getPriority()) { existing.setPriority(dto.getPriority()); }
                 
-            }
-        }
+    //         }
+    //     }
         
-        // 요청에 없는 기존것들 제거!
-        team.getStadiumTeams().removeIf(st -> {
-            if (!processedStadiumIds.contains(st.getStadium().getId())) {
-                stadiumTeamService.delete(st.getId());
-                return true;
-            } else {
-                return false;
-            }
-        });
-    }
+    //     // 요청에 없는 기존것들 제거!
+    //     team.getStadiumTeams().removeIf(st -> {
+    //         if (!processedStadiumIds.contains(st.getStadium().getId())) {
+    //             stadiumTeamService.delete(st.getId());
+    //             return true;
+    //         } else {
+    //             return false;
+    //         }
+    //     });
+    // }
 
     @Transactional
     private void updateStadiumTeams(Team team, List<StadiumTeamReqDTO> newStadiumTeams) {
@@ -206,7 +198,11 @@ public class TeamServiceImpl implements TeamService {
     @Override
     @Transactional
     public void delete(Long id) {
-        teamRepository.deleteById(id);
+        // teamRepository.deleteById(id);
+        Team team = getTeam(id);
+        stadiumTeamService.deleteByTeamId(id);
+        team.deleteTeam();
+        teamRepository.save(team);
     }
 
     private Team getTeam(Long id) {

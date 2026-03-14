@@ -54,6 +54,9 @@ public class Team {
     @Builder.Default
     private final List<StadiumTeam> stadiumTeams = new ArrayList<>();
 
+    @Builder.Default
+    private boolean isDeleted = false;
+
     public void updateName(String name) {
         this.name = name;
     }
@@ -64,6 +67,14 @@ public class Team {
 
     public void addStadiumTeam(StadiumTeam stadiumTeam) {
         this.stadiumTeams.add(stadiumTeam);
+    }
+
+    public void removeStadiumTeam(StadiumTeam stadiumTeam) {
+        this.stadiumTeams.remove(stadiumTeam);
+    }
+
+    public void deleteTeam() {
+        this.isDeleted = true;
     }
 
     public static Team toEntity(String name, LocalDate foundationDate) {
