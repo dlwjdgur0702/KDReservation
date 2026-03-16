@@ -4,7 +4,7 @@ export default {
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
-  darkMode: 'class', // 다크모드 class 기반 활성화
+  darkMode: 'class',
   theme: {
     extend: {
       colors: {
@@ -38,6 +38,9 @@ export default {
         'lg': '0.5rem',
         'xl': '0.75rem',
       },
+      backdropBlur: {
+        'xs': '2px',
+      },
       keyframes: {
         fadeInUp: {
           'from': {
@@ -60,20 +63,20 @@ export default {
           },
         },
         modalIn: {
-          'from': {
+          '0%': {
             opacity: '0',
-            transform: 'scale(0.95)',
+            transform: 'scale(0.96) translateY(12px)',
           },
-          'to': {
+          '100%': {
             opacity: '1',
-            transform: 'scale(1)',
+            transform: 'scale(1) translateY(0)',
           },
         },
       },
       animation: {
         'fade-in-up': 'fadeInUp 0.5s ease-out forwards',
         'fade-in': 'fadeIn 0.3s ease-out',
-        'modal-in': 'modalIn 0.2s ease-out',
+        'modal-in': 'modalIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards',
       },
     },
   },

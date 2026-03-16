@@ -1,21 +1,44 @@
+const LabelTextInput = ({
+    label,
+    type = "text",
+    value,
+    onChange,
+    placeholder,
+    required = false,
+    error,
+    className = "",
+    ...rest
+}) => {
+    const inputType =
+        type === "number" ||
+        type === "email" ||
+        type === "tel" ||
+        type === "date"
+            ? type
+            : "text";
 
-
-const LabelTextInput = ({label, value, onChange, placeholder, required = false}) => {
     return (
         <div>
-            {label != null ?<label className="text-sm font-medium text-gray-300 mb-2 flex items-center gap-2">
-                {label}
-                {required ? <span className="text-primary">*</span> : <></>}
-            </label> : <></>}
+            {label != null && (
+                <label className="text-sm font-medium text-gray-300 mb-2 flex items-center gap-2">
+                    {label}
+                    {required && <span className="text-primary">*</span>}
+                </label>
+            )}
             <input
-                type="text"
-                value={value}
-                onChange={(e) => onChange(e)}
+                type={inputType}
+                {...(value !== undefined && onChange ? { value, onChange } : {})}
                 placeholder={placeholder}
-                className="w-full px-4 py-3 bg-dark-bg/50 border border-dark-border rounded-xl text-white placeholder-gray-500 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                className={`w-full px-4 py-3 bg-dark-bg/50 border rounded-xl text-white placeholder-gray-500 focus:ring-2 outline-none transition-all ${
+                    error
+                        ? "border-red-500/50 focus:border-red-500 focus:ring-red-500/20"
+                        : "border-dark-border focus:border-primary focus:ring-primary/20"
+                } ${className}`}
+                {...rest}
             />
+            {error && <p className="mt-1 text-sm text-red-400">{error}</p>}
         </div>
-    )
-}
+    );
+};
 
-export default LabelTextInput
+export default LabelTextInput;

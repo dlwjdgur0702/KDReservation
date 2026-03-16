@@ -1,0 +1,140 @@
+// main_view/src/components/common/BaseForm.jsx
+
+import { useForm } from "react-hook-form";
+import LabelTextInput from "@/components/input/LabelTextInput";
+import OutlineButton from "./button/OutlineButton";
+import Icons from "@/components/team/Icons";
+
+/**
+ * 필드 구성 예시:
+ * {
+ *   name: 'title',
+ *   label: '제목',
+ *   type: 'text',      // text | number | email | tel | date | file
+ *   required: true,
+ *   placeholder: '입력하세요',
+ *   validation: { required: '필수 항목입니다' },
+ *   accept: 'image/*'   // type이 file일 때만 사용
+ * }
+ */
+
+const BaseForm = ({
+    fields = [],
+    initialData,
+    onSubmit,
+    onCancel,
+    isLoading = false,
+    submitText = "확인",
+    cancelText = "취소",
+}) => {
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+        setError,
+        clearErrors,
+    } = useForm({
+        defaultValues: initialData,
+        mode: "onChange",
+    });
+
+    const onFormSubmit = async (data) => {
+        try {
+            clearErrors();
+            await onSubmit(data);
+        } catch (err) {
+            setError("root", {
+                type: "manual",
+                message: err.message || "요청에 실패했습니다",
+            });
+        }
+    };
+
+    const renderField = (field) => {
+        const { name, type = "text" } = field;
+
+        // file 타입은 별도 처리
+        if (type === "file") {
+            return (
+                <div key={name}>
+                    <label className="text-sm font-medium text-gray-300 mb-2 flex items-center gap-2">
+                        {field.label}
+                        {field.required && (
+                            <span className="text-primary">*</span>
+                        )}
+                    </label>
+                    <input
+                        type="file"
+                        accept={field.accept}
+                        {...register(name, field.validation)}
+                        className="w-full px-4 py-3 bg-dark-bg/50 border border-dark-border rounded-xl text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-primary file:text-white hover:file:bg-primary-hover focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                    />
+                    {errors[name] && (
+                        <p className="mt-1 text-sm text-red-400">
+                            {errors[name].message}
+                        </p>
+                    )}
+                </div>
+            );
+        }
+
+        // 그 외 타입은 LabelTextInput 사용
+        return (
+            <LabelTextInput
+                key={name}
+                label={field.label}
+                type={type}
+                required={field.required}
+                placeholder={field.placeholder}
+                error={errors[name]?.message}
+                {...register(name, field.validation)}
+            />
+        );
+    };
+
+    return (
+        <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-6">
+            {/* 에러 메시지 */}
+            {errors.root && (
+                <div className="mb-4 p-4 bg-red-500/10 border border-red-500/30 rounded-xl">
+                    <p className="text-red-400 text-sm">
+                        {errors.root.message}
+                    </p>
+                </div>
+            )}
+
+            {/* 필드 영역 */}
+            <div className="space-y-5">{fields.map(renderField)}</div>
+
+            {/* 버튼 그룹 */}
+            <div className="flex justify-end gap-3 pt-2">
+                {onCancel && (
+                    <OutlineButton
+                        icon="x"
+                        title={cancelText}
+                        disabled={isLoading}
+                        onClick={onCancel}
+                    />
+                )}
+                <button
+                    type="submit"
+                    disabled={isLoading}
+                    className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-primary to-primary-hover text-white rounded-xl hover:shadow-lg hover:shadow-primary/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                    {isLoading ? (
+                        <>
+                            <Icons.loading />
+                            <span>저장 중...</span>
+                        </>
+                    ) : (
+                        <>
+                            <Icons.check />
+                            <span>{submitText}</span>
+                        </>
+                    )}
+                </button>
+            </div>
+        </form>
+    );
+};
+
+export default BaseForm;

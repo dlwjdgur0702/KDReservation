@@ -70,7 +70,7 @@ public class TeamController {
         Team team = teamService.addLogo(id, file);
         return ResponseEntity.ok(team);
     }
-    
+
     @PutMapping("/{id}/logo")
     public ResponseEntity<Team> updateLogo(@PathVariable("id") Long id, @RequestParam("file") MultipartFile file) {
         Team team = teamService.updateLogo(id, file);

@@ -1,3 +1,5 @@
+import PropTypes from "prop-types";
+
 const LoadingSpinner = ({ message = "불러오는 중..." }) => {
     return (
         <div className="flex items-center justify-center min-h-screen">
@@ -7,6 +9,14 @@ const LoadingSpinner = ({ message = "불러오는 중..." }) => {
             </div>
         </div>
     );
+};
+
+LoadingSpinner.propTypes = {
+    message: PropTypes.string,
+};
+
+LoadingSpinner.defaultProps = {
+    message: "불러오는 중...",
 };
 
 export default LoadingSpinner;

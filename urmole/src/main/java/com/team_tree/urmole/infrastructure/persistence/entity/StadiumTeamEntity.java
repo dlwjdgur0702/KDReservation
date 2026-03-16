@@ -26,11 +26,11 @@ public class StadiumTeamEntity {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "team_id", nullable=false)
+    @JoinColumn(name = "team_id", nullable = false)
     private TeamEntity team;
 
     @ManyToOne
-    @JoinColumn(name = "stadium_id", nullable=false)
+    @JoinColumn(name = "stadium_id", nullable = false)
     private Stadium stadium;
 
     private boolean isHome;

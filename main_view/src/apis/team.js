@@ -1,12 +1,12 @@
 import api from './axios.js';
 
 // 팀 목록 조회
-export const getTeams = async () => {
+export const getTeamsWithStadiums = async () => {
     const response = await api.get('/teams');
     return response.data;
 };
 
-export const getTeamsWithoutStadiums = async () => {
+export const getTeams = async () => {
     const response = await api.get('/teams/without');
     return response.data;
 };
@@ -34,3 +34,24 @@ export const deleteTeam = async (teamId) => {
     const response = await api.delete(`/teams/${teamId}`);
     return response.data;
 };
+
+export const registerStadiumToTeam = async (teamId, stadiumId, isHome, priority) => {
+    const response = await api.post(`/teams/${teamId}/stadiums/${stadiumId}`, {
+        isHome,
+        priority
+    });
+    return response.data;
+}
+
+export const updateStadiumToTeam = async (stadiumTeamId, isHome, priority) => {
+    const response = await api.put(`/teams/stadiums/${stadiumTeamId}`, {
+        isHome,
+        priority
+    });
+    return response.data;
+}
+
+export const unregisterStadiumFromTeam = async (id) => {
+    const response = await api.delete(`/teams/stadiums/${id}`);
+    return response.data;
+}

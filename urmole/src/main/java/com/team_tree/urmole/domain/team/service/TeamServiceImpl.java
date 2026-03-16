@@ -42,12 +42,12 @@ public class TeamServiceImpl implements TeamService {
 
     public Team create(TeamRequestDTO dto) {
         TeamEntity entity = TeamEntity.builder()
-            .name(dto.getName())
-            .foundationDate(dto.getFoundationDate())
-            .createdAt(LocalDateTime.now())
-            .updatedAt(LocalDateTime.now())
-            .build();
-        
+                .name(dto.getName())
+                .foundationDate(dto.getFoundationDate())
+                .createdAt(LocalDateTime.now())
+                .updatedAt(LocalDateTime.now())
+                .build();
+
         entity = teamRepository.save(entity);
         return Team.fromEntity(entity);
     }
@@ -63,32 +63,36 @@ public class TeamServiceImpl implements TeamService {
     public List<Team> findAll() {
         List<TeamEntity> result = teamRepository.findAllWithStadiums();
         return result.stream()
-            .map(team -> Team.fromEntity(team))
-            .toList();
+                .map(team -> Team.fromEntity(team))
+                .toList();
     }
 
     @Override
     @Transactional
     public Team update(Long id, TeamRequestDTO dto) {
-        if (id == null) { throw TeamRuntimeException.noId(); }
-        
+        if (id == null) {
+            throw TeamRuntimeException.noId();
+        }
+
         // 1. 실제 Team 엔티티 조회 (DTO가 아니라)
         TeamEntity entity = getTeam(id);
-        
+
         Team team = Team.fromEntity(entity);
-        
+
         // 2. 기본 필드 업데이트 (값이 null이 아니고 다를 때만)
         if (dto.getName() != null && !dto.getName().equals(team.getName())) {
             team.setName(dto.getName());
         }
-        
+
         if (dto.getFoundationDate() != null && !dto.getFoundationDate().equals(team.getFoundationDate())) {
             team.setFoundationDate(dto.getFoundationDate());
         }
-        
+
         TeamEntity result = team.toEntity();
-        //TODO: 옳바른 에러 처리하세요.
-        if (result == null) { throw TeamRuntimeException.noEntityInDatabase(); }
+        // TODO: 옳바른 에러 처리하세요.
+        if (result == null) {
+            throw TeamRuntimeException.noEntityInDatabase();
+        }
 
         teamRepository.save(result);
         return team;
@@ -97,11 +101,17 @@ public class TeamServiceImpl implements TeamService {
     @Override
     @Transactional
     public void delete(Long id) {
-        teamRepository.deleteById(id);
+        // teamRepository.deleteById(id);
+        Team team = getTeam(id);
+        stadiumTeamService.deleteByTeamId(id);
+        team.deleteTeam();
+        teamRepository.save(team);
     }
 
     private TeamEntity getTeam(Long id) {
-        if (id == null) { throw TeamRuntimeException.noId(); }
+        if (id == null) {
+            throw TeamRuntimeException.noId();
+        }
         return teamRepository.findWithStadiumsById(id)
                 .orElseThrow(() -> TeamRuntimeException.noEntityInDatabase());
     }
@@ -111,24 +121,26 @@ public class TeamServiceImpl implements TeamService {
     public Team addStadiums(Long teamId, List<TeamStadiumAddedReqDTO> reqDto) {
         TeamEntity entity = getTeam(teamId);
         Team team = modelMapper.map(entity, Team.class);
-        
+
         List<StadiumTeamEntity> sts = reqDto.stream().map(data -> {
             Stadium stadium = stadiumRepository.findById(data.getStadiumId()).orElseThrow();
             StadiumTeamEntity st = StadiumTeamEntity.builder()
-                .isHome(data.getIsHome())
-                .priority(data.getPriority())
-                .stadium(stadium)
-                .team(entity)
-                .build();
+                    .isHome(data.getIsHome())
+                    .priority(data.getPriority())
+                    .stadium(stadium)
+                    .team(entity)
+                    .build();
             return st;
         }).toList();
-        
+
         team.addStadiumTeam(sts);
         // make stadiumTeams
         TeamEntity result = team.toEntity();
         // TODO: 옳바른 에러 처리하세요.
-        if (result == null) { throw TeamRuntimeException.noEntityInDatabase(); }
-        
+        if (result == null) {
+            throw TeamRuntimeException.noEntityInDatabase();
+        }
+
         teamRepository.save(result);
         return team;
     }
@@ -145,7 +157,6 @@ public class TeamServiceImpl implements TeamService {
         return team;
     }
 
-    
     @Override
     @Transactional
     public Team addLogo(Long teamId, MultipartFile file) {

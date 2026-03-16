@@ -17,4 +17,6 @@ public class TeamRequestDTO {
     private String name;
 
     private LocalDate foundationDate;
+
+    private String description;
 }

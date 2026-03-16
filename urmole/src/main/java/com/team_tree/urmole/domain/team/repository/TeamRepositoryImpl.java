@@ -25,15 +25,15 @@ public class TeamRepositoryImpl implements CustomTeamRepository {
         QStadiumTeamEntity stadiumTeam = QStadiumTeamEntity.stadiumTeamEntity;
         QStadium stadium = QStadium.stadium;
         QImageEntity image = QImageEntity.imageEntity;
-        
+
         TeamEntity result = queryFactory
-            .selectDistinct(team)
-            .from(team)
-            .leftJoin(team.stadiumTeams, stadiumTeam).fetchJoin()
-            .leftJoin(stadiumTeam.stadium, stadium).fetchJoin()
-            .leftJoin(team.logo, image).fetchJoin()
-            .where(team.id.eq(id))
-            .fetchOne();
+                .selectDistinct(team)
+                .from(team)
+                .leftJoin(team.stadiumTeams, stadiumTeam).fetchJoin()
+                .leftJoin(stadiumTeam.stadium, stadium).fetchJoin()
+                .leftJoin(team.logo, image).fetchJoin()
+                .where(team.id.eq(id))
+                .fetchOne();
 
         return Optional.ofNullable(result);
     }
@@ -45,11 +45,12 @@ public class TeamRepositoryImpl implements CustomTeamRepository {
         QStadium stadium = QStadium.stadium;
 
         return queryFactory
-            .selectDistinct(team)
-            .from(team)
-            .leftJoin(team.stadiumTeams, stadiumTeam).fetchJoin()
-            .leftJoin(stadiumTeam.stadium, stadium).fetchJoin()
-            .fetch();
+                .selectDistinct(team)
+                .from(team)
+                .leftJoin(team.stadiumTeams, stadiumTeam).fetchJoin()
+                .leftJoin(stadiumTeam.stadium, stadium).fetchJoin()
+                .where(team.isDeleted.isFalse())
+                .fetch();
     }
 
 }

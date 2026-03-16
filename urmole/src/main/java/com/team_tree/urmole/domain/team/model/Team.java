@@ -12,7 +12,6 @@ import com.team_tree.urmole.infrastructure.persistence.entity.TeamEntity;
 import lombok.Builder;
 import lombok.Data;
 
-
 @Data
 @Builder
 public class Team {
@@ -37,25 +36,25 @@ public class Team {
     public TeamEntity toEntity() {
         LocalDateTime now = LocalDateTime.now();
         return TeamEntity.builder()
-            .id(id)
-            .name(name)
-            .foundationDate(foundationDate)
-            .createdAt(now)
-            .updatedAt(now)
-            .stadiumTeams(stadiumTeams)
-            .logo(logo)
-            .build();
+                .id(id)
+                .name(name)
+                .foundationDate(foundationDate)
+                .createdAt(now)
+                .updatedAt(now)
+                .stadiumTeams(stadiumTeams)
+                .logo(logo)
+                .build();
     }
 
     public static Team fromEntity(TeamEntity entity) {
         return Team.builder()
-            .id(entity.getId())
-            .name(entity.getName())
-            .foundationDate(entity.getFoundationDate())
-            .createdAt(entity.getCreatedAt())
-            .updatedAt(entity.getUpdatedAt())
-            .stadiumTeams(entity.getStadiumTeams())
-            .logo(entity.getLogo())
-            .build();
+                .id(entity.getId())
+                .name(entity.getName())
+                .foundationDate(entity.getFoundationDate())
+                .createdAt(entity.getCreatedAt())
+                .updatedAt(entity.getUpdatedAt())
+                .stadiumTeams(entity.getStadiumTeams())
+                .logo(entity.getLogo())
+                .build();
     }
 }

@@ -1,17 +1,49 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { searchSchedules, deleteSchedule } from '../../../apis/schedule';
+import { searchSchedules } from '../../../apis/schedule';
 import { getTeams } from '../../../apis/team';
 import { getStadiums } from '../../../apis/stadium';
 import Icons from '../../../components/team/Icons';
 import ErrorMessage from '../../../components/common/ErrorMessage';
 import SearchFilterBar from '@/components/schedules/SearchFilterBar.jsx';
-import ScheduleTable from '@/components/schedules/ScheduleTable.jsx';
-import DeleteConfirmModal from '@/components/schedules/DeleteConfirmModal.jsx';
+import ListView from '@/components/common/ListView.jsx';
 import AdminContentHeader from '../../../components/header/AdminContentHeader';
 
 const ListPage = () => {
     const navigate = useNavigate();
+
+    // 경기 상태 계산
+    const getMatchStatus = (matchDate) => {
+        const now = new Date();
+        const match = new Date(matchDate);
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const matchDay = new Date(match.getFullYear(), match.getMonth(), match.getDate());
+
+        if (matchDay < today) return { label: '종료', className: 'bg-gray-500/20 text-gray-400' };
+        if (matchDay.getTime() === today.getTime()) return { label: '진행중', className: 'bg-primary/20 text-primary' };
+        return { label: '예정', className: 'bg-blue-500/20 text-blue-400' };
+    };
+
+    // 날짜 포맷팅
+    const formatDateTime = (dateString) => {
+        if (!dateString) return '-';
+        const date = new Date(dateString);
+        return date.toLocaleString('ko-KR', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
+        });
+    };
+
+    // 제목 생성
+    const getTitle = (schedule) => {
+        const homeTeam = schedule.match?.homeTeam?.name || '홈팀';
+        const awayTeam = schedule.match?.awayTeam?.name || '어웨이팀';
+        return `${homeTeam} vs ${awayTeam}`;
+    };
 
     // 데이터 상태
     const [schedules, setSchedules] = useState([]);
@@ -39,14 +71,6 @@ const ListPage = () => {
     const [page, setPage] = useState(1);
     const [size] = useState(10);
     const [totalPages, setTotalPages] = useState(0);
-
-    // 삭제 모달 상태
-    const [deleteModal, setDeleteModal] = useState({
-        isOpen: false,
-        scheduleId: null,
-        scheduleName: '',
-        loading: false
-    });
 
     // 초기 데이터 로딩
     useEffect(() => {
@@ -144,41 +168,61 @@ const ListPage = () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    // 수정 핸들러
-    const handleEdit = (id) => {
-        navigate(`/admin/schedules/${id}/edit`);
-    };
-
-    // 삭제 모달 열기
-    const handleDeleteClick = (id) => {
-        const schedule = schedules.find(s => s.id === id);
-        const homeTeam = schedule?.match?.homeTeam?.name || '홈팀';
-        const awayTeam = schedule?.match?.awayTeam?.name || '어웨이팀';
-        setDeleteModal({
-            isOpen: true,
-            scheduleId: id,
-            scheduleName: `${homeTeam} vs ${awayTeam}`,
-            loading: false
-        });
-    };
-
-    // 삭제 확인
-    const handleDeleteConfirm = async () => {
-        try {
-            setDeleteModal(prev => ({ ...prev, loading: true }));
-            await deleteSchedule(deleteModal.scheduleId);
-            setDeleteModal({ isOpen: false, scheduleId: null, scheduleName: '', loading: false });
-            fetchSchedules(filters, page);
-        } catch (err) {
-            setError(err.message || '삭제에 실패했습니다.');
-            setDeleteModal(prev => ({ ...prev, loading: false }));
+    // ListView 컬럼 정의
+    const columns = [
+        {
+            key: 'id',
+            label: 'ID',
+            width: 'w-16',
+            align: 'left',
+            render: (row) => row.id
+        },
+        {
+            key: 'title',
+            label: '제목',
+            width: 'w-auto',
+            align: 'left',
+            render: (row) => getTitle(row)
+        },
+        {
+            key: 'homeTeam',
+            label: '홈팀',
+            width: 'w-24',
+            align: 'left',
+            render: (row) => row.match?.homeTeam?.name || '-'
+        },
+        {
+            key: 'awayTeam',
+            label: '어웨이팀',
+            width: 'w-24',
+            align: 'left',
+            render: (row) => row.match?.awayTeam?.name || '-'
+        },
+        {
+            key: 'stadium',
+            label: '경기장',
+            width: 'w-28',
+            align: 'left',
+            render: (row) => row.match?.stadium?.name || '-'
+        },
+        {
+            key: 'matchDate',
+            label: '경기일시',
+            width: 'w-36',
+            align: 'left',
+            render: (row) => formatDateTime(row.matchDate)
+        },
+        {
+            key: 'status',
+            label: '상태',
+            width: 'w-20',
+            align: 'left',
+            render: (row) => {
+                const status = getMatchStatus(row.matchDate);
+                return <span className={`px-2 py-1 text-xs rounded-full ${status.className}`}>{status.label}</span>;
+            }
         }
-    };
-
-    // 삭제 모달 닫기
-    const handleDeleteCancel = () => {
-        setDeleteModal({ isOpen: false, scheduleId: null, scheduleName: '', loading: false });
-    };
+    ];
 
     return (
         <div className="p-6 md:p-8 max-w-7xl mx-auto animate-fade-in-up">
@@ -202,11 +246,11 @@ const ListPage = () => {
 
             {/* 데이터 테이블 */}
             <div className="bg-dark-surface/50 border border-dark-border/50 rounded-xl overflow-hidden">
-                <ScheduleTable
-                    schedules={schedules}
+                <ListView
+                    columns={columns}
+                    data={schedules}
                     loading={loading}
-                    onEdit={handleEdit}
-                    onDelete={handleDeleteClick}
+                    emptyMessage="경기 일정이 없습니다"
                 />
             </div>
 
@@ -253,15 +297,6 @@ const ListPage = () => {
                     총 {schedules.length}개의 경기 일정
                 </div>
             )}
-
-            {/* 삭제 확인 모달 */}
-            <DeleteConfirmModal
-                isOpen={deleteModal.isOpen}
-                scheduleName={deleteModal.scheduleName}
-                onConfirm={handleDeleteConfirm}
-                onCancel={handleDeleteCancel}
-                loading={deleteModal.loading}
-            />
         </div>
     );
 };
