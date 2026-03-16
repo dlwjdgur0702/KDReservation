@@ -1,4 +1,4 @@
-package com.team_tree.urmole.domain.stadium.controller;
+package com.team_tree.urmole.interfaces.rest.stadium;
 
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
