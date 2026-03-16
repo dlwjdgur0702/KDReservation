@@ -5,8 +5,7 @@ import java.time.LocalDateTime;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 
-import com.team_tree.urmole.domain.stadium.model.Stadium;
-import com.team_tree.urmole.domain.team.model.Team;
+import com.team_tree.urmole.infrastructure.persistence.entity.StadiumEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.TeamEntity;
 
 import jakarta.persistence.Column;
@@ -35,7 +34,7 @@ public class Match {
     @CreatedDate
     @Column(updatable = false)
     private LocalDateTime createdAt;
-    
+
     @LastModifiedDate
     private LocalDateTime updatedAt;
 
@@ -46,5 +45,5 @@ public class Match {
     private TeamEntity awayTeam;
 
     @ManyToOne
-    private Stadium stadium;
+    private StadiumEntity stadium;
 }

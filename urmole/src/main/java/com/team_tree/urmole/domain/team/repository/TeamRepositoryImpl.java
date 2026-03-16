@@ -6,8 +6,8 @@ import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
 import com.querydsl.jpa.impl.JPAQueryFactory;
-import com.team_tree.urmole.domain.stadium.model.QStadium;
 import com.team_tree.urmole.infrastructure.persistence.entity.QImageEntity;
+import com.team_tree.urmole.infrastructure.persistence.entity.QStadiumEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.QStadiumTeamEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.QTeamEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.TeamEntity;
@@ -23,7 +23,7 @@ public class TeamRepositoryImpl implements CustomTeamRepository {
     public Optional<TeamEntity> findWithStadiumsById(Long id) {
         QTeamEntity team = QTeamEntity.teamEntity;
         QStadiumTeamEntity stadiumTeam = QStadiumTeamEntity.stadiumTeamEntity;
-        QStadium stadium = QStadium.stadium;
+        QStadiumEntity stadium = QStadiumEntity.stadiumEntity;
         QImageEntity image = QImageEntity.imageEntity;
 
         TeamEntity result = queryFactory
@@ -42,7 +42,7 @@ public class TeamRepositoryImpl implements CustomTeamRepository {
     public List<TeamEntity> findAllWithStadiums() {
         QTeamEntity team = QTeamEntity.teamEntity;
         QStadiumTeamEntity stadiumTeam = QStadiumTeamEntity.stadiumTeamEntity;
-        QStadium stadium = QStadium.stadium;
+        QStadiumEntity stadium = QStadiumEntity.stadiumEntity;
 
         return queryFactory
                 .selectDistinct(team)

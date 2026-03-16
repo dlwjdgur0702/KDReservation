@@ -30,7 +30,7 @@ import lombok.ToString;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name="tbl_team")
+@Table(name = "tbl_team")
 public class TeamEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
@@ -54,4 +54,7 @@ public class TeamEntity {
     @OneToOne
     @JoinColumn(name = "team_logo_id")
     private ImageEntity logo;
+
+    @Builder.Default
+    private final boolean isDeleted = false;
 }

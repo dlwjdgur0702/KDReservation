@@ -1,7 +1,5 @@
 package com.team_tree.urmole.infrastructure.persistence.entity;
 
-import com.team_tree.urmole.domain.stadium.model.Stadium;
-
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -31,16 +29,8 @@ public class StadiumTeamEntity {
 
     @ManyToOne
     @JoinColumn(name = "stadium_id", nullable = false)
-    private Stadium stadium;
+    private StadiumEntity stadium;
 
     private boolean isHome;
     private Integer priority;
-
-    public void setIsHome(boolean value) {
-        this.isHome = value;
-    }
-
-    public void setPriority(Integer value) {
-        this.priority = value < 0 ? 0 : value;
-    }
 }

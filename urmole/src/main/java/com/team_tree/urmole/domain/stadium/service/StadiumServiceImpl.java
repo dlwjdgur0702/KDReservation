@@ -8,8 +8,8 @@ import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.team_tree.urmole.domain.stadium.model.Stadium;
-import com.team_tree.urmole.domain.stadium.repository.StadiumRepository;
+import com.team_tree.urmole.infrastructure.persistence.entity.StadiumEntity;
+import com.team_tree.urmole.infrastructure.persistence.repository.StadiumRepository;
 import com.team_tree.urmole.interfaces.dto.request.stadium.StadiumRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.stadium.StadiumResponseDTO;
 
@@ -18,68 +18,71 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class StadiumServiceImpl implements StadiumService{
+public class StadiumServiceImpl implements StadiumService {
 
-    private final StadiumRepository stadiumRepository;  //경기장 불러오기
+    private final StadiumRepository stadiumRepository; // 경기장 불러오기
     private final ModelMapper modelMapper;
-    
-    @Transactional
-    public StadiumResponseDTO create(StadiumRequestDTO dto){
-        Stadium stadium = Stadium.builder()
-            .name(dto.getName())
-            .address(dto.getAddress())
-            .totalSeats(dto.getTotalSeats())
-            .createdAt(LocalDateTime.now())
-            .updatedAt(LocalDateTime.now())
-            .build();
 
-        Stadium stadiumSaved = stadiumRepository.save(stadium);
+    @Transactional
+    public StadiumResponseDTO create(StadiumRequestDTO dto) {
+        StadiumEntity stadium = StadiumEntity.builder()
+                .name(dto.getName())
+                .address(dto.getAddress())
+                .totalSeats(dto.getTotalSeats())
+                .createdAt(LocalDateTime.now())
+                .updatedAt(LocalDateTime.now())
+                .build();
+
+        StadiumEntity stadiumSaved = stadiumRepository.save(stadium);
 
         return modelMapper.map(stadiumSaved, StadiumResponseDTO.class);
     }
 
-    public StadiumResponseDTO findById(Long id){
+    public StadiumResponseDTO findById(Long id) {
 
-        Stadium stadium = stadiumRepository.findById(id)
-                            .orElseThrow( ()-> new RuntimeException("해당 팀을 찾을 수 없습니다."));
-                            
+        StadiumEntity stadium = stadiumRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("해당 팀을 찾을 수 없습니다."));
+
         StadiumResponseDTO responseDTO = modelMapper.map(stadium, StadiumResponseDTO.class);
 
         return responseDTO;
     }
 
     public Optional<StadiumResponseDTO> findOptionalById(Long id) {
-        if (id == null) { return Optional.empty();}
+        if (id == null) {
+            return Optional.empty();
+        }
         return Optional.of(modelMapper.map(stadiumRepository.findById(id), StadiumResponseDTO.class));
     }
 
     @Transactional
-    public StadiumResponseDTO update(Long id, StadiumRequestDTO dto){
+    public StadiumResponseDTO update(Long id, StadiumRequestDTO dto) {
 
-        Stadium stadium = stadiumRepository.findById(id)
-                            .orElseThrow( () -> new RuntimeException("수정할 경기장이 없습니다."));
-        
-        stadium = Stadium.builder()
-            .id(id)
-            .name(dto.getName())
-            .address(dto.getAddress())
-            .totalSeats(dto.getTotalSeats())
-            .createdAt(stadium.getCreatedAt())
-            .updatedAt(LocalDateTime.now())
-            .build();
+        StadiumEntity stadium = stadiumRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("수정할 경기장이 없습니다."));
 
-        Stadium updateStadium = stadiumRepository.save(stadium);
+        stadium = StadiumEntity.builder()
+                .id(id)
+                .name(dto.getName())
+                .address(dto.getAddress())
+                .totalSeats(dto.getTotalSeats())
+                .createdAt(stadium.getCreatedAt())
+                .updatedAt(LocalDateTime.now())
+                .build();
+
+        StadiumEntity updateStadium = stadiumRepository.save(stadium);
         return modelMapper.map(updateStadium, StadiumResponseDTO.class);
     }
 
     @Transactional
-    public void delete(Long id){
+    public void delete(Long id) {
         stadiumRepository.deleteById(id);
     }
 
-    public List<StadiumResponseDTO> findAll(){
+    public List<StadiumResponseDTO> findAll() {
 
-        List<StadiumResponseDTO> stadiums = stadiumRepository.findAll().stream().map(stadium -> modelMapper.map(stadium, StadiumResponseDTO.class)).toList();
+        List<StadiumResponseDTO> stadiums = stadiumRepository.findAll().stream()
+                .map(stadium -> modelMapper.map(stadium, StadiumResponseDTO.class)).toList();
 
         return stadiums;
     }

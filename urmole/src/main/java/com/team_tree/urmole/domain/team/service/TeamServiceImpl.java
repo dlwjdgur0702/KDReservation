@@ -9,14 +9,17 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.team_tree.urmole.application.service.image.ImageService;
+import com.team_tree.urmole.domain.common.model.Image;
 import com.team_tree.urmole.domain.stadium.model.Stadium;
-import com.team_tree.urmole.domain.stadium.repository.StadiumRepository;
+import com.team_tree.urmole.domain.stadium.model.StadiumTeam;
 import com.team_tree.urmole.domain.team.exception.TeamRuntimeException;
 import com.team_tree.urmole.domain.team.model.Team;
 import com.team_tree.urmole.domain.team.service.interfaces.TeamService;
 import com.team_tree.urmole.infrastructure.persistence.entity.ImageEntity;
+import com.team_tree.urmole.infrastructure.persistence.entity.StadiumEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.StadiumTeamEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.TeamEntity;
+import com.team_tree.urmole.infrastructure.persistence.repository.StadiumRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.StadiumTeamRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.TeamRepository;
 import com.team_tree.urmole.interfaces.dto.request.team.TeamRequestDTO;
@@ -101,11 +104,7 @@ public class TeamServiceImpl implements TeamService {
     @Override
     @Transactional
     public void delete(Long id) {
-        // teamRepository.deleteById(id);
-        Team team = getTeam(id);
-        stadiumTeamService.deleteByTeamId(id);
-        team.deleteTeam();
-        teamRepository.save(team);
+        teamRepository.deleteById(id);
     }
 
     private TeamEntity getTeam(Long id) {
@@ -122,13 +121,13 @@ public class TeamServiceImpl implements TeamService {
         TeamEntity entity = getTeam(teamId);
         Team team = modelMapper.map(entity, Team.class);
 
-        List<StadiumTeamEntity> sts = reqDto.stream().map(data -> {
-            Stadium stadium = stadiumRepository.findById(data.getStadiumId()).orElseThrow();
-            StadiumTeamEntity st = StadiumTeamEntity.builder()
+        List<StadiumTeam> sts = reqDto.stream().map(data -> {
+            StadiumEntity stadium = stadiumRepository.findById(data.getStadiumId()).orElseThrow();
+            StadiumTeam st = StadiumTeam.builder()
                     .isHome(data.getIsHome())
                     .priority(data.getPriority())
-                    .stadium(stadium)
-                    .team(entity)
+                    .stadium(Stadium.fromEntity(stadium))
+                    .team(Team.fromEntity(entity))
                     .build();
             return st;
         }).toList();
@@ -151,7 +150,7 @@ public class TeamServiceImpl implements TeamService {
         TeamEntity entity = getTeam(teamId);
         Team team = modelMapper.map(entity, Team.class);
         StadiumTeamEntity stadiumTeam = stadiumTeamRepository.findById(stadiumTeamId).orElseThrow();
-        team.removeStadiumTeam(stadiumTeam);
+        team.removeStadiumTeam(StadiumTeam.fromEntity(stadiumTeam));
         TeamEntity result = team.toEntity();
         teamRepository.save(result);
         return team;
@@ -163,7 +162,7 @@ public class TeamServiceImpl implements TeamService {
         TeamEntity entity = getTeam(teamId);
         Team team = Team.fromEntity(entity);
         ImageEntity image = imageService.save(file);
-        team.setLogo(image);
+        team.setLogo(Image.fromEntity(image));
         entity = team.toEntity();
         teamRepository.save(entity);
         return team;
@@ -182,7 +181,7 @@ public class TeamServiceImpl implements TeamService {
 
         // 새 이미지 저장
         ImageEntity image = imageService.save(file);
-        team.setLogo(image);
+        team.setLogo(Image.fromEntity(image));
 
         entity = team.toEntity();
         teamRepository.save(entity);
