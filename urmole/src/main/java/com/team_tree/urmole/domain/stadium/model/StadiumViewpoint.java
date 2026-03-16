@@ -20,8 +20,8 @@ import lombok.NoArgsConstructor;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-@Table
 @Builder
+@Table(name="tbl_stadium_viewpoint")
 public class StadiumViewpoint {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id

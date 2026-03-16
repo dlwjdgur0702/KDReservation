@@ -36,7 +36,7 @@ public class TeamController {
     }
 
     @GetMapping("/{id}")
-    public TeamWithStadiumRespDTO findWithStadiumById(@PathVariable Long id) {
+    public TeamWithStadiumRespDTO findWithStadiumById(@PathVariable("id") Long id) {
         return teamService.findWithStadiumsById(id);
     }
 
@@ -46,12 +46,12 @@ public class TeamController {
     }
 
     @PutMapping("/{id}")
-    public TeamWithStadiumRespDTO update(@PathVariable Long id, @Valid @RequestBody TeamRequestDTO dto) {
+    public TeamWithStadiumRespDTO update(@PathVariable("id") Long id, @Valid @RequestBody TeamRequestDTO dto) {
         return teamService.update(id, dto);
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
+    public void delete(@PathVariable("id") Long id) {
         teamService.delete(id);
     }
 }

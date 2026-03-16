@@ -8,6 +8,7 @@ import ErrorMessage from '../../../components/common/ErrorMessage';
 import SearchFilterBar from '@/components/schedules/SearchFilterBar.jsx';
 import ScheduleTable from '@/components/schedules/ScheduleTable.jsx';
 import DeleteConfirmModal from '@/components/schedules/DeleteConfirmModal.jsx';
+import AdminContentHeader from '../../../components/header/AdminContentHeader';
 
 const ListPage = () => {
     const navigate = useNavigate();
@@ -182,26 +183,7 @@ const ListPage = () => {
     return (
         <div className="p-6 md:p-8 max-w-7xl mx-auto animate-fade-in-up">
             {/* 헤더 */}
-            <div className="mb-8">
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center border border-primary/20">
-                            <Icons.calendar className="w-7 h-7 text-primary" />
-                        </div>
-                        <div>
-                            <h1 className="text-3xl font-bold text-white">경기 일정 관리</h1>
-                            <p className="text-gray-400 text-sm mt-1">경기 일정을 검색하고 관리하세요</p>
-                        </div>
-                    </div>
-                    <button
-                        onClick={() => navigate('/admin/schedules/new')}
-                        className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-primary to-primary-hover text-white rounded-xl hover:shadow-lg hover:shadow-primary/25 transition-all"
-                    >
-                        <Icons.plus className="w-5 h-5" />
-                        <span>새 일정 등록</span>
-                    </button>
-                </div>
-            </div>
+            <AdminContentHeader title={"경기 일정"} summery={"경기 일정을 검색하고 관리하세요"} buttonName={"새 일정"} onClick={() => navigate('/admin/schedules/new')}></AdminContentHeader>
 
             {/* 에러 메시지 */}
             <ErrorMessage message={error} />
