@@ -29,4 +29,6 @@ public class Seat {
 
     @ManyToOne
     private SeatSection section;
+
+    //사진이랑 좌석이랑 one to one 나중에 추가
 }
