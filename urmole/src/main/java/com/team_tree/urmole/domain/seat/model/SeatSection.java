@@ -32,6 +32,8 @@ public class SeatSection {
 
     private int price;
 
+    private String status;
+
     @ManyToOne
     private Stadium stadium;
 }
