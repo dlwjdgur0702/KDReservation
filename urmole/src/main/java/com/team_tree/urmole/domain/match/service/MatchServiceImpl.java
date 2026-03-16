@@ -26,8 +26,6 @@ import com.team_tree.urmole.interfaces.dto.request.match.MatchUpdateDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageResponseDTO;
 import com.team_tree.urmole.interfaces.dto.response.match.MatchRespDTO;
-import com.team_tree.urmole.interfaces.dto.response.stadium.StadiumResponseDTO;
-import com.team_tree.urmole.interfaces.dto.response.team.TeamRespDTO;
 
 import lombok.RequiredArgsConstructor;
 
