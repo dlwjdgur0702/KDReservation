@@ -1,8 +1,8 @@
 package com.team_tree.urmole.domain.user.model;
 
 public enum Role {
-    admin("ADMIN"),
-    user("USER");
+    admin("ADMIN"), //관리자
+    user("USER");   //사용자
 
     private final String label;
 
