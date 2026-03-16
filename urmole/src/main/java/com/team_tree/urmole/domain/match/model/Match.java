@@ -7,6 +7,7 @@ import org.springframework.data.annotation.LastModifiedDate;
 
 import com.team_tree.urmole.domain.stadium.model.Stadium;
 import com.team_tree.urmole.domain.team.model.Team;
+import com.team_tree.urmole.infrastructure.persistence.entity.TeamEntity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -39,10 +40,10 @@ public class Match {
     private LocalDateTime updatedAt;
 
     @ManyToOne
-    private Team homeTeam;
+    private TeamEntity homeTeam;
 
     @ManyToOne
-    private Team awayTeam;
+    private TeamEntity awayTeam;
 
     @ManyToOne
     private Stadium stadium;

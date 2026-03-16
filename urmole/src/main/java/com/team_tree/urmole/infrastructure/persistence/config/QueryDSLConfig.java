@@ -1,4 +1,4 @@
-package com.team_tree.urmole.global.config;
+package com.team_tree.urmole.infrastructure.persistence.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

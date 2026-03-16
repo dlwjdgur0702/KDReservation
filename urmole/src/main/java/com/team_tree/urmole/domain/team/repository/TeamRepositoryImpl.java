@@ -7,9 +7,10 @@ import org.springframework.stereotype.Repository;
 
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import com.team_tree.urmole.domain.stadium.model.QStadium;
-import com.team_tree.urmole.domain.stadium_team.model.QStadiumTeam;
-import com.team_tree.urmole.domain.team.model.QTeam;
-import com.team_tree.urmole.domain.team.model.Team;
+import com.team_tree.urmole.infrastructure.persistence.entity.QImageEntity;
+import com.team_tree.urmole.infrastructure.persistence.entity.QStadiumTeamEntity;
+import com.team_tree.urmole.infrastructure.persistence.entity.QTeamEntity;
+import com.team_tree.urmole.infrastructure.persistence.entity.TeamEntity;
 
 import lombok.RequiredArgsConstructor;
 
@@ -19,16 +20,18 @@ public class TeamRepositoryImpl implements CustomTeamRepository {
     private final JPAQueryFactory queryFactory;
 
     @Override
-    public Optional<Team> findWithStadiumsById(Long id) {
-        QTeam team = QTeam.team;
-        QStadiumTeam stadiumTeam = QStadiumTeam.stadiumTeam;
+    public Optional<TeamEntity> findWithStadiumsById(Long id) {
+        QTeamEntity team = QTeamEntity.teamEntity;
+        QStadiumTeamEntity stadiumTeam = QStadiumTeamEntity.stadiumTeamEntity;
         QStadium stadium = QStadium.stadium;
-
-        Team result = queryFactory
+        QImageEntity image = QImageEntity.imageEntity;
+        
+        TeamEntity result = queryFactory
             .selectDistinct(team)
             .from(team)
             .leftJoin(team.stadiumTeams, stadiumTeam).fetchJoin()
             .leftJoin(stadiumTeam.stadium, stadium).fetchJoin()
+            .leftJoin(team.logo, image).fetchJoin()
             .where(team.id.eq(id))
             .fetchOne();
 
@@ -36,9 +39,9 @@ public class TeamRepositoryImpl implements CustomTeamRepository {
     }
 
     @Override
-    public List<Team> findAllWithStadiums() {
-        QTeam team = QTeam.team;
-        QStadiumTeam stadiumTeam = QStadiumTeam.stadiumTeam;
+    public List<TeamEntity> findAllWithStadiums() {
+        QTeamEntity team = QTeamEntity.teamEntity;
+        QStadiumTeamEntity stadiumTeam = QStadiumTeamEntity.stadiumTeamEntity;
         QStadium stadium = QStadium.stadium;
 
         return queryFactory

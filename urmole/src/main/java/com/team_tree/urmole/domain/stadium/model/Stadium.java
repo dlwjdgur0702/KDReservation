@@ -7,7 +7,7 @@ import java.util.List;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 
-import com.team_tree.urmole.domain.stadium_team.model.StadiumTeam;
+import com.team_tree.urmole.infrastructure.persistence.entity.StadiumTeamEntity;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -41,7 +41,7 @@ public class Stadium {
 
     @OneToMany(mappedBy = "stadium", cascade = CascadeType.ALL)
     @Builder.Default
-    private final List<StadiumTeam> stadiumTeams = new ArrayList<>();
+    private final List<StadiumTeamEntity> stadiumTeams = new ArrayList<>();
 
     @CreatedDate
     @Column(updatable = false)
@@ -50,7 +50,7 @@ public class Stadium {
     @LastModifiedDate
     private LocalDateTime updatedAt;
 
-    public void addStadiumTeam(StadiumTeam stadiumTeam) {
+    public void addStadiumTeam(StadiumTeamEntity stadiumTeam) {
         stadiumTeams.add(stadiumTeam);
     }
 }

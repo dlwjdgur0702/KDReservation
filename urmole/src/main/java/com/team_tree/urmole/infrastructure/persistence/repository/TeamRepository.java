@@ -1,11 +1,11 @@
-package com.team_tree.urmole.domain.team.repository;
+package com.team_tree.urmole.infrastructure.persistence.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import com.team_tree.urmole.domain.team.model.Team;
+import com.team_tree.urmole.domain.team.repository.CustomTeamRepository;
+import com.team_tree.urmole.infrastructure.persistence.entity.TeamEntity;
 
-
-public interface TeamRepository extends JpaRepository<Team, Long>, CustomTeamRepository {
+public interface TeamRepository extends JpaRepository<TeamEntity, Long>, CustomTeamRepository {
     // @Query("select distinct t from Team t join fetch t.stadiumTeams st join fetch st.stadium s")
     // public List<Team> findAllWithStadiums();
 

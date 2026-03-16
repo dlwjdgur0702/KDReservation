@@ -2,6 +2,7 @@ package com.team_tree.urmole.interfaces.rest.team;
 
 import java.util.List;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -9,12 +10,14 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
+import com.team_tree.urmole.domain.team.model.Team;
 import com.team_tree.urmole.domain.team.service.interfaces.TeamService;
 import com.team_tree.urmole.interfaces.dto.request.team.TeamRequestDTO;
-import com.team_tree.urmole.interfaces.dto.response.team.TeamRespDTO;
-import com.team_tree.urmole.interfaces.dto.response.team.TeamWithStadiumRespDTO;
+import com.team_tree.urmole.interfaces.dto.request.team.TeamStadiumAddedReqDTO;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -26,32 +29,57 @@ public class TeamController {
     private final TeamService teamService;
 
     @GetMapping
-    public List<TeamWithStadiumRespDTO> findAll() {
+    public List<Team> findAll() {
         return teamService.findAll();
     }
 
-    @GetMapping("without")
-    public List<TeamRespDTO> findAllWithoutStadiums() {
-        return teamService.findAllWithoutStadiums();
-    }
-
     @GetMapping("/{id}")
-    public TeamWithStadiumRespDTO findWithStadiumById(@PathVariable("id") Long id) {
-        return teamService.findWithStadiumsById(id);
+    public Team findWithStadiumById(@PathVariable("id") Long id) {
+        return teamService.findById(id);
     }
 
     @PostMapping
-    public TeamWithStadiumRespDTO create(@Valid @RequestBody TeamRequestDTO dto) {
-        return teamService.createWithStadium(dto);
+    public Team create(@Valid @RequestBody TeamRequestDTO dto) {
+        return teamService.create(dto);
     }
 
     @PutMapping("/{id}")
-    public TeamWithStadiumRespDTO update(@PathVariable("id") Long id, @Valid @RequestBody TeamRequestDTO dto) {
+    public Team update(@PathVariable("id") Long id, @Valid @RequestBody TeamRequestDTO dto) {
         return teamService.update(id, dto);
     }
 
     @DeleteMapping("/{id}")
     public void delete(@PathVariable("id") Long id) {
         teamService.delete(id);
+    }
+
+    @PutMapping("/{teamId}/stadiums")
+    public ResponseEntity<Team> addStadiums(@PathVariable Long teamId, @RequestBody List<TeamStadiumAddedReqDTO> dtos) {
+        Team team = teamService.addStadiums(teamId, dtos);
+        return ResponseEntity.ok(team);
+    }
+
+    @DeleteMapping("/{teamId}/stadiums")
+    public ResponseEntity<Team> removeStadium(@PathVariable Long teamId, @RequestBody Long stadiumTeamId) {
+        Team team = teamService.removeStadium(teamId, stadiumTeamId);
+        return ResponseEntity.ok(team);
+    }
+
+    @PostMapping("/{id}/logo")
+    public ResponseEntity<Team> addLogo(@PathVariable("id") Long id, @RequestParam("file") MultipartFile file) {
+        Team team = teamService.addLogo(id, file);
+        return ResponseEntity.ok(team);
+    }
+    
+    @PutMapping("/{id}/logo")
+    public ResponseEntity<Team> updateLogo(@PathVariable("id") Long id, @RequestParam("file") MultipartFile file) {
+        Team team = teamService.updateLogo(id, file);
+        return ResponseEntity.ok(team);
+    }
+
+    @DeleteMapping("/{id}/logo")
+    public ResponseEntity<Team> deleteLogo(@PathVariable("id") Long id) {
+        Team team = teamService.deleteLogo(id);
+        return ResponseEntity.ok(team);
     }
 }

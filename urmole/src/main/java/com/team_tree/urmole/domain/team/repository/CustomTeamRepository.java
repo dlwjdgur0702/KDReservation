@@ -1,11 +1,12 @@
 package com.team_tree.urmole.domain.team.repository;
 
+import java.util.List;
 import java.util.Optional;
 
-import com.team_tree.urmole.domain.team.model.Team;
+import com.team_tree.urmole.infrastructure.persistence.entity.TeamEntity;
 
 public interface CustomTeamRepository {
-    public Optional<Team> findWithStadiumsById(Long id);
+    public Optional<TeamEntity> findWithStadiumsById(Long id);
 
-    public java.util.List<Team> findAllWithStadiums();
+    public List<TeamEntity> findAllWithStadiums();
 }

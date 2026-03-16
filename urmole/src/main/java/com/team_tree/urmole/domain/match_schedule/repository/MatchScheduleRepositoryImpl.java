@@ -17,7 +17,7 @@ import com.team_tree.urmole.domain.match.model.QMatch;
 import com.team_tree.urmole.domain.match_schedule.model.MatchSchedule;
 import com.team_tree.urmole.domain.match_schedule.model.QMatchSchedule;
 import com.team_tree.urmole.domain.stadium.model.QStadium;
-import com.team_tree.urmole.domain.team.model.QTeam;
+import com.team_tree.urmole.infrastructure.persistence.entity.QTeamEntity;
 import com.team_tree.urmole.interfaces.dto.request.match_schedule.MatchScheduleSearchDTO;
 
 import lombok.RequiredArgsConstructor;
@@ -31,8 +31,8 @@ public class MatchScheduleRepositoryImpl implements MatchScheduleCustomRepositor
     public Page<MatchSchedule> search(MatchScheduleSearchDTO searchDTO, Pageable pageable) {
         QMatchSchedule schedule = QMatchSchedule.matchSchedule;
         QMatch match = QMatch.match;
-        QTeam homeTeam = QTeam.team;
-        QTeam awayTeam = new QTeam("awayTeam");
+        QTeamEntity homeTeam = QTeamEntity.teamEntity;
+        QTeamEntity awayTeam = new QTeamEntity("awayTeam");
         QStadium stadium = QStadium.stadium;
 
 
@@ -125,8 +125,8 @@ public class MatchScheduleRepositoryImpl implements MatchScheduleCustomRepositor
     @Override
     public Optional<MatchSchedule> findOne(Long id) {
         QMatch match = QMatch.match;
-        QTeam homeTeam = QTeam.team;
-        QTeam awayTeam = new QTeam("awayTeam");
+        QTeamEntity homeTeam = QTeamEntity.teamEntity;
+        QTeamEntity awayTeam = new QTeamEntity("awayTeam");
         QStadium stadium = QStadium.stadium;
         QMatchSchedule schedule = QMatchSchedule.matchSchedule;
 

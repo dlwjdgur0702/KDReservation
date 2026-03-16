@@ -16,8 +16,9 @@ import com.team_tree.urmole.domain.stadium.model.Stadium;
 import com.team_tree.urmole.domain.stadium.repository.StadiumRepository;
 import com.team_tree.urmole.domain.stadium.service.StadiumService;
 import com.team_tree.urmole.domain.team.model.Team;
-import com.team_tree.urmole.domain.team.repository.TeamRepository;
 import com.team_tree.urmole.domain.team.service.interfaces.TeamService;
+import com.team_tree.urmole.infrastructure.persistence.entity.TeamEntity;
+import com.team_tree.urmole.infrastructure.persistence.repository.TeamRepository;
 import com.team_tree.urmole.domain.match.model.Match;
 import com.team_tree.urmole.domain.match.repository.MatchRepository;
 import com.team_tree.urmole.domain.match.service.interfaces.MatchService;
@@ -62,9 +63,9 @@ public class MatchServiceImpl implements MatchService {
     @Transactional
     public MatchRespDTO create(MatchCreateDTO dto) {
         LocalDateTime now = LocalDateTime.now();
-        Team homeTeam = teamRepository.findById(dto.getHomeTeamId())
+        TeamEntity homeTeam = teamRepository.findById(dto.getHomeTeamId())
                 .orElseThrow(() -> MatchRuntimeException.noEntityInDatabase());
-        Team awayTeam = teamRepository.findById(dto.getAwayTeamId())
+        TeamEntity awayTeam = teamRepository.findById(dto.getAwayTeamId())
                 .orElseThrow(() -> MatchRuntimeException.noEntityInDatabase());
         Stadium stadium = stadiumRepository.findById(dto.getStadiumId())
                 .orElseThrow(() -> MatchRuntimeException.noEntityInDatabase());
@@ -117,9 +118,9 @@ public class MatchServiceImpl implements MatchService {
         if (om.isPresent()) {
             return modelMapper.map(om.get(), MatchRespDTO.class);
         } else {
-            Team homeTeam = teamRepository.findById(homeTeamId)
+            TeamEntity homeTeam = teamRepository.findById(homeTeamId)
                 .orElseThrow(() -> MatchRuntimeException.noEntityInDatabase());
-            Team awayTeam = teamRepository.findById(awayTeamId)
+            TeamEntity awayTeam = teamRepository.findById(awayTeamId)
                 .orElseThrow(() -> MatchRuntimeException.noEntityInDatabase());
             Stadium stadium = stadiumRepository.findById(stadiumId)
                 .orElseThrow(() -> MatchRuntimeException.noEntityInDatabase());

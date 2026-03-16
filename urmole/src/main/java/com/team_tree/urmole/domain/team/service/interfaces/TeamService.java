@@ -2,22 +2,30 @@ package com.team_tree.urmole.domain.team.service.interfaces;
 
 import java.util.List;
 
+import org.springframework.web.multipart.MultipartFile;
+
+import com.team_tree.urmole.domain.team.model.Team;
 import com.team_tree.urmole.interfaces.dto.request.team.TeamRequestDTO;
-import com.team_tree.urmole.interfaces.dto.response.team.TeamRespDTO;
-import com.team_tree.urmole.interfaces.dto.response.team.TeamWithStadiumRespDTO;
+import com.team_tree.urmole.interfaces.dto.request.team.TeamStadiumAddedReqDTO;
 
 public interface TeamService {
-    public TeamWithStadiumRespDTO createWithStadium(TeamRequestDTO dto);
+    public Team create(TeamRequestDTO dto);
 
-    public TeamWithStadiumRespDTO findWithStadiumsById(Long id);
+    public Team findById(Long id);
 
-    public TeamRespDTO findById(Long id);
+    public List<Team> findAll();
 
-    public List<TeamWithStadiumRespDTO> findAll();
-
-    public List<TeamRespDTO> findAllWithoutStadiums();
-
-    public TeamWithStadiumRespDTO update(Long id, TeamRequestDTO dto);
+    public Team update(Long id, TeamRequestDTO dto);
 
     public void delete(Long id);
+
+    public Team addStadiums(Long teamId, List<TeamStadiumAddedReqDTO> reqDto);
+
+    public Team removeStadium(Long teamId, Long stadiumTeamId);
+
+    public Team addLogo(Long teamId, MultipartFile file);
+
+    public Team updateLogo(Long teamId, MultipartFile file);
+
+    public Team deleteLogo(Long teamId);
 }
