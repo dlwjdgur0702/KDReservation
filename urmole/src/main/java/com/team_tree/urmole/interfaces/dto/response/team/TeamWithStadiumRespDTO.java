@@ -12,7 +12,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-
 @Data
 @Builder
 @AllArgsConstructor
@@ -20,11 +19,12 @@ import lombok.NoArgsConstructor;
 public class TeamWithStadiumRespDTO {
     private Long id;
     private String name;
+    private String description;
     private LocalDate foundationDate;
 
     @Builder.Default
     private List<StadiumTeamRespDTO> stadiumTeams = new ArrayList<>();
-    
+
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

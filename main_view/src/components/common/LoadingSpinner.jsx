@@ -1,4 +1,4 @@
-import PropTypes from 'prop-types';
+import PropTypes from "prop-types";
 
 const LoadingSpinner = ({ message = "불러오는 중..." }) => {
     return (
@@ -12,11 +12,11 @@ const LoadingSpinner = ({ message = "불러오는 중..." }) => {
 };
 
 LoadingSpinner.propTypes = {
-  message: PropTypes.string,
+    message: PropTypes.string,
 };
 
 LoadingSpinner.defaultProps = {
-  message: '불러오는 중...',
+    message: "불러오는 중...",
 };
 
 export default LoadingSpinner;

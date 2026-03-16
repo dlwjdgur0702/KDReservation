@@ -15,11 +15,8 @@ import lombok.NoArgsConstructor;
 public class TeamRespDTO {
     private Long id;
     private String name;
+    private String description;
     private LocalDate foundationDate;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }
-
-
-
-    

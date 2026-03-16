@@ -7,7 +7,7 @@ import com.team_tree.urmole.interfaces.dto.response.team.TeamRespDTO;
 import com.team_tree.urmole.interfaces.dto.response.team.TeamWithStadiumRespDTO;
 
 public interface TeamService {
-    public TeamWithStadiumRespDTO createWithStadium(TeamRequestDTO dto);
+    public void create(TeamRequestDTO dto);
 
     public TeamWithStadiumRespDTO findWithStadiumsById(Long id);
 
@@ -17,7 +17,7 @@ public interface TeamService {
 
     public List<TeamRespDTO> findAllWithoutStadiums();
 
-    public TeamWithStadiumRespDTO update(Long id, TeamRequestDTO dto);
+    public void update(Long id, TeamRequestDTO dto);
 
     public void delete(Long id);
 }

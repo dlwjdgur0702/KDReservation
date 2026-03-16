@@ -1,4 +1,6 @@
+import { AlertTriangle } from "lucide-react";
 import Icons from '../team/Icons';
+import { Modal } from "../../components/common";
 
 const DeleteConfirmModal = ({
     isOpen = false,
@@ -7,67 +9,54 @@ const DeleteConfirmModal = ({
     onCancel,
     loading = false
 }) => {
-    if (!isOpen) return null;
+    const footer = (
+        <>
+            <button
+                onClick={onCancel}
+                disabled={loading}
+                className="px-4 py-2.5 text-sm font-medium text-gray-400 hover:text-white hover:bg-white/5 rounded-lg transition-all duration-150 disabled:opacity-50">
+                취소
+            </button>
+            <button
+                onClick={onConfirm}
+                disabled={loading}
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-red-500 hover:bg-red-600 rounded-lg transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed">
+                {loading ? (
+                    <>
+                        <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
+                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                        </svg>
+                        <span>삭제 중...</span>
+                    </>
+                ) : (
+                    <>
+                        <Icons.trash className="w-4 h-4" />
+                        <span>삭제</span>
+                    </>
+                )}
+            </button>
+        </>
+    );
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
-            {/* 백드롭 */}
-            <div
-                className="absolute inset-0 bg-black/60 backdrop-blur-sm animate-fade-in"
-                onClick={onCancel}
-            />
-
-            {/* 모달 */}
-            <div className="relative bg-dark-surface border border-dark-border rounded-2xl p-6 w-full max-w-md mx-4 animate-modal-in shadow-2xl">
-                {/* 헤더 */}
-                <div className="flex items-center gap-4 mb-6">
-                    <div className="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center flex-shrink-0">
-                        <Icons.trash className="w-6 h-6 text-red-400" />
-                    </div>
-                    <div>
-                        <h3 className="text-xl font-bold text-white">경기 일정 삭제</h3>
-                        <p className="text-sm text-gray-400 mt-1">이 작업은 되돌릴 수 없습니다</p>
-                    </div>
+        <Modal
+            isOpen={isOpen}
+            onClose={onCancel}
+            title="경기 일정 삭제"
+            description="이 작업은 되돌릴 수 없습니다"
+            size="sm"
+            icon={() => (
+                <div className="w-11 h-11 rounded-xl bg-red-500/20 flex items-center justify-center">
+                    <AlertTriangle className="w-5 h-5 text-red-400" />
                 </div>
-
-                {/* 내용 */}
-                <div className="mb-6">
-                    <p className="text-gray-300">
-                        정말로 <span className="text-white font-medium">{scheduleName}</span> 경기 일정을 삭제하시겠습니까?
-                    </p>
-                </div>
-
-                {/* 버튼 */}
-                <div className="flex gap-3">
-                    <button
-                        type="button"
-                        onClick={onCancel}
-                        disabled={loading}
-                        className="flex-1 px-4 py-3 border border-dark-border text-gray-300 rounded-xl hover:border-gray-500 hover:text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                        취소
-                    </button>
-                    <button
-                        type="button"
-                        onClick={onConfirm}
-                        disabled={loading}
-                        className="flex-1 px-4 py-3 bg-red-500 hover:bg-red-600 text-white rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                    >
-                        {loading ? (
-                            <>
-                                <Icons.loading className="w-5 h-5 animate-spin" />
-                                <span>삭제 중...</span>
-                            </>
-                        ) : (
-                            <>
-                                <Icons.trash className="w-5 h-5" />
-                                <span>삭제</span>
-                            </>
-                        )}
-                    </button>
-                </div>
-            </div>
-        </div>
+            )}
+            footer={footer}
+            closeOnBackdropClick={!loading}>
+            <p className="text-gray-300 leading-relaxed">
+                정말로 <span className="text-white font-medium">{scheduleName}</span> 경기 일정을 삭제하시겠습니까?
+            </p>
+        </Modal>
     );
 };
 

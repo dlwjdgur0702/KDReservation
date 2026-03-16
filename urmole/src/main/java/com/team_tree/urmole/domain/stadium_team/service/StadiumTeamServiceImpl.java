@@ -16,10 +16,8 @@ import com.team_tree.urmole.interfaces.dto.response.stadium_team.StadiumTeamResp
 
 import lombok.RequiredArgsConstructor;
 
-
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
 public class StadiumTeamServiceImpl implements StadiumTeamService {
     private final StadiumTeamRepository stadiumTeamRepository;
     private final TeamRepository teamRepository;
@@ -28,17 +26,35 @@ public class StadiumTeamServiceImpl implements StadiumTeamService {
 
     @Override
     @Transactional
-    public StadiumTeamRespDTO create(StadiumTeamReqDTO dto) {
-        Team team = teamRepository.findById(dto.getTeamId()).orElseThrow();
-        Stadium stadium = stadiumRepository.findById(dto.getStadium().getId()).orElseThrow();
+    public void create(Long teamId, Long stadiumId, Boolean isHome, Integer priority) {
+        if (teamId == null) {
+            throw new IllegalArgumentException("Team ID cannot be null");
+        }
+        if (stadiumId == null) {
+            throw new IllegalArgumentException("Stadium ID cannot be null");
+        }
+        Team team = teamRepository.findById(teamId).orElseThrow();
+        Stadium stadium = stadiumRepository.findById(stadiumId).orElseThrow();
         StadiumTeam stadiumTeam = StadiumTeam.builder()
-            .team(team)
-            .stadium(stadium)
-            .isHome(dto.getIsHome())
-            .priority(dto.getPriority())
-            .build();
+                .team(team)
+                .stadium(stadium)
+                .isHome(isHome)
+                .priority(priority)
+                .build();
         stadiumTeamRepository.save(stadiumTeam);
-        return modelMapper.map(stadiumTeam, StadiumTeamRespDTO.class);
+    }
+
+    @Override
+    @Transactional
+    public void update(Long id, StadiumTeamReqDTO dto) {
+        if (id == null) {
+            throw new IllegalArgumentException("StadiumTeam ID cannot be null");
+        }
+        StadiumTeam stadiumTeam = stadiumTeamRepository.findById(id).orElseThrow();
+        // Update the stadiumTeam with the values from dto
+        stadiumTeam.setIsHome(dto.getIsHome());
+        stadiumTeam.setPriority(dto.getPriority());
+        stadiumTeamRepository.save(stadiumTeam);
     }
 
     @Override
@@ -47,27 +63,15 @@ public class StadiumTeamServiceImpl implements StadiumTeamService {
         return modelMapper.map(stadiumTeam, StadiumTeamRespDTO.class);
     }
 
+    @Override
     @Transactional
-    public StadiumTeamRespDTO update(Long id, StadiumTeamReqDTO dto) {
-        // if (id == null) { throw }
-        // TODO Exception처리
-        StadiumTeam stadiumTeam = stadiumTeamRepository.findById(id).orElseThrow();
-        stadiumTeam.setIsHome(dto.getIsHome());
-        stadiumTeam.setPriority(dto.getPriority());
-        stadiumTeam = stadiumTeamRepository.save(stadiumTeam);
-        StadiumTeamRespDTO result = modelMapper.map(stadiumTeam, StadiumTeamRespDTO.class);
-        return result;
+    public void deleteByTeamId(Long teamId) {
+        stadiumTeamRepository.deleteByTeamId(teamId);
     }
 
     @Override
     @Transactional
     public void delete(Long id) {
         stadiumTeamRepository.deleteById(id);
-    }
-
-    @Override
-    @Transactional
-    public void deleteByTeamId(Long teamId) {
-        stadiumTeamRepository.deleteByTeamId(teamId);
     }
 }

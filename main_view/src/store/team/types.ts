@@ -1,32 +1,25 @@
 // src/store/team/types.ts
 
-export interface Stadium {
-  id: number;
-  name: string;
-  address: string;
-  totalSeats: number;
-  createdAt: string;
-  updatedAt: string;
-}
+import type { StadiumTeam } from "../stadium/types";
 
-export interface StadiumTeam {
-  id: number;
-  team: Team;
-  stadium: Stadium;
-  isHome: boolean;
-  priority: number;
+export interface TeamWithStadiums {
+    id: number;
+    name: string;
+    description?: string;
+    foundationDate: string;
+    stadiumTeams: StadiumTeam[];
 }
 
 export interface Team {
-  id: number;
-  name: string;
-  description?: string;
-  foundationDate: string;
-  stadiumTeams: StadiumTeam[];
+    id: number;
+    name: string;
+    description?: string;
+    foundationDate: string;
 }
 
 export interface TeamState {
-  teams: Team[];
-  loading: boolean;
-  error: string | null;
+    teams: Team[];
+    teamsWithStadiums: TeamWithStadiums[];
+    loading: boolean;
+    error: string | null;
 }
