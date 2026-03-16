@@ -1,22 +1,25 @@
-// package com.team_tree.urmole.domain.seat.service;
+package com.team_tree.urmole.domain.seat.service;
 
-// import org.modelmapper.ModelMapper;
-// import org.springframework.stereotype.Service;
-// import org.springframework.transaction.annotation.Transactional;
+import org.springframework.stereotype.Service;
+import com.team_tree.urmole.interfaces.dto.request.seat.SeatRequestDTO;
+import com.team_tree.urmole.interfaces.dto.response.seat.SeatResponseDTO;
+import java.util.List;
 
-// import com.team_tree.urmole.domain.seat.model.Seat;
-// import com.team_tree.urmole.domain.seat.repository.SeatRepository;
-// import com.team_tree.urmole.interfaces.dto.request.seat.SeatRequestDTO;
-// import com.team_tree.urmole.interfaces.dto.response.seat.SeatResponseDTO;
+@Service // <--- 이게 있어야 컨트롤러에 주입됩니다!
+public class SeatServiceImpl implements SeatService {
 
-// import lombok.RequiredArgsConstructor;
+    @Override
+    public SeatResponseDTO create(SeatRequestDTO dto) { return null; }
 
-// @Service
-// @RequiredArgsConstructor
-// @Transactional(readOnly = true)
-// public class SeatServiceImpl implements SeatService{
+    @Override
+    public SeatResponseDTO update(Long id, SeatRequestDTO dto) { return null; }
 
-//     private final SeatRepository seatRepository;
-   
-   
-// }
+    @Override
+    public SeatResponseDTO findById(Long id) { return null; }
+
+    @Override
+    public List<SeatResponseDTO> findAll() { return List.of(); }
+
+    @Override
+    public void delete(Long id) { }
+}

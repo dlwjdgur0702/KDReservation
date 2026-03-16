@@ -11,9 +11,9 @@ public class SeatSectionRepuestDTO {
 
     private String floor;
 
-    private int price;
+    private Integer price;
 
-    private float priceMultiplier;
+    private Float priceMultiplier;
     
     private Long stadiumId;
 }
