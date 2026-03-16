@@ -32,10 +32,11 @@ public class UsersController {
     private final UsersService usersService;
 
     @PostMapping("/register")
-    public Map<String, String> register(@RequestBody UsersRegisterDTO usersRegisterDTO) {
+    public Map<String, String> register(@Valid @RequestBody UsersRegisterDTO usersRegisterDTO) {
 
         log.info("UsersRegisterDTO : " + usersRegisterDTO);
         UsersRespDTO registerUser = usersService.register(usersRegisterDTO);
         return Map.of("email", registerUser.getEmail());
     }
+
 }
