@@ -20,12 +20,13 @@ public class SecurityConfig { //260303
         http
             .cors(Customizer.withDefaults())
             .csrf((csrf) -> csrf.disable())
-            .authorizeHttpRequests((authorizeHttpRequests) -> authorizeHttpRequests
-                .requestMatchers("/api/auth/**").permitAll() //로그인, 회원가입
-                .requestMatchers("/**").permitAll())
-                // .formLogin((formLogin) -> formLogin
-                //             .loginPage("/users/login")
-                //             .defaultSuccessUrl("/"))
+            // .authorizeHttpRequests((authorizeHttpRequests) -> authorizeHttpRequests
+            //     .requestMatchers("/api/auth/**").permitAll() //로그인, 회원가입
+            //     .requestMatchers("/**").permitAll())
+            .formLogin((formLogin) -> formLogin
+                        .loginPage("/users/login")
+                        .successHandler(null)
+                        .defaultSuccessUrl("/"))
 
                 // .logout((logout) -> logout
                 //         .logoutUrl("/users/logout")
