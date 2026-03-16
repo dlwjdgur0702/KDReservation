@@ -9,7 +9,7 @@ public interface SeatSectionService {
     
     public SeatSectionResponseDTO create(SeatSectionRepuestDTO dto);
     
-    public SeatSectionResponseDTO upate(Long id, SeatSectionRepuestDTO dto);
+    public SeatSectionResponseDTO update(Long id, SeatSectionRepuestDTO dto);
 
     public SeatSectionResponseDTO findById(Long id);
 
