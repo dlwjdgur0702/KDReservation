@@ -10,6 +10,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Getter
@@ -25,10 +26,11 @@ public class Seat {
 
     private Integer seatNumber;
 
+    @Setter
     private SeatStatus seatStatus;
 
     @ManyToOne
     private SeatSection section;
 
-    //사진이랑 좌석이랑 one to one 나중에 추가
+    //좌석 뷰 나중에 추가
 }
