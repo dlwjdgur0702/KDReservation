@@ -14,10 +14,21 @@ import lombok.NoArgsConstructor;
 @Builder
 public class StadiumTeam {
     private Long id;
+
     private Team team;
+
     private Stadium stadium;
+
     private boolean isHome;
     private Integer priority;
+
+    public void setTeam(Team value) {
+        this.team = value;
+    }
+
+    public void setStadium(Stadium value) {
+        this.stadium = value;
+    }
 
     public void setIsHome(boolean value) {
         this.isHome = value;
@@ -27,22 +38,44 @@ public class StadiumTeam {
         this.priority = value < 0 ? 0 : value;
     }
 
-    public StadiumTeamEntity toEntity() {
+    public StadiumTeamEntity toEntityWithStadium() {
         return StadiumTeamEntity.builder()
                 .id(id)
-                .team(team.toEntity())
-                .stadium(stadium.toEntity())
                 .isHome(isHome)
                 .priority(priority)
+                .stadium(stadium.toEntity())
                 .build();
     }
 
-    public static StadiumTeam fromEntity(StadiumTeamEntity entity) {
+    public StadiumTeamEntity toEntityWithTeam() {
+        return StadiumTeamEntity.builder()
+                .id(id)
+                .isHome(isHome)
+                .priority(priority)
+                .team(team.toEntity())
+                .build();
+    }
+
+    public static StadiumTeam fromEntityWithTeam(StadiumTeamEntity entity) {
+        if (entity == null) {
+            return null;
+        }
         return StadiumTeam.builder()
                 .id(entity.getId())
-                .team(Team.fromEntity(entity.getTeam()))
-                .stadium(Stadium.fromEntity(entity.getStadium()))
                 .isHome(entity.isHome())
+                .team(Team.fromEntity(entity.getTeam()))
+                .priority(entity.getPriority())
+                .build();
+    }
+
+    public static StadiumTeam fromEntityWithStadium(StadiumTeamEntity entity) {
+        if (entity == null) {
+            return null;
+        }
+        return StadiumTeam.builder()
+                .id(entity.getId())
+                .isHome(entity.isHome())
+                .stadium(Stadium.fromEntity(entity.getStadium()))
                 .priority(entity.getPriority())
                 .build();
     }

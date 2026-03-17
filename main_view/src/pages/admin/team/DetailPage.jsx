@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { getTeam, deleteTeam } from "../../../apis/team";
 import {
@@ -12,6 +12,8 @@ import BackButton from "../../../components/team/BackButton";
 import Icons from "../../../components/team/Icons";
 import useFormatDate from "../../../hooks/useFormatDate";
 import { teamActions, teamSelectors } from "../../../store";
+import { Modal } from "../../../components/common";
+import { ImageUpload } from "../../../components/common";
 
 const DetailPage = () => {
     const { teamId } = useParams();
@@ -25,6 +27,16 @@ const DetailPage = () => {
 
     // 구장 추가 모달 상태
     const [showAddStadiumModal, setShowAddStadiumModal] = useState(false);
+
+    // 로고 수정 모달 상태
+    const [showLogoModal, setShowLogoModal] = useState(false);
+    const [logoFile, setLogoFile] = useState(null);
+    const [updatingLogo, setUpdatingLogo] = useState(false);
+    const fileInputRef = useRef(null);
+
+    useEffect(() => {
+       teamActions.fetchTeamById(teamId)
+    }, [teamId])
 
     // 팀 삭제 핸들러
     const handleDelete = async () => {
@@ -46,14 +58,68 @@ const DetailPage = () => {
     };
 
     // 경기장 등록 핸들러
-    const handleAddStadium = async (stadiumId) => {
+    const handleAddStadium = async (stadiumId, isHome, priority) => {
         try {
-            await teamActions.registerStadium(teamId, stadiumId, false, 1);
+            await teamActions.registerStadium(teamId, stadiumId, isHome, priority);
             await teamActions.fetchTeamById(teamId);
         } catch (err) {
             console.error("경기장 등록 실패:", err);
             throw err;
         }
+    };
+
+    // 로고 관련 핸들러
+    const handleLogoClick = () => {
+        setShowLogoModal(true);
+    };
+
+    const handleLogoChange = (file) => {
+        setLogoFile(file);
+    };
+
+    const handleLogoRemove = async () => {
+        try {
+            setUpdatingLogo(true);
+            await teamActions.deleteLogo(teamId);
+            await teamActions.fetchTeamById(teamId);
+            setLogoFile(null);
+            setShowLogoModal(false);
+        } catch (err) {
+            console.error("로고 삭제 실패:", err);
+        } finally {
+            setUpdatingLogo(false);
+        }
+    };
+
+    const handleLogoSave = async () => {
+        if (!logoFile) return;
+
+        try {
+            setUpdatingLogo(true);
+            if (team?.logo) {
+                await teamActions.updateLogo(teamId, logoFile);
+            } else {
+                await teamActions.addLogo(teamId, logoFile);
+            }
+            await teamActions.fetchTeamById(teamId);
+            setLogoFile(null);
+            setShowLogoModal(false);
+        } catch (err) {
+            console.error("로고 저장 실패:", err);
+        } finally {
+            setUpdatingLogo(false);
+        }
+    };
+
+    // 로고 미리보기 URL
+    const getLogoPreview = () => {
+        if (logoFile) {
+            return URL.createObjectURL(logoFile);
+        }
+        if (team?.logo?.storedName) {
+            return `http://localhost:8080/api/images/${team.logo.storedName}`;
+        }
+        return null;
     };
 
     if (error) {
@@ -79,6 +145,11 @@ const DetailPage = () => {
     const hasStadiums = team.stadiumTeams && team.stadiumTeams.length > 0;
     const existingStadiumIds = (team.stadiumTeams || []).map((st) => st.stadium?.id);
 
+    // 로고 URL 생성
+    const logoUrl = team?.logo?.storedName
+        ? `http://localhost:8080/api/images/${team.logo.storedName}`
+        : null;
+
     return (
         <div className="p-6 md:p-8 max-w-5xl mx-auto">
             {/* 헤더 */}
@@ -88,6 +159,8 @@ const DetailPage = () => {
                 <DetailHeader
                     title={team.name}
                     initial={team.name}
+                    logoUrl={logoUrl}
+                    onLogoClick={handleLogoClick}
                     showHomeBadge={!!homeStadiumTeam}
                     badges={[
                         {
@@ -204,6 +277,7 @@ const DetailPage = () => {
                 stadiumTeams={team.stadiumTeams || []}
                 onRefresh={() => teamActions.fetchTeamById(teamId)}
                 onOpenAddModal={() => setShowAddStadiumModal(true)}
+                teamId={teamId}
             />
 
             {/* 경기장 추가 모달 - DetailPage에서 직접 렌더링 */}
@@ -213,6 +287,47 @@ const DetailPage = () => {
                 onAdd={handleAddStadium}
                 existingStadiumIds={existingStadiumIds}
             />
+
+            {/* 로고 수정 모달 */}
+            <Modal
+                isOpen={showLogoModal}
+                onClose={() => {
+                    setShowLogoModal(false);
+                    setLogoFile(null);
+                }}
+                title="팀 로고 수정"
+                description="로고를 변경하거나 삭제하세요"
+                size="sm">
+                <div className="space-y-4">
+                    <ImageUpload
+                        label="새 로고"
+                        currentImage={getLogoPreview()}
+                        onImageChange={handleLogoChange}
+                        onImageRemove={handleLogoRemove}
+                        accept="image/png, image/jpeg, image/jpg, image/gif, image/webp"
+                        maxSize={5 * 1024 * 1024}
+                        disabled={updatingLogo}
+                    />
+
+                    <div className="flex justify-end gap-2 pt-4">
+                        <button
+                            onClick={() => {
+                                setShowLogoModal(false);
+                                setLogoFile(null);
+                            }}
+                            disabled={updatingLogo}
+                            className="px-4 py-2 text-sm font-medium text-gray-400 hover:text-white rounded-lg">
+                            취소
+                        </button>
+                        <button
+                            onClick={handleLogoSave}
+                            disabled={!logoFile || updatingLogo}
+                            className="px-4 py-2 text-sm font-medium text-white bg-primary hover:bg-primary-hover rounded-lg disabled:opacity-50">
+                            {updatingLogo ? "저장 중..." : "저장"}
+                        </button>
+                    </div>
+                </div>
+            </Modal>
 
             {/* 삭제 확인 모달 */}
             <DeleteConfirmModal

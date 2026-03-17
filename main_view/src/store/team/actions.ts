@@ -6,10 +6,11 @@ import {
     getTeam,
     createTeam,
     deleteTeam,
-    getTeamsWithStadiums,
     registerStadiumToTeam,
     unregisterStadiumFromTeam,
-    updateStadiumToTeam,
+    addTeamLogo,
+    updateTeamLogo,
+    deleteTeamLogo,
     // @ts-expect-error - .js file import
 } from "../../apis/team.js";
 import { useTeamStore } from "./index";
@@ -53,78 +54,56 @@ export const teamActions = {
             setLoading(false);
         }
     },
-    fetchTeamsWithStadiums: async () => {
-        const { setLoading, setError, setTeamsWithStadiums } =
-            useTeamStore.getState();
 
-        try {
-            setLoading(true);
-            setError(null);
-            const data = await getTeamsWithStadiums();
-            setTeamsWithStadiums(data);
-        } catch (err) {
-            const message =
-                err instanceof Error
-                    ? err.message
-                    : "알 수 없는 오류가 발생했습니다";
-            setError(message);
-            console.error("팀 목록 조회 실패:", err);
-        } finally {
-            setLoading(false);
-        }
-    },
     fetchTeamById: async (teamId: number) => {
-        const { setTeamsWithStadiums, teamsWithStadiums } =
-            useTeamStore.getState();
+        const { setTeams, teams } = useTeamStore.getState();
 
         await teamTryActionController(async () => {
             const team = await getTeam(teamId);
-            const result = teamsWithStadiums.map((t) =>
+            const result = teams.map((t) =>
                 t.id === team.id ? team : t
             );
-            setTeamsWithStadiums(result);
+            setTeams(result);
         });
     },
+
     create: async (teamData: CreateTeamRequest) => {
-        const { setLoading, setError, setTeams, setTeamsWithStadiums } =
-            useTeamStore.getState();
+        const { setLoading, setError, setTeams } = useTeamStore.getState();
 
         try {
             setLoading(true);
             setError(null);
             await createTeam(teamData);
-            const data = await getTeamsWithStadiums();
+            const data = await getTeams();
             setTeams(data);
-            setTeamsWithStadiums(data);
         } catch (err) {
             const message =
                 err instanceof Error
                     ? err.message
                     : "알 수 없는 오류가 발생했습니다";
             setError(message);
-            console.error("팀 목록 조회 실패:", err);
+            console.error("팀 생성 실패:", err);
         } finally {
             setLoading(false);
         }
     },
+
     delete: async (teamId: number) => {
-        const { setLoading, setError, setTeams, setTeamsWithStadiums } =
-            useTeamStore.getState();
+        const { setLoading, setError, setTeams } = useTeamStore.getState();
 
         try {
             setLoading(true);
             setError(null);
             await deleteTeam(teamId);
-            const data = await getTeamsWithStadiums();
+            const data = await getTeams();
             setTeams(data);
-            setTeamsWithStadiums(data);
         } catch (err) {
             const message =
                 err instanceof Error
                     ? err.message
                     : "알 수 없는 오류가 발생했습니다";
             setError(message);
-            console.error("팀 목록 조회 실패:", err);
+            console.error("팀 삭제 실패:", err);
         } finally {
             setLoading(false);
         }
@@ -140,9 +119,7 @@ export const teamActions = {
 
         try {
             setError(null);
-
             await registerStadiumToTeam(teamId, stadiumId, isHome, priority);
-            // 팀 데이터 갱신은 페이지에서 fetchTeam 호출로 처리
         } catch (err) {
             const message =
                 err instanceof Error
@@ -154,12 +131,12 @@ export const teamActions = {
         }
     },
 
-    unregisterStadium: async (stadiumTeamId: number) => {
+    unregisterStadium: async (teamId: number, stadiumTeamId: number) => {
         const { setError } = useTeamStore.getState();
 
         try {
             setError(null);
-            await unregisterStadiumFromTeam(stadiumTeamId);
+            await unregisterStadiumFromTeam(teamId, stadiumTeamId);
         } catch (err) {
             const message =
                 err instanceof Error
@@ -171,26 +148,54 @@ export const teamActions = {
         }
     },
 
-    updateStadiumTeam: async (
-        stadiumTeamId: number,
-        data: { isHome?: boolean; priority?: number },
-    ) => {
+    // 로고 관련 액션
+    addLogo: async (teamId: number, file: File) => {
         const { setError } = useTeamStore.getState();
 
         try {
-            await updateStadiumToTeam(
-                stadiumTeamId,
-                data.isHome,
-                data.priority,
-            );
             setError(null);
+            await addTeamLogo(teamId, file);
         } catch (err) {
             const message =
                 err instanceof Error
                     ? err.message
                     : "알 수 없는 오류가 발생했습니다";
             setError(message);
-            console.error("StadiumTeam 수정 실패:", err);
+            console.error("로고 추가 실패:", err);
+            throw err;
+        }
+    },
+
+    updateLogo: async (teamId: number, file: File) => {
+        const { setError } = useTeamStore.getState();
+
+        try {
+            setError(null);
+            await updateTeamLogo(teamId, file);
+        } catch (err) {
+            const message =
+                err instanceof Error
+                    ? err.message
+                    : "알 수 없는 오류가 발생했습니다";
+            setError(message);
+            console.error("로고 수정 실패:", err);
+            throw err;
+        }
+    },
+
+    deleteLogo: async (teamId: number) => {
+        const { setError } = useTeamStore.getState();
+
+        try {
+            setError(null);
+            await deleteTeamLogo(teamId);
+        } catch (err) {
+            const message =
+                err instanceof Error
+                    ? err.message
+                    : "알 수 없는 오류가 발생했습니다";
+            setError(message);
+            console.error("로고 삭제 실패:", err);
             throw err;
         }
     },

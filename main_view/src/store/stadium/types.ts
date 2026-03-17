@@ -1,5 +1,7 @@
 // src/store/stadium/types.ts
 
+import type { Team } from "../team/types";
+
 export interface Stadium {
     id: number;
     name: string;
@@ -11,6 +13,7 @@ export interface Stadium {
 
 export interface StadiumTeam {
     id: number;
+    team: Team;
     stadium: Stadium;
     isHome: boolean;
     priority: number;

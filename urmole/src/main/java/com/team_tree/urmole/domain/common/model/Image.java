@@ -27,6 +27,9 @@ public class Image {
     private final LocalDateTime updatedAt = LocalDateTime.now();
 
     public ImageEntity toEntity() {
+        if (id == null) {
+            return null;
+        }
         return ImageEntity.builder()
                 .id(id)
                 .originalFileName(originalFileName)

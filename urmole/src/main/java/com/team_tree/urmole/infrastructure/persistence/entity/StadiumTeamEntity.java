@@ -1,5 +1,6 @@
 package com.team_tree.urmole.infrastructure.persistence.entity;
 
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;

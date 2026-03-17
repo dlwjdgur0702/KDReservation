@@ -1,6 +1,8 @@
 package com.team_tree.urmole.domain.team.service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 import org.modelmapper.ModelMapper;
@@ -15,6 +17,7 @@ import com.team_tree.urmole.domain.stadium.model.StadiumTeam;
 import com.team_tree.urmole.domain.team.exception.TeamRuntimeException;
 import com.team_tree.urmole.domain.team.model.Team;
 import com.team_tree.urmole.domain.team.service.interfaces.TeamService;
+import com.team_tree.urmole.global.error.code.impl.TeamErrorCode;
 import com.team_tree.urmole.infrastructure.persistence.entity.ImageEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.StadiumEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.StadiumTeamEntity;
@@ -117,43 +120,39 @@ public class TeamServiceImpl implements TeamService {
 
     @Override
     @Transactional
-    public Team addStadiums(Long teamId, List<TeamStadiumAddedReqDTO> reqDto) {
-        TeamEntity entity = getTeam(teamId);
-        Team team = modelMapper.map(entity, Team.class);
+    public Team addStadiums(Long teamId, Long stadiumId, TeamStadiumAddedReqDTO reqDto) {
+        TeamEntity teamEntity = getTeam(teamId);
 
-        List<StadiumTeam> sts = reqDto.stream().map(data -> {
-            StadiumEntity stadium = stadiumRepository.findById(data.getStadiumId()).orElseThrow();
-            StadiumTeam st = StadiumTeam.builder()
-                    .isHome(data.getIsHome())
-                    .priority(data.getPriority())
-                    .stadium(Stadium.fromEntity(stadium))
-                    .team(Team.fromEntity(entity))
-                    .build();
-            return st;
-        }).toList();
-
-        team.addStadiumTeam(sts);
-        // make stadiumTeams
-        TeamEntity result = team.toEntity();
-        // TODO: 옳바른 에러 처리하세요.
-        if (result == null) {
-            throw TeamRuntimeException.noEntityInDatabase();
+        if (reqDto == null || stadiumId == null) {
+            throw new TeamRuntimeException(TeamErrorCode.NO_STADIUM_ID);
         }
 
-        teamRepository.save(result);
-        return team;
+        StadiumEntity stadiumEntity = stadiumRepository.findById(stadiumId).orElseThrow();
+        
+        StadiumTeamEntity stadiumTeamEntity = StadiumTeamEntity.builder()
+                .team(teamEntity)
+                .stadium(stadiumEntity)
+                .isHome(reqDto.getIsHome())
+                .priority(reqDto.getPriority())
+                .build();
+        
+        stadiumTeamRepository.save(stadiumTeamEntity);
+        
+        return null;
     }
 
     @Override
     @Transactional
     public Team removeStadium(Long teamId, Long stadiumTeamId) {
-        TeamEntity entity = getTeam(teamId);
-        Team team = modelMapper.map(entity, Team.class);
-        StadiumTeamEntity stadiumTeam = stadiumTeamRepository.findById(stadiumTeamId).orElseThrow();
-        team.removeStadiumTeam(StadiumTeam.fromEntity(stadiumTeam));
-        TeamEntity result = team.toEntity();
-        teamRepository.save(result);
-        return team;
+        TeamEntity teamEntity = getTeam(teamId);
+
+        // stadiumTeams에서 제거
+        if (teamEntity.getStadiumTeams().removeIf(st -> st.getId().equals(stadiumTeamId))) {
+            teamRepository.save(teamEntity);
+            return Team.fromEntity(teamEntity);
+        } else {
+            return Team.fromEntity(teamEntity);
+        }
     }
 
     @Override

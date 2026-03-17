@@ -10,8 +10,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 public class TeamStadiumAddedReqDTO {
-    private Long stadiumId;
-
     private Boolean isHome;
 
     private Integer priority;

@@ -11,7 +11,6 @@ const AddPage = () => {
         description: "",
         foundationDate: "",
     };
-    const loading = false;
 
     const handleSubmit = async (data) => {
         console.log("handleSubmit 호출됨:", data);
@@ -34,7 +33,6 @@ const AddPage = () => {
             initialData={initialData}
             onSubmit={handleSubmit}
             onCancel={handleCancel}
-            isLoading={loading}
         />
     );
 };

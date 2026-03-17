@@ -12,6 +12,7 @@ const EditPage = () => {
     const loading = teamSelectors.useLoading();
     const team = teamSelectors.useTeamById(teamId);
     const teams = teamSelectors.useTeams();
+
     useEffect(() => {
         if (teams == null || teams.length === 0) {
             teamActions.fetchTeams();
@@ -24,7 +25,6 @@ const EditPage = () => {
         return () => clearInterval(interval);
     }, [teamId, teams]);
 
-    console.log("EditPage - team:", team);
     const handleSubmit = async (data) => {
         await updateTeam(teamId, data);
         navigate(`/admin/teams/${teamId}`);

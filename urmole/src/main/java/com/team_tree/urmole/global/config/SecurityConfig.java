@@ -21,7 +21,6 @@ public class SecurityConfig { //260303
             .cors(Customizer.withDefaults())
             .csrf((csrf) -> csrf.disable())
             .authorizeHttpRequests((authorizeHttpRequests) -> authorizeHttpRequests
-                .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/**").permitAll())
                 // .formLogin((formLogin) -> formLogin
                 //             .loginPage("/users/login")

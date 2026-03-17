@@ -10,40 +10,10 @@ const StadiumManager = ({
     stadiumTeams = [],
     onRefresh,
     onOpenAddModal,
+    teamId, // teamId 추가
 }) => {
     const [deleteTarget, setDeleteTarget] = useState(null);
     const [deleting, setDeleting] = useState(false);
-
-    // 홈 구장 토글
-    const handleToggleHome = async (stadiumTeam) => {
-        try {
-            await teamActions.updateStadiumTeam(stadiumTeam.id, {
-                isHome: !stadiumTeam.isHome,
-                priority: stadiumTeam.priority,
-            });
-            await onRefresh();
-        } catch (err) {
-            console.error("홈 구장 변경 실패:", err);
-        }
-    };
-
-    // 우선순위 수정
-    const handleUpdatePriority = async (stadiumTeam, value) => {
-        const newPriority = parseInt(value, 10);
-        if (isNaN(newPriority) || newPriority === stadiumTeam.priority) {
-            return;
-        }
-
-        try {
-            await teamActions.updateStadiumTeam(stadiumTeam.id, {
-                isHome: stadiumTeam.isHome,
-                priority: newPriority,
-            });
-            await onRefresh();
-        } catch (err) {
-            console.error("우선순위 변경 실패:", err);
-        }
-    };
 
     // 등록 해제 확인 모달 열기
     const handleOpenDeleteModal = (stadiumTeam) => {
@@ -52,11 +22,11 @@ const StadiumManager = ({
 
     // 등록 해제
     const handleRemove = async () => {
-        if (!deleteTarget) return;
+        if (!deleteTarget || !teamId) return;
 
         setDeleting(true);
         try {
-            await teamActions.unregisterStadium(deleteTarget.id);
+            await teamActions.unregisterStadium(teamId, deleteTarget.id);
             setDeleteTarget(null);
             await onRefresh();
         } catch (err) {
@@ -100,8 +70,6 @@ const StadiumManager = ({
             {/* 테이블 */}
             <StadiumTable
                 stadiumTeams={stadiumTeams}
-                onToggleHome={handleToggleHome}
-                onUpdatePriority={handleUpdatePriority}
                 onRemove={handleOpenDeleteModal}
             />
 

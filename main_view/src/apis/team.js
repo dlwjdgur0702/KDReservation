@@ -1,15 +1,13 @@
 import api from './axios.js';
 
 // 팀 목록 조회
-export const getTeamsWithStadiums = async () => {
+export const getTeams = async () => {
     const response = await api.get('/teams');
     return response.data;
 };
 
-export const getTeams = async () => {
-    const response = await api.get('/teams/without');
-    return response.data;
-};
+// getTeamsWithStadiums는 getTeams와 동일 (별칭)
+export const getTeamsWithStadiums = getTeams;
 
 // 팀 상세 조회
 export const getTeam = async (teamId) => {
@@ -35,23 +33,47 @@ export const deleteTeam = async (teamId) => {
     return response.data;
 };
 
+// 경기장 등록
 export const registerStadiumToTeam = async (teamId, stadiumId, isHome, priority) => {
     const response = await api.post(`/teams/${teamId}/stadiums/${stadiumId}`, {
         isHome,
         priority
     });
     return response.data;
-}
+};
 
-export const updateStadiumToTeam = async (stadiumTeamId, isHome, priority) => {
-    const response = await api.put(`/teams/stadiums/${stadiumTeamId}`, {
-        isHome,
-        priority
+// 경기장 해제
+export const unregisterStadiumFromTeam = async (teamId, stadiumTeamId) => {
+    const response = await api.delete(`/teams/${teamId}/stadiumteams/${stadiumTeamId}`)
+    return response.data;
+};
+
+// 로고 추가
+export const addTeamLogo = async (teamId, file) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await api.post(`/teams/${teamId}/logo`, formData, {
+        headers: {
+            'Content-Type': 'multipart/form-data'
+        }
     });
     return response.data;
-}
+};
 
-export const unregisterStadiumFromTeam = async (id) => {
-    const response = await api.delete(`/teams/stadiums/${id}`);
+// 로고 수정
+export const updateTeamLogo = async (teamId, file) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await api.put(`/teams/${teamId}/logo`, formData, {
+        headers: {
+            'Content-Type': 'multipart/form-data'
+        }
+    });
     return response.data;
-}
+};
+
+// 로고 삭제
+export const deleteTeamLogo = async (teamId) => {
+    const response = await api.delete(`/teams/${teamId}/logo`);
+    return response.data;
+};

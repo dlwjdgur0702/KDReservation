@@ -15,6 +15,14 @@ const truncateDescription = (desc, maxLength = 60) => {
   return desc.length > maxLength ? desc.substring(0, maxLength) + '...' : desc;
 };
 
+// 로고 URL 생성
+const getLogoUrl = (team) => {
+  if (team?.logo?.storedName) {
+    return `http://localhost:8080/api/images/${team.logo.storedName}`;
+  }
+  return null;
+};
+
 export const TeamCard = ({ team, index, animating }) => {
   const navigate = useNavigate();
 
@@ -24,6 +32,7 @@ export const TeamCard = ({ team, index, animating }) => {
 
   const initial = getInitial(team.name);
   const stadium = getHomeStadium(team.stadiumTeams);
+  const logoUrl = getLogoUrl(team);
 
   return (
     <div
@@ -34,9 +43,20 @@ export const TeamCard = ({ team, index, animating }) => {
       <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-primary/0 via-primary/0 to-primary/0 group-hover:from-primary/5 group-hover:via-transparent group-hover:to-transparent transition-all duration-500 pointer-events-none" />
 
       <div className="flex items-start justify-between mb-4">
-        <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary to-primary-hover flex items-center justify-center shadow-lg shadow-primary/30 group-hover:scale-110 transition-transform duration-300">
-          <span className="text-white font-black text-xl">{initial}</span>
-        </div>
+        {/* 로고 또는 초기 문자 */}
+        {logoUrl ? (
+          <div className="w-14 h-14 rounded-xl overflow-hidden bg-gradient-to-br from-primary to-primary-hover shadow-lg shadow-primary/30 group-hover:scale-110 transition-transform duration-300">
+            <img
+              src={logoUrl}
+              alt={team.name}
+              className="w-full h-full object-cover"
+            />
+          </div>
+        ) : (
+          <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary to-primary-hover flex items-center justify-center shadow-lg shadow-primary/30 group-hover:scale-110 transition-transform duration-300">
+            <span className="text-white font-black text-xl">{initial}</span>
+          </div>
+        )}
         <svg className="w-5 h-5 text-slate-500 group-hover:text-primary group-hover:translate-x-1 transition-all duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
         </svg>

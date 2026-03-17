@@ -12,17 +12,17 @@ import { LoadingSpinner, ErrorState } from "../../../components/common";
 const POLLING_INTERVAL = 30000; // 30초
 
 const HomePage = () => {
-    const teams = teamSelectors.useTeamsWithStadiums();
+    const teams = teamSelectors.useTeams();
     const loading = teamSelectors.useLoading();
     const error = teamSelectors.useError();
     const [animating, setAnimating] = useState(false);
 
     useEffect(() => {
-        teamActions.fetchTeamsWithStadiums();
+        teamActions.fetchTeams();
 
         // 자동 갱신 (polling)
         const interval = setInterval(() => {
-            teamActions.fetchTeamsWithStadiums();
+            teamActions.fetchTeams();
         }, POLLING_INTERVAL);
 
         return () => clearInterval(interval);

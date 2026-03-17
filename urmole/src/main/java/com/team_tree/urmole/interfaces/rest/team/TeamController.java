@@ -34,7 +34,7 @@ public class TeamController {
     }
 
     @GetMapping("/{id}")
-    public Team findWithStadiumById(@PathVariable("id") Long id) {
+    public Team findById(@PathVariable("id") Long id) {
         return teamService.findById(id);
     }
 
@@ -53,14 +53,14 @@ public class TeamController {
         teamService.delete(id);
     }
 
-    @PutMapping("/{teamId}/stadiums")
-    public ResponseEntity<Team> addStadiums(@PathVariable Long teamId, @RequestBody List<TeamStadiumAddedReqDTO> dtos) {
-        Team team = teamService.addStadiums(teamId, dtos);
+    @PostMapping("/{teamId}/stadiums/{stadiumId}")
+    public ResponseEntity<Team> addStadiums(@PathVariable("teamId") Long teamId, @PathVariable("stadiumId") Long stadiumId, @RequestBody TeamStadiumAddedReqDTO stadium) {
+        Team team = teamService.addStadiums(teamId, stadiumId, stadium);
         return ResponseEntity.ok(team);
     }
 
-    @DeleteMapping("/{teamId}/stadiums")
-    public ResponseEntity<Team> removeStadium(@PathVariable Long teamId, @RequestBody Long stadiumTeamId) {
+    @DeleteMapping("/{teamId}/stadiumteams/{stadiumTeamId}")
+    public ResponseEntity<Team> removeStadium(@PathVariable("teamId") Long teamId, @PathVariable("stadiumTeamId") Long stadiumTeamId) {
         Team team = teamService.removeStadium(teamId, stadiumTeamId);
         return ResponseEntity.ok(team);
     }

@@ -19,7 +19,7 @@ public interface TeamService {
 
     public void delete(Long id);
 
-    public Team addStadiums(Long teamId, List<TeamStadiumAddedReqDTO> reqDto);
+    public Team addStadiums(Long teamId, Long stadiumId, TeamStadiumAddedReqDTO reqDto);
 
     public Team removeStadium(Long teamId, Long stadiumTeamId);
 

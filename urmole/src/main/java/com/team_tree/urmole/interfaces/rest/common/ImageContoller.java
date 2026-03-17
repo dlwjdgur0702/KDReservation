@@ -2,6 +2,8 @@ package com.team_tree.urmole.interfaces.rest.common;
 
 import org.springframework.core.io.Resource;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -15,7 +17,8 @@ import lombok.RequiredArgsConstructor;
 public class ImageContoller {
     private final ImageService imageService;
 
-    public ResponseEntity<Resource> getFile(String fileName) {
+    @GetMapping("/{fileName}")
+    public ResponseEntity<Resource> getFile(@PathVariable("fileName") String fileName) {
         return imageService.getFile(fileName);
     }
 }

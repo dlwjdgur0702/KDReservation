@@ -1,8 +1,11 @@
 package com.team_tree.urmole.domain.stadium.model;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 import com.team_tree.urmole.infrastructure.persistence.entity.StadiumEntity;
+import com.team_tree.urmole.infrastructure.persistence.entity.StadiumTeamEntity;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -20,6 +23,10 @@ public class Stadium {
     private int totalSeats;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+
+    @Builder.Default
+    private final List<StadiumTeamEntity> stadiumTeams = new ArrayList<>();
+
     private boolean isDeleted;
 
     public StadiumEntity toEntity() {

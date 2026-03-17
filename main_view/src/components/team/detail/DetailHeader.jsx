@@ -7,6 +7,8 @@ import Icons from "../Icons";
  * @param {Object} props
  * @param {string} props.title - 메인 타이틀
  * @param {string} props.initial - 아바타에 표시할 초기 문자 (1글자)
+ * @param {string} props.logoUrl - 로고 이미지 URL
+ * @param {() => void} props.onLogoClick - 로고 클릭 핸들러
  * @param {Array<{label: string, value: string, icon?: string}>} props.badges - 하단에 표시할 배지들
  * @param {Array<{label: string, icon: any, onClick: () => void, variant?: 'default'|'danger'}>} props.actions - 액션 버튼들
  * @param {boolean} props.showHomeBadge - 홈 배지 표시 여부
@@ -14,6 +16,8 @@ import Icons from "../Icons";
 const DetailHeader = ({
     title,
     initial,
+    logoUrl = null,
+    onLogoClick = null,
     badges = [],
     actions = [],
     showHomeBadge = false,
@@ -22,13 +26,29 @@ const DetailHeader = ({
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-6 mt-4">
             {/* 프로필 영역 */}
             <div className="flex items-center gap-5">
-                {/* 아바토 - 더욱 강렬한 디자인 */}
+                {/* 아바타 또는 로고 */}
                 <div className="relative">
-                    <div className="absolute inset-0 bg-gradient-to-br from-primary to-primary/40 rounded-3xl blur-lg opacity-40"></div>
-                    <div className="relative w-20 h-20 rounded-3xl bg-gradient-to-br from-primary/30 via-primary/20 to-primary/10 flex items-center justify-center border-2 border-primary/30 backdrop-blur-sm">
-                        <span className="text-4xl font-black text-primary tracking-tight">
-                            {initial?.charAt(0)?.toUpperCase() || "?"}
-                        </span>
+                    <div className="absolute inset-0 bg-gradient-to-br from-primary to-primary/40 rounded-2xl blur-lg opacity-40"></div>
+                    <div
+                        className={`
+                            relative w-20 h-20 rounded-2xl bg-gradient-to-br from-primary/30 via-primary/20 to-primary/10
+                            flex items-center justify-center border-2 border-primary/30 backdrop-blur-sm overflow-hidden p-1
+                            ${onLogoClick ? 'cursor-pointer hover:scale-105 transition-transform duration-200' : ''}
+                        `}
+                        onClick={onLogoClick}
+                        title={onLogoClick ? "로고 수정" : ""}
+                    >
+                        {logoUrl ? (
+                            <img
+                                src={logoUrl}
+                                alt={title}
+                                className="w-full h-full object-contain rounded-xl"
+                            />
+                        ) : (
+                            <span className="text-4xl font-black text-primary tracking-tight">
+                                {initial?.charAt(0)?.toUpperCase() || "?"}
+                            </span>
+                        )}
                     </div>
                     {/* 홈 배지 */}
                     {showHomeBadge && (

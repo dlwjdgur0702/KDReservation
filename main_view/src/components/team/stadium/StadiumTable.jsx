@@ -1,11 +1,8 @@
 // main_view/src/components/team/stadium/StadiumTable.jsx
-import ToggleSwitch from "../../common/toggle/ToggleSwitch";
 import Icons from "../Icons";
 
 const StadiumTable = ({
     stadiumTeams = [],
-    onToggleHome,
-    onUpdatePriority,
     onRemove,
 }) => {
     if (stadiumTeams.length === 0) {
@@ -46,35 +43,9 @@ const StadiumTable = ({
                             <Icons.mapPin className="w-3.5 h-3.5 flex-shrink-0" />
                             <span>{st.stadium?.address || "-"}</span>
                         </p>
-                    </div>
-
-                    {/* 홈 구장 토글 */}
-                    <div className="flex items-center gap-3 px-4 py-2 rounded-xl bg-dark-bg/30 border border-dark-border/30">
-                        <span className="text-xs font-medium text-gray-400">
-                            홈 구장
-                        </span>
-                        <ToggleSwitch
-                            checked={st.isHome}
-                            onChange={() => onToggleHome(st)}
-                        />
-                    </div>
-
-                    {/* 우선순위 입력 */}
-                    <div className="flex items-center gap-2">
-                        <label className="text-xs font-medium text-gray-400">
-                            순위
-                        </label>
-                        <input
-                            type="number"
-                            defaultValue={st.priority ?? 0}
-                            onBlur={(e) => onUpdatePriority(st, e.target.value)}
-                            onKeyDown={(e) => {
-                                if (e.key === "Enter") {
-                                    e.target.blur();
-                                }
-                            }}
-                            className="w-16 px-3 py-1.5 bg-dark-bg/50 border border-dark-border rounded-lg text-white text-center focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all font-semibold"
-                        />
+                        <p className="text-xs text-gray-500 mt-1">
+                            우선순위: {st.priority ?? 0}
+                        </p>
                     </div>
 
                     {/* 삭제 버튼 */}
