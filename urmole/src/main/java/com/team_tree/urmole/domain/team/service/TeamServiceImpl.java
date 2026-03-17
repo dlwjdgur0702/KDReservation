@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
@@ -34,7 +35,6 @@ import lombok.extern.log4j.Log4j2;
 @Service
 @RequiredArgsConstructor
 @Log4j2
-@Transactional(readOnly = true)
 public class TeamServiceImpl implements TeamService {
 
     private final TeamRepository teamRepository;
@@ -45,7 +45,6 @@ public class TeamServiceImpl implements TeamService {
 
     @Override
     @Transactional
-
     public Team create(TeamRequestDTO dto) {
         TeamEntity entity = TeamEntity.builder()
                 .name(dto.getName())
@@ -83,37 +82,32 @@ public class TeamServiceImpl implements TeamService {
         // 1. 실제 Team 엔티티 조회 (DTO가 아니라)
         TeamEntity entity = getTeam(id);
 
-        Team team = Team.fromEntity(entity);
-
         // 2. 기본 필드 업데이트 (값이 null이 아니고 다를 때만)
-        if (dto.getName() != null && !dto.getName().equals(team.getName())) {
-            team.setName(dto.getName());
+        if (dto.getName() != null && !dto.getName().equals(entity.getName())) {
+            entity.setName(dto.getName());
         }
 
-        if (dto.getFoundationDate() != null && !dto.getFoundationDate().equals(team.getFoundationDate())) {
-            team.setFoundationDate(dto.getFoundationDate());
+        if (dto.getFoundationDate() != null && !dto.getFoundationDate().equals(entity.getFoundationDate())) {
+            entity.setFoundationDate(dto.getFoundationDate());
         }
 
-        TeamEntity result = team.toEntity();
-        // TODO: 옳바른 에러 처리하세요.
-        if (result == null) {
-            throw TeamRuntimeException.noEntityInDatabase();
-        }
-
-        teamRepository.save(result);
-        return team;
+        teamRepository.save(entity);
+        return Team.fromEntity(entity);
     }
 
     @Override
     @Transactional
-    public void delete(Long id) {
-        teamRepository.deleteById(id);
+    public Team delete(Long id) {
+        Optional<TeamEntity> entity = teamRepository.deleteTeamFlag(id);
+        // TODO: 옳바른 에러 처리하세요.
+        return Team.fromEntity(entity.orElseThrow());
     }
 
     private TeamEntity getTeam(Long id) {
         if (id == null) {
             throw TeamRuntimeException.noId();
         }
+
         return teamRepository.findWithStadiumsById(id)
                 .orElseThrow(() -> TeamRuntimeException.noEntityInDatabase());
     }
@@ -136,7 +130,10 @@ public class TeamServiceImpl implements TeamService {
                 .priority(reqDto.getPriority())
                 .build();
         
-        stadiumTeamRepository.save(stadiumTeamEntity);
+        teamEntity.addStadiumTeam(stadiumTeamEntity);
+        
+
+        teamRepository.save(teamEntity);
         
         return null;
     }
@@ -159,48 +156,43 @@ public class TeamServiceImpl implements TeamService {
     @Transactional
     public Team addLogo(Long teamId, MultipartFile file) {
         TeamEntity entity = getTeam(teamId);
-        Team team = Team.fromEntity(entity);
         ImageEntity image = imageService.save(file);
-        team.setLogo(Image.fromEntity(image));
-        entity = team.toEntity();
+        entity.setLogo(image);
         teamRepository.save(entity);
-        return team;
+        return Team.fromEntity(entity);
     }
 
     @Override
     @Transactional
     public Team updateLogo(Long teamId, MultipartFile file) {
         TeamEntity entity = getTeam(teamId);
-        Team team = Team.fromEntity(entity);
 
         // 기존 로고가 있다면 파일 삭제
-        if (team.getLogo() != null) {
-            imageService.delete(List.of(team.getLogo().getStoredName()));
+        if (entity.getLogo() != null) {
+            imageService.delete(List.of(entity.getLogo().getStoredName()));
         }
 
         // 새 이미지 저장
         ImageEntity image = imageService.save(file);
-        team.setLogo(Image.fromEntity(image));
+        entity.setLogo(image);
 
-        entity = team.toEntity();
+        
         teamRepository.save(entity);
-        return team;
+        return Team.fromEntity(entity);
     }
 
     @Override
     @Transactional
     public Team deleteLogo(Long teamId) {
         TeamEntity entity = getTeam(teamId);
-        Team team = Team.fromEntity(entity);
 
         // 기존 로고가 있다면 파일 삭제
-        if (team.getLogo() != null) {
-            imageService.delete(List.of(team.getLogo().getStoredName()));
-            team.setLogo(null);
+        if (entity.getLogo() != null) {
+            imageService.delete(List.of(entity.getLogo().getStoredName()));
+            entity.setLogo(null);
         }
 
-        entity = team.toEntity();
         teamRepository.save(entity);
-        return team;
+        return Team.fromEntity(entity);
     }
 }

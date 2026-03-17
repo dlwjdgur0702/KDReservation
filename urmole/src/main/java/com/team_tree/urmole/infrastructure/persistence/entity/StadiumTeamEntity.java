@@ -34,4 +34,20 @@ public class StadiumTeamEntity {
 
     private boolean isHome;
     private Integer priority;
+
+    public void setTeam(TeamEntity team) {
+        this.team = team;
+    }
+
+    public void setStadium(StadiumEntity stadium) {
+        this.stadium = stadium;
+    }
+
+    public void setHome(boolean isHome) {
+        this.isHome = isHome;
+    }
+
+    public void setPriority(Integer priority) {
+        this.priority = priority;
+    }
 }

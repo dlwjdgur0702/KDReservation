@@ -9,4 +9,6 @@ public interface CustomTeamRepository {
     public Optional<TeamEntity> findWithStadiumsById(Long id);
 
     public List<TeamEntity> findAllWithStadiums();
+
+    public Optional<TeamEntity> deleteTeamFlag(Long id);
 }

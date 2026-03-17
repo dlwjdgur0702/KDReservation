@@ -27,13 +27,6 @@ public class Team {
 
     private boolean isDeleted;
 
-    public void addStadiumTeam(StadiumTeam stadiumTeam) {
-        this.stadiumTeams.add(stadiumTeam);
-    }
-
-    public void removeStadiumTeam(StadiumTeam stadiumTeam) {
-        this.stadiumTeams.remove(stadiumTeam);
-    }
 
     public TeamEntity toEntity() {
         LocalDateTime now = LocalDateTime.now();
@@ -49,7 +42,6 @@ public class Team {
     }
 
     public static Team fromEntity(TeamEntity entity) {
-        // Create team first without stadiumTeams to avoid circular reference
         Team team = Team.builder()
                 .id(entity.getId())
                 .name(entity.getName())

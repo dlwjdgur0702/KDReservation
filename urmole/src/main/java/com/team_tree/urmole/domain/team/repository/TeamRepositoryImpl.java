@@ -55,4 +55,24 @@ public class TeamRepositoryImpl implements CustomTeamRepository {
                 .fetch();
     }
 
+    @Override
+    public Optional<TeamEntity> deleteTeamFlag(Long id) {
+        QTeamEntity team = QTeamEntity.teamEntity;
+
+        // 먼저 엔티티를 조회해서 반환할 값을 저장
+        TeamEntity entity = queryFactory
+                .selectFrom(team)
+                .where(team.id.eq(id))
+                .fetchOne();
+
+        // 삭제 플래그 업데이트 실행
+        queryFactory
+                .update(team)
+                .set(team.isDeleted, true)
+                .where(team.id.eq(id))
+                .execute();
+
+        return Optional.ofNullable(entity);
+    }
+
 }

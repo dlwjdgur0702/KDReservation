@@ -41,7 +41,7 @@ public class StadiumEntity {
 
     @OneToMany(mappedBy = "stadium", cascade = CascadeType.ALL)
     @Builder.Default
-    private final List<StadiumTeamEntity> stadiumTeams = new ArrayList<>();
+    private List<StadiumTeamEntity> stadiumTeams = new ArrayList<>();
 
     @CreatedDate
     @Column(updatable = false)
@@ -51,5 +51,29 @@ public class StadiumEntity {
     private LocalDateTime updatedAt;
 
     @Builder.Default
-    private final boolean isDeleted = false;
+    private boolean isDeleted = false;
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
+    public void setTotalSeats(int totalSeats) {
+        this.totalSeats = totalSeats;
+    }
+
+    public void isDeleted(boolean isDeleted) {
+        this.isDeleted = isDeleted;
+    }
+
+    public void addStadiumTeam(StadiumTeamEntity stadiumTeam) {
+        stadiumTeams.add(stadiumTeam);
+    }
+
+    public void removeStadiumTeam(StadiumTeamEntity stadiumTeam) {
+        stadiumTeams.remove(stadiumTeam);
+    }
 }

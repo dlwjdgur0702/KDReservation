@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.team_tree.urmole.domain.team.model.Team;
+import com.team_tree.urmole.infrastructure.persistence.entity.TeamEntity;
 import com.team_tree.urmole.interfaces.dto.request.team.TeamRequestDTO;
 import com.team_tree.urmole.interfaces.dto.request.team.TeamStadiumAddedReqDTO;
 
@@ -17,7 +18,7 @@ public interface TeamService {
 
     public Team update(Long id, TeamRequestDTO dto);
 
-    public void delete(Long id);
+    public Team delete(Long id);
 
     public Team addStadiums(Long teamId, Long stadiumId, TeamStadiumAddedReqDTO reqDto);
 

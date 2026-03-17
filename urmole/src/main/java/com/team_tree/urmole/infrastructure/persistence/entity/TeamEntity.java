@@ -56,5 +56,29 @@ public class TeamEntity {
     private ImageEntity logo;
 
     @Builder.Default
-    private final boolean isDeleted = false;
+    private boolean isDeleted = false;
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setFoundationDate(LocalDate foundationDate) {
+        this.foundationDate = foundationDate;
+    }
+
+    public void addStadiumTeam(StadiumTeamEntity stadiumTeam) {
+        stadiumTeams.add(stadiumTeam);
+    }
+
+    public void removeStadiumTeam(StadiumTeamEntity stadiumTeam) {
+        stadiumTeams.remove(stadiumTeam);
+    }
+
+    public void setLogo(ImageEntity logo) {
+        this.logo = logo;
+    }
+
+    public void isDeleted(boolean isDeleted) {
+        this.isDeleted = isDeleted;
+    }
 }
