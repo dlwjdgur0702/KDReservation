@@ -39,4 +39,6 @@ public class UsersController {
         return Map.of("email", registerUser.getEmail());
     }
 
+    
+
 }

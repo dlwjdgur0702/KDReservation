@@ -17,9 +17,9 @@ public class UsersSecurityService implements UserDetailsService{
     
     private final UsersRepository usersRepository;
 
-    public UserDetails loadUserByUsername(String eamil) throws UsernameNotFoundException {
+    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         // 이메일로 사용자 조회
-        Users user = this.usersRepository.findByEmail(eamil).orElseThrow(() 
+        Users user = this.usersRepository.findByEmail(username).orElseThrow(() 
         -> new UsernameNotFoundException("사용자를 찾을 수 없습니다."));
         
         // Security 전용 User 객체 생성
