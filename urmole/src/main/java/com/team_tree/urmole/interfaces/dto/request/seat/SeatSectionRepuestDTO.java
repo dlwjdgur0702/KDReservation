@@ -14,6 +14,8 @@ public class SeatSectionRepuestDTO {
     private Integer price;
 
     private Float priceMultiplier;
+
+    private String status;
     
     private Long stadiumId;
 }

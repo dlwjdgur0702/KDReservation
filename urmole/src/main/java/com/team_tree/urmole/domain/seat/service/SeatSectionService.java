@@ -17,4 +17,6 @@ public interface SeatSectionService {
 
     public void delete(Long id);
 
+    public List<SeatSectionResponseDTO> findByStadiumId(Long stadiumID);
+
 }

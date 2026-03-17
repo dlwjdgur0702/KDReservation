@@ -21,6 +21,8 @@ public class SeatSectionResponseDTO {
 
     private int price;
 
+    private String status;
+
     private Long stadiumId;
     
 }
