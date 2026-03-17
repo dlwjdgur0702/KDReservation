@@ -34,7 +34,13 @@ public class UsersServiceImpl implements UsersService {
     @Override
     @Transactional
     public UsersRespDTO register(UsersRegisterDTO dto) { //Id 생성
+
+        if(usersRepository.findByEmail(dto.getEmail()).isPresent()) {
+            throw new RuntimeException("이미 존재하는 이메일입니다.");
+        } //이메일 중복 검사
+
         String encodedPassword = passwordEncoder.encode(dto.getPassword()); //비번 암호화
+        
         Users user = Users.builder()
             .email(dto.getEmail())
             .password(encodedPassword)
@@ -44,7 +50,7 @@ public class UsersServiceImpl implements UsersService {
             .provider(null)
             .providerId(null)
             .role(Role.user)
-            .build();
+            .build(); //User 생성
         
         Users savedUser = usersRepository.save(user);
         return modelMapper.map(savedUser, UsersRespDTO.class);
