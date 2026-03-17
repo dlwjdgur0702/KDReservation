@@ -39,6 +39,10 @@ public class Image {
     }
 
     public static Image fromEntity(ImageEntity entity) {
+        if (entity == null) {
+            return null;
+        }
+
         return Image.builder()
                 .id(entity.getId())
                 .originalFileName(entity.getOriginalFileName())

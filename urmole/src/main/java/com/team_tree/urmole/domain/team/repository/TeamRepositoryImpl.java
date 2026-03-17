@@ -43,12 +43,14 @@ public class TeamRepositoryImpl implements CustomTeamRepository {
         QTeamEntity team = QTeamEntity.teamEntity;
         QStadiumTeamEntity stadiumTeam = QStadiumTeamEntity.stadiumTeamEntity;
         QStadiumEntity stadium = QStadiumEntity.stadiumEntity;
+        QImageEntity image = QImageEntity.imageEntity;
 
         return queryFactory
                 .selectDistinct(team)
                 .from(team)
                 .leftJoin(team.stadiumTeams, stadiumTeam).fetchJoin()
                 .leftJoin(stadiumTeam.stadium, stadium).fetchJoin()
+                .leftJoin(team.logo, image).fetchJoin()
                 .where(team.isDeleted.isFalse())
                 .fetch();
     }
