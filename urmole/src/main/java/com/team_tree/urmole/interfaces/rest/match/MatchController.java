@@ -20,12 +20,10 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.RequestParam;
 
-
 @RestController
 @RequestMapping("/api/matches")
 @RequiredArgsConstructor
 public class MatchController {
     private final MatchService matchService;
-    
-    
+
 }

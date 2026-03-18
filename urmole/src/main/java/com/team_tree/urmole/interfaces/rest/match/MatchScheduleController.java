@@ -1,4 +1,4 @@
-package com.team_tree.urmole.interfaces.rest.match_schedule;
+package com.team_tree.urmole.interfaces.rest.match;
 
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -20,7 +20,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
-
 @RestController
 @RequestMapping("/api/matches/schedules")
 @RequiredArgsConstructor
@@ -28,28 +27,29 @@ public class MatchScheduleController {
     private final MatchScheduleService matchScheduleService;
 
     @GetMapping
-    public PageResponseDTO<MatchSchedule> search(@ModelAttribute ScheduleSearchDTO searchDTO, @ModelAttribute PageRequestDTO pageRequestDTO) {
+    public PageResponseDTO<MatchSchedule> search(@ModelAttribute ScheduleSearchDTO searchDTO,
+            @ModelAttribute PageRequestDTO pageRequestDTO) {
         return matchScheduleService.search(searchDTO, pageRequestDTO);
     }
-    
+
     @GetMapping("/{id}")
     public ResponseEntity<MatchSchedule> findOne(@PathVariable("id") Long id) {
         return ResponseEntity.ok(matchScheduleService.findOne(id));
     }
-    
+
     @PostMapping
     public ResponseEntity<Long> create(@Valid @RequestBody ScheduleCreateDTO createDTO) {
         return ResponseEntity.ok(matchScheduleService.create(createDTO));
     }
-    
 
     // @PutMapping("/{id}")
-    // public MatchScheduleRespDTO update(@PathVariable("id") Long id, @Valid @RequestBody MatchScheduleUpdateDTO updateDTO) {
-    //     return matchScheduleService.update(id, updateDTO);
+    // public MatchScheduleRespDTO update(@PathVariable("id") Long id, @Valid
+    // @RequestBody MatchScheduleUpdateDTO updateDTO) {
+    // return matchScheduleService.update(id, updateDTO);
     // }
 
     // @DeleteMapping("/{id}")
     // public void delete(@PathVariable("id") Long id) {
-    //     matchScheduleService.delete(id);
+    // matchScheduleService.delete(id);
     // }
 }
