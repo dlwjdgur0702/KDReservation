@@ -1,4 +1,4 @@
-package com.team_tree.urmole.domain.match_schedule.exception;
+package com.team_tree.urmole.domain.match.exception;
 
 import com.team_tree.urmole.global.error.code.ErrorCode;
 import com.team_tree.urmole.global.error.code.impl.MatchScheduleErrorCode;

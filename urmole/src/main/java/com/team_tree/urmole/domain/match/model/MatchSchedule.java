@@ -1,11 +1,9 @@
-package com.team_tree.urmole.domain.match_schedule.model;
+package com.team_tree.urmole.domain.match.model;
 
 import java.time.LocalDateTime;
 
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
-
-import com.team_tree.urmole.domain.match.model.Match;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

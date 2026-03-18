@@ -1,4 +1,4 @@
-package com.team_tree.urmole.domain.match_schedule.repository;
+package com.team_tree.urmole.domain.match.repository;
 
 import java.util.List;
 import java.util.Optional;
@@ -13,8 +13,8 @@ import org.springframework.util.StringUtils;
 import com.querydsl.core.types.Order;
 import com.querydsl.core.types.OrderSpecifier;
 import com.querydsl.jpa.impl.JPAQueryFactory;
+import com.team_tree.urmole.domain.match.model.MatchSchedule;
 import com.team_tree.urmole.domain.match.model.QMatch;
-import com.team_tree.urmole.domain.match_schedule.model.MatchSchedule;
 import com.team_tree.urmole.domain.match_schedule.model.QMatchSchedule;
 import com.team_tree.urmole.infrastructure.persistence.entity.QStadiumEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.QTeamEntity;

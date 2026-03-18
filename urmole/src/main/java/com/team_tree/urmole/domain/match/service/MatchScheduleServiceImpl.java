@@ -1,4 +1,4 @@
-package com.team_tree.urmole.domain.match_schedule.service;
+package com.team_tree.urmole.domain.match.service;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -11,12 +11,12 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.team_tree.urmole.domain.match.exception.MatchScheduleRuntimeException;
 import com.team_tree.urmole.domain.match.model.Match;
+import com.team_tree.urmole.domain.match.model.MatchSchedule;
 import com.team_tree.urmole.domain.match.repository.MatchRepository;
+import com.team_tree.urmole.domain.match.repository.MatchScheduleRepository;
 import com.team_tree.urmole.domain.match.service.interfaces.MatchService;
-import com.team_tree.urmole.domain.match_schedule.exception.MatchScheduleRuntimeException;
-import com.team_tree.urmole.domain.match_schedule.model.MatchSchedule;
-import com.team_tree.urmole.domain.match_schedule.repository.MatchScheduleRepository;
 import com.team_tree.urmole.interfaces.dto.request.match_schedule.MatchScheduleCreateDTO;
 import com.team_tree.urmole.interfaces.dto.request.match_schedule.MatchScheduleSearchDTO;
 import com.team_tree.urmole.interfaces.dto.request.match_schedule.MatchScheduleUpdateDTO;

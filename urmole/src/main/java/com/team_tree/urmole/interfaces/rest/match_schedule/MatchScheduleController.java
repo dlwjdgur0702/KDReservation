@@ -3,7 +3,7 @@ package com.team_tree.urmole.interfaces.rest.match_schedule;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.team_tree.urmole.domain.match_schedule.service.MatchScheduleService;
+import com.team_tree.urmole.domain.match.service.MatchScheduleService;
 import com.team_tree.urmole.interfaces.dto.request.match_schedule.MatchScheduleCreateDTO;
 import com.team_tree.urmole.interfaces.dto.request.match_schedule.MatchScheduleSearchDTO;
 import com.team_tree.urmole.interfaces.dto.request.match_schedule.MatchScheduleUpdateDTO;
