@@ -31,13 +31,13 @@ public class SeatSectionController {
     }
 
     @PutMapping("/{id}")
-    public SeatSectionResponseDTO update(@PathVariable Long id, @RequestBody SeatSectionRepuestDTO dto){
+    public SeatSectionResponseDTO update(@PathVariable("id") Long id, @RequestBody SeatSectionRepuestDTO dto){
 
         return seatSectionService.update(id, dto);
     }
 
     @GetMapping("/{id}")
-    public SeatSectionResponseDTO findById(@PathVariable Long id){
+    public SeatSectionResponseDTO findById(@PathVariable("id") Long id){
 
         return seatSectionService.findById(id);
     }
@@ -49,9 +49,14 @@ public class SeatSectionController {
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id){
+    public void delete(@PathVariable("id") Long id){
 
         seatSectionService.delete(id);
     }
+
+    @GetMapping("/stadium/{stadiumId}")
+    public List<SeatSectionResponseDTO> findByStadiumId(@PathVariable("stadiumId") Long stadiumId) {
+        return seatSectionService.findByStadiumId(stadiumId);
+}
 
 }

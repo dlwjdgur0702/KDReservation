@@ -12,9 +12,11 @@ import com.team_tree.urmole.domain.seat.repository.SeatSectionRepository;
 import com.team_tree.urmole.interfaces.dto.request.seat.SeatRequestDTO;
 import com.team_tree.urmole.interfaces.dto.request.seat.SeatRowRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.seat.SeatResponseDTO;
+import com.team_tree.urmole.interfaces.dto.response.seat.SeatSectionResponseDTO;
 
 import lombok.RequiredArgsConstructor;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -32,47 +34,52 @@ public class SeatServiceImpl implements SeatService {
 
         SeatSection section = seatSectionRepository.findById(dto.getSectionId())
                 .orElseThrow(() -> new RuntimeException("해당 섹션을 찾을 수 없습니다."));
-        
+
         Seat seat = Seat.builder()
-        .rowName(dto.getRowName())
-        .seatNumber(dto.getSeatNumber())
-        .seatStatus(SeatStatus.valueOf(dto.getStatus().toLowerCase()))
-        .section(section)
-        .build();
+                .rowName(dto.getRowName())
+                .seatNumber(dto.getSeatNumber())
+                .createdAt(LocalDateTime.now())
+                .updatedAt(LocalDateTime.now())
+                .seatStatus(SeatStatus.valueOf(dto.getStatus().toLowerCase()))
+                .section(section)
+                .build();
 
         Seat seatSaved = seatRepository.save(seat);
 
-        return modelMapper.map(seatSaved, SeatResponseDTO.class);
+        SeatResponseDTO response = modelMapper.map(seatSaved, SeatResponseDTO.class);
+        
+        return response;
     }
 
     @Transactional
-    public List<SeatResponseDTO> createRowSeats(SeatRowRequestDTO dto){
+    public List<SeatResponseDTO> createRowSeats(SeatRowRequestDTO dto) {
 
         SeatSection section = seatSectionRepository.findById(dto.getSectionId())
                 .orElseThrow(() -> new RuntimeException("해당 섹션을 찾을 수 없습니다."));
 
         List<Seat> seats = new ArrayList<>();
 
-        for(int i = 1; i <= dto.getSeatCount(); i++){
-            
+        for (int i = 1; i <= dto.getSeatCount(); i++) {
+
             Seat seat = Seat.builder()
-            .rowName(dto.getRowName())
-            .seatNumber(i)
-            .seatStatus(SeatStatus.vacant)
-            .section(section)
-            .build();
+                    .rowName(dto.getRowName())
+                    .seatNumber(i)
+                    .seatStatus(SeatStatus.vacant)
+                    .createdAt(LocalDateTime.now())
+                    .updatedAt(LocalDateTime.now())
+                    .section(section)
+                    .build();
 
             seats.add(seat);
         }
 
         List<Seat> savedSeats = seatRepository.saveAll(seats);
 
-        List<SeatResponseDTO> responseList = new ArrayList<>();
-        for (Seat s : savedSeats) {
-            responseList.add(modelMapper.map(s, SeatResponseDTO.class));
-        }
-
-        return responseList;
+        return savedSeats.stream().map(s -> {
+            SeatResponseDTO res = modelMapper.map(s, SeatResponseDTO.class);
+            
+            return res;
+        }).toList();
     }
 
     @Transactional
@@ -81,17 +88,23 @@ public class SeatServiceImpl implements SeatService {
         SeatSection section = seatSectionRepository.findById(dto.getSectionId())
                 .orElseThrow(() -> new RuntimeException("해당 섹션을 찾을 수 없습니다."));
         
+        Seat seats = seatRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("해당 섹션을 찾을 수 없습니다."));   
+
         Seat seat = Seat.builder()
-        .id(id)
-        .rowName(dto.getRowName())
-        .seatNumber(dto.getSeatNumber())
-        .seatStatus(SeatStatus.valueOf(dto.getStatus().toLowerCase()))
-        .section(section)
-        .build();
+                .id(id)
+                .rowName(dto.getRowName())
+                .seatNumber(dto.getSeatNumber())
+                .seatStatus(SeatStatus.valueOf(dto.getStatus().toLowerCase()))
+                .createdAt(seats.getCreatedAt())
+                .updatedAt(LocalDateTime.now())
+                .section(section)
+                .build();
 
         Seat updateSeat = seatRepository.save(seat);
-
-        return modelMapper.map(updateSeat, SeatResponseDTO.class);
+        SeatResponseDTO response = modelMapper.map(updateSeat, SeatResponseDTO.class);
+        
+        return response;
     }
 
     @Transactional
@@ -120,15 +133,22 @@ public class SeatServiceImpl implements SeatService {
         
         SeatResponseDTO responseDTO = modelMapper.map(seat, SeatResponseDTO.class);
 
+        if (seat.getSection() != null) {
+        SeatSectionResponseDTO sectionDto = modelMapper.map(seat.getSection(), SeatSectionResponseDTO.class);
+        responseDTO.setSection(sectionDto);
+    }
+        
         return responseDTO;
     }
 
     
     public List<SeatResponseDTO> findAll() {
 
-        List<SeatResponseDTO> seats = seatRepository.findAll().stream().map(seat -> modelMapper.map(seat, SeatResponseDTO.class)).toList();
-
-        return seats;
+        return seatRepository.findAll().stream().map(seat -> {
+            SeatResponseDTO dto = modelMapper.map(seat, SeatResponseDTO.class);
+            
+            return dto;
+        }).toList();
 
     }
 
@@ -141,20 +161,19 @@ public class SeatServiceImpl implements SeatService {
     @Transactional
     public void deleteRowSeats(String rowName, Long sectionId){
 
-        seatRepository.deleteByRowNameAndId(rowName, sectionId);
+        seatRepository.deleteByRowNameAndSectionId(rowName, sectionId);
     }
+
 
     public List<SeatResponseDTO> findBySectionAllSeatId(Long sectionID){
 
         List<Seat> seats = seatRepository.findBySectionId(sectionID);
 
-        List<SeatResponseDTO> dtos = new ArrayList<>();
-
-        for(Seat seat : seats){
-            dtos.add(modelMapper.map(seat, SeatResponseDTO.class));
-        }
-
-        return dtos;
+       return seats.stream().map(seat -> {
+            SeatResponseDTO dto = modelMapper.map(seat, SeatResponseDTO.class);
+            
+            return dto;
+        }).toList();
 
     }
 }

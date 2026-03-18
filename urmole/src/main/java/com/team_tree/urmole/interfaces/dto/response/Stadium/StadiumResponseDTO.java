@@ -15,10 +15,8 @@ public class StadiumResponseDTO {
 
     private int totalSeats;
 
-    private LocalDateTime createAt;
+    private LocalDateTime createdAt;
 
-    private LocalDateTime updateAt;
-
-    private String teamName;
+    private LocalDateTime updatedAt;
     
 }

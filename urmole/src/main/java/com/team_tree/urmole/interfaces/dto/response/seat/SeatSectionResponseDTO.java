@@ -1,5 +1,9 @@
 package com.team_tree.urmole.interfaces.dto.response.seat;
 
+import java.time.LocalDateTime;
+
+import com.team_tree.urmole.interfaces.dto.response.stadium.StadiumResponseDTO;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -23,6 +27,10 @@ public class SeatSectionResponseDTO {
 
     private String status;
 
-    private Long stadiumId;
+    private StadiumResponseDTO stadium;
+
+    private LocalDateTime createdAt;
+
+    private LocalDateTime updatedAt;
     
 }

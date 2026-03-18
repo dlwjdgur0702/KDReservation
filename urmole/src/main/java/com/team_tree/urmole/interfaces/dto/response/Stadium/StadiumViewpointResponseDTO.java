@@ -15,8 +15,8 @@ public class StadiumViewpointResponseDTO {
 
     private String seatName;
     
-    private LocalDateTime createAt;
+    private LocalDateTime createdAt;
 
-    private LocalDateTime updateAt;
+    private LocalDateTime updatedAt;
     
 }

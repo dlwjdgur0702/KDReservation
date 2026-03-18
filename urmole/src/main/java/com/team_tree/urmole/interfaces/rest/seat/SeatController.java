@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.team_tree.urmole.domain.seat.service.SeatService;
 import com.team_tree.urmole.interfaces.dto.request.seat.SeatRequestDTO;
+import com.team_tree.urmole.interfaces.dto.request.seat.SeatRowRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.seat.SeatResponseDTO;
 
 import lombok.RequiredArgsConstructor;
@@ -28,6 +29,12 @@ public class SeatController {
     public SeatResponseDTO create(@RequestBody SeatRequestDTO dto){
 
         return seatService.create(dto);
+    }
+
+    @PostMapping("/row")
+    public List<SeatResponseDTO> createRowSeats(@RequestBody SeatRowRequestDTO dto){
+
+        return seatService.createRowSeats(dto);
     }
 
     @PutMapping("/{id}")
@@ -52,6 +59,12 @@ public class SeatController {
     public void delete(@PathVariable Long id){
 
         seatService.delete(id);
+    }
+
+    @DeleteMapping("/row/{id}")
+    public void deleteRowSeats(@PathVariable("id") Long id, @RequestBody SeatRequestDTO dto){
+
+        seatService.deleteRowSeats(dto.getRowName(), id);
     }
 
 }

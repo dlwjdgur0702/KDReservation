@@ -1,5 +1,7 @@
 package com.team_tree.urmole.interfaces.dto.response.seat;
 
+import java.time.LocalDateTime;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -15,10 +17,14 @@ public class SeatResponseDTO {
 
     private String rowName;
 
-    private int seatNumber;
+    private Integer seatNumber;
 
-    private String status;
+    private String seatStatus;
 
-    private Long sectionId;
-    
+    private SeatSectionResponseDTO section;
+
+    private LocalDateTime createdAt;
+
+    private LocalDateTime updatedAt;
+
 }
