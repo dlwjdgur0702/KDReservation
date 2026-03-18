@@ -1,62 +1,93 @@
 package com.team_tree.urmole.domain.user.model;
 
 import java.time.LocalDateTime;
-import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.LastModifiedDate;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
+import com.team_tree.urmole.infrastructure.persistence.entity.UsersEntity;
+
 import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.Setter;
 import lombok.ToString;
 
-@Entity
-@Table(name = "tbl_user")
 @Getter
+@Setter
 @ToString
-public class Users extends User{
+public class Users extends User {
 
     public Users(String email, String password, List<Role> roles) {
         super(email, password, roles.stream().map(role -> new SimpleGrantedAuthority("ROLE_" + role.label())).collect(Collectors.toList()));
+        this.email = email;
+        this.roles = roles;
+        this.name = null;
+        this.phone = null;
+        this.phoneVerified = false;
+        this.provider = null;
+        this.providerId = null;
+        this.createdAt = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now();
     }
 
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Id
     private Long id;
-
-    @Column(unique = true, nullable = false) //이메일은 중복 방지, 필수값
     private String email; //우리가 생각하는 id로 사용
     private String name;
-    private String password; //암호화된 비번이 저장
     private String phone;
-    private boolean phoneVerified;
+    private boolean phoneVerified = false;
     private String provider; //oauth 구글, 카카오, 네이버
     private String providerId; //oauth 구글, 카카오, 네이버
 
-    @Enumerated(EnumType.STRING) //Enum을 문자열로 저장
-    private List<Role> role;
+    // TODO: 필요 할까? 프론트에서?
+    private List<Role> roles;
 
-    @CreatedDate
-    @Column(updatable = false) //생성 시간은 수정 불가
     private LocalDateTime createdAt;
 
-    @LastModifiedDate
     private LocalDateTime updatedAt;
 
+    public UsersEntity toEntity() {
+        return UsersEntity.builder()
+                .id(id)
+                .email(email)
+                .name(name)
+                .phone(phone)
+                .phoneVerified(phoneVerified)
+                .provider(provider)
+                .providerId(providerId)
+                .roles(roles)
+                .createdAt(createdAt)
+                .updatedAt(updatedAt)
+                .build();
+    }
+
+    public static Users fromEntity(UsersEntity entity) {
+        Users user = new Users(entity.getEmail(), entity.getPassword(), entity.getRoles());
+        user.setId(entity.getId());
+        user.setName(entity.getName());
+        user.setPhone(entity.getPhone());
+        user.setPhoneVerified(entity.isPhoneVerified());
+        user.setProvider(entity.getProvider());
+        user.setProviderId(entity.getProviderId());
+        user.setCreatedAt(entity.getCreatedAt());
+        user.setUpdatedAt(entity.getUpdatedAt());
+        return user;
+    }
+
+    public Map<String, Object> getClaims() {
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("id", this.getId());
+        claims.put("email", this.getEmail());
+        claims.put("name", this.getName());
+        claims.put("phone", this.getPhone());
+        claims.put("phoneVerified", this.isPhoneVerified());
+        claims.put("provider", this.getProvider());
+        claims.put("providerId", this.getProviderId());
+        claims.put("roles", this.getRoles());
+        
+        return claims;
+    }
 }
 

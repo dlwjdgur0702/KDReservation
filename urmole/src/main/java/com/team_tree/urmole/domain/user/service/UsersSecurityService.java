@@ -7,27 +7,26 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 import com.team_tree.urmole.domain.user.model.Users;
-import com.team_tree.urmole.domain.user.repository.UsersRepository;
+import com.team_tree.urmole.infrastructure.persistence.entity.UsersEntity;
+import com.team_tree.urmole.infrastructure.persistence.repository.UsersRepository;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
 
 @Service
 @RequiredArgsConstructor
+@Log4j2
 public class UsersSecurityService implements UserDetailsService{
     
     private final UsersRepository usersRepository;
 
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         // 이메일로 사용자 조회
-        Users user = this.usersRepository.findByEmail(username).orElseThrow(() 
+        UsersEntity user = usersRepository.findByEmail(username).orElseThrow(() 
         -> new UsernameNotFoundException("사용자를 찾을 수 없습니다."));
-        
+        log.info("test: ",user);
         // Security 전용 User 객체 생성
-        return User.builder()
-                .username(user.getEmail())
-                .password(user.getPassword())
-                .roles(user.getRole().name()) // Role이 Enum일 경우
-                .build();
-}
+        return Users.fromEntity(user);
+    }
 }
 

@@ -1,5 +1,9 @@
 package com.team_tree.urmole.domain.user.model;
 
+
+import lombok.Getter;
+
+@Getter
 public enum Role {
     admin("ADMIN"), //관리자
     user("USER");   //사용자
