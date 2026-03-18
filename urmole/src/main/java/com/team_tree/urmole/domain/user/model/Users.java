@@ -1,9 +1,15 @@
 package com.team_tree.urmole.domain.user.model;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.User;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -17,14 +23,17 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @Entity
 @Table(name = "tbl_user")
 @Getter
-@Builder
-@AllArgsConstructor
-@NoArgsConstructor
-public class Users {
+@ToString
+public class Users extends User{
+
+    public Users(String email, String password, List<Role> roles) {
+        super(email, password, roles.stream().map(role -> new SimpleGrantedAuthority("ROLE_" + role.label())).collect(Collectors.toList()));
+    }
 
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
@@ -40,7 +49,7 @@ public class Users {
     private String providerId; //oauth 구글, 카카오, 네이버
 
     @Enumerated(EnumType.STRING) //Enum을 문자열로 저장
-    private Role role;
+    private List<Role> role;
 
     @CreatedDate
     @Column(updatable = false) //생성 시간은 수정 불가
