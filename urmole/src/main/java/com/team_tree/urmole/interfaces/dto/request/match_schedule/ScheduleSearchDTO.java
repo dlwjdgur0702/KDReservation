@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class MatchScheduleSearchDTO {
+public class ScheduleSearchDTO {
     private String keyword;
     private String title;
     private Long homeTeamId;

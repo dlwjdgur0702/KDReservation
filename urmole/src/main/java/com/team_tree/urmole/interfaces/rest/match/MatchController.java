@@ -9,44 +9,23 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.team_tree.urmole.domain.match.model.Match;
 import com.team_tree.urmole.domain.match.service.interfaces.MatchService;
 import com.team_tree.urmole.interfaces.dto.request.match.MatchCreateDTO;
 import com.team_tree.urmole.interfaces.dto.request.match.MatchUpdateDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageResponseDTO;
-import com.team_tree.urmole.interfaces.dto.response.match.MatchRespDTO;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 @RestController
 @RequestMapping("/api/matches")
 @RequiredArgsConstructor
 public class MatchController {
     private final MatchService matchService;
-
-    @GetMapping
-    public PageResponseDTO<MatchRespDTO> findAll(PageRequestDTO dto) {
-        return matchService.findAll(dto);
-    }
-
-    @GetMapping("/{id}")
-    public MatchRespDTO findById(@PathVariable Long id) {
-        return matchService.findById(id);
-    }
-
-    @PostMapping
-    public MatchRespDTO create(@Valid @RequestBody MatchCreateDTO dto) {
-        return matchService.create(dto);
-    }
-
-    @PatchMapping("/{id}")
-    public MatchRespDTO update(@PathVariable Long id, @Valid @RequestBody MatchUpdateDTO dto) {
-        return matchService.update(id, dto);
-    }
-
-    @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
-        matchService.delete(id);
-    }
+    
+    
 }

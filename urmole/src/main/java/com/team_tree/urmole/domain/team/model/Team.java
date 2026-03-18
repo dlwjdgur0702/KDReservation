@@ -42,13 +42,15 @@ public class Team {
     }
 
     public static Team fromEntity(TeamEntity entity) {
+        List<StadiumTeam> stadiumTeams = entity.getStadiumTeams() != null ? entity.getStadiumTeams().stream().map(StadiumTeam::fromEntityWithStadium).toList() : null;
+
         Team team = Team.builder()
                 .id(entity.getId())
                 .name(entity.getName())
                 .foundationDate(entity.getFoundationDate())
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())
-                .stadiumTeams(entity.getStadiumTeams().stream().map(StadiumTeam::fromEntityWithStadium).toList())
+                .stadiumTeams(stadiumTeams)
                 .logo(Image.fromEntity(entity.getLogo()))
                 .build();
 

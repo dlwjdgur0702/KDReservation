@@ -2,63 +2,42 @@ package com.team_tree.urmole.domain.match.model;
 
 import java.time.LocalDateTime;
 
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.LastModifiedDate;
+import com.team_tree.urmole.infrastructure.persistence.entity.MatchScheduleEntity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Getter;
+import lombok.Data;
 import lombok.NoArgsConstructor;
 
-
-@Entity
-@Getter
+@Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "tbl_match_schedule")
 public class MatchSchedule {
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Id
     private Long id;
 
     private LocalDateTime matchDate;
 
     private String title;
 
-    @CreatedDate
-    @Column(updatable = false)
     private LocalDateTime createdAt;
 
-    @LastModifiedDate
     private LocalDateTime updatedAt;
 
-    @ManyToOne
     private Match match;
 
-    @Builder.Default
-    private boolean delFlag = false;
+    private MatchScheduleStatus status;
 
-    public void deletion() {
-        this.delFlag = true;
-    }
+    public static MatchSchedule fromEntity(MatchScheduleEntity entity) {
+        return MatchSchedule.builder()
+            .id(entity.getId())
+            .title(entity.getTitle())
+            .matchDate(entity.getMatchDate())
+            .createdAt(entity.getCreatedAt())
+            .updatedAt(entity.getUpdatedAt())
+            .status(entity.getStatus())
+            .match(Match.fromEntity(entity.getMatch()))
+            .build();
 
-    public void updateTitle(String title) {
-        this.title = title;
-    }
-
-    public void updateMatch(Match match) {
-        this.match = match;
-    }
-
-    public void updateMatchDate(LocalDateTime matchDate) {
-        this.matchDate = matchDate;
     }
 }

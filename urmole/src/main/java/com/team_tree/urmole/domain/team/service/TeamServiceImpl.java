@@ -12,9 +12,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.team_tree.urmole.application.service.image.ImageService;
-import com.team_tree.urmole.domain.common.model.Image;
-import com.team_tree.urmole.domain.stadium.model.Stadium;
-import com.team_tree.urmole.domain.stadium.model.StadiumTeam;
 import com.team_tree.urmole.domain.team.exception.TeamRuntimeException;
 import com.team_tree.urmole.domain.team.model.Team;
 import com.team_tree.urmole.domain.team.service.interfaces.TeamService;
@@ -135,7 +132,7 @@ public class TeamServiceImpl implements TeamService {
 
         teamRepository.save(teamEntity);
         
-        return null;
+        return Team.fromEntity(teamEntity);
     }
 
     @Override

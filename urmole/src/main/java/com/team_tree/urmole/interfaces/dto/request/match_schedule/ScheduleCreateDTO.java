@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class MatchScheduleCreateDTO {
+public class ScheduleCreateDTO {
     private LocalDateTime matchDate;
 
     private String title;

@@ -13,12 +13,12 @@ import org.springframework.util.StringUtils;
 import com.querydsl.core.types.Order;
 import com.querydsl.core.types.OrderSpecifier;
 import com.querydsl.jpa.impl.JPAQueryFactory;
-import com.team_tree.urmole.domain.match.model.MatchSchedule;
-import com.team_tree.urmole.domain.match.model.QMatch;
-import com.team_tree.urmole.domain.match_schedule.model.QMatchSchedule;
+import com.team_tree.urmole.infrastructure.persistence.entity.MatchScheduleEntity;
+import com.team_tree.urmole.infrastructure.persistence.entity.QMatchEntity;
+import com.team_tree.urmole.infrastructure.persistence.entity.QMatchScheduleEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.QStadiumEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.QTeamEntity;
-import com.team_tree.urmole.interfaces.dto.request.match_schedule.MatchScheduleSearchDTO;
+import com.team_tree.urmole.interfaces.dto.request.match_schedule.ScheduleSearchDTO;
 
 import lombok.RequiredArgsConstructor;
 
@@ -28,9 +28,9 @@ public class MatchScheduleRepositoryImpl implements MatchScheduleCustomRepositor
     private final JPAQueryFactory queryFactory;
 
     @Override
-    public Page<MatchSchedule> search(MatchScheduleSearchDTO searchDTO, Pageable pageable) {
-        QMatchSchedule schedule = QMatchSchedule.matchSchedule;
-        QMatch match = QMatch.match;
+    public Page<MatchScheduleEntity> search(ScheduleSearchDTO searchDTO, Pageable pageable) {
+        QMatchScheduleEntity schedule = QMatchScheduleEntity.matchScheduleEntity;
+        QMatchEntity match = QMatchEntity.matchEntity;
         QTeamEntity homeTeam = QTeamEntity.teamEntity;
         QTeamEntity awayTeam = new QTeamEntity("awayTeam");
         QStadiumEntity stadium = QStadiumEntity.stadiumEntity;
@@ -39,12 +39,14 @@ public class MatchScheduleRepositoryImpl implements MatchScheduleCustomRepositor
         // 수정 방향 -> 키워드에 제일 가까운 값을 찾아 가져와야함. title, teams, stadium 등등
         // match, two teams, stadium 다 합쳐 가져오기
         // 검색 키워드: title, homeTeam, awayTeam, stadium 비슷 글자가 있다면 가져옴.
-        List<MatchSchedule> content = queryFactory.selectFrom(schedule)
+        List<MatchScheduleEntity> content = queryFactory.selectFrom(schedule)
                 .leftJoin(schedule.match, match).fetchJoin()
                 .leftJoin(match.homeTeam, homeTeam).fetchJoin()
                 .leftJoin(match.awayTeam, awayTeam).fetchJoin()
                 .leftJoin(match.stadium, stadium).fetchJoin()
                 .where(
+                        // delFlag filter (exclude deleted records)
+                        schedule.delFlag.eq(false),
                         // Keyword search across multiple fields
                         StringUtils.hasText(searchDTO.getKeyword())
                                 ? schedule.title.containsIgnoreCase(searchDTO.getKeyword())
@@ -89,6 +91,7 @@ public class MatchScheduleRepositoryImpl implements MatchScheduleCustomRepositor
                 .leftJoin(match.awayTeam, awayTeam)
                 .leftJoin(match.stadium, stadium)
                 .where(
+                        schedule.delFlag.eq(false),
                         StringUtils.hasText(searchDTO.getKeyword())
                                 ? schedule.title.containsIgnoreCase(searchDTO.getKeyword())
                                         .or(homeTeam.name.containsIgnoreCase(searchDTO.getKeyword()))
@@ -119,19 +122,19 @@ public class MatchScheduleRepositoryImpl implements MatchScheduleCustomRepositor
     }
 
     @Override
-    public Optional<MatchSchedule> findOne(Long id) {
-        QMatch match = QMatch.match;
+    public Optional<MatchScheduleEntity> findOne(Long id) {
+        QMatchEntity match = QMatchEntity.matchEntity;
         QTeamEntity homeTeam = QTeamEntity.teamEntity;
         QTeamEntity awayTeam = new QTeamEntity("awayTeam");
         QStadiumEntity stadium = QStadiumEntity.stadiumEntity;
-        QMatchSchedule schedule = QMatchSchedule.matchSchedule;
+        QMatchScheduleEntity schedule = QMatchScheduleEntity.matchScheduleEntity;
 
         return Optional.ofNullable(queryFactory.selectFrom(schedule)
                 .leftJoin(schedule.match, match).fetchJoin()
                 .leftJoin(match.homeTeam, homeTeam).fetchJoin()
                 .leftJoin(match.awayTeam, awayTeam).fetchJoin()
                 .leftJoin(match.stadium, stadium).fetchJoin()
-                .where(schedule.id.eq(id))
+                .where(schedule.id.eq(id), schedule.delFlag.eq(false))
                 .fetchOne());
     }
 
@@ -152,7 +155,7 @@ public class MatchScheduleRepositoryImpl implements MatchScheduleCustomRepositor
     }
 
     private OrderSpecifier<?> createOrderSpecifier(String field, Order direction) {
-        QMatchSchedule schedule = QMatchSchedule.matchSchedule;
+        QMatchScheduleEntity schedule = QMatchScheduleEntity.matchScheduleEntity;
         // QMatch match = QMatch.match;
 
         return switch (field) {
