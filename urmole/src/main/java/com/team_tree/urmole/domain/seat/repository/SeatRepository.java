@@ -8,10 +8,10 @@ import com.team_tree.urmole.domain.seat.model.Seat;
 
 public interface SeatRepository extends JpaRepository<Seat, Long>{
     
-    List<Seat> findBySectionAllSeatId(Long sectionId);     //특정 섹션에 속한 전체 좌석
+    List<Seat> findBySectionId(Long sectionId);     //특정 섹션에 속한 전체 좌석
 
-    List<Seat> findBySectionSeatId(Long sectionId);        //특정 섹션에 속한 특정 좌석
+    List<Seat> findBySectionIdAndSeatNumber(Long sectionId, Integer seatNumber);        //특정 섹션에 속한 특정 좌석
 
-    void deleteRowSeat(String rowName, Long sectionId);
+    void deleteByRowNameAndId(String rowName, Long id);
     
 }

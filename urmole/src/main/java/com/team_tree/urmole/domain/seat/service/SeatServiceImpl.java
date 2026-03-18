@@ -97,7 +97,7 @@ public class SeatServiceImpl implements SeatService {
     @Transactional
     public List<SeatResponseDTO> updateRowSeats(Long id, SeatRowRequestDTO dto){
 
-        List<Seat> seats = seatRepository.findBySectionAllSeatId(dto.getSectionId());
+        List<Seat> seats = seatRepository.findBySectionId(dto.getSectionId());
 
         for(Seat seat : seats){
 
@@ -141,12 +141,12 @@ public class SeatServiceImpl implements SeatService {
     @Transactional
     public void deleteRowSeats(String rowName, Long sectionId){
 
-        seatRepository.deleteRowSeat(rowName, sectionId);
+        seatRepository.deleteByRowNameAndId(rowName, sectionId);
     }
 
     public List<SeatResponseDTO> findBySectionAllSeatId(Long sectionID){
 
-        List<Seat> seats = seatRepository.findBySectionAllSeatId(sectionID);
+        List<Seat> seats = seatRepository.findBySectionId(sectionID);
 
         List<SeatResponseDTO> dtos = new ArrayList<>();
 
