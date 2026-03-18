@@ -1,4 +1,9 @@
 package com.team_tree.urmole.interfaces.dto.response.stadium;
+<<<<<<< HEAD
+=======
+
+import java.time.LocalDateTime;
+>>>>>>> ljh
 
 import lombok.Data;
 
@@ -11,8 +16,10 @@ public class StadiumViewpointResponseDTO {
 
     private boolean interruptedSight;
 
-    private String stadiumName;
-
     private String seatName;
+    
+    private LocalDateTime createdAt;
+
+    private LocalDateTime updatedAt;
     
 }

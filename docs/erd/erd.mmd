@@ -25,7 +25,6 @@ erDiagram
     reservations ||--o{ notifications : "triggers"
 
     %% 좌석 별 사진 영역
-    stadiums ||--o{ stadiums_viewpoint : "제공"
     seats ||--o{ stadiums_viewpoint : "보여줌"
 
     %% 팀과의 매치
@@ -93,7 +92,7 @@ erDiagram
         varchar name
         varchar floor
         decimal price_multiplier
-        int popularity_score
+        bigint price
     }
 
     seats {
@@ -101,9 +100,7 @@ erDiagram
         bigint section_id FK
         varchar row_name
         int seat_number
-        int price
         varchar status
-        int version
     }
 
     seats_lock {

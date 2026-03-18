@@ -18,8 +18,12 @@ public class SecurityConfig { //260303
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
+<<<<<<< HEAD
             .cors(Customizer.withDefaults())
             .csrf((csrf) -> csrf.disable())
+=======
+            .csrf(csrf -> csrf.disable())
+>>>>>>> ljh
             .authorizeHttpRequests((authorizeHttpRequests) -> authorizeHttpRequests
                 .requestMatchers("/**").permitAll())
                 // .formLogin((formLogin) -> formLogin

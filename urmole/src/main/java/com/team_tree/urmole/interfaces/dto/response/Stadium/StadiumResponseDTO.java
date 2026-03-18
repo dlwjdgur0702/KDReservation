@@ -24,9 +24,12 @@ public class StadiumResponseDTO {
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;
+<<<<<<< HEAD
 
     // TODO: 왜 있는 겁니까?
     // private String teamName;
+=======
+>>>>>>> ljh
     
 }
 

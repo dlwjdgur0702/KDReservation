@@ -1,4 +1,4 @@
-package com.team_tree.urmole.domain.stadium.controller;
+package com.team_tree.urmole.interfaces.rest.stadium;
 
 import java.util.List;
 
