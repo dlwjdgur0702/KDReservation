@@ -1,0 +1,63 @@
+package com.team_tree.urmole.infrastructure.persistence.entity;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+
+import com.team_tree.urmole.domain.user.model.Role;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
+
+@Entity
+@Table(name = "tbl_user")
+@Getter
+@ToString
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+public class UsersEntity {
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    private Long id;
+
+    @Column(unique = true, nullable = false) //이메일은 중복 방지, 필수값
+    private String email; //우리가 생각하는 id로 사용
+    private String name;
+    private String password; //암호화된 비번이 저장
+    private String phone;
+
+    @Builder.Default
+    
+    private boolean phoneVerified = false;
+
+    private String provider; //oauth 구글, 카카오, 네이버
+    private String providerId; //oauth 구글, 카카오, 네이버
+
+    @Enumerated(EnumType.STRING) //Enum을 문자열로 저장
+    @Builder.Default
+    private List<Role> roles = new ArrayList<>();
+
+    @CreatedDate
+    @Column(updatable = false) //생성 시간은 수정 불가
+    private LocalDateTime createdAt;
+
+    @LastModifiedDate
+    private LocalDateTime updatedAt;
+
+}
+

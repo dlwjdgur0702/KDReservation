@@ -1,49 +1,87 @@
 package com.team_tree.urmole.global.config;
 
+import java.util.Arrays;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import com.team_tree.urmole.global.common.filter.JWTCheckFilter;
+import com.team_tree.urmole.global.handler.login.LoginFailHandler;
+import com.team_tree.urmole.global.handler.login.LoginSuccessHandler;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
 
 @EnableWebSecurity
 @Configuration
-public class SecurityConfig { //260303
+@Log4j2
+@RequiredArgsConstructor
+public class SecurityConfig { // 260303
 
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http
-            .cors(Customizer.withDefaults())
-            .csrf((csrf) -> csrf.disable())
-            .authorizeHttpRequests((authorizeHttpRequests) -> authorizeHttpRequests
-                .requestMatchers("/**").permitAll())
-                // .formLogin((formLogin) -> formLogin
-                //             .loginPage("/users/login")
-                //             .defaultSuccessUrl("/"))
 
-                // .logout((logout) -> logout
-                //         .logoutUrl("/users/logout")
-                //         .logoutSuccessUrl("/")
-                //         .invalidateHttpSession(true))
-        ;
-        return http.build();
+        log.info("security config...");
+
+        http.cors(httpSecurityCorsConfigurer -> {
+            httpSecurityCorsConfigurer.configurationSource(corsConfigurationSource());
+        });
+
+        return http
+                .cors(Customizer.withDefaults())
+                .csrf((csrf) -> csrf.disable())
+                .sessionManagement(conf -> conf.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests((authorizeHttpRequests) -> authorizeHttpRequests
+                        .requestMatchers("/**").permitAll())
+                .formLogin(formLogin -> formLogin
+                        .loginPage("/api/users/login")
+                        .successHandler(new LoginSuccessHandler())
+                        .failureHandler(new LoginFailHandler()))
+                .addFilterBefore(new JWTCheckFilter(), UsernamePasswordAuthenticationFilter.class)
+                // JWT 체크 필터
+
+                .build();
     }
 
     @Bean
     PasswordEncoder passwordEncoder() {
-            return new BCryptPasswordEncoder(); //비밀번호 암호화
+        return new BCryptPasswordEncoder(); // 비밀번호 암호화
     }
-    
+
     @Bean
     AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration)
-    throws Exception{
+            throws Exception {
         return authenticationConfiguration.getAuthenticationManager();
-        //id만 갖고 DB에서 갖고 있는 id와 password를 비교해서 확인
+        // id만 갖고 DB에서 갖고 있는 id와 password를 비교해서 확인
     }
-    
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() { // cors 보안정책 설정
+        CorsConfiguration config = new CorsConfiguration();
+
+        config.setAllowedOriginPatterns(Arrays.asList("*")); // 전부 다 허용, 나중에 개발 후 수정
+        config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        config.setAllowedHeaders(Arrays.asList("Authorization", "Cache-Control", "Content-Type"));
+
+        config.setAllowCredentials(true); // true로 해야 로그인 정보를 주고받음
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource(); // 연결 통로 작성
+        source.registerCorsConfiguration("/**", config); // 모든 경로에 정책 허용
+
+        return source;
+    }
+
 }
