@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -15,9 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.team_tree.urmole.domain.match.exception.MatchScheduleRuntimeException;
 import com.team_tree.urmole.domain.match.model.MatchSchedule;
-import com.team_tree.urmole.domain.match.model.MatchScheduleStatus;
 import com.team_tree.urmole.domain.match.service.interfaces.MatchScheduleService;
-import com.team_tree.urmole.domain.match.service.interfaces.MatchService;
+import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;
 import com.team_tree.urmole.infrastructure.persistence.entity.MatchEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.MatchScheduleEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.StadiumEntity;
@@ -26,9 +24,9 @@ import com.team_tree.urmole.infrastructure.persistence.repository.MatchRepositor
 import com.team_tree.urmole.infrastructure.persistence.repository.MatchScheduleRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.StadiumRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.TeamRepository;
+import com.team_tree.urmole.interfaces.dto.request.match_schedule.MatchScheduleUpdateDTO;
 import com.team_tree.urmole.interfaces.dto.request.match_schedule.ScheduleCreateDTO;
 import com.team_tree.urmole.interfaces.dto.request.match_schedule.ScheduleSearchDTO;
-import com.team_tree.urmole.interfaces.dto.request.match_schedule.MatchScheduleUpdateDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageResponseDTO;
 
@@ -45,15 +43,14 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
     private final TeamRepository teamRepository;
     private final StadiumRepository stadiumRepository;
 
-    private final ModelMapper modelMapper;
-
     @Override
     @Transactional
     public Long create(ScheduleCreateDTO dto) {
         // title, matchDate, homeTeamId, awayTeamId, stadiumId, status
         LocalDateTime now = LocalDateTime.now();
 
-        Optional<MatchEntity> om = matchRepository.findByHomeTeamIdAndAwayTeamIdAndStadiumId(dto.getHomeTeamId(), dto.getAwayTeamId(), dto.getStadiumId());
+        Optional<MatchEntity> om = matchRepository.findByHomeTeamIdAndAwayTeamIdAndStadiumId(dto.getHomeTeamId(),
+                dto.getAwayTeamId(), dto.getStadiumId());
         MatchEntity match;
 
         if (!om.isPresent()) {
@@ -61,25 +58,25 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
             TeamEntity awayTeam = teamRepository.findById(dto.getAwayTeamId()).orElseThrow();
             StadiumEntity stadium = stadiumRepository.findById(dto.getStadiumId()).orElseThrow();
             match = MatchEntity.builder()
-                .homeTeam(homeTeam)
-                .awayTeam(awayTeam)
-                .stadium(stadium)
-                .createdAt(now)
-                .updatedAt(now)
-                .build();
+                    .homeTeam(homeTeam)
+                    .awayTeam(awayTeam)
+                    .stadium(stadium)
+                    .createdAt(now)
+                    .updatedAt(now)
+                    .build();
             match = matchRepository.save(match);
         } else {
             match = om.get();
         }
 
         MatchScheduleEntity saved = MatchScheduleEntity.builder()
-            .title(dto.getTitle())
-            .matchDate(dto.getMatchDate())
-            .match(match)
-            .createdAt(now)
-            .updatedAt(now)
-            .build();
-        
+                .title(dto.getTitle())
+                .matchDate(dto.getMatchDate())
+                .match(match)
+                .createdAt(now)
+                .updatedAt(now)
+                .build();
+
         matchScheduleRepository.save(saved);
         return saved.getId();
     }
@@ -91,20 +88,20 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
         String sortProperty = searchDTO.getSort() == null ? "createdAt" : searchDTO.getSort();
 
         Sort sort = searchDTO.isDesc()
-            ? Sort.by(sortProperty).descending()
-            : Sort.by(sortProperty).ascending();
+                ? Sort.by(sortProperty).descending()
+                : Sort.by(sortProperty).ascending();
 
         Pageable pageable = PageRequest.of(pageRequestDTO.getPage() - 1, pageRequestDTO.getSize(), sort);
 
         Page<MatchScheduleEntity> page = matchScheduleRepository.search(searchDTO, pageable);
         List<MatchSchedule> result = page
-            .getContent()
-            .stream()
-            .map(schedule -> MatchSchedule.fromEntity(schedule))
-            .collect(Collectors.toList());
+                .getContent()
+                .stream()
+                .map(schedule -> MatchSchedule.fromEntity(schedule))
+                .collect(Collectors.toList());
 
         return new PageResponseDTO<>(result, pageRequestDTO, page.getTotalElements());
-        
+
     }
 
     @Override
@@ -112,7 +109,7 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
         Optional<MatchScheduleEntity> oms = matchScheduleRepository.findOne(id);
         if (!oms.isPresent()) {
             log.info(oms);
-            throw MatchScheduleRuntimeException.noDataExsist();
+            throw GlobalRuntimeException.ENTITY_NOT_FOUND();
         } else {
             MatchScheduleEntity entity = oms.get();
             return MatchSchedule.fromEntity(entity);
@@ -158,7 +155,7 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
     public void delete(Long id) {
         MatchScheduleEntity schedule = matchScheduleRepository.findById(id).orElseThrow();
         if (schedule.isDelFlag()) {
-            throw MatchScheduleRuntimeException.deleteFlagOn();
+            throw GlobalRuntimeException.DEL_FLAG_ON();
         }
 
         schedule.setDelFlag();

@@ -1,9 +1,6 @@
 package com.team_tree.urmole.interfaces.dto.response.stadium;
-<<<<<<< HEAD
-=======
 
 import java.time.LocalDateTime;
->>>>>>> ljh
 
 import lombok.Data;
 

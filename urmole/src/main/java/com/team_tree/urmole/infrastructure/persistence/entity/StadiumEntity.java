@@ -41,7 +41,7 @@ public class StadiumEntity {
 
     @OneToMany(mappedBy = "stadium", cascade = CascadeType.ALL)
     @Builder.Default
-    private List<StadiumTeamEntity> stadiumTeams = new ArrayList<>();
+    private final List<StadiumTeamEntity> stadiumTeams = new ArrayList<>();
 
     @CreatedDate
     @Column(updatable = false)

@@ -11,10 +11,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.team_tree.urmole.domain.seat.model.Seat;
 import com.team_tree.urmole.domain.seat.service.SeatService;
 import com.team_tree.urmole.interfaces.dto.request.seat.SeatRequestDTO;
 import com.team_tree.urmole.interfaces.dto.request.seat.SeatRowRequestDTO;
-import com.team_tree.urmole.interfaces.dto.response.seat.SeatResponseDTO;
 
 import lombok.RequiredArgsConstructor;
 
@@ -26,43 +26,42 @@ public class SeatController {
     private final SeatService seatService;
 
     @PostMapping
-    public SeatResponseDTO create(@RequestBody SeatRequestDTO dto){
-
+    public Seat create(@RequestBody SeatRequestDTO dto) {
         return seatService.create(dto);
     }
 
     @PostMapping("/row")
-    public List<SeatResponseDTO> createRowSeats(@RequestBody SeatRowRequestDTO dto){
+    public List<Seat> createRowSeats(@RequestBody SeatRowRequestDTO dto) {
 
         return seatService.createRowSeats(dto);
     }
 
     @PutMapping("/{id}")
-    public SeatResponseDTO update(@PathVariable Long id, @RequestBody SeatRequestDTO dto){
+    public Seat update(@PathVariable Long id, @RequestBody SeatRequestDTO dto) {
 
         return seatService.update(id, dto);
     }
 
     @GetMapping("/{id}")
-    public SeatResponseDTO findById(@PathVariable Long id){
+    public Seat findById(@PathVariable Long id) {
 
         return seatService.findById(id);
     }
-    
+
     @GetMapping
-    public List<SeatResponseDTO> findAll(){
-        
+    public List<Seat> findAll() {
+
         return seatService.findAll();
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id){
+    public void delete(@PathVariable Long id) {
 
         seatService.delete(id);
     }
 
     @DeleteMapping("/row/{id}")
-    public void deleteRowSeats(@PathVariable("id") Long id, @RequestBody SeatRequestDTO dto){
+    public void deleteRowSeats(@PathVariable("id") Long id, @RequestBody SeatRequestDTO dto) {
 
         seatService.deleteRowSeats(dto.getRowName(), id);
     }

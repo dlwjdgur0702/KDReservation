@@ -17,12 +17,4 @@ public class MatchScheduleRuntimeException extends RuntimeException {
     public static MatchScheduleRuntimeException notEnoughParameters() {
         return new MatchScheduleRuntimeException(MatchScheduleErrorCode.NOT_ENOUGH_PARAMETERS);
     }
-
-    public static MatchScheduleRuntimeException noDataExsist() {
-        return new MatchScheduleRuntimeException(MatchScheduleErrorCode.NO_DATA_EXSIST);
-    }
-
-    public static MatchScheduleRuntimeException deleteFlagOn() {
-        return new MatchScheduleRuntimeException(MatchScheduleErrorCode.DEL_FLAG_ON);
-    }
 }

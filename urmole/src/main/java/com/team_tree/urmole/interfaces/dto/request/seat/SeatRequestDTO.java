@@ -10,11 +10,12 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class SeatRequestDTO {
-    
+
     private String rowName;
 
     private int seatNumber;
 
+    // TODO: SeatStatus는 Enum으로 바꿔야 할듯
     private String status;
 
     private Long sectionId;

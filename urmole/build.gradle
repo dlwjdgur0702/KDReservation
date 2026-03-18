@@ -60,9 +60,6 @@ dependencies {
 	// 이미지 리사이즈
 	implementation 'net.coobird:thumbnailator:0.4.19'
 
-	// Apache Commons IO - 파일 처리 유틸리티
-	// implementation 'commons-io:commons-io:2.15.1'
-
 	// gson
 	implementation 'com.google.code.gson:gson:2.10.1'
 }

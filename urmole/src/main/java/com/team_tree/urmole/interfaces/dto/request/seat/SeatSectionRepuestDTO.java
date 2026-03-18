@@ -10,7 +10,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class SeatSectionRepuestDTO {
-    
     private String name;
 
     private String floor;
@@ -20,6 +19,6 @@ public class SeatSectionRepuestDTO {
     private Float priceMultiplier;
 
     private String status;
-    
+
     private Long stadiumId;
 }

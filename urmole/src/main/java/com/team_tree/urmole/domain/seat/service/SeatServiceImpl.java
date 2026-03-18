@@ -1,18 +1,17 @@
 package com.team_tree.urmole.domain.seat.service;
 
-import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.team_tree.urmole.domain.seat.exception.SeatRuntimeException;
 import com.team_tree.urmole.domain.seat.model.Seat;
-import com.team_tree.urmole.domain.seat.model.SeatSection;
 import com.team_tree.urmole.domain.seat.model.SeatStatus;
-import com.team_tree.urmole.domain.seat.repository.SeatRepository;
-import com.team_tree.urmole.domain.seat.repository.SeatSectionRepository;
+import com.team_tree.urmole.infrastructure.persistence.entity.SeatEntity;
+import com.team_tree.urmole.infrastructure.persistence.entity.SeatSectionEntity;
+import com.team_tree.urmole.infrastructure.persistence.repository.SeatRepository;
+import com.team_tree.urmole.infrastructure.persistence.repository.SeatSectionRepository;
 import com.team_tree.urmole.interfaces.dto.request.seat.SeatRequestDTO;
 import com.team_tree.urmole.interfaces.dto.request.seat.SeatRowRequestDTO;
-import com.team_tree.urmole.interfaces.dto.response.seat.SeatResponseDTO;
-import com.team_tree.urmole.interfaces.dto.response.seat.SeatSectionResponseDTO;
 
 import lombok.RequiredArgsConstructor;
 
@@ -27,15 +26,18 @@ public class SeatServiceImpl implements SeatService {
 
     private final SeatRepository seatRepository;
     private final SeatSectionRepository seatSectionRepository;
-    private final ModelMapper modelMapper;
 
     @Transactional
-    public SeatResponseDTO create(SeatRequestDTO dto) {
+    public Seat create(SeatRequestDTO dto) {
+        // 좌석 상태 유효성 검사 추가 by khj
+        if (!SeatStatus.values().toString().toLowerCase().contains(dto.getStatus().toLowerCase())) {
+            throw SeatRuntimeException.STATUS_INCORRECT();
+        }
 
-        SeatSection section = seatSectionRepository.findById(dto.getSectionId())
+        SeatSectionEntity section = seatSectionRepository.findById(dto.getSectionId())
                 .orElseThrow(() -> new RuntimeException("해당 섹션을 찾을 수 없습니다."));
 
-        Seat seat = Seat.builder()
+        SeatEntity seat = SeatEntity.builder()
                 .rowName(dto.getRowName())
                 .seatNumber(dto.getSeatNumber())
                 .createdAt(LocalDateTime.now())
@@ -44,24 +46,22 @@ public class SeatServiceImpl implements SeatService {
                 .section(section)
                 .build();
 
-        Seat seatSaved = seatRepository.save(seat);
+        SeatEntity seatSaved = seatRepository.save(seat);
 
-        SeatResponseDTO response = modelMapper.map(seatSaved, SeatResponseDTO.class);
-        
-        return response;
+        return Seat.fromEntity(seatSaved);
     }
 
     @Transactional
-    public List<SeatResponseDTO> createRowSeats(SeatRowRequestDTO dto) {
+    public List<Seat> createRowSeats(SeatRowRequestDTO dto) {
 
-        SeatSection section = seatSectionRepository.findById(dto.getSectionId())
+        SeatSectionEntity section = seatSectionRepository.findById(dto.getSectionId())
                 .orElseThrow(() -> new RuntimeException("해당 섹션을 찾을 수 없습니다."));
 
-        List<Seat> seats = new ArrayList<>();
+        List<SeatEntity> seats = new ArrayList<>();
 
         for (int i = 1; i <= dto.getSeatCount(); i++) {
 
-            Seat seat = Seat.builder()
+            SeatEntity seat = SeatEntity.builder()
                     .rowName(dto.getRowName())
                     .seatNumber(i)
                     .seatStatus(SeatStatus.vacant)
@@ -73,25 +73,23 @@ public class SeatServiceImpl implements SeatService {
             seats.add(seat);
         }
 
-        List<Seat> savedSeats = seatRepository.saveAll(seats);
+        List<SeatEntity> savedSeats = seatRepository.saveAll(seats);
 
-        return savedSeats.stream().map(s -> {
-            SeatResponseDTO res = modelMapper.map(s, SeatResponseDTO.class);
-            
-            return res;
-        }).toList();
+        return savedSeats
+                .stream()
+                .map(Seat::fromEntity)
+                .toList();
     }
 
     @Transactional
-    public SeatResponseDTO update(Long id, SeatRequestDTO dto) {
-
-        SeatSection section = seatSectionRepository.findById(dto.getSectionId())
+    public Seat update(Long id, SeatRequestDTO dto) {
+        SeatSectionEntity section = seatSectionRepository.findById(dto.getSectionId())
                 .orElseThrow(() -> new RuntimeException("해당 섹션을 찾을 수 없습니다."));
-        
-        Seat seats = seatRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("해당 섹션을 찾을 수 없습니다."));   
 
-        Seat seat = Seat.builder()
+        SeatEntity seats = seatRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("해당 섹션을 찾을 수 없습니다."));
+
+        SeatEntity seat = SeatEntity.builder()
                 .id(id)
                 .rowName(dto.getRowName())
                 .seatNumber(dto.getSeatNumber())
@@ -101,79 +99,53 @@ public class SeatServiceImpl implements SeatService {
                 .section(section)
                 .build();
 
-        Seat updateSeat = seatRepository.save(seat);
-        SeatResponseDTO response = modelMapper.map(updateSeat, SeatResponseDTO.class);
-        
-        return response;
+        SeatEntity updateSeat = seatRepository.save(seat);
+
+        return Seat.fromEntity(updateSeat);
     }
 
+    // 좌석 상태 일괄 업데이트 메서드 수정 요청 by khj
     @Transactional
-    public List<SeatResponseDTO> updateRowSeats(Long id, SeatRowRequestDTO dto){
+    public List<Seat> updateRowSeats(Long id, SeatRowRequestDTO dto) {
 
-        List<Seat> seats = seatRepository.findBySectionId(dto.getSectionId());
+        // List<SeatEntity> seats = seatRepository.findBySectionId(dto.getSectionId());
 
-        for(Seat seat : seats){
+        // for (SeatEntity seat : seats) {
+        // seat.setSeatStatus(null);
+        // }
 
-            seat.setSeatStatus(SeatStatus.valueOf(dto.getStatus().toLowerCase()));
-        }
+        // List<Seat> responseList = new ArrayList<>();
+        // for (SeatEntity s : seats) {
+        // responseList.add(Seat.fromEntity(s));
+        // }
 
-        List<SeatResponseDTO> responseList = new ArrayList<>();
-        for (Seat s : seats) {
-            responseList.add(modelMapper.map(s, SeatResponseDTO.class));
-        }
+        // return responseList;
 
-        return responseList;
+        return null;
     }
 
-    
-    public SeatResponseDTO findById(Long id) {
-
-        Seat seat = seatRepository.findById(id)
-                    .orElseThrow( ()-> new RuntimeException("해당 좌석을 찾을 수 없습니다."));
-        
-        SeatResponseDTO responseDTO = modelMapper.map(seat, SeatResponseDTO.class);
-
-        if (seat.getSection() != null) {
-        SeatSectionResponseDTO sectionDto = modelMapper.map(seat.getSection(), SeatSectionResponseDTO.class);
-        responseDTO.setSection(sectionDto);
-    }
-        
-        return responseDTO;
+    public Seat findById(Long id) {
+        SeatEntity seat = seatRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("해당 좌석을 찾을 수 없습니다."));
+        return Seat.fromEntity(seat);
     }
 
-    
-    public List<SeatResponseDTO> findAll() {
-
-        return seatRepository.findAll().stream().map(seat -> {
-            SeatResponseDTO dto = modelMapper.map(seat, SeatResponseDTO.class);
-            
-            return dto;
-        }).toList();
-
+    public List<Seat> findAll() {
+        return seatRepository.findAll().stream().map(Seat::fromEntity).toList();
     }
 
     @Transactional
     public void delete(Long id) {
-
         seatRepository.deleteById(id);
     }
 
     @Transactional
-    public void deleteRowSeats(String rowName, Long sectionId){
-
+    public void deleteRowSeats(String rowName, Long sectionId) {
         seatRepository.deleteByRowNameAndSectionId(rowName, sectionId);
     }
 
-
-    public List<SeatResponseDTO> findBySectionAllSeatId(Long sectionID){
-
-        List<Seat> seats = seatRepository.findBySectionId(sectionID);
-
-       return seats.stream().map(seat -> {
-            SeatResponseDTO dto = modelMapper.map(seat, SeatResponseDTO.class);
-            
-            return dto;
-        }).toList();
-
+    public List<Seat> findBySectionAllSeatId(Long sectionID) {
+        List<SeatEntity> seats = seatRepository.findBySectionId(sectionID);
+        return seats.stream().map(Seat::fromEntity).toList();
     }
 }

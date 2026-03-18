@@ -1,12 +1,9 @@
 package com.team_tree.urmole.domain.team.service;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 
-import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -16,12 +13,12 @@ import com.team_tree.urmole.domain.team.exception.TeamRuntimeException;
 import com.team_tree.urmole.domain.team.model.Team;
 import com.team_tree.urmole.domain.team.service.interfaces.TeamService;
 import com.team_tree.urmole.global.error.code.impl.TeamErrorCode;
+import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;
 import com.team_tree.urmole.infrastructure.persistence.entity.ImageEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.StadiumEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.StadiumTeamEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.TeamEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.StadiumRepository;
-import com.team_tree.urmole.infrastructure.persistence.repository.StadiumTeamRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.TeamRepository;
 import com.team_tree.urmole.interfaces.dto.request.team.TeamRequestDTO;
 import com.team_tree.urmole.interfaces.dto.request.team.TeamStadiumAddedReqDTO;
@@ -36,8 +33,6 @@ public class TeamServiceImpl implements TeamService {
 
     private final TeamRepository teamRepository;
     private final StadiumRepository stadiumRepository;
-    private final StadiumTeamRepository stadiumTeamRepository;
-    private final ModelMapper modelMapper;
     private final ImageService imageService;
 
     @Override
@@ -73,7 +68,7 @@ public class TeamServiceImpl implements TeamService {
     @Transactional
     public Team update(Long id, TeamRequestDTO dto) {
         if (id == null) {
-            throw TeamRuntimeException.noId();
+            throw GlobalRuntimeException.NO_ID();
         }
 
         // 1. 실제 Team 엔티티 조회 (DTO가 아니라)
@@ -96,17 +91,19 @@ public class TeamServiceImpl implements TeamService {
     @Transactional
     public Team delete(Long id) {
         Optional<TeamEntity> entity = teamRepository.deleteTeamFlag(id);
-        // TODO: 옳바른 에러 처리하세요.
-        return Team.fromEntity(entity.orElseThrow());
+        if (!entity.isPresent()) {
+            throw GlobalRuntimeException.ENTITY_NOT_FOUND();
+        }
+        return Team.fromEntity(entity.get());
     }
 
     private TeamEntity getTeam(Long id) {
         if (id == null) {
-            throw TeamRuntimeException.noId();
+            throw GlobalRuntimeException.NO_ID();
         }
 
         return teamRepository.findWithStadiumsById(id)
-                .orElseThrow(() -> TeamRuntimeException.noEntityInDatabase());
+                .orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
     }
 
     @Override
@@ -119,19 +116,18 @@ public class TeamServiceImpl implements TeamService {
         }
 
         StadiumEntity stadiumEntity = stadiumRepository.findById(stadiumId).orElseThrow();
-        
+
         StadiumTeamEntity stadiumTeamEntity = StadiumTeamEntity.builder()
                 .team(teamEntity)
                 .stadium(stadiumEntity)
                 .isHome(reqDto.getIsHome())
                 .priority(reqDto.getPriority())
                 .build();
-        
+
         teamEntity.addStadiumTeam(stadiumTeamEntity);
-        
 
         teamRepository.save(teamEntity);
-        
+
         return Team.fromEntity(teamEntity);
     }
 
@@ -173,7 +169,6 @@ public class TeamServiceImpl implements TeamService {
         ImageEntity image = imageService.save(file);
         entity.setLogo(image);
 
-        
         teamRepository.save(entity);
         return Team.fromEntity(entity);
     }
