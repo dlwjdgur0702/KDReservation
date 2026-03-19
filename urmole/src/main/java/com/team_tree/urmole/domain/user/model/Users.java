@@ -21,7 +21,8 @@ import lombok.ToString;
 public class Users extends User {
 
     public Users(String email, String password, List<Role> roles) {
-        super(email, password, roles.stream().map(role -> new SimpleGrantedAuthority("ROLE_" + role.label())).collect(Collectors.toList()));
+        super(email, password, roles.stream().map(role -> 
+            new SimpleGrantedAuthority("ROLE_" + role.name())).collect(Collectors.toList()));
         this.email = email;
         this.roles = roles;
         this.name = null;
@@ -41,7 +42,6 @@ public class Users extends User {
     private String provider; //oauth 구글, 카카오, 네이버
     private String providerId; //oauth 구글, 카카오, 네이버
 
-    // TODO: 필요 할까? 프론트에서?
     private List<Role> roles;
 
     private LocalDateTime createdAt;
@@ -78,6 +78,7 @@ public class Users extends User {
 
     public Map<String, Object> getClaims() {
         Map<String, Object> claims = new HashMap<>();
+        List<String> roles = this.getRoles().stream().map(role -> role.name()).toList();
         claims.put("id", this.getId());
         claims.put("email", this.getEmail());
         claims.put("name", this.getName());
@@ -85,7 +86,7 @@ public class Users extends User {
         claims.put("phoneVerified", this.isPhoneVerified());
         claims.put("provider", this.getProvider());
         claims.put("providerId", this.getProviderId());
-        claims.put("roles", this.getRoles());
+        claims.put("roles", roles);
         
         return claims;
     }
