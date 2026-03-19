@@ -7,7 +7,6 @@ import java.util.Map;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.google.gson.Gson;
-import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.global.common.util.JWTUtil;
 
 import jakarta.servlet.FilterChain;
@@ -23,7 +22,7 @@ public class JWTCheckFilter extends OncePerRequestFilter{
     protected boolean shouldNotFilter(HttpServletRequest request) throws ServletException {
         String path = request.getRequestURI();
 
-        log.info("check uri : " + path);
+        log.debug("check uri : " + path);
 
         if(path.startsWith("/api/users/")) {
             return true;
@@ -36,21 +35,21 @@ public class JWTCheckFilter extends OncePerRequestFilter{
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, 
         FilterChain filterChain) throws ServletException, IOException{
 
-            log.info("---------------------");
-            log.info("JWTCheckFilter");
-            log.info("---------------------");
+            log.debug("---------------------");
+            log.debug("JWTCheckFilter");
+            log.debug("---------------------");
 
             String authHeaderStr = request.getHeader("Authorization");
 
-            log.info("받은 Header : [ " + authHeaderStr + " ]");
+            log.debug("받은 Header : [ " + authHeaderStr + " ]");
 
             try {
                 String accessToken = authHeaderStr.substring(7);
-                log.info("추출된 토큰 : [ " + accessToken + "]");
+                log.debug("추출된 토큰 : [ " + accessToken + "]");
 
                 Map<String, Object> claims = JWTUtil.validateToken(accessToken);
 
-                log.info("JWT claims 내용 : " + claims);
+                log.debug("JWT claims 내용 : " + claims);
 
                 // String email = (String) claims.get("email");
                 // String pw = (String) claims.get("pw");

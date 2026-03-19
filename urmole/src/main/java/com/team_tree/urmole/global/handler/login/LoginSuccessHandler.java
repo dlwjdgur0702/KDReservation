@@ -9,7 +9,6 @@ import org.springframework.security.web.authentication.AuthenticationSuccessHand
 
 import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.global.common.util.JWTUtil;
-import com.team_tree.urmole.interfaces.dto.request.user.UsersLoginDTO;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

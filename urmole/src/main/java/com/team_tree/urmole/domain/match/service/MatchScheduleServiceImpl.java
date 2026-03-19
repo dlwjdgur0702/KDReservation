@@ -12,7 +12,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.team_tree.urmole.domain.match.exception.MatchScheduleRuntimeException;
 import com.team_tree.urmole.domain.match.model.MatchSchedule;
 import com.team_tree.urmole.domain.match.service.interfaces.MatchScheduleService;
 import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;

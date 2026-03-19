@@ -1,6 +1,5 @@
 package com.team_tree.urmole.domain.user.service;
 
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -24,7 +23,7 @@ public class UsersSecurityService implements UserDetailsService{
         // 이메일로 사용자 조회
         UsersEntity user = usersRepository.findByEmail(username).orElseThrow(() 
         -> new UsernameNotFoundException("사용자를 찾을 수 없습니다."));
-        log.info("test: ",user);
+        log.debug("test: ",user);
         // Security 전용 User 객체 생성
         return Users.fromEntity(user);
     }

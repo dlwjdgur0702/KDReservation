@@ -6,8 +6,6 @@ import org.springframework.data.domain.Pageable;
 
 import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.interfaces.dto.request.user.UsersRegisterDTO;
-import com.team_tree.urmole.interfaces.dto.request.user.UsersResetPasswordReqDTO;
-import com.team_tree.urmole.interfaces.dto.response.user.UsersRespDTO;
 
 
 public interface UsersService {

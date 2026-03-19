@@ -2,7 +2,6 @@ package com.team_tree.urmole.domain.user.service;
 
 import java.util.List;
 
-import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -14,8 +13,6 @@ import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.infrastructure.persistence.entity.UsersEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.UsersRepository;
 import com.team_tree.urmole.interfaces.dto.request.user.UsersRegisterDTO;
-import com.team_tree.urmole.interfaces.dto.request.user.UsersResetPasswordReqDTO;
-import com.team_tree.urmole.interfaces.dto.response.user.UsersRespDTO;
 
 import lombok.RequiredArgsConstructor;
 
@@ -24,9 +21,11 @@ import lombok.RequiredArgsConstructor;
 public class UsersServiceImpl implements UsersService {
 
     private final UsersRepository usersRepository;
-    private final ModelMapper modelMapper;
     private final PasswordEncoder passwordEncoder;
 
+    // modelMapper 대신 fromEntity custom mapper 사용.
+    // private final ModelMapper modelMapper;
+    
     @Override
     @Transactional
     public Users register(UsersRegisterDTO dto) { // Id 생성
