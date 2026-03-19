@@ -1,4 +1,4 @@
-package com.team_tree.urmole.global.error;
+package com.team_tree.urmole.global.error.controller;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -9,6 +9,7 @@ import com.team_tree.urmole.domain.match.exception.MatchRuntimeException;
 import com.team_tree.urmole.domain.match.exception.MatchScheduleRuntimeException;
 import com.team_tree.urmole.domain.seat.exception.SeatRuntimeException;
 import com.team_tree.urmole.domain.team.exception.TeamRuntimeException;
+import com.team_tree.urmole.domain.user.exception.UsersRuntimeException;
 import com.team_tree.urmole.global.common.dto.ErrorResponseDTO;
 import com.team_tree.urmole.global.error.exception.BusinessException;
 import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;
@@ -47,6 +48,16 @@ public class GlobalControllerAdvice {
 
     @ExceptionHandler(SeatRuntimeException.class)
     public ResponseEntity<ErrorResponseDTO> handleSeatRuntimeException(SeatRuntimeException e) {
+        ErrorResponseDTO response = ErrorResponseDTO.builder()
+                .status(e.getErrorCode().getStatus().value())
+                .message(e.getErrorCode().getMessage())
+                .timestamp(java.time.LocalDateTime.now())
+                .build();
+        return ResponseEntity.status(e.getErrorCode().getStatus()).body(response);
+    }
+
+    @ExceptionHandler(UsersRuntimeException.class)
+    public ResponseEntity<ErrorResponseDTO> handleUsersRuntimeException(UsersRuntimeException e) {
         ErrorResponseDTO response = ErrorResponseDTO.builder()
                 .status(e.getErrorCode().getStatus().value())
                 .message(e.getErrorCode().getMessage())
