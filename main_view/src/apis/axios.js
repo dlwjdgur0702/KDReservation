@@ -1,4 +1,7 @@
+// src/apis/axios.js
 import axios from 'axios';
+// @ts-expect-error - .js file import
+import { getTokenFromCookie, removeTokenFromCookie } from '@/utils/cookie.js';
 
 // axios instance 생성
 const api = axios.create({
@@ -7,12 +10,13 @@ const api = axios.create({
     headers: {
         'Content-Type': 'application/json',
     },
+    withCredentials: true, // 쿠키를 포함하여 요청
 });
 
-// 요청 인터셉터 - 토큰 추가
+// 요청 인터셉터 - 쿠키에서 토큰 읽기
 api.interceptors.request.use(
     (config) => {
-        const token = localStorage.getItem('token');
+        const token = getTokenFromCookie();
         if (token) {
             config.headers.Authorization = `Bearer ${token}`;
         }
@@ -30,9 +34,9 @@ api.interceptors.response.use(
     },
     (error) => {
         if (error.response?.status === 401) {
-            // 인증 실패 처리
-            localStorage.removeItem('token');
-            window.location.href = '/login';
+            // 인증 실패 처리 - 쿠키에서 토큰 삭제
+            removeTokenFromCookie();
+            window.location.href = '/admin/login';
         }
         return Promise.reject(error);
     }
