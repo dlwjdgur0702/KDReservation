@@ -2,11 +2,17 @@ package com.team_tree.urmole.global.common.filter;
 
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.google.gson.Gson;
+import com.team_tree.urmole.domain.user.model.Role;
+import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.global.common.util.JWTUtil;
 
 import jakarta.servlet.FilterChain;
@@ -51,16 +57,27 @@ public class JWTCheckFilter extends OncePerRequestFilter{
 
                 log.debug("JWT claims 내용 : " + claims);
 
-                // String email = (String) claims.get("email");
-                // String pw = (String) claims.get("pw");
-
-                // // List<String> roles = (List<String>) claims.get("roles");
+                String email = (String) claims.get("email");
+                List<String> roles = (List<String>) claims.get("roles");
+                String password = (String) claims.get("password");
+                if (password == null) {
+                    password = "no_password";
+                }
                 
-                // // Users user = new Users(email, pw, "User");
 
+                roles.stream().forEach(data -> log.debug(data));
+                Users user = new Users(email, password, roles.stream().map(role -> Role.valueOf(role)).toList());
 
-                filterChain.doFilter(request, response);
+                log.info("---------------");
+                log.info(user);
+                log.info("---------------");    
 
+                UsernamePasswordAuthenticationToken authenticationToken = 
+                new UsernamePasswordAuthenticationToken(user, password, user.getAuthorities());
+
+                SecurityContextHolder.getContext().setAuthentication(authenticationToken);
+
+                filterChain.doFilter(request, response); //성공했을 때 실행
             }catch (Exception e) {
                 log.error("JWT Check error...");
                 log.error("JWT 검증 에러 원인 : " + e.getMessage());
