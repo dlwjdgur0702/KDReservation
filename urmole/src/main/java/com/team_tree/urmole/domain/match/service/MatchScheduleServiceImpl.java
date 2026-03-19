@@ -12,17 +12,14 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.team_tree.urmole.domain.match.model.Match;
 import com.team_tree.urmole.domain.match.model.MatchSchedule;
 import com.team_tree.urmole.domain.match.service.interfaces.MatchScheduleService;
+import com.team_tree.urmole.domain.match.service.interfaces.MatchService;
 import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;
 import com.team_tree.urmole.infrastructure.persistence.entity.MatchEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.MatchScheduleEntity;
-import com.team_tree.urmole.infrastructure.persistence.entity.StadiumEntity;
-import com.team_tree.urmole.infrastructure.persistence.entity.TeamEntity;
-import com.team_tree.urmole.infrastructure.persistence.repository.MatchRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.MatchScheduleRepository;
-import com.team_tree.urmole.infrastructure.persistence.repository.StadiumRepository;
-import com.team_tree.urmole.infrastructure.persistence.repository.TeamRepository;
 import com.team_tree.urmole.interfaces.dto.request.match_schedule.MatchScheduleUpdateDTO;
 import com.team_tree.urmole.interfaces.dto.request.match_schedule.ScheduleCreateDTO;
 import com.team_tree.urmole.interfaces.dto.request.match_schedule.ScheduleSearchDTO;
@@ -38,40 +35,25 @@ import lombok.extern.log4j.Log4j2;
 @Transactional(readOnly = true)
 public class MatchScheduleServiceImpl implements MatchScheduleService {
     private final MatchScheduleRepository matchScheduleRepository;
-    private final MatchRepository matchRepository;
-    private final TeamRepository teamRepository;
-    private final StadiumRepository stadiumRepository;
+    private final MatchService matchService;
 
     @Override
     @Transactional
     public Long create(ScheduleCreateDTO dto) {
-        // title, matchDate, homeTeamId, awayTeamId, stadiumId, status
         LocalDateTime now = LocalDateTime.now();
 
-        Optional<MatchEntity> om = matchRepository.findByHomeTeamIdAndAwayTeamIdAndStadiumId(dto.getHomeTeamId(),
-                dto.getAwayTeamId(), dto.getStadiumId());
-        MatchEntity match;
-
-        if (!om.isPresent()) {
-            TeamEntity homeTeam = teamRepository.findById(dto.getHomeTeamId()).orElseThrow();
-            TeamEntity awayTeam = teamRepository.findById(dto.getAwayTeamId()).orElseThrow();
-            StadiumEntity stadium = stadiumRepository.findById(dto.getStadiumId()).orElseThrow();
-            match = MatchEntity.builder()
-                    .homeTeam(homeTeam)
-                    .awayTeam(awayTeam)
-                    .stadium(stadium)
-                    .createdAt(now)
-                    .updatedAt(now)
-                    .build();
-            match = matchRepository.save(match);
-        } else {
-            match = om.get();
-        }
+        // MatchService에 위임하여 Match 찾기 또는 생성
+        Match match = matchService.findByTeamsAndStadiumOrCreate(
+                dto.getHomeTeamId(),
+                dto.getAwayTeamId(),
+                dto.getStadiumId()
+        );
+        MatchEntity matchEntity = match.toEntity();
 
         MatchScheduleEntity saved = MatchScheduleEntity.builder()
                 .title(dto.getTitle())
                 .matchDate(dto.getMatchDate())
-                .match(match)
+                .match(matchEntity)
                 .createdAt(now)
                 .updatedAt(now)
                 .build();
@@ -118,35 +100,77 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
     @Override
     @Transactional
     public MatchSchedule update(Long id, MatchScheduleUpdateDTO dto) {
-        // if (dto == null) { throw MatchScheduleRuntimeException.noDataExsist(); }
-        // MatchScheduleEntity schedule =
-        // matchScheduleRepository.findOne(id).orElseThrow();
-        // if (schedule.isDelFlag()) { throw
-        // MatchScheduleRuntimeException.deleteFlagOn(); }
+        // Step 1: MatchSchedule 조회 및 검증
+        MatchScheduleEntity schedule = matchScheduleRepository.findById(id)
+                .orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
 
-        // if (dto.getTitle() != null) {
-        // schedule.updateTitle(dto.getTitle());
-        // }
-        // if (dto.getMatchDate() != null) {
-        // schedule.updateMatchDate(dto.getMatchDate());
-        // }
-        // // 매치가 이미 존재할 수도 있기 때문에 dto에 팀, 경기장의 id중 바뀌는 게 하나라도 있다면 매치 서비스를 이용해 찾습니다.
-        // // 매치를 찾았다면 update, 못 찾았다면 매치가 자동으로 생성되어 반환됩니다.
-        // if (dto.getHomeTeamId() != schedule.getMatch().getHomeTeam().getId() ||
-        // dto.getAwayTeamId() != schedule.getMatch().getAwayTeam().getId() ||
-        // dto.getStadiumId() != schedule.getMatch().getStadium().getId()) {
-        // MatchRespDTO matchDto =
-        // matchService.findByTeamsAndStadiumOrCreate(dto.getHomeTeamId(),
-        // dto.getAwayTeamId(), dto.getStadiumId());
-        // MatchEntity match = matchRepository.findById(matchDto.getId())
-        // .orElseThrow(() -> MatchScheduleRuntimeException.noDataExsist());
-        // schedule.updateMatch(match);
-        // }
+        if (schedule.isDelFlag()) {
+            throw GlobalRuntimeException.DEL_FLAG_ON();
+        }
 
-        // matchScheduleRepository.save(schedule);
+        // Step 2: 기본 필드 업데이트
+        if (dto.getTitle() != null) {
+            schedule.updateTitle(dto.getTitle());
+        }
+        
+        if (dto.getMatchDate() != null) {
+            schedule.updateMatchDate(dto.getMatchDate());
+        }
 
-        // return modelMapper.map(schedule, MatchScheduleRespDTO.class);
-        return null;
+        // Step 3: Match 관계 변경 확인 및 처리
+        if (isMatchRelationChanged(schedule.getMatch(), dto)) {
+            MatchEntity newMatch = findOrCreateMatch(dto);
+            schedule.updateMatch(newMatch);
+        }
+
+        // Step 4: 저장 및 반환
+        matchScheduleRepository.save(schedule);
+        return MatchSchedule.fromEntity(schedule);
+    }
+
+    /**
+     * Match 관계 변경 여부를 확인합니다.
+     *
+     * @param currentMatch 현재 Match 엔티티
+     * @param dto 업데이트 요청 DTO
+     * @return Match 관계가 변경되었으면 true, 아니면 false
+     */
+    private boolean isMatchRelationChanged(MatchEntity currentMatch, MatchScheduleUpdateDTO dto) {
+        // dto의 Match 관계 ID 중 하나라도 null이면 변경 없음
+        if (dto.getHomeTeamId() == null && dto.getAwayTeamId() == null && dto.getStadiumId() == null) {
+            return false;
+        }
+
+        // 각 필드별 변경 확인 (dto 값이 있는 경우만 비교)
+        if (dto.getHomeTeamId() != null && !dto.getHomeTeamId().equals(currentMatch.getHomeTeam().getId())) {
+            return true;
+        }
+        if (dto.getAwayTeamId() != null && !dto.getAwayTeamId().equals(currentMatch.getAwayTeam().getId())) {
+            return true;
+        }
+        if (dto.getStadiumId() != null && !dto.getStadiumId().equals(currentMatch.getStadium().getId())) {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * Match를 찾거나 존재하지 않으면 새로 생성합니다.
+     * MatchService에 위임하여 처리합니다.
+     *
+     * @param dto Match 관계 정보를 포함한 DTO
+     * @return 기존 Match 또는 새로 생성된 Match의 Entity
+     */
+    private MatchEntity findOrCreateMatch(MatchScheduleUpdateDTO dto) {
+        // MatchService에 위임
+        Match match = matchService.findByTeamsAndStadiumOrCreate(
+                dto.getHomeTeamId(),
+                dto.getAwayTeamId(),
+                dto.getStadiumId()
+        );
+        // Match 도메인 모델을 Entity로 변환
+        return match.toEntity();
     }
 
     @Override

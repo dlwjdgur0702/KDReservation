@@ -14,11 +14,16 @@ public class MatchRuntimeException extends RuntimeException {
         this.errorCode = errorCode;
     }
 
-    public static MatchRuntimeException invalidDateRange() {
-        return new MatchRuntimeException(MatchErrorCode.INVALID_DATE_RANGE);
+    public static MatchRuntimeException TEAM_MUST_BE_DIFFERENT() {
+        return new MatchRuntimeException(MatchErrorCode.TEAM_MUST_BE_DIFFERENT);
     }
 
-    public static MatchRuntimeException invalidSortField() {
-        return new MatchRuntimeException(MatchErrorCode.INVALID_SORT_FIELD);
-    }
+
+    // public static MatchRuntimeException invalidDateRange() {
+    //     return new MatchRuntimeException(MatchErrorCode.INVALID_DATE_RANGE);
+    // }
+
+    // public static MatchRuntimeException invalidSortField() {
+    //     return new MatchRuntimeException(MatchErrorCode.INVALID_SORT_FIELD);
+    // }
 }

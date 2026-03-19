@@ -21,6 +21,8 @@ public class JWTUtil { //토큰 발행
 
     //토큰 생성
     public static String generateToken(Map<String, Object> valueMap, int min) {
+        // TODO: !!!!!!!!!테스트를 하기위해 만료기간을 매우 늘려놨음. 나중에 수정해야돼!!!!!!!!!
+        min = 60 * 24;
 
         SecretKey key = null;
 

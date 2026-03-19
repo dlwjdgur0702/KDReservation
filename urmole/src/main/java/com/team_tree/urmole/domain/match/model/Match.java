@@ -39,4 +39,15 @@ public class Match {
             .build();
 
     }
+
+    public MatchEntity toEntity() {
+        return MatchEntity.builder()
+            .id(id)
+            .homeTeam(homeTeam.toEntity())
+            .awayTeam(awayTeam.toEntity())
+            .stadium(stadium.toEntity())
+            .createdAt(createdAt)
+            .updatedAt(updatedAt)
+            .build();
+    }
 }

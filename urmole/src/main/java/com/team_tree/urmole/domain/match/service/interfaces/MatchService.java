@@ -8,8 +8,6 @@ public interface MatchService {
     public Match findById(Long id);
 
     public Match findByTeamsAndStadiumOrCreate(Long homeTeamId, Long awayTeamId, Long stadiumId);
-    
-    public Match create(MatchCreateDTO dto);
 
     public Match update(Long id, MatchUpdateDTO dto);
 

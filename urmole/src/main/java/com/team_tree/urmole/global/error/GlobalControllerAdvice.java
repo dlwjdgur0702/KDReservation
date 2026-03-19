@@ -11,6 +11,7 @@ import com.team_tree.urmole.domain.seat.exception.SeatRuntimeException;
 import com.team_tree.urmole.domain.team.exception.TeamRuntimeException;
 import com.team_tree.urmole.global.common.dto.ErrorResponseDTO;
 import com.team_tree.urmole.global.error.exception.BusinessException;
+import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;
 
 @RestControllerAdvice
 public class GlobalControllerAdvice {
@@ -56,6 +57,16 @@ public class GlobalControllerAdvice {
 
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ErrorResponseDTO> handleBusinessException(BusinessException e) {
+        ErrorResponseDTO response = ErrorResponseDTO.builder()
+                .status(e.getErrorCode().getStatus().value())
+                .message(e.getErrorCode().getMessage())
+                .timestamp(java.time.LocalDateTime.now())
+                .build();
+        return ResponseEntity.status(e.getErrorCode().getStatus()).body(response);
+    }
+
+    @ExceptionHandler(GlobalRuntimeException.class)
+    public ResponseEntity<ErrorResponseDTO> handleGlobalException(GlobalRuntimeException e) {
         ErrorResponseDTO response = ErrorResponseDTO.builder()
                 .status(e.getErrorCode().getStatus().value())
                 .message(e.getErrorCode().getMessage())
