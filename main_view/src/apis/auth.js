@@ -8,11 +8,8 @@ import api from './axios';
  * @returns {Promise<{token: string, user: object}>}
  */
 export const login = async (email, password) => {
-  const response = await api.post('/auth/login', {
-    email,
-    password,
-  });
-  return response.data;
+    const response = await api.post('/auth/login', { email, password, });
+    return response.data;
 };
 
 /**
@@ -20,7 +17,7 @@ export const login = async (email, password) => {
  * @returns {Promise<void>}
  */
 export const logout = async () => {
-  await api.post('/auth/logout');
+    await api.post('/auth/logout');
 };
 
 /**
@@ -28,6 +25,6 @@ export const logout = async () => {
  * @returns {Promise<object>}
  */
 export const getCurrentUser = async () => {
-  const response = await api.get('/auth/me');
-  return response.data;
+    const response = await api.get('/auth/me');
+    return response.data;
 };

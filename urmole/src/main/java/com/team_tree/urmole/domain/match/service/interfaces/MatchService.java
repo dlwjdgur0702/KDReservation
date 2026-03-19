@@ -1,7 +1,6 @@
 package com.team_tree.urmole.domain.match.service.interfaces;
 
 import com.team_tree.urmole.domain.match.model.Match;
-import com.team_tree.urmole.interfaces.dto.request.match.MatchCreateDTO;
 import com.team_tree.urmole.interfaces.dto.request.match.MatchUpdateDTO;
 
 public interface MatchService {

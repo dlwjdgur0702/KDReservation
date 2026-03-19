@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -30,11 +29,7 @@ public class JWTCheckFilter extends OncePerRequestFilter{
 
         log.debug("check uri : " + path);
 
-        if(path.startsWith("/api/users/")) {
-            return true;
-        }
-
-        return false; 
+        return path.startsWith("/api/users/"); 
     } //경로 나중에 더 추가할 것
 
     @Override
@@ -78,7 +73,7 @@ public class JWTCheckFilter extends OncePerRequestFilter{
                 SecurityContextHolder.getContext().setAuthentication(authenticationToken);
 
                 filterChain.doFilter(request, response); //성공했을 때 실행
-            }catch (Exception e) {
+            }catch (ServletException | IOException e) {
                 log.error("JWT Check error...");
                 log.error("JWT 검증 에러 원인 : " + e.getMessage());
 
@@ -86,9 +81,9 @@ public class JWTCheckFilter extends OncePerRequestFilter{
                 String msg = gson.toJson(Map.of("error", "ERROR_ACCESS_TOKEN"));
 
                 response.setContentType("application/json");
-                PrintWriter printWriter = response.getWriter();
-                printWriter.println(msg);
-                printWriter.close();
+                try (PrintWriter printWriter = response.getWriter()) {
+                    printWriter.println(msg);
+                }
             }
 
     }

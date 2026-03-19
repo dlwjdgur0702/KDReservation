@@ -1,6 +1,7 @@
 package com.team_tree.urmole.domain.match.service;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -16,7 +17,6 @@ import com.team_tree.urmole.infrastructure.persistence.entity.TeamEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.MatchRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.StadiumRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.TeamRepository;
-import com.team_tree.urmole.interfaces.dto.request.match.MatchCreateDTO;
 import com.team_tree.urmole.interfaces.dto.request.match.MatchUpdateDTO;
 
 import lombok.RequiredArgsConstructor;
@@ -92,7 +92,7 @@ public class MatchServiceImpl implements MatchService {
                 .delFlag(existingMatch.isDelFlag());
 
         // homeTeam
-        if (dto.getHomeTeamId() != null && dto.getHomeTeamId() != existingMatch.getHomeTeam().getId()) {
+        if (dto.getHomeTeamId() != null && !Objects.equals(dto.getHomeTeamId(), existingMatch.getHomeTeam().getId())) {
             TeamEntity homeTeam = teamRepository.findById(dto.getHomeTeamId())
                     .orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
             builder.homeTeam(homeTeam);
@@ -101,7 +101,7 @@ public class MatchServiceImpl implements MatchService {
         }
 
         // awayTeam
-        if (dto.getAwayTeamId() != null && dto.getAwayTeamId() != existingMatch.getAwayTeam().getId()) {
+        if (dto.getAwayTeamId() != null && !Objects.equals(dto.getAwayTeamId(), existingMatch.getAwayTeam().getId())) {
             TeamEntity awayTeam = teamRepository.findById(dto.getAwayTeamId())
                     .orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
             builder.awayTeam(awayTeam);
@@ -110,7 +110,7 @@ public class MatchServiceImpl implements MatchService {
         }
 
         // stadium
-        if (dto.getStadiumId() != null && dto.getStadiumId() != existingMatch.getStadium().getId()) {
+        if (dto.getStadiumId() != null && !Objects.equals(dto.getStadiumId(), existingMatch.getStadium().getId())) {
             StadiumEntity stadium = stadiumRepository.findById(dto.getStadiumId())
                     .orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
             builder.stadium(stadium);

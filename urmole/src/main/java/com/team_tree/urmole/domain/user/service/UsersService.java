@@ -4,7 +4,6 @@ package com.team_tree.urmole.domain.user.service;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
-import com.team_tree.urmole.domain.user.model.Role;
 import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.interfaces.dto.request.user.UsersRegisterDTO;
 
