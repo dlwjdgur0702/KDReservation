@@ -6,6 +6,7 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 
 import com.team_tree.urmole.domain.seat.model.SeatStatus;
+import com.team_tree.urmole.domain.seat.model.SeatType;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -19,11 +20,11 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Getter;
+import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Getter
+@Data
 @AllArgsConstructor
 @NoArgsConstructor
 @Table(name = "tbl_seat", uniqueConstraints = {
@@ -41,8 +42,12 @@ public class SeatEntity {
 
     private Integer seatNumber;
 
+    //좌석을 좌표형식으로 나타내기 위한 필드명
+    private Integer colX;
+    private Integer rowY;
+
     @Enumerated(EnumType.STRING)
-    private SeatStatus seatStatus;
+    private SeatType seatType;
 
     @ManyToOne
     private SeatSectionEntity section;
@@ -54,7 +59,4 @@ public class SeatEntity {
     @LastModifiedDate
     private LocalDateTime updatedAt;
 
-    public void setSeatStatus(SeatStatus status) {
-        this.seatStatus = status;
-    }
 }

@@ -3,27 +3,30 @@ package com.team_tree.urmole.domain.seat.service.interfaces;
 import java.util.List;
 
 import com.team_tree.urmole.domain.seat.model.Seat;
-import com.team_tree.urmole.interfaces.dto.request.seat.SeatRequestDTO;
-import com.team_tree.urmole.interfaces.dto.request.seat.SeatRowRequestDTO;
+import com.team_tree.urmole.domain.seat.model.SeatStatus;
+import com.team_tree.urmole.interfaces.dto.request.seat.SeatCreateRequestDTO;
+import com.team_tree.urmole.interfaces.dto.request.seat.SeatLayoutUpdateDTO;
 
 public interface SeatService {
 
-    public Seat create(SeatRequestDTO dto); // 좌석 1개 생성
+    // 열 생성
+    List<Seat> createSeatsByRow(SeatCreateRequestDTO request);
 
-    public List<Seat> createRowSeats(SeatRowRequestDTO dto); // 열 좌석 여러개 생성
+    // 구역 레이아웃 편집 (통로/기둥 등 일괄)
+    List<Seat> updateLayout(SeatLayoutUpdateDTO request);
 
-    public Seat update(Long id, SeatRequestDTO dto); // 좌석 1개 수정
+    // ★ 개별 좌석 상태 관리 (수리 중, 정상, 판매 중 등)
+    Seat updateSeatStatus(Long seatId, SeatStatus status);
 
-    public List<Seat> updateRowSeats(Long id, SeatRowRequestDTO dto); // 열 좌석 여러개 생성
+    // 특정 구역 조회 (그리드용)
+    List<Seat> findBySectionId(Long sectionId);
 
-    public Seat findById(Long id); // 좌석 1개 찾기
+    Seat findById(Long id); // 좌석 1개 찾기
 
-    public void delete(Long id); // 좌석 1개 삭제
+    void delete(Long id); // 좌석 1개 삭제
 
-    public void deleteRowSeats(String rowName, Long sectionId); // 열 전체 좌석 삭제
+    void deleteRowSeats(String rowName, Long sectionId); // 열 전체 좌석 삭제
 
-    public List<Seat> findAll(); // 전체 좌석 찾기
-
-    public List<Seat> findBySectionAllSeatId(Long sectionID); // 열에 해당하는 좌석 찾기
+    List<Seat> findAll(); // 전체 좌석 찾기
 
 }

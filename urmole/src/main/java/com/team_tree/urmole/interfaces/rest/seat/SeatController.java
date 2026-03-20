@@ -13,8 +13,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.team_tree.urmole.domain.seat.model.Seat;
 import com.team_tree.urmole.domain.seat.service.interfaces.SeatService;
-import com.team_tree.urmole.interfaces.dto.request.seat.SeatRequestDTO;
-import com.team_tree.urmole.interfaces.dto.request.seat.SeatRowRequestDTO;
 
 import lombok.RequiredArgsConstructor;
 
@@ -26,20 +24,20 @@ public class SeatController {
     private final SeatService seatService;
 
     @PostMapping
-    public Seat create(@RequestBody SeatRequestDTO dto) {
-        return seatService.create(dto);
+    public Seat create(@RequestBody Seat seat) {
+        return seatService.create(seat);
     }
 
     @PostMapping("/row")
-    public List<Seat> createRowSeats(@RequestBody SeatRowRequestDTO dto) {
+    public List<Seat> createRowSeats(@RequestBody Seat seat) {
 
-        return seatService.createRowSeats(dto);
+        return seatService.createRowSeats(seat);
     }
 
     @PutMapping("/{id}")
-    public Seat update(@PathVariable("id") Long id, @RequestBody SeatRequestDTO dto) {
+    public Seat update(@PathVariable("id") Long id, @RequestBody Seat seat) {
 
-        return seatService.update(id, dto);
+        return seatService.update(id, seat);
     }
 
     @GetMapping("/{id}")
@@ -61,9 +59,9 @@ public class SeatController {
     }
 
     @DeleteMapping("/row/{id}")
-    public void deleteRowSeats(@PathVariable("id") Long id, @RequestBody SeatRequestDTO dto) {
+    public void deleteRowSeats(@PathVariable("id") Long id, @RequestBody Seat seat) {
 
-        seatService.deleteRowSeats(dto.getRowName(), id);
+        seatService.deleteRowSeats(seat.getRowName(), id);
     }
 
 }

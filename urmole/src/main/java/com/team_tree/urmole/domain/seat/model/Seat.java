@@ -20,11 +20,13 @@ public class Seat {
 
     private Integer seatNumber;
 
-    private SeatStatus seatStatus;
+    private SeatType seatType;
 
     private Integer version;
 
     private MatchScheduleEntity schedule;
+
+    private Integer seatCount;
 
     private SeatSection section;
 
@@ -39,7 +41,7 @@ public class Seat {
                 .id(entity.getId())
                 .rowName(entity.getRowName())
                 .seatNumber(entity.getSeatNumber())
-                .seatStatus(entity.getSeatStatus())
+                .seatType(entity.getSeatType())
                 .section(SeatSection.fromEntity(entity.getSection()))
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())

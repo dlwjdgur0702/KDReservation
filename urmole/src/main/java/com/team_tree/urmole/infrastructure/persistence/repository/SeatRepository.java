@@ -1,10 +1,12 @@
 package com.team_tree.urmole.infrastructure.persistence.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import com.team_tree.urmole.infrastructure.persistence.entity.SeatEntity;
 
@@ -14,11 +16,9 @@ public interface SeatRepository extends JpaRepository<SeatEntity, Long> {
     List<SeatEntity> findBySectionId(Long sectionId); // 특정 섹션에 속한 전체 좌석
 
     @EntityGraph(attributePaths = { "section", "section.stadium" })
-    @Query("select s from SeatEntity s join fetch s.section sec join fetch sec.stadium st")
-    List<SeatEntity> findBySectionIdAndSeatNumber(Long sectionId, Integer seatNumber); // 특정 섹션에 속한 특정 좌석
+    Optional<SeatEntity> findBySectionIdAndRowNameAndSeatNumber(Long sectionId, String rowLabel, Integer seatNumber);
 
     @EntityGraph(attributePaths = { "section", "section.stadium" })
-    @Query("select s from SeatEntity s join fetch s.section sec join fetch sec.stadium st")
     List<SeatEntity> findAll();
 
     void deleteByRowNameAndSectionId(String rowName, Long id);
@@ -26,4 +26,9 @@ public interface SeatRepository extends JpaRepository<SeatEntity, Long> {
     //좌석 중복 확인
     boolean existsBySectionIdAndRowNameAndSeatNumber(Long sectionId, String rowName, Integer seatNumber);
 
+    //특정 구역의 마지막 행 번호를 가져오기
+    @Query("SELECT MAX(s.rowY) FROM SeatEntity s WHERE s.sectionId = :sectionId")
+    Integer findMaxRowYBySectionId(@Param("sectionId") Long sectionId);
+
+    List<SeatEntity> findBySectionIdAndRowNameOrderByColXAsc(Long sectionId, String rowName);
 }
