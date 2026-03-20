@@ -13,6 +13,25 @@ services:
     volumes:
       - mariadb-data:/var/lib/mysql
     restart: unless-stopped
+    networks:
+      - urmole-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: urmole-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+    networks:
+      - urmole-network
+    command: redis-server --appendonly yes
 
 volumes:
   mariadb-data:
+  redis-data:
+
+networks:
+  urmole-network:
+    driver: bridge
