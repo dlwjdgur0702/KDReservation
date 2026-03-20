@@ -11,7 +11,7 @@ import { LoadingSpinner, ErrorState } from "../../../components/common";
 
 const POLLING_INTERVAL = 30000; // 30초
 
-const HomePage = () => {
+const ListPage = () => {
     const teams = teamSelectors.useTeams();
     const loading = teamSelectors.useLoading();
     const error = teamSelectors.useError();
@@ -61,4 +61,4 @@ const HomePage = () => {
     );
 };
 
-export default HomePage;
+export default ListPage;

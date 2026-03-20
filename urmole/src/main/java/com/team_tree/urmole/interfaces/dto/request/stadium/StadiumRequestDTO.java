@@ -10,8 +10,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class StadiumRequestDTO {
-    private Long id;
-    
     private String name;
 
     private String address;

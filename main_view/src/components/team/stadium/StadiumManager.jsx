@@ -2,7 +2,7 @@
 import { useState } from "react";
 
 import StadiumTable from "./StadiumTable";
-import DeleteConfirmModal from "../DeleteConfirmModal";
+import { DeleteConfirmModal } from "../../common";
 import Icons from "../Icons";
 import { teamActions } from "../../../store";
 
@@ -77,10 +77,11 @@ const StadiumManager = ({
             <DeleteConfirmModal
                 isOpen={!!deleteTarget}
                 itemName={deleteTarget?.stadium?.name || ""}
+                title="경기장 해제"
+                itemLabel="경기장"
                 onCancel={() => setDeleteTarget(null)}
                 onConfirm={handleRemove}
-                deleting={deleting}
-                message="이 경기장을 팀에서 등록 해제하시겠습니까?"
+                loading={deleting}
             />
         </div>
     );

@@ -17,9 +17,11 @@ import com.team_tree.urmole.infrastructure.persistence.repository.UsersRepositor
 import com.team_tree.urmole.interfaces.dto.request.user.UsersRegisterDTO;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
 
 @Service
 @RequiredArgsConstructor
+@Log4j2
 public class UsersServiceImpl implements UsersService {
 
     private final UsersRepository usersRepository;
@@ -80,14 +82,21 @@ public class UsersServiceImpl implements UsersService {
 
     @Override
     public void addRole(Long id, String role) {
-        if (!Role.values().toString().contains(role)) { 
+        Role foundRole = null;
+        for (Role r : Role.values()) {
+            if (r.name().equalsIgnoreCase(role)) {
+                log.debug("Found role: " + r);
+                foundRole = r;
+                break;
+            }
+        }
+
+        if (foundRole == null) {
             throw UsersRuntimeException.USER_ROLE_INCORRECT();
         }
-        Role roleEnum = Role.valueOf(role);
+
         UsersEntity entity = getOne(id);
-        entity.addRole(roleEnum);
+        entity.addRole(foundRole);
         usersRepository.save(entity);
     }
-
-
 }

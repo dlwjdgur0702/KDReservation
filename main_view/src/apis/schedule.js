@@ -17,30 +17,30 @@ export const searchSchedules = async (searchParams) => {
     if (searchParams.page !== undefined) params.append('page', searchParams.page);
     if (searchParams.size !== undefined) params.append('size', searchParams.size);
 
-    const response = await api.get(`/schedules?${params.toString()}`);
+    const response = await api.get(`/matches/schedules?${params.toString()}`);
     return response.data;
 };
 
 // 경기 일정 상세 조회
 export const getSchedule = async (id) => {
-    const response = await api.get(`/schedules/${id}`);
+    const response = await api.get(`/matches/schedules/${id}`);
     return response.data;
 };
 
 // 경기 일정 생성
 export const createSchedule = async (scheduleData) => {
-    const response = await api.post('/schedules', scheduleData);
+    const response = await api.post('/matches/schedules', scheduleData);
     return response.data;
 };
 
 // 경기 일정 수정
 export const updateSchedule = async (id, scheduleData) => {
-    const response = await api.put(`/schedules/${id}`, scheduleData);
+    const response = await api.put(`/matches/schedules/${id}`, scheduleData);
     return response.data;
 };
 
 // 경기 일정 삭제
 export const deleteSchedule = async (id) => {
-    const response = await api.delete(`/schedules/${id}`);
+    const response = await api.delete(`/matches/schedules/${id}`);
     return response.data;
 };

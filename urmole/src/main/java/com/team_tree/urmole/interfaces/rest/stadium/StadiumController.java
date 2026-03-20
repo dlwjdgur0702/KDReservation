@@ -11,9 +11,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.team_tree.urmole.domain.stadium.model.Stadium;
 import com.team_tree.urmole.domain.stadium.service.StadiumService;
 import com.team_tree.urmole.interfaces.dto.request.stadium.StadiumRequestDTO;
-import com.team_tree.urmole.interfaces.dto.response.stadium.StadiumResponseDTO;
 
 import lombok.RequiredArgsConstructor;
 
@@ -25,25 +25,25 @@ public class StadiumController {
     private final StadiumService stadiumService;
 
     @PostMapping
-    public StadiumResponseDTO create(@RequestBody StadiumRequestDTO dto){
+    public Stadium create(@RequestBody StadiumRequestDTO dto){
 
         return stadiumService.create(dto);
     }
 
     @PutMapping("/{id}")
-    public StadiumResponseDTO update(@PathVariable Long id, @RequestBody StadiumRequestDTO dto){
+    public Stadium update(@PathVariable Long id, @RequestBody StadiumRequestDTO dto){
 
         return stadiumService.update(id, dto);
     }
 
     @GetMapping("/{id}")
-    public StadiumResponseDTO findById(@PathVariable Long id){
+    public Stadium findById(@PathVariable Long id){
 
         return stadiumService.findById(id);
     }
 
     @GetMapping
-    public List<StadiumResponseDTO> findAll(){
+    public List<Stadium> findAll(){
         
         return stadiumService.findAll();
     }

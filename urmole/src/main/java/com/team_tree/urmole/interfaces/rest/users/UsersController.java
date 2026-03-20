@@ -40,6 +40,7 @@ public class UsersController {
 
     @PutMapping("/{id}/roles")
     public ResponseEntity<Boolean> addRole(@PathVariable("id") Long id, @RequestParam("role") String role) {
+        log.info("Adding role '{}' to user with ID {}", role, id);
         usersService.addRole(id, role);
         return ResponseEntity.ok(true);
     }

@@ -2,7 +2,7 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import type { AuthStore, AuthState, User } from './types';
-import { setTokenInCookie } from '@/utils/cookie.js';
+import { getTokenFromCookie } from '@/utils/cookie.js';
 // @ts-expect-error - .js file import
 import { login as loginApi } from '@/apis/auth.js';
 
@@ -22,20 +22,19 @@ export const useAuthStore = create<AuthStateWithActions>()(
       ...initialState,
 
       login: async (email: string, password: string) => {
-        const { setLoading, setError, setToken, setUser } = get();
+        const { setLoading, setError, setUser, setToken } = get();
         try {
           setLoading(true);
           setError(null);
 
-          // API call
+          // API call - 백엔드에서 쿠키를 설정함
           const response = await loginApi(email, password);
 
-          // Set token in cookie
-          setTokenInCookie(response.token);
-
-          // Update state
-          setToken(response.token);
-          setUser(response.user);
+          // 백엔드에서 쿠키를 설정하므로 프론트엔드에서는 상태만 업데이트
+          // 쿠키에서 토큰을 읽어서 상태에 저장
+          const tokenFromCookie = getTokenFromCookie();
+          setToken(tokenFromCookie);
+          setUser(response);
           set({ isAuthenticated: true });
         } catch (err) {
           const message = err instanceof Error ? err.message : '로그인에 실패했습니다';

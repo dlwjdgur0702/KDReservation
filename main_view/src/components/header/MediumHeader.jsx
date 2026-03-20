@@ -1,7 +1,7 @@
 import Icons from "../team/Icons"
 
 
-const MediumHeader = ({icon, title, summery}) => {
+const MediumHeader = ({icon, title, summary}) => {
     const IconComponent = Icons[icon]
     return (
         <div className="flex items-center gap-4">
@@ -10,7 +10,7 @@ const MediumHeader = ({icon, title, summery}) => {
             </div>
             <div>
                 <h1 className="text-3xl font-bold text-white">{title}</h1>
-                <p className="text-gray-400 text-sm mt-1">{summery}</p>
+                <p className="text-gray-400 text-sm mt-1">{summary}</p>
             </div>
         </div>
     )

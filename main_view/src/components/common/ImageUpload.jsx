@@ -1,7 +1,7 @@
 // src/components/common/ImageUpload.jsx
 
 import { useState, useRef } from "react";
-import { PhotoIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import Icons from "../team/Icons";
 
 const ImageUpload = ({
     label = "이미지",
@@ -94,7 +94,7 @@ const ImageUpload = ({
                             className="w-full h-full object-cover"
                         />
                     ) : (
-                        <PhotoIcon className="w-8 h-8 text-gray-400" />
+                        <Icons.photo className="w-8 h-8 text-gray-400" />
                     )}
                 </div>
 
@@ -125,7 +125,7 @@ const ImageUpload = ({
                             disabled={disabled}
                             className="px-4 py-2 text-sm font-medium text-red-400 bg-slate-700 rounded-lg hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                         >
-                            <XMarkIcon className="w-4 h-4 inline mr-1" />
+                            <Icons.xMark className="w-4 h-4 inline mr-1" />
                             삭제
                         </button>
                     )}

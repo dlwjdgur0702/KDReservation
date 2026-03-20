@@ -14,14 +14,9 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-
-import com.team_tree.urmole.global.common.filter.JWTCheckFilter;
-import com.team_tree.urmole.global.handler.login.LoginFailHandler;
-import com.team_tree.urmole.global.handler.login.LoginSuccessHandler;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -48,11 +43,13 @@ public class SecurityConfig { // 260303
                 .sessionManagement(conf -> conf.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests((authorizeHttpRequests) -> authorizeHttpRequests
                         .requestMatchers("/**").permitAll())
-                .formLogin(formLogin -> formLogin
-                        .loginPage("/api/users/login")
-                        .successHandler(new LoginSuccessHandler())
-                        .failureHandler(new LoginFailHandler()))
-                .addFilterBefore(new JWTCheckFilter(), UsernamePasswordAuthenticationFilter.class)
+                // .formLogin(formLogin -> formLogin
+                //         .loginPage("/api/users/login")
+                //         .usernameParameter("email")
+                //         .passwordParameter("password")
+                //         .successHandler(new LoginSuccessHandler())
+                //         .failureHandler(new LoginFailHandler()))
+                // .addFilterBefore(new JWTCheckFilter(), UsernamePasswordAuthenticationFilter.class)
                 // JWT 체크 필터
 
                 .build();

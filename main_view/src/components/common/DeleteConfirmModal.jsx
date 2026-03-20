@@ -1,14 +1,19 @@
+// src/components/common/DeleteConfirmModal.jsx
 import { AlertTriangle } from "lucide-react";
-import Icons from '../team/Icons';
-import { Modal } from "../../components/common";
+import Icons from "../team/Icons";
+import Modal from "./Modal";
 
 const DeleteConfirmModal = ({
     isOpen = false,
-    scheduleName = '',
+    itemName = '',
+    title = "삭제",
+    description = "이 작업은 되돌릴 수 없습니다",
+    itemLabel = "항목",
     onConfirm,
     onCancel,
     loading = false
 }) => {
+    const displayName = itemName || itemLabel;
     const footer = (
         <>
             <button
@@ -43,8 +48,8 @@ const DeleteConfirmModal = ({
         <Modal
             isOpen={isOpen}
             onClose={onCancel}
-            title="경기 일정 삭제"
-            description="이 작업은 되돌릴 수 없습니다"
+            title={title}
+            description={description}
             size="sm"
             icon={() => (
                 <div className="w-11 h-11 rounded-xl bg-red-500/20 flex items-center justify-center">
@@ -54,7 +59,7 @@ const DeleteConfirmModal = ({
             footer={footer}
             closeOnBackdropClick={!loading}>
             <p className="text-gray-300 leading-relaxed">
-                정말로 <span className="text-white font-medium">{scheduleName}</span> 경기 일정을 삭제하시겠습니까?
+                정말로 <span className="text-white font-medium">{displayName}</span>{itemLabel !== "항목" ? ` ${itemLabel}` : ""}을(를) 삭제하시겠습니까?
             </p>
         </Modal>
     );

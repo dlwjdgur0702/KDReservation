@@ -56,7 +56,7 @@ const TeamForm = ({
                 <MediumHeader
                     icon="team"
                     title={isCreateMode ? "새 팀 추가" : "팀 수정"}
-                    summery={
+                    summary={
                         isCreateMode
                             ? "팀 정보를 입력하세요"
                             : "팀 정보를 수정하세요"

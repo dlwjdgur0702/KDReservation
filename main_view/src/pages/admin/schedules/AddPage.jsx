@@ -1,8 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createSchedule } from '../../../apis/schedule';
-import { getTeams } from '../../../apis/team';
-import { getStadiums } from '../../../apis/stadium';
+import { teamActions } from '../../../store/team/actions';
+import { stadiumActions } from '../../../store/stadium/actions';
+import { useTeamStore } from '../../../store/team';
+import { useStadiumStore } from '../../../store/stadium';
 import Icons from '../../../components/team/Icons';
 import ErrorMessage from '../../../components/common/ErrorMessage';
 import BackButton from '../../../components/team/BackButton';
@@ -10,27 +12,19 @@ import ScheduleForm from '../../../components/schedules/ScheduleForm';
 
 const AddPage = () => {
     const navigate = useNavigate();
-    const [teams, setTeams] = useState([]);
-    const [stadiums, setStadiums] = useState([]);
+
+    // Store
+    const teams = useTeamStore((state) => state.teams);
+    const stadiums = useStadiumStore((state) => state.stadiums);
+
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
 
     // 초기 데이터 로딩
     useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const [teamsData, stadiumsData] = await Promise.all([
-                    getTeams(),
-                    getStadiums()
-                ]);
-                setTeams(teamsData || []);
-                setStadiums(stadiumsData || []);
-            } catch (err) {
-                setError(err.message || '데이터를 불러오는데 실패했습니다.');
-                console.error('데이터 로딩 실패:', err);
-            }
-        };
-        fetchData();
+        // Store에서 팀과 경기장 데이터 로드
+        teamActions.fetchTeams();
+        stadiumActions.fetchStadiums();
     }, []);
 
     const handleSubmit = async (scheduleData) => {
