@@ -1,4 +1,4 @@
-package com.team_tree.urmole.domain.stadium.service;
+package com.team_tree.urmole.domain.stadium.service.interfaces;
 
 import java.util.List;
 import java.util.Optional;

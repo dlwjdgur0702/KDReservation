@@ -23,4 +23,7 @@ public interface SeatRepository extends JpaRepository<SeatEntity, Long> {
 
     void deleteByRowNameAndSectionId(String rowName, Long id);
 
+    //좌석 중복 확인
+    boolean existsBySectionIdAndRowNameAndSeatNumber(Long sectionId, String rowName, Integer seatNumber);
+
 }

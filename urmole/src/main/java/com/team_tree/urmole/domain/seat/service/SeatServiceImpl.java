@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.team_tree.urmole.domain.seat.exception.SeatRuntimeException;
 import com.team_tree.urmole.domain.seat.model.Seat;
 import com.team_tree.urmole.domain.seat.model.SeatStatus;
+import com.team_tree.urmole.domain.seat.service.interfaces.SeatService;
 import com.team_tree.urmole.infrastructure.persistence.entity.SeatEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.SeatSectionEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.SeatRepository;
@@ -30,8 +31,16 @@ public class SeatServiceImpl implements SeatService {
     @Transactional
     public Seat create(SeatRequestDTO dto) {
         // 좌석 상태 유효성 검사 추가 by khj
-        if (!SeatStatus.values().toString().toLowerCase().contains(dto.getStatus().toLowerCase())) {
-            throw SeatRuntimeException.STATUS_INCORRECT();
+        // if
+        // (!SeatStatus.values().toString().toLowerCase().contains(dto.getStatus().toLowerCase()))
+        // {
+        // throw SeatRuntimeException.STATUS_INCORRECT();
+        // }
+
+        //좌석 중복 확인
+        if (seatRepository.existsBySectionIdAndRowNameAndSeatNumber(
+                dto.getSectionId(), dto.getRowName(), dto.getSeatNumber())) {
+            throw new RuntimeException("이미 해당 위치에 좌석이 존재합니다.");
         }
 
         SeatSectionEntity section = seatSectionRepository.findById(dto.getSectionId())
@@ -42,7 +51,7 @@ public class SeatServiceImpl implements SeatService {
                 .seatNumber(dto.getSeatNumber())
                 .createdAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
-                .seatStatus(SeatStatus.valueOf(dto.getStatus().toLowerCase()))
+                .seatStatus(dto.getStatus())
                 .section(section)
                 .build();
 
@@ -93,7 +102,7 @@ public class SeatServiceImpl implements SeatService {
                 .id(id)
                 .rowName(dto.getRowName())
                 .seatNumber(dto.getSeatNumber())
-                .seatStatus(SeatStatus.valueOf(dto.getStatus().toLowerCase()))
+                .seatStatus(dto.getStatus())
                 .createdAt(seats.getCreatedAt())
                 .updatedAt(LocalDateTime.now())
                 .section(section)

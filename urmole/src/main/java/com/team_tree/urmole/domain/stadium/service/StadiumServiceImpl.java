@@ -8,6 +8,7 @@ import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.team_tree.urmole.domain.stadium.service.interfaces.StadiumService;
 import com.team_tree.urmole.infrastructure.persistence.entity.StadiumEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.StadiumRepository;
 import com.team_tree.urmole.interfaces.dto.request.stadium.StadiumRequestDTO;

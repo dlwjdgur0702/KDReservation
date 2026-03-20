@@ -16,6 +16,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -25,7 +26,12 @@ import lombok.NoArgsConstructor;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "tbl_seat")
+@Table(name = "tbl_seat", uniqueConstraints = {
+    @UniqueConstraint(
+        name = "uk_section_row_number",
+        columnNames = {"section_id", "rowName", "seatNumber"}           //"구역 + 열 이름 + 좌석 번호" 이 세 가지 조합은 유일해야 한다는 제약 조건
+    )
+})
 @Builder
 public class SeatEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -37,11 +43,6 @@ public class SeatEntity {
 
     @Enumerated(EnumType.STRING)
     private SeatStatus seatStatus;
-
-    private Integer version;
-
-    @ManyToOne
-    private MatchScheduleEntity schedule;
 
     @ManyToOne
     private SeatSectionEntity section;

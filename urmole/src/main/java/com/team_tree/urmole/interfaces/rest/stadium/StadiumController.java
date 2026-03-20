@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.team_tree.urmole.domain.stadium.service.StadiumService;
+import com.team_tree.urmole.domain.stadium.service.interfaces.StadiumService;
 import com.team_tree.urmole.interfaces.dto.request.stadium.StadiumRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.stadium.StadiumResponseDTO;
 

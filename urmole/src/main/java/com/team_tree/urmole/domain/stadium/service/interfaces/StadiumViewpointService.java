@@ -1,4 +1,4 @@
-package com.team_tree.urmole.domain.stadium.service;
+package com.team_tree.urmole.domain.stadium.service.interfaces;
 
 import com.team_tree.urmole.interfaces.dto.request.stadium.StadiumViewpointRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.stadium.StadiumViewpointResponseDTO;

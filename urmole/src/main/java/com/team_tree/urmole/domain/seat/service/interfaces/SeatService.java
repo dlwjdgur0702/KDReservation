@@ -1,4 +1,4 @@
-package com.team_tree.urmole.domain.seat.service;
+package com.team_tree.urmole.domain.seat.service.interfaces;
 
 import java.util.List;
 

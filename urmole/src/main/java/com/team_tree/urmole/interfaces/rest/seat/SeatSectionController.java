@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.team_tree.urmole.domain.seat.model.SeatSection;
-import com.team_tree.urmole.domain.seat.service.SeatSectionService;
+import com.team_tree.urmole.domain.seat.service.interfaces.SeatSectionService;
 import com.team_tree.urmole.interfaces.dto.request.seat.SeatSectionRepuestDTO;
 
 import lombok.RequiredArgsConstructor;

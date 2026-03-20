@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.team_tree.urmole.domain.seat.model.Seat;
-import com.team_tree.urmole.domain.seat.service.SeatService;
+import com.team_tree.urmole.domain.seat.service.interfaces.SeatService;
 import com.team_tree.urmole.interfaces.dto.request.seat.SeatRequestDTO;
 import com.team_tree.urmole.interfaces.dto.request.seat.SeatRowRequestDTO;
 
@@ -37,13 +37,13 @@ public class SeatController {
     }
 
     @PutMapping("/{id}")
-    public Seat update(@PathVariable Long id, @RequestBody SeatRequestDTO dto) {
+    public Seat update(@PathVariable("id") Long id, @RequestBody SeatRequestDTO dto) {
 
         return seatService.update(id, dto);
     }
 
     @GetMapping("/{id}")
-    public Seat findById(@PathVariable Long id) {
+    public Seat findById(@PathVariable("id") Long id) {
 
         return seatService.findById(id);
     }
@@ -55,7 +55,7 @@ public class SeatController {
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id) {
+    public void delete(@PathVariable("id") Long id) {
 
         seatService.delete(id);
     }

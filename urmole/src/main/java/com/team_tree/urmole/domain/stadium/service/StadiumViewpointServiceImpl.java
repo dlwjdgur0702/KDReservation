@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.team_tree.urmole.domain.stadium.model.StadiumViewpoint;
 import com.team_tree.urmole.domain.stadium.repository.StadiumViewpointRepository;
+import com.team_tree.urmole.domain.stadium.service.interfaces.StadiumViewpointService;
 import com.team_tree.urmole.infrastructure.persistence.entity.SeatEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.SeatRepository;
 import com.team_tree.urmole.interfaces.dto.request.stadium.StadiumViewpointRequestDTO;

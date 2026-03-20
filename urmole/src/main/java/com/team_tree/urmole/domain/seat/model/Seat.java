@@ -41,7 +41,6 @@ public class Seat {
                 .seatNumber(entity.getSeatNumber())
                 .seatStatus(entity.getSeatStatus())
                 .section(SeatSection.fromEntity(entity.getSection()))
-                .version(entity.getVersion())
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())
                 .build();
