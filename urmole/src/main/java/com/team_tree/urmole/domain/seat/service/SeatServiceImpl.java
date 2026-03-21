@@ -100,13 +100,9 @@ public class SeatServiceImpl implements SeatService {
 
     }
 
-    @Transactional
-    public Seat updateSeatStatus(Long seatId, SeatStatus status) {
+    public List<SeatEntity> findBySectionIdOrderByRowYAscColXAsc(Long sectionId){
 
-    }
-
-    public List<Seat> findBySectionId(Long sectionId) {
-
+        return seatRepository.findBySectionIdOrderByRowYAscColXAsc(sectionId);
     }
 
     public Seat findById(Long id) {

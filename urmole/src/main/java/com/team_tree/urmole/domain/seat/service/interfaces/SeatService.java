@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.team_tree.urmole.domain.seat.model.Seat;
 import com.team_tree.urmole.domain.seat.model.SeatStatus;
+import com.team_tree.urmole.infrastructure.persistence.entity.SeatEntity;
 import com.team_tree.urmole.interfaces.dto.request.seat.SeatCreateRequestDTO;
 import com.team_tree.urmole.interfaces.dto.request.seat.SeatLayoutUpdateDTO;
 
@@ -15,11 +16,8 @@ public interface SeatService {
     // 구역 레이아웃 편집 (통로/기둥 등 일괄)
     List<Seat> updateLayout(SeatLayoutUpdateDTO request);
 
-    // ★ 개별 좌석 상태 관리 (수리 중, 정상, 판매 중 등)
-    Seat updateSeatStatus(Long seatId, SeatStatus status);
-
     // 특정 구역 조회 (그리드용)
-    List<Seat> findBySectionId(Long sectionId);
+    List<SeatEntity> findBySectionIdOrderByRowYAscColXAsc(Long sectionId);
 
     Seat findById(Long id); // 좌석 1개 찾기
 

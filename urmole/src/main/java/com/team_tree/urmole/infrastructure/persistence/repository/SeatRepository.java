@@ -13,7 +13,7 @@ import com.team_tree.urmole.infrastructure.persistence.entity.SeatEntity;
 public interface SeatRepository extends JpaRepository<SeatEntity, Long> {
 
     @EntityGraph(attributePaths = { "section", "section.stadium" })
-    List<SeatEntity> findBySectionId(Long sectionId); // 특정 섹션에 속한 전체 좌석
+    List<SeatEntity> findBySectionIdOrderByRowYAscColXAsc(Long sectionId);
 
     @EntityGraph(attributePaths = { "section", "section.stadium" })
     Optional<SeatEntity> findBySectionIdAndRowNameAndSeatNumber(Long sectionId, String rowLabel, Integer seatNumber);
@@ -23,12 +23,13 @@ public interface SeatRepository extends JpaRepository<SeatEntity, Long> {
 
     void deleteByRowNameAndSectionId(String rowName, Long id);
 
-    //좌석 중복 확인
+    // 좌석 중복 확인
     boolean existsBySectionIdAndRowNameAndSeatNumber(Long sectionId, String rowName, Integer seatNumber);
 
-    //특정 구역의 마지막 행 번호를 가져오기
+    // 특정 구역의 마지막 행 번호를 가져오기
     @Query("SELECT MAX(s.rowY) FROM SeatEntity s WHERE s.sectionId = :sectionId")
     Integer findMaxRowYBySectionId(@Param("sectionId") Long sectionId);
 
     List<SeatEntity> findBySectionIdAndRowNameOrderByColXAsc(Long sectionId, String rowName);
+
 }
