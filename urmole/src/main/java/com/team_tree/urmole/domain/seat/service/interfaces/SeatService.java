@@ -3,7 +3,6 @@ package com.team_tree.urmole.domain.seat.service.interfaces;
 import java.util.List;
 
 import com.team_tree.urmole.domain.seat.model.Seat;
-import com.team_tree.urmole.domain.seat.model.SeatStatus;
 import com.team_tree.urmole.infrastructure.persistence.entity.SeatEntity;
 import com.team_tree.urmole.interfaces.dto.request.seat.SeatCreateRequestDTO;
 import com.team_tree.urmole.interfaces.dto.request.seat.SeatLayoutUpdateDTO;

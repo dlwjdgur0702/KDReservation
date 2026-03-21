@@ -33,8 +33,7 @@ public class SeatServiceImpl implements SeatService {
         SeatSectionEntity section = seatSectionRepository.findById(request.getSectionId())
                 .orElseThrow(() -> new RuntimeException("해당 구역을 찾을 수 없습니다."));
 
-        Integer lastRowY = seatRepository.findMaxRowYBySectionId(request.getSectionId());
-        int nextRowY = (lastRowY == null) ? 1 : lastRowY + 1;
+        int rowYValue = (int) request.getRowName().toUpperCase().charAt(0);
 
         List<SeatEntity> seatList = new ArrayList<>();
 
@@ -43,7 +42,7 @@ public class SeatServiceImpl implements SeatService {
             SeatEntity seat = SeatEntity.builder()
                     .section(section)
                     .rowName(request.getRowName())
-                    .rowY(nextRowY)
+                    .rowY(rowYValue)
                     .colX(i)
                     .build();
 
@@ -80,12 +79,14 @@ public class SeatServiceImpl implements SeatService {
             seat.setSeatType(unit.getSeatType());
         }
 
-        // 2. 해당 줄의 전체 좌석을 가져와서 번호 재부여 (정혁 님 아이디어)
-        List<SeatEntity> allInRow = seatRepository.findBySectionIdAndRowNameOrderByColXAsc(
-                request.getSectionId(), request.getRowName());
+        List<SeatEntity> allInSection = seatRepository.findBySectionIdOrderByRowYAscColXAsc(request.getSectionId());
+
+        List<SeatEntity> rowSeats = allInSection.stream()
+                .filter(s -> s.getRowName().equals(request.getRowName()))
+                .toList();
 
         int currentNum = 1;
-        for (SeatEntity seat : allInRow) {
+        for (SeatEntity seat : rowSeats) {
             if (seat.getSeatType() == SeatType.regular) {
                 seat.setSeatNumber(currentNum++);
             } else {
@@ -93,8 +94,7 @@ public class SeatServiceImpl implements SeatService {
             }
         }
 
-        // 3. 변경된 리스트를 도메인으로 변환해서 반환
-        return allInRow.stream()
+        return rowSeats.stream()
                 .map(Seat::fromEntity)
                 .toList();
 

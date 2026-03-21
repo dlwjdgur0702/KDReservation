@@ -2,7 +2,6 @@ package com.team_tree.urmole.domain.seat.model;
 
 import java.time.LocalDateTime;
 
-import com.team_tree.urmole.infrastructure.persistence.entity.MatchScheduleEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.SeatEntity;
 
 import lombok.AllArgsConstructor;
@@ -20,19 +19,19 @@ public class Seat {
 
     private Integer seatNumber;
 
+    private Integer colX;
+
+    private Integer rowY;
+
     private SeatType seatType;
-
-    private Integer version;
-
-    private MatchScheduleEntity schedule;
-
-    private Integer seatCount;
 
     private SeatSection section;
 
-    private LocalDateTime createdAt;
+    @Builder.Default
+    private LocalDateTime createdAt = LocalDateTime.now();
 
-    private LocalDateTime updatedAt;
+    @Builder.Default
+    private LocalDateTime updatedAt = LocalDateTime.now();
 
     // 좌석 뷰 나중에 추가
 
@@ -42,9 +41,11 @@ public class Seat {
                 .rowName(entity.getRowName())
                 .seatNumber(entity.getSeatNumber())
                 .seatType(entity.getSeatType())
+                .colX(entity.getColX())
+                .rowY(entity.getRowY())
                 .section(SeatSection.fromEntity(entity.getSection()))
-                .createdAt(entity.getCreatedAt())
-                .updatedAt(entity.getUpdatedAt())
+                .createdAt(entity.getCreatedAt() != null ? entity.getCreatedAt() : LocalDateTime.now())
+                .updatedAt(entity.getUpdatedAt() != null ? entity.getUpdatedAt() : LocalDateTime.now())
                 .build();
     }
 }

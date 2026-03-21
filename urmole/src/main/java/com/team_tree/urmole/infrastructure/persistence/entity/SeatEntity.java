@@ -44,8 +44,11 @@ public class SeatEntity {
 
     private Integer seatNumber;
 
-    //좌석을 좌표형식으로 나타내기 위한 필드명
+    // 좌석을 좌표형식으로 나타내기 위한 필드명
+    @Column(name = "col_x")
     private Integer colX;
+
+    @Column(name = "row_y")
     private Integer rowY;
 
     @Enumerated(EnumType.STRING)
@@ -53,7 +56,7 @@ public class SeatEntity {
 
     @ManyToOne
     private SeatSectionEntity section;
-
+    
     @CreatedDate
     @Column(updatable = false)
     private LocalDateTime createdAt;
