@@ -2,9 +2,15 @@ package com.team_tree.urmole.interfaces.dto.response.stadium;
 
 import java.time.LocalDateTime;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class StadiumResponseDTO {
 
     private Long id;
@@ -13,10 +19,14 @@ public class StadiumResponseDTO {
 
     private String address;
 
-    private int totalSeats;
+    private Integer totalSeats;
 
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;
+
+    // TODO: 왜 있는 겁니까?
+    // private String teamName;
     
 }
+

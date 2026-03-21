@@ -1,18 +1,24 @@
 package com.team_tree.urmole.domain.user.service;
 
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
+import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.interfaces.dto.request.user.UsersRegisterDTO;
-import com.team_tree.urmole.interfaces.dto.request.user.UsersUpdateDTO;
-import com.team_tree.urmole.interfaces.dto.response.user.UsersRespDTO;
 
 
 public interface UsersService {
 
-    public UsersRespDTO findById(Long id);
+    public Users findById(Long id);
 
-    public UsersRespDTO register(UsersRegisterDTO dto);
+    public Page<Users> findAll(Pageable pageable);
 
-    public UsersRespDTO update(Long id, UsersUpdateDTO dto);
+    public Users register(UsersRegisterDTO dto);
 
 
+
+    // public boolean resetPassword(UsersResetPasswordReqDTO dto);
+
+    // public boolean verifyPhoneNumber();
 }

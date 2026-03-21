@@ -1,41 +1,59 @@
 package com.team_tree.urmole.domain.team.model;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import lombok.AllArgsConstructor;
+import com.team_tree.urmole.domain.common.model.Image;
+import com.team_tree.urmole.domain.stadium.model.StadiumTeam;
+import com.team_tree.urmole.infrastructure.persistence.entity.TeamEntity;
+
 import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.Data;
 
-@Entity
-@Getter
-@AllArgsConstructor
-@NoArgsConstructor
+@Data
 @Builder
-@Table(name="tbl_team")
 public class Team {
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Id
     private Long id;
-
     private String name;
+    private LocalDate foundationDate;
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+    @Builder.Default
+    private List<StadiumTeam> stadiumTeams = new ArrayList<>();
 
-    private LocalDateTime foundationDate;
+    private Image logo;
 
-    private LocalDateTime createAt;
+    private boolean isDeleted;
 
-    private LocalDateTime updateAt;
 
-    public void updateName(String name) {
-        this.name = name;
+    public TeamEntity toEntity() {
+        LocalDateTime now = LocalDateTime.now();
+        return TeamEntity.builder()
+                .id(id)
+                .name(name)
+                .foundationDate(foundationDate)
+                .createdAt(now)
+                .updatedAt(now)
+                .stadiumTeams(stadiumTeams.stream().map(st -> st.toEntityWithStadium()).toList())
+                .logo(logo != null ? logo.toEntity() : null)
+                .build();
     }
 
-    public void updateFoundationDate(LocalDateTime foundationDate) {
-        this.foundationDate = foundationDate;
+    public static Team fromEntity(TeamEntity entity) {
+        List<StadiumTeam> stadiumTeams = entity.getStadiumTeams() != null ? entity.getStadiumTeams().stream().map(StadiumTeam::fromEntityWithStadium).toList() : null;
+
+        Team team = Team.builder()
+                .id(entity.getId())
+                .name(entity.getName())
+                .foundationDate(entity.getFoundationDate())
+                .createdAt(entity.getCreatedAt())
+                .updatedAt(entity.getUpdatedAt())
+                .stadiumTeams(stadiumTeams)
+                .logo(Image.fromEntity(entity.getLogo()))
+                .build();
+
+        return team;
     }
 }

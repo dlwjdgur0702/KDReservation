@@ -4,6 +4,7 @@ import userRouter from './user/userRouter';
 import userPublicRouter from './user/userPublicRouter';
 import { Suspense } from 'react';
 import IndexPage from '../pages/admin/IndexPage';
+import LoginPage from '../pages/admin/LoginPage';
 
 
 
@@ -18,7 +19,11 @@ export const router = createBrowserRouter([
     },
     {
         path: '/admin',
-        element: <Suspense fallback={<div>Loading...</div>}><IndexPage></IndexPage></Suspense>,
+        element: <Suspense fallback={<div>Loading...</div>}><IndexPage /></Suspense>,
         children: adminRouter
     },
+    {
+        path: '/admin/login',
+        element: <Suspense fallback={<div>Loading...</div>}><LoginPage /></Suspense>,
+    }
 ]);

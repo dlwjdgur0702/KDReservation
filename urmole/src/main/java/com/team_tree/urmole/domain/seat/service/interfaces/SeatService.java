@@ -1,26 +1,30 @@
-package com.team_tree.urmole.domain.seat.service;
+package com.team_tree.urmole.domain.seat.service.interfaces;
 
 import java.util.List;
 
-import com.team_tree.urmole.interfaces.dto.request.seat.SeatRequestDTO;
-import com.team_tree.urmole.interfaces.dto.request.seat.SeatRowRequestDTO;
-import com.team_tree.urmole.interfaces.dto.response.seat.SeatResponseDTO;
+import com.team_tree.urmole.domain.seat.model.Seat;
+import com.team_tree.urmole.domain.seat.model.SeatStatus;
+import com.team_tree.urmole.infrastructure.persistence.entity.SeatEntity;
+import com.team_tree.urmole.interfaces.dto.request.seat.SeatCreateRequestDTO;
+import com.team_tree.urmole.interfaces.dto.request.seat.SeatLayoutUpdateDTO;
 
 public interface SeatService {
-    
-    public SeatResponseDTO create(SeatRequestDTO dto);  //좌석 1개 생성
-    public List<SeatResponseDTO> createRowSeats(SeatRowRequestDTO dto); //열 좌석 여러개 생성
 
-    public SeatResponseDTO update(Long id, SeatRequestDTO dto); //좌석 1개 수정
-    public List<SeatResponseDTO> updateRowSeats(Long id, SeatRowRequestDTO dto); //열 좌석 여러개 생성
+    // 열 생성
+    List<Seat> createSeatsByRow(SeatCreateRequestDTO request);
 
-    public SeatResponseDTO findById(Long id);   //좌석 1개 찾기
+    // 구역 레이아웃 편집 (통로/기둥 등 일괄)
+    List<Seat> updateLayout(SeatLayoutUpdateDTO request);
 
-    public void delete(Long id);    //좌석 1개 삭제
-    public void deleteRowSeats(String rowName, Long sectionId); //열 전체 좌석 삭제
+    // 특정 구역 조회 (그리드용)
+    List<SeatEntity> findBySectionIdOrderByRowYAscColXAsc(Long sectionId);
 
-    public List<SeatResponseDTO> findAll();     //전체 좌석 찾기
+    Seat findById(Long id); // 좌석 1개 찾기
 
-    public List<SeatResponseDTO> findBySectionAllSeatId(Long sectionID);   //열에 해당하는 좌석 찾기
+    void delete(Long id); // 좌석 1개 삭제
+
+    void deleteRowSeats(String rowName, Long sectionId); // 열 전체 좌석 삭제
+
+    List<Seat> findAll(); // 전체 좌석 찾기
 
 }

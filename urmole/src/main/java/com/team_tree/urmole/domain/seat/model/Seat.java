@@ -2,48 +2,49 @@ package com.team_tree.urmole.domain.seat.model;
 
 import java.time.LocalDateTime;
 
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.LastModifiedDate;
+import com.team_tree.urmole.infrastructure.persistence.entity.MatchScheduleEntity;
+import com.team_tree.urmole.infrastructure.persistence.entity.SeatEntity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Getter;
+import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.Setter;
 
-@Entity
-@Getter
+@Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Table
 @Builder
 public class Seat {
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Id
     private Long id;
     private String rowName;
 
     private Integer seatNumber;
 
-    @Setter
-    private SeatStatus seatStatus;
+    private SeatType seatType;
 
-    @ManyToOne
+    private Integer version;
+
+    private MatchScheduleEntity schedule;
+
+    private Integer seatCount;
+
     private SeatSection section;
 
-    @CreatedDate
-    @Column(updatable = false)
     private LocalDateTime createdAt;
 
-    @LastModifiedDate
     private LocalDateTime updatedAt;
 
-    //좌석 뷰 나중에 추가
+    // 좌석 뷰 나중에 추가
+
+    public static Seat fromEntity(SeatEntity entity) {
+        return Seat.builder()
+                .id(entity.getId())
+                .rowName(entity.getRowName())
+                .seatNumber(entity.getSeatNumber())
+                .seatType(entity.getSeatType())
+                .section(SeatSection.fromEntity(entity.getSection()))
+                .createdAt(entity.getCreatedAt())
+                .updatedAt(entity.getUpdatedAt())
+                .build();
+    }
 }

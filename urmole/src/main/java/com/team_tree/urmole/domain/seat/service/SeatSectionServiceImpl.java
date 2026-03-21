@@ -1,22 +1,22 @@
 package com.team_tree.urmole.domain.seat.service;
 
-import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.team_tree.urmole.domain.seat.model.SeatSection;
-import com.team_tree.urmole.domain.seat.repository.SeatSectionRepository;
-import com.team_tree.urmole.domain.stadium.model.Stadium;
-import com.team_tree.urmole.domain.stadium.repository.StadiumRepository;
-import com.team_tree.urmole.interfaces.dto.request.seat.SeatSectionRepuestDTO;
-import com.team_tree.urmole.interfaces.dto.response.seat.SeatSectionResponseDTO;
-import com.team_tree.urmole.interfaces.dto.response.stadium.StadiumResponseDTO;
+import com.team_tree.urmole.domain.seat.service.interfaces.SeatSectionService;
+import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;
+import com.team_tree.urmole.infrastructure.persistence.entity.StadiumEntity;
+import com.team_tree.urmole.infrastructure.persistence.repository.SeatSectionRepository;
+import com.team_tree.urmole.infrastructure.persistence.repository.StadiumRepository;
 
 import lombok.RequiredArgsConstructor;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
+
+import com.team_tree.urmole.infrastructure.persistence.entity.SeatSectionEntity;
 
 @Service
 @RequiredArgsConstructor
@@ -25,100 +25,93 @@ public class SeatSectionServiceImpl implements SeatSectionService {
 
     private final SeatSectionRepository seatSectionRepository;
     private final StadiumRepository stadiumRepository;
-    private final ModelMapper modelMapper;
 
+    // ModelMapper 제거 및 수동 매핑으로 변경 by khj
+    // fromEntity 메서드로 매핑 로직 이동 by khj
+    // private final ModelMapper modelMapper;
+
+    @Override
     @Transactional
-    public SeatSectionResponseDTO create(SeatSectionRepuestDTO dto) {
-
-        Stadium stadium = stadiumRepository.findById(dto.getStadiumId())
+    public SeatSection create(SeatSection seatSection) {
+        StadiumEntity stadium = stadiumRepository.findById(seatSection.getStadium().getId())
                 .orElseThrow(() -> new RuntimeException("해당 경기장을 찾을 수 없습니다."));
 
-        SeatSection section = SeatSection.builder()
-                .name(dto.getName())
-                .floor(dto.getFloor())
-                .priceMultiplier(dto.getPriceMultiplier())
-                .price(dto.getPrice())
-                .status(dto.getStatus())
+        SeatSectionEntity section = SeatSectionEntity.builder()
+                .name(seatSection.getName())
+                .floor(seatSection.getFloor())
+                .priceMultiplier(seatSection.getPriceMultiplier())
+                .price(seatSection.getPrice())
+                .status(seatSection.getStatus())
                 .createdAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
                 .stadium(stadium)
                 .build();
 
-        SeatSection sectionSaved = seatSectionRepository.save(section);
+        SeatSectionEntity saved = seatSectionRepository.save(section);
 
-        SeatSectionResponseDTO response = modelMapper.map(sectionSaved, SeatSectionResponseDTO.class);
-
-        return response;
-
+        return SeatSection.fromEntity(saved);
     }
 
+    @Override
     @Transactional
-    public SeatSectionResponseDTO update(Long id, SeatSectionRepuestDTO dto) {
+    public SeatSection findByIdWithStadium(Long id) {
+        SeatSectionEntity entity = seatSectionRepository.findByIdWithStadium(id)
+                .orElseThrow(() -> new RuntimeException("해당 섹션을 찾을 수 없음"));
 
-        Stadium stadium = stadiumRepository.findById(dto.getStadiumId())
+        return SeatSection.fromEntity(entity);
+    }
+
+    @Override
+    public List<SeatSection> findByStadiumId(Long stadiumID) {
+        List<SeatSectionEntity> sections = seatSectionRepository.findByStadiumId(stadiumID);
+
+        return sections.stream()
+                .map(SeatSection::fromEntity)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional
+    public List<SeatSection> findAllWithStadium() {
+        return seatSectionRepository
+                .findAllWithStadium()
+                .stream()
+                .map(section -> SeatSection.fromEntity(section))
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public SeatSection update(Long id, SeatSection seatSection) {
+
+        StadiumEntity stadium = stadiumRepository.findById(seatSection.getStadium().getId())
                 .orElseThrow(() -> new RuntimeException("해당 경기장을 찾을 수 없습니다."));
 
-        SeatSection sections = seatSectionRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("해당 섹션을 찾을 수 없습니다."));    
+        SeatSectionEntity sections = getSection(id);
 
-        SeatSection section = SeatSection.builder()
+        SeatSectionEntity section = SeatSectionEntity.builder()
                 .id(id)
-                .name(dto.getName())
-                .floor(dto.getFloor())
-                .priceMultiplier(dto.getPriceMultiplier())
-                .price(dto.getPrice())
-                .status(dto.getStatus())
+                .name(seatSection.getName())
+                .floor(seatSection.getFloor())
+                .priceMultiplier(seatSection.getPriceMultiplier())
+                .price(seatSection.getPrice())
+                .status(seatSection.getStatus())
                 .createdAt(sections.getCreatedAt())
                 .updatedAt(LocalDateTime.now())
                 .stadium(stadium)
                 .build();
 
-        SeatSection updateSeatSection = seatSectionRepository.save(section);
-
-        SeatSectionResponseDTO response = modelMapper.map(updateSeatSection, SeatSectionResponseDTO.class);
-
-        return response;
+        SeatSectionEntity updateSeatSection = seatSectionRepository.save(section);
+        return SeatSection.fromEntity(updateSeatSection);
     }
 
-    public SeatSectionResponseDTO findById(Long id) {
-
-        SeatSection section = seatSectionRepository.findById(id)
-                            .orElseThrow( ()-> new RuntimeException("해당 섹션을 찾을 수 없음"));
-
-        SeatSectionResponseDTO responseDTO = modelMapper.map(section, SeatSectionResponseDTO.class);
-
-        if (section.getStadium() != null) {
-
-        StadiumResponseDTO stadiumDto = modelMapper.map(section.getStadium(), StadiumResponseDTO.class);
-        responseDTO.setStadium(stadiumDto);
-    }
-
-        return responseDTO;
-    }
-
-    public List<SeatSectionResponseDTO> findAll() {
-
-        return seatSectionRepository.findAll().stream().map(section -> {
-            SeatSectionResponseDTO dto = modelMapper.map(section, SeatSectionResponseDTO.class);
-            return dto;
-        }).toList();
-    }
-
-    @Transactional
-    public void delete(Long id) {
-
-        seatSectionRepository.deleteById(id);
-    }
-
-    
-    public List<SeatSectionResponseDTO> findByStadiumId(Long stadiumID){
-
-        List<SeatSection> sections = seatSectionRepository.findByStadiumId(stadiumID);
-
-        List<SeatSectionResponseDTO> responseDTO = sections.stream()
-        .map(section -> modelMapper.map(section, SeatSectionResponseDTO.class))
-        .collect(Collectors.toList());
-
-        return responseDTO;
+    // 섹션 단일 조회 메서드 by khj
+    private SeatSectionEntity getSection(Long id) {
+        if (id == null) {
+            throw GlobalRuntimeException.NO_ID();
+        }
+        // 예외처리 globalRuntimeException으로 적용 필요
+        return seatSectionRepository.findById(id)
+                .orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
     }
 }

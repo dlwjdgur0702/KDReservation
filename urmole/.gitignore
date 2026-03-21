@@ -39,3 +39,6 @@ out/
 
 ### claude ###
 .claude/
+
+### Multipart ###
+.images/

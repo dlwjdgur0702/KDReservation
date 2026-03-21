@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.team_tree.urmole.domain.stadium.service.StadiumViewpointService;
+import com.team_tree.urmole.domain.stadium.service.interfaces.StadiumViewpointService;
 import com.team_tree.urmole.interfaces.dto.request.stadium.StadiumViewpointRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.stadium.StadiumViewpointResponseDTO;
 

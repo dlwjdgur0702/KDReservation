@@ -6,14 +6,14 @@ import java.util.List;
 
 import org.springframework.data.jpa.domain.Specification;
 
-import com.team_tree.urmole.domain.match.model.Match;
+import com.team_tree.urmole.infrastructure.persistence.entity.MatchEntity;
 
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
 
 public class MatchSpecification {
 
-    public static Specification<Match> withKeyword(String keyword) {
+    public static Specification<MatchEntity> withKeyword(String keyword) {
         return (root, query, cb) -> {
             if (keyword == null || keyword.isBlank()) {
                 return cb.conjunction();
@@ -47,7 +47,7 @@ public class MatchSpecification {
         };
     }
 
-    public static Specification<Match> withTitle(String title) {
+    public static Specification<MatchEntity> withTitle(String title) {
         return (root, query, cb) -> {
             if (title == null || title.isBlank()) {
                 return cb.conjunction();
@@ -56,7 +56,7 @@ public class MatchSpecification {
         };
     }
 
-    public static Specification<Match> withHomeTeamId(Long homeTeamId) {
+    public static Specification<MatchEntity> withHomeTeamId(Long homeTeamId) {
         return (root, query, cb) -> {
             if (homeTeamId == null) {
                 return cb.conjunction();
@@ -65,7 +65,7 @@ public class MatchSpecification {
         };
     }
 
-    public static Specification<Match> withAwayTeamId(Long awayTeamId) {
+    public static Specification<MatchEntity> withAwayTeamId(Long awayTeamId) {
         return (root, query, cb) -> {
             if (awayTeamId == null) {
                 return cb.conjunction();
@@ -74,7 +74,7 @@ public class MatchSpecification {
         };
     }
 
-    public static Specification<Match> withStadiumId(Long stadiumId) {
+    public static Specification<MatchEntity> withStadiumId(Long stadiumId) {
         return (root, query, cb) -> {
             if (stadiumId == null) {
                 return cb.conjunction();
@@ -83,7 +83,7 @@ public class MatchSpecification {
         };
     }
 
-    public static Specification<Match> createdBetween(LocalDateTime after, LocalDateTime before) {
+    public static Specification<MatchEntity> createdBetween(LocalDateTime after, LocalDateTime before) {
         return (root, query, cb) -> {
             if (after == null && before == null) {
                 return cb.conjunction();

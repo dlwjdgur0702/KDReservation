@@ -13,7 +13,14 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class StadiumTeamRespDTO {
+    private Long id;
+
     private TeamRespDTO team;
 
     private StadiumResponseDTO stadium;
+
+    private Boolean isHome;
+
+    private Integer priority;
 }
+

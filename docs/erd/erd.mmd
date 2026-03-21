@@ -1,0 +1,214 @@
+erDiagram
+    %% 경기장 관리 영역
+    stadiums ||--o{ seat_sections : "has"
+
+    matches ||--o{ matches_schedules : "has"
+    matches ||--o{ refund_policies : "has"
+
+    matches_schedules ||--o{ reservations : "books"
+
+    seat_sections ||--o{ seats : "contains"
+
+    %% 회원/인증 영역
+    users ||--o{ refresh_tokens : "has"
+    users ||--o{ reservations : "makes"
+    users ||--o{ notifications : "receives"
+
+    %% 예약/결제 영역
+    reservations ||--o{ reservation_seats : "includes"
+    reservations ||--|| payments : "has"
+    payments ||--o{ refunds : "has"
+
+    seats ||--o{ reservation_seats : "reserved_by"
+
+    %% 부가 기능 영역
+    reservations ||--o{ notifications : "triggers"
+
+    %% 좌석 별 사진 영역
+    seats ||--o{ stadiums_viewpoint : "보여줌"
+
+    %% 팀과의 매치
+    teams ||--o{ matches : "홈팀,원정팀 정보"
+
+    teams ||--o{ stadium_team : "작성 대기"
+
+    matches ||--o{ stadium_team : ""
+
+    stadiums ||--o{ stadium_team : ""
+
+
+    %% 좌석 락
+    users ||--o{ seats_lock : "이 유저가 락 요청"
+    seats ||--o{ seats_lock : "이 좌석의 락"
+
+    %% 테이블 정의
+    stadiums {
+        bigint id PK
+        varchar name
+        varchar address
+        int total_seats
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    stadium_team{
+        bigint id PK
+        bigint stadium_id FK
+        bigint teams_id FK
+        bigint stadium_num
+    }
+
+    matches {
+        bigint id PK
+        varchar title
+        bigint stadium_team_id FK
+        bigint hometeam_id FK
+        bigint awayteam_id FK
+        boolean is_home
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    matches_schedules {
+        bigint id PK
+        bigint matches_id FK
+        datetime schedule_date
+        date match_date
+        smallint match_status
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    teams {
+        bigint id PK
+        varchar name
+        timestamp foundation_date
+        timestamp created_at
+    }
+
+    seat_sections {
+        bigint id PK
+        bigint stadium_id FK
+        varchar name
+        varchar floor
+        decimal price_multiplier
+        bigint price
+    }
+
+    seats {
+        bigint id PK
+        bigint section_id FK
+        varchar row_name
+        int seat_number
+        varchar status
+    }
+
+    seats_lock {
+        bigint id PK
+        bigint user_id FK
+        bigint seats_id FK
+        timestamp locked_at
+        timestamp expires_at
+        int status
+    }
+
+    users {
+        bigint id PK
+        varchar email UK
+        varchar name
+        varchar phone UK
+        boolean phone_verified
+        varchar provider
+        varchar provider_id
+        int role
+        varchar status
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    refresh_tokens {
+        bigint id PK
+        bigint user_id FK
+        varchar token UK
+        timestamp expires_at
+        boolean revoked
+        timestamp created_at
+    }
+
+    reservations {
+        bigint id PK
+        bigint user_id FK
+        bigint schedule_id FK
+        varchar reservation_code UK
+        int total_amount
+        varchar status
+        timestamp expires_at
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    reservation_seats {
+        bigint id PK
+        bigint reservation_id FK
+        bigint seat_id FK
+        int price
+    }
+
+    payments {
+        bigint id PK
+        bigint reservation_id FK
+        varchar provider
+        varchar payment_key UK
+        int amount
+        varchar status
+        timestamp paid_at
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    payment_methods {
+        bigint id PK
+        varchar provider
+        varchar method_key
+        varchar display_name
+        int priority
+    }
+
+    refund_policies {
+        bigint id PK
+        bigint matches_id FK
+        int days_before_event
+        int refund_rate
+        varchar description
+    }
+
+    refunds {
+        bigint id PK
+        bigint payment_id FK
+        int refund_amount
+        varchar refund_reason
+        varchar status
+        timestamp processed_at
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    notifications {
+        bigint id PK
+        bigint user_id FK
+        bigint reservation_id FK
+        varchar type
+        varchar channel
+        varchar status
+        timestamp sent_at
+        timestamp created_at
+    }
+
+    stadiums_viewpoint {
+        bigint id PK
+        bigint seat_id FK
+        varchar image_url
+        boolean interrupted_sight
+        timestamp created_at
+        timestamp updated_at
+    }

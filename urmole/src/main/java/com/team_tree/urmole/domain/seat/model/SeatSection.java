@@ -2,51 +2,49 @@ package com.team_tree.urmole.domain.seat.model;
 
 import java.time.LocalDateTime;
 
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.LastModifiedDate;
-
 import com.team_tree.urmole.domain.stadium.model.Stadium;
+import com.team_tree.urmole.infrastructure.persistence.entity.SeatSectionEntity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Getter;
+import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@Entity
-@Getter
+@Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Table
 @Builder
 public class SeatSection {
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Id
     private Long id;
 
     private String name;
 
     private String floor;
 
-    private Number priceMultiplier;
+    private Double priceMultiplier;
 
     private int price;
 
-    private String status;
-    
-    @CreatedDate
-    @Column(updatable = false)
-    private LocalDateTime createdAt;
+    private SeatSectionStatus status;
 
-    @LastModifiedDate
-    private LocalDateTime updatedAt;
+    @Builder.Default
+    private LocalDateTime createdAt = LocalDateTime.now();
+    @Builder.Default
+    private LocalDateTime updatedAt = LocalDateTime.now();
 
-    @ManyToOne
     private Stadium stadium;
+
+    public static SeatSection fromEntity(SeatSectionEntity entity) {
+        return SeatSection.builder()
+                .id(entity.getId())
+                .name(entity.getName())
+                .floor(entity.getFloor())
+                .priceMultiplier(entity.getPriceMultiplier())
+                .price(entity.getPrice())
+                .status(entity.getStatus())
+                .createdAt(entity.getCreatedAt())
+                .updatedAt(entity.getUpdatedAt())
+                .stadium(Stadium.fromEntity(entity.getStadium()))
+                .build();
+    }
 }

@@ -14,18 +14,6 @@ public class MatchRuntimeException extends RuntimeException {
         this.errorCode = errorCode;
     }
 
-    public static MatchRuntimeException noEntityInDatabase() {
-        return new MatchRuntimeException(MatchErrorCode.ENTITY_NOT_FOUND);
-    }
-
-    public static MatchRuntimeException noId() {
-        return new MatchRuntimeException(MatchErrorCode.NO_ID);
-    }
-
-    public static MatchRuntimeException initError() {
-        return new MatchRuntimeException(MatchErrorCode.INIT_ERROR);
-    }
-
     public static MatchRuntimeException invalidDateRange() {
         return new MatchRuntimeException(MatchErrorCode.INVALID_DATE_RANGE);
     }
