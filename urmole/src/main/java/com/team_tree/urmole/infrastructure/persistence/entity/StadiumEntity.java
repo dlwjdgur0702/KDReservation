@@ -7,6 +7,8 @@ import java.util.List;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -41,6 +43,7 @@ public class StadiumEntity {
 
     @OneToMany(mappedBy = "stadium", cascade = CascadeType.ALL)
     @Builder.Default
+    @JsonIgnore
     private final List<StadiumTeamEntity> stadiumTeams = new ArrayList<>();
 
     @CreatedDate

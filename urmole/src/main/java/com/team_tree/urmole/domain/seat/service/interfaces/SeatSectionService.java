@@ -3,18 +3,13 @@ package com.team_tree.urmole.domain.seat.service.interfaces;
 import java.util.List;
 
 import com.team_tree.urmole.domain.seat.model.SeatSection;
-import com.team_tree.urmole.interfaces.dto.request.seat.SeatSectionRepuestDTO;
 
 public interface SeatSectionService {
-    public SeatSection create(SeatSectionRepuestDTO dto);
+    
+    SeatSection create(SeatSection seatSection);
+    SeatSection update(Long id, SeatSection seatSection);
+    SeatSection findByIdWithStadium(Long id);
+    List<SeatSection> findByStadiumId(Long stadiumId);
+    List<SeatSection> findAllWithStadium();
 
-    public List<SeatSection> findByStadiumId(Long stadiumID);
-
-    public List<SeatSection> findAllWithStadium();
-
-    public SeatSection findByIdWithStadium(Long id);
-
-    public SeatSection update(Long id, SeatSectionRepuestDTO dto);
-
-    public void delete(Long id);
 }

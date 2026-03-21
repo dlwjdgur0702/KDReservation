@@ -41,19 +41,19 @@ public class SeatController {
 
     // 3. 특정 구역 좌석 전체 조회 (그리드/배치도 출력용)
     @GetMapping("/section/{sectionId}")
-    public List<SeatEntity> getSeatsBySection(@PathVariable Long sectionId) {
+    public List<SeatEntity> getSeatsBySection(@PathVariable("sectionId") Long sectionId) {
         return seatService.findBySectionIdOrderByRowYAscColXAsc(sectionId);
     }
 
     // 4. 개별 좌석 상세 조회
     @GetMapping("/{seatId}")
-    public Seat getSeat(@PathVariable Long seatId) {
+    public Seat getSeat(@PathVariable("seatId") Long seatId) {
         return seatService.findById(seatId);
     }
 
     // 5. 열 단위 삭제 (관리자용)
     @DeleteMapping("/section/{sectionId}/row/{rowName}")
-    public void deleteRowSeats(@PathVariable Long sectionId, @PathVariable String rowName) {
+    public void deleteRowSeats(@PathVariable("sectionId") Long sectionId, @PathVariable("rowName") String rowName) {
         seatService.deleteRowSeats(rowName, sectionId);
     }
 

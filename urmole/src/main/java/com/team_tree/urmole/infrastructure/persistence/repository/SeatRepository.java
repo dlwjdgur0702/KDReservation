@@ -27,7 +27,7 @@ public interface SeatRepository extends JpaRepository<SeatEntity, Long> {
     boolean existsBySectionIdAndRowNameAndSeatNumber(Long sectionId, String rowName, Integer seatNumber);
 
     // 특정 구역의 마지막 행 번호를 가져오기
-    @Query("SELECT MAX(s.rowY) FROM SeatEntity s WHERE s.sectionId = :sectionId")
+    @Query("SELECT MAX(s.rowY) FROM SeatEntity s WHERE s.section.id = :sectionId")
     Integer findMaxRowYBySectionId(@Param("sectionId") Long sectionId);
 
     List<SeatEntity> findBySectionIdAndRowNameOrderByColXAsc(Long sectionId, String rowName);
