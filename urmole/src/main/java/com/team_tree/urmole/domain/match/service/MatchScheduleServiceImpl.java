@@ -62,6 +62,7 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
                 .updatedAt(now)
                 .build();
 
+        
         matchScheduleRepository.save(saved);
         return saved.getId();
     }
@@ -105,9 +106,8 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
     @Transactional
     public MatchSchedule update(Long id, MatchScheduleUpdateDTO dto) {
         // Step 1: MatchSchedule 조회 및 검증
-        MatchScheduleEntity schedule = matchScheduleRepository.findById(id)
-                .orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
-
+        MatchScheduleEntity schedule = getOne(id);
+        
         if (schedule.isDelFlag()) {
             throw GlobalRuntimeException.DEL_FLAG_ON();
         }
@@ -181,7 +181,7 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
     @Override
     @Transactional
     public void delete(Long id) {
-        MatchScheduleEntity schedule = matchScheduleRepository.findById(id).orElseThrow();
+        MatchScheduleEntity schedule = getOne(id);
         if (schedule.isDelFlag()) {
             throw GlobalRuntimeException.DEL_FLAG_ON();
         }
@@ -201,5 +201,20 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
         if (homeTeamId.equals(awayTeamId)) {
             throw MatchScheduleRuntimeException.SAME_TEAM_NOT_ALLOWED();
         }
+    }
+
+    /**
+     * 에러처리 포함한 스케줄 하나를 불러옵니다.
+     *
+     * @param id 스케줄 ID
+     * @throws GlobalRuntimeException ID가 null인 경우
+     * @throws GlobalRuntimeException 엔티티를 찾을 수 없는 경우
+     */
+    private MatchScheduleEntity getOne(Long id) {
+        if (id == null) {
+            throw GlobalRuntimeException.NO_ID();
+        }
+        return matchScheduleRepository.findById(id)
+                .orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
     }
 }

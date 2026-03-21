@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { createSchedule } from '../../../apis/schedule';
 import { teamActions } from '../../../store/team/actions';
+import { scheduleActions } from '../../../store/schedule/actions';
 import { stadiumActions } from '../../../store/stadium/actions';
 import { useTeamStore } from '../../../store/team';
 import { useStadiumStore } from '../../../store/stadium';
@@ -33,7 +34,7 @@ const AddPage = () => {
             setError(null);
 
             await createSchedule(scheduleData);
-
+            scheduleActions.fetchSchedules()
             // 목록 페이지로 이동
             navigate('/admin/schedules');
         } catch (err) {

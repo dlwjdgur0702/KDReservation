@@ -13,6 +13,7 @@ import DetailHeader from './DetailHeader';
 import DetailBasicInfo from './DetailBasicInfo';
 import DetailManagementInfo from './DetailManagementInfo';
 import ReservationStatus from './ReservationStatus';
+import { scheduleActions } from '../../../store/schedule/actions';
 
 const ScheduleDetailView = () => {
     const { scheduleId } = useParams();
@@ -69,6 +70,7 @@ const ScheduleDetailView = () => {
         try {
             setDeleteModal(prev => ({ ...prev, loading: true }));
             await deleteSchedule(scheduleId);
+            scheduleActions.fetchSchedules()
             navigate('/admin/schedules');
         } catch (err) {
             console.error('경기 일정 삭제 실패:', err);
