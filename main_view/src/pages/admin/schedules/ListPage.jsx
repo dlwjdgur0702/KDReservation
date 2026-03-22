@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { searchSchedules } from '../../../apis/schedule';
 import { getTeams } from '../../../apis/team';
 import { getStadiums } from '../../../apis/stadium';
-import Icons from '../../../components/team/Icons';
 import ErrorMessage from '../../../components/common/ErrorMessage';
 import SearchFilterBar from '@/components/schedules/SearchFilterBar.jsx';
 import ListView from '@/components/common/ListView.jsx';
@@ -112,8 +111,8 @@ const ListPage = () => {
     // 팀 목록 조회
     const fetchTeams = async () => {
         try {
-            const data = await getTeams();
-            setTeams(data || []);
+            const response = await getTeams();
+            setTeams(response?.data || response || []);
         } catch (err) {
             console.error('팀 목록 조회 실패:', err);
         }

@@ -3,6 +3,7 @@ import axios from 'axios';
 // @ts-expect-error - .js file import
 import { getTokenFromCookie, removeTokenFromCookie } from '@/utils/cookie.js';
 
+export const url = 'http://localhost:5173'
 // axios instance 생성
 const api = axios.create({
     baseURL: 'http://localhost:8080/api', // 백엔드 서버 주소 (필요시 수정)

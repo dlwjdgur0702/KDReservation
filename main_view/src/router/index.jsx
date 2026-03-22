@@ -7,6 +7,8 @@ import IndexPage from '../pages/admin/IndexPage';
 import LoginPage from '../pages/admin/LoginPage';
 // @ts-expect-error - .jsx file import
 import { ProtectedRoute } from '@/components/auth';
+// @ts-expect-error - .jsx file import
+import MagicLinkPage from '../pages/auth/MagicLinkPage';
 
 export const router = createBrowserRouter([
     {
@@ -33,6 +35,14 @@ export const router = createBrowserRouter([
         element: (
             <Suspense fallback={<div>Loading...</div>}>
                 <LoginPage />
+            </Suspense>
+        )
+    },
+    {
+        path: '/auth/magic-link',
+        element: (
+            <Suspense fallback={<div>Loading...</div>}>
+                <MagicLinkPage />
             </Suspense>
         )
     }

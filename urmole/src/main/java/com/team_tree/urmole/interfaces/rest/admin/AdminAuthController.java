@@ -40,8 +40,8 @@ public class AdminAuthController {
      * POST /api/admin/auth/send-email-code
      */
     @PostMapping("/send-magic-link")
-    public ResponseDTO<?> sendMagicLink(@Valid @RequestBody SendEmailCodeRequest request) {
-        return twoFactorAuthService.sendMagicLink(request.getEmail(), baseUrl);
+    public ResponseEntity<?> sendMagicLink(@Valid @RequestBody SendEmailCodeRequest request) {
+        return twoFactorAuthService.sendMagicLink(request.getEmail(), request.getBaseUrl());
     }
 
     /**
@@ -50,8 +50,8 @@ public class AdminAuthController {
      */
     @PostMapping("/verify-magic-link")
     @Transactional(readOnly = true)
-    public ResponseDTO<?> verifyMagicLink(@Valid @RequestBody VerifyCodeRequest request) {
-        return twoFactorAuthService.verifyMagicLink(request.getCode());
+    public ResponseEntity<?> verifyMagicLink(@Valid @RequestBody VerifyCodeRequest request) {
+        return twoFactorAuthService.verifyMagicLink(request.getToken());
     }
 
     /**

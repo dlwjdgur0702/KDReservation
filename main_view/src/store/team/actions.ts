@@ -1,6 +1,4 @@
 // src/store/team/actions.ts
-
-import type { CreateTeamRequest } from "@/apis/dtos/CreateTeamRequest.js";
 import {
     getTeams,
     getTeam,
@@ -14,6 +12,7 @@ import {
     // @ts-expect-error - .js file import
 } from "../../apis/team.js";
 import { useTeamStore } from "./index";
+import type { TeamRequest } from "./types.js";
 
 const teamTryActionController = async (action: () => Promise<void>) => {
     const { setLoading, setError } = useTeamStore.getState();
@@ -67,7 +66,7 @@ export const teamActions = {
         });
     },
 
-    create: async (teamData: CreateTeamRequest) => {
+    create: async (teamData: TeamRequest) => {
         const { setLoading, setError, setTeams } = useTeamStore.getState();
 
         try {

@@ -33,6 +33,10 @@ public class JWTCheckFilter extends OncePerRequestFilter {
             return true;
         }
 
+        if(path.startsWith("/api/admin/auth")) {
+            return true;
+        }
+
         return false; 
     } //경로 나중에 더 추가할 것
 
