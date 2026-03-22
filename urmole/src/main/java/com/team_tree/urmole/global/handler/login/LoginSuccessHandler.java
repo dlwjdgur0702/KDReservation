@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 
@@ -18,6 +19,11 @@ import com.google.gson.Gson;
 
 @Log4j2
 public class LoginSuccessHandler implements AuthenticationSuccessHandler {
+    @Value("${app.team_tree.time.token.access}")
+    private int accessTokenExpiration;
+
+    @Value("${app.team_tree.time.token.refresh}")
+    private int refreshTokenExpiration;
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
@@ -25,8 +31,8 @@ public class LoginSuccessHandler implements AuthenticationSuccessHandler {
         log.info("Login success!!!");
 
         Users users  = (Users) authentication.getPrincipal();
-        String accessToken = JWTUtil.generateToken(users.getClaims(), 10); //10분
-        String refreshToken = JWTUtil.generateToken(users.getClaims(), 60*24);
+        String accessToken = JWTUtil.generateToken(users.getClaims(), accessTokenExpiration); //10분
+        String refreshToken = JWTUtil.generateToken(users.getClaims(), refreshTokenExpiration);
 
         Map<String, Object> claims = users.getClaims();
         claims.put("accessToken", accessToken);

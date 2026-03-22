@@ -86,6 +86,27 @@ public class GlobalControllerAdvice {
         return ResponseEntity.status(e.getErrorCode().getStatus()).body(response);
     }
 
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ErrorResponseDTO> handleIllegalArgumentException(IllegalArgumentException e) {
+        ErrorResponseDTO response = ErrorResponseDTO.builder()
+                .status(404)
+                .message(e.getMessage())
+                .timestamp(java.time.LocalDateTime.now())
+                .build();
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+    }
+    
+    @ExceptionHandler(RuntimeException.class)
+    public ResponseEntity<ErrorResponseDTO> handleBusinessException(RuntimeException e) {
+        ErrorResponseDTO response = ErrorResponseDTO.builder()
+                .status(404)
+                .message(e.getMessage())
+                .errorCode(e.getLocalizedMessage())
+                .timestamp(java.time.LocalDateTime.now())
+                .build();
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponseDTO> handleException(Exception e) {
         ErrorResponseDTO response = ErrorResponseDTO.builder()

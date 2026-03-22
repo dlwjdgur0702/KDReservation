@@ -1,7 +1,7 @@
 // main_view/src/components/common/BaseForm.jsx
 
 import { useForm } from "react-hook-form";
-import LabelTextInput from "@/components/input/LabelTextInput";
+import LabelTextInput from "@/components/common/input/LabelTextInput";
 import OutlineButton from "./button/OutlineButton";
 import Icons from "@/components/team/Icons";
 

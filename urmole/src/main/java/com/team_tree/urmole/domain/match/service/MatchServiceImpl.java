@@ -16,7 +16,6 @@ import com.team_tree.urmole.infrastructure.persistence.entity.TeamEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.MatchRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.StadiumRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.TeamRepository;
-import com.team_tree.urmole.interfaces.dto.request.match.MatchCreateDTO;
 import com.team_tree.urmole.interfaces.dto.request.match.MatchUpdateDTO;
 
 import lombok.RequiredArgsConstructor;

@@ -1,10 +1,5 @@
 // src/store/index.ts
 
-// Auth
-export { useAuthStore } from "./auth/index";
-export { authActions, authSelectors } from "./auth/actions";
-export type { User, AuthState, AuthStore } from "./auth/types";
-
 // Team
 export { useTeamStore } from "./team/index";
 export { teamActions } from "./team/actions";

@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -22,7 +21,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.log4j.Log4j2;
 
 @Log4j2
-public class JWTCheckFilter extends OncePerRequestFilter{
+public class JWTCheckFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) throws ServletException {
@@ -64,7 +63,6 @@ public class JWTCheckFilter extends OncePerRequestFilter{
                     password = "no_password";
                 }
                 
-
                 roles.stream().forEach(data -> log.debug(data));
                 Users user = new Users(email, password, roles.stream().map(role -> Role.valueOf(role)).toList());
 
