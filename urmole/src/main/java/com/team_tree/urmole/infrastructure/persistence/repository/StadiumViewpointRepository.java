@@ -1,4 +1,4 @@
-package com.team_tree.urmole.domain.stadium.repository;
+package com.team_tree.urmole.infrastructure.persistence.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

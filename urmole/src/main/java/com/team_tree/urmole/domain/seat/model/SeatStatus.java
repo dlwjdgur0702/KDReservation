@@ -5,9 +5,9 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import java.util.stream.Stream;
 
 public enum SeatStatus {
-    vacant("Vacant"),
-    booking("Booking"),
-    booked("Booked");
+    vacant("Vacant"),   //빈 좌석
+    booking("Booking"), //예약 중
+    booked("Booked");   //판매 완료
 
     private final String label;
 
