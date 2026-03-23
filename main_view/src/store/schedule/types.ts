@@ -13,7 +13,9 @@ export interface Schedule {
     createdAt: string;
     updatedAt: string;
 }
-
+/**
+ * @param page: 1부터 시작, 백엔드에서 인덱스로 변환.
+*/
 export interface ScheduleSearchParams {
     keyword?: string;
     title?: string;

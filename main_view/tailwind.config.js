@@ -32,6 +32,7 @@ export default {
           'Helvetica Neue',
           'Arial',
           'sans-serif',
+          'Black Han Sans',
         ],
       },
       borderRadius: {

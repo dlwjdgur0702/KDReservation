@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import logo from "../../assets/Gemini_Generated_logo.png";
+import logo from "../../assets/Gemini_Generated_logo22.png";
+import { Navigate, useNavigate } from "react-router-dom";
 
 
 const LoginPage = () => {
@@ -8,6 +9,8 @@ const LoginPage = () => {
     const [password, setPassword] = useState("");
 
     const [showPassword, setShowPassword] = useState(false);
+
+    const navigate = useNavigate();
 
     return (
         <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 relative overflow-hidden">
@@ -20,15 +23,15 @@ const LoginPage = () => {
                 <div className="w-full max-w-md">
                     <div className="bg-white rounded-2xl shadow-lg p-8 md:p-10">
                         {/* Logo */}
-                        <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-3 cursor-pointer" onClick={() => navigate("/")}>
+                                                                {/*버튼 클릭 시 손가락 커서 모양으로 바꿔줌*/}
                             <h1 className="text-3xl font-extrabold text-green-800">HIT3</h1>
-                            <img src="logo.png" alt="logo" className="w-8 h-8" />
-                            {/* 이 아래에 이메일/비밀번호 입력 폼을 추가하시면 됩니다 */}
+                            <img src={logo} alt="logo" className="w-20 h-20" />
                         </div>
 
                         <form className="space-y-6">
                             <div className="mt-5">
-                                <label className="block text-xs font-bold mb-2">Email</label>
+                                <label className="block text-s font-bold mb-2">Email</label>
                                 <input
                                     type="text"
                                     placeholder="Email 형식으로 입력해 주십시오."
@@ -38,7 +41,7 @@ const LoginPage = () => {
                             </div>
 
                             <div>
-                                <label className="block text-xs font-bold mb-2">Password</label>
+                                <label className="block text-s font-bold mb-2">Password</label>
                                 <div className="relative">
                                     <input
                                         type={showPassword ? "text" : "password"}
