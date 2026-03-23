@@ -1,23 +1,21 @@
 package com.team_tree.urmole.domain.stadium.service.interfaces;
 
 import java.util.List;
-import java.util.Optional;
 
-import com.team_tree.urmole.interfaces.dto.request.stadium.StadiumRequestDTO;
-import com.team_tree.urmole.interfaces.dto.response.stadium.StadiumResponseDTO;
+import com.team_tree.urmole.domain.stadium.model.Stadium;
 
 public interface StadiumService {
 
-    public StadiumResponseDTO create(StadiumRequestDTO dto);    //경기장 생성
+    Long registerStadium(Stadium stadium); // 구장 등록
 
-    public StadiumResponseDTO findById(Long id);
+    List<Stadium> getAllStadiums(); // 전체 조회
 
-    public Optional<StadiumResponseDTO> findOptionalById(Long id);
+    Stadium getStadiumById(Long id); // 상세 조회
 
-    public StadiumResponseDTO update(Long id, StadiumRequestDTO dto);   //경기장 수정
+    void updateStadium(Long id, Stadium stadium); // 정보 수정
 
-    public List<StadiumResponseDTO> findAll();
+    void deleteStadium(Long id); // 삭제 (Soft Delete)
 
-    public void delete(Long id);    //경기장 삭제
+    
 
 }

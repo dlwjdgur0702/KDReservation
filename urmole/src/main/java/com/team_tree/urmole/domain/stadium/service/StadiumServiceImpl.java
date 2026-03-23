@@ -1,19 +1,15 @@
 package com.team_tree.urmole.domain.stadium.service;
 
-import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
+import java.util.stream.Collectors;
 
-import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.team_tree.urmole.domain.stadium.model.Stadium;
 import com.team_tree.urmole.domain.stadium.service.interfaces.StadiumService;
 import com.team_tree.urmole.infrastructure.persistence.entity.StadiumEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.StadiumRepository;
-import com.team_tree.urmole.interfaces.dto.request.stadium.StadiumRequestDTO;
-import com.team_tree.urmole.interfaces.dto.response.stadium.StadiumResponseDTO;
-
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -21,70 +17,54 @@ import lombok.RequiredArgsConstructor;
 @Transactional(readOnly = true)
 public class StadiumServiceImpl implements StadiumService {
 
-    private final StadiumRepository stadiumRepository; // 경기장 불러오기
-    private final ModelMapper modelMapper;
+    private final StadiumRepository stadiumRepository;
 
+    @Override
     @Transactional
-    public StadiumResponseDTO create(StadiumRequestDTO dto) {
-        StadiumEntity stadium = StadiumEntity.builder()
-                .name(dto.getName())
-                .address(dto.getAddress())
-                .totalSeats(dto.getTotalSeats())
-                .createdAt(LocalDateTime.now())
-                .updatedAt(LocalDateTime.now())
-                .build();
-
-        StadiumEntity stadiumSaved = stadiumRepository.save(stadium);
-
-        return modelMapper.map(stadiumSaved, StadiumResponseDTO.class);
+    public Long registerStadium(Stadium stadium) {
+        StadiumEntity entity = stadium.toEntity();
+        return stadiumRepository.save(entity).getId();
     }
 
-    public StadiumResponseDTO findById(Long id) {
-
-        StadiumEntity stadium = stadiumRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("해당 팀을 찾을 수 없습니다."));
-
-        StadiumResponseDTO responseDTO = modelMapper.map(stadium, StadiumResponseDTO.class);
-
-        return responseDTO;
+    @Override
+    public List<Stadium> getAllStadiums() {
+        return stadiumRepository.findAllByIsDeletedFalse().stream()
+                .map(Stadium::fromEntity)
+                .collect(Collectors.toList());
     }
 
-    public Optional<StadiumResponseDTO> findOptionalById(Long id) {
-        if (id == null) {
-            return Optional.empty();
-        }
-        return Optional.of(modelMapper.map(stadiumRepository.findById(id), StadiumResponseDTO.class));
+    @Override
+    public Stadium getStadiumById(Long id) {
+        StadiumEntity entity = stadiumRepository.findByIdAndIsDeletedFalse(id)
+                .orElseThrow(() -> new IllegalArgumentException("해당 구장을 찾을 수 없습니다. ID: " + id));
+        return Stadium.fromEntity(entity);
     }
 
+    @Override
     @Transactional
-    public StadiumResponseDTO update(Long id, StadiumRequestDTO dto) {
+    public void updateStadium(Long id, Stadium stadium) {
+        StadiumEntity entity = stadiumRepository.findByIdAndIsDeletedFalse(id)
+                .orElseThrow(() -> new IllegalArgumentException("수정할 구장이 없습니다."));
 
-        StadiumEntity stadium = stadiumRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("수정할 경기장이 없습니다."));
+        // 엔티티의 비즈니스 로직 메서드 호출
+        entity.updateStadiumInfo(stadium.getName(), stadium.getAddress(), stadium.getTotalSeats());
+    }
 
-        stadium = StadiumEntity.builder()
-                .id(id)
-                .name(dto.getName())
-                .address(dto.getAddress())
-                .totalSeats(dto.getTotalSeats())
-                .createdAt(stadium.getCreatedAt())
-                .updatedAt(LocalDateTime.now())
-                .build();
-
-        StadiumEntity updateStadium = stadiumRepository.save(stadium);
-        return modelMapper.map(updateStadium, StadiumResponseDTO.class);
+    @Override
+    @Transactional
+    public void deleteStadium(Long id) {
+        StadiumEntity entity = stadiumRepository.findByIdAndIsDeletedFalse(id)
+                .orElseThrow(() -> new IllegalArgumentException("삭제할 구장이 없습니다."));
+        entity.markAsDeleted(); // Soft Delete 처리
     }
 
     @Transactional
-    public void delete(Long id) {
-        stadiumRepository.deleteById(id);
-    }
+    public void refreshTotalSeats(Long stadiumId) {
+        StadiumEntity stadium = stadiumRepository.findById(stadiumId)
+                .orElseThrow(() -> new IllegalArgumentException("구장을 찾을 수 없습니다."));
 
-    public List<StadiumResponseDTO> findAll() {
-
-        List<StadiumResponseDTO> stadiums = stadiumRepository.findAll().stream()
-                .map(stadium -> modelMapper.map(stadium, StadiumResponseDTO.class)).toList();
-
-        return stadiums;
+        // 🚨 실제 좌석 테이블에서 해당 구장의 좌석 수를 카운트해서 업데이트
+        // int seatCount = seatRepository.countByStadiumId(stadiumId);
+        // stadium.updateTotalSeats(seatCount);
     }
 }

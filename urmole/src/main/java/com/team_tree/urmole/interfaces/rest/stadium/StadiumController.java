@@ -2,6 +2,7 @@ package com.team_tree.urmole.interfaces.rest.stadium;
 
 import java.util.List;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -11,9 +12,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.team_tree.urmole.domain.stadium.model.Stadium;
 import com.team_tree.urmole.domain.stadium.service.interfaces.StadiumService;
-import com.team_tree.urmole.interfaces.dto.request.stadium.StadiumRequestDTO;
-import com.team_tree.urmole.interfaces.dto.response.stadium.StadiumResponseDTO;
 
 import lombok.RequiredArgsConstructor;
 
@@ -24,34 +24,36 @@ public class StadiumController {
     
     private final StadiumService stadiumService;
 
+    // 1. 구장 등록
     @PostMapping
-    public StadiumResponseDTO create(@RequestBody StadiumRequestDTO dto){
-
-        return stadiumService.create(dto);
+    public ResponseEntity<Long> create(@RequestBody Stadium stadium) {
+        return ResponseEntity.ok(stadiumService.registerStadium(stadium));
     }
 
-    @PutMapping("/{id}")
-    public StadiumResponseDTO update(@PathVariable Long id, @RequestBody StadiumRequestDTO dto){
-
-        return stadiumService.update(id, dto);
-    }
-
-    @GetMapping("/{id}")
-    public StadiumResponseDTO findById(@PathVariable Long id){
-
-        return stadiumService.findById(id);
-    }
-
+    // 2. 구장 목록 조회 (구장 관리 첫 화면용)
     @GetMapping
-    public List<StadiumResponseDTO> findAll(){
-        
-        return stadiumService.findAll();
+    public ResponseEntity<List<Stadium>> list() {
+        return ResponseEntity.ok(stadiumService.getAllStadiums());
     }
 
-    @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id){
+    // 3. 구장 상세 조회 (구구 상세 정보 화면용)
+    @GetMapping("/{id}")
+    public ResponseEntity<Stadium> detail(@PathVariable Long id) {
+        return ResponseEntity.ok(stadiumService.getStadiumById(id));
+    }
 
-        stadiumService.delete(id);
+    // 4. 구장 정보 수정
+    @PutMapping("/{id}")
+    public ResponseEntity<Void> update(@PathVariable Long id, @RequestBody Stadium stadium) {
+        stadiumService.updateStadium(id, stadium);
+        return ResponseEntity.ok().build();
+    }
+
+    // 5. 구장 삭제
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        stadiumService.deleteStadium(id);
+        return ResponseEntity.ok().build();
     }
 
 }

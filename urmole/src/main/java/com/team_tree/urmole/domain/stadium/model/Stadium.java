@@ -23,22 +23,19 @@ public class Stadium {
     private int totalSeats;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    private boolean isDeleted;
 
     @Builder.Default
     private final List<StadiumTeamEntity> stadiumTeams = new ArrayList<>();
 
-    private boolean isDeleted;
-
     public StadiumEntity toEntity() {
-        LocalDateTime now = LocalDateTime.now();
         return StadiumEntity.builder()
                 .id(id)
                 .name(name)
                 .address(address)
                 .totalSeats(totalSeats)
-                .createdAt(now)
-                .updatedAt(now)
                 .isDeleted(isDeleted)
+                // createdAt, updatedAt은 JPA Auditing이 처리하므로 제외
                 .build();
     }
 
