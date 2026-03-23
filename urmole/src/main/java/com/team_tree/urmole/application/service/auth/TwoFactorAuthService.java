@@ -1,7 +1,7 @@
 package com.team_tree.urmole.application.service.auth;
 
-import java.util.Base64;
 import java.util.Map;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -17,10 +17,10 @@ import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.infrastructure.persistence.entity.UsersEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.UsersRepository;
 import com.team_tree.urmole.infrastructure.redis.repository.RedisRepository;
-import com.team_tree.urmole.global.common.dto.ResponseDTO;
 import com.team_tree.urmole.global.common.util.AuthCodeGenerator;
 import com.team_tree.urmole.global.common.util.JWTUtil;
 import com.team_tree.urmole.global.error.exception.BusinessException;
+import com.team_tree.urmole.global.error.exception.CustomJWTException;
 import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;
 import com.team_tree.urmole.interfaces.dto.request.auth.AdminLoginRequest;
 
@@ -43,13 +43,16 @@ public class TwoFactorAuthService {
     private final PasswordEncoder passwordEncoder;
 
     @Value("${app.team_tree.time.token.access}")
-    private int accessTokenExpiresIn;
+    private long accessTokenExpiresIn;
 
     @Value("${app.team_tree.time.token.refresh}")
-    private int refreshTokenExpiresIn;
+    private long refreshTokenExpiresIn;
 
     @Value("${app.auth.temp-token.ttl:300}")
     private long tempTokenTtlSeconds;
+
+    @Value("${app.cookie.secure:true}")
+    private boolean cookieSecure;
 
     /**
      * Magic Link 발송
@@ -97,7 +100,7 @@ public class TwoFactorAuthService {
         String json = redisRepository.find(key);
 
         if (json == null) {
-            throw new BusinessException(AuthErrorCode.CODE_EXPIRED); // 또는 TEMP_TOKEN_EXPIRED
+            throw new BusinessException(AuthErrorCode.CODE_EXPIRED);
         }
 
         MagicLinkTokenInfo tokenInfo;
@@ -108,60 +111,63 @@ public class TwoFactorAuthService {
             throw new BusinessException(AuthErrorCode.CODE_MISMATCH);
         }
 
-        // TODO: JWT 토큰 발급 로직
-        // - 사용자 정보 조회 (tokenInfo.email())
-        // - Access Token, Refresh Token 생성
-        // - 토큰 저장 (Redis/DB)
+        // 사용자 정보 조회
         UsersEntity entity = usersRepository.findByEmail(tokenInfo.email)
                 .orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
 
         Users user = Users.fromEntity(entity);
         Map<String, Object> claims = user.getClaims();
+
+        // Access Token 생성
         String accessToken = JWTUtil.generateToken(claims, accessTokenExpiresIn);
+
+        // Refresh Token 생성 및 Redis 저장 (Refresh Rotation)
         String refreshToken = JWTUtil.generateToken(claims, refreshTokenExpiresIn);
+        String refreshTokenId = UUID.randomUUID().toString();
+        String refreshKey = "auth:refresh:" + refreshTokenId;
+
+        try {
+            String refreshTokenInfo = objectMapper.writeValueAsString(
+                new RefreshTokenInfo(tokenInfo.email, refreshToken)
+            );
+            // Refresh Token을 Redis에 저장 (초 단위)
+            redisRepository.save(refreshKey, refreshTokenInfo, refreshTokenExpiresIn);
+            log.info("Refresh Token Redis 저장 완료: key={}", refreshKey);
+        } catch (Exception e) {
+            log.error("Refresh Token Redis 저장 실패", e);
+            throw new RuntimeException("Refresh Token 저장에 실패했습니다.", e);
+        }
 
         // Magic Link 토큰 삭제 (1회용)
         redisRepository.delete(key);
 
+        // 쿠키 생성
         HttpHeaders headers = new HttpHeaders();
 
-        // token을 쿠키에 담아서 응답
-        ResponseCookie accessCookie = ResponseCookie.from("accessToken", accessToken)
-                .httpOnly(true)
-                .secure(true)
+        // AccessToken 쿠키
+        ResponseCookie accessCookie = ResponseCookie.from("access_token", accessToken)
+                .httpOnly(false)
+                .secure(cookieSecure)
+                .sameSite("Lax")
                 .path("/")
+                .maxAge(accessTokenExpiresIn) // 초 단위
                 .build();
-
-        ResponseCookie refreshCookie = ResponseCookie.from("refreshToken", refreshToken)
-                .httpOnly(true)
-                .secure(true)
-                .path("/")
-                .build();
-
         headers.add(HttpHeaders.SET_COOKIE, accessCookie.toString());
+
+        // RefreshTokenId 쿠키 (실제 토큰이 아닌 ID만 저장)
+        ResponseCookie refreshCookie = ResponseCookie.from("refresh_token_id", refreshTokenId)
+                .httpOnly(true)
+                .secure(cookieSecure)
+                .sameSite("Strict")
+                .path("/")
+                .maxAge(refreshTokenExpiresIn) // 초 단위
+                .build();
         headers.add(HttpHeaders.SET_COOKIE, refreshCookie.toString());
 
-        // 사용자 정보를 쿠키에 저장 (프론트엔드에서 접근 가능하도록 httpOnly=false)
-        try {
-            String userInfoJson = objectMapper.writeValueAsString(claims);
-            // Base64 인코딩으로 쿠키 값에 특수문자 처리
-            String encodedUserInfo = Base64.getEncoder().encodeToString(userInfoJson.getBytes());
-            ResponseCookie userCookie = ResponseCookie.from("userInfo", encodedUserInfo)
-                    .path("/")
-                    .secure(true)
-                    .sameSite("Strict")
-                    .maxAge(7 * 24 * 60 * 60) // 7일
-                    .build();
-            headers.add(HttpHeaders.SET_COOKIE, userCookie.toString());
-        } catch (Exception e) {
-            log.error("userInfo 쿠키 생성 실패", e);
-            // userInfo 쿠키 생성 실패해도 로그인은 계속 진행
-        }
-
-        // log.info("Magic Link 로그인 성공: email={}", maskIdentifier(tokenInfo.email()));
+        log.info("Magic Link 로그인 성공: email={}", maskEmail(tokenInfo.email));
 
         return ResponseEntity.ok()
-                .headers(headers)        
+                .headers(headers)
                 .body(claims);
     }
 
@@ -198,6 +204,109 @@ public class TwoFactorAuthService {
     }
 
     /**
+     * Refresh Token 검증 및 새로운 토큰 발급
+     * Refresh Token Rotation: 토큰 재발급 시 기존 토큰을 폐기하고 새로운 토큰 발급
+     *
+     * @param refreshTokenId 쿠키에 저장된 Refresh Token ID
+     * @return 새로 발급된 Access Token 및 Refresh Token 정보가 담긴 ResponseEntity
+     * @throws BusinessException Refresh Token이 유효하지 않거나 만료된 경우
+     */
+    public ResponseEntity<?> refreshAccessToken(String refreshTokenId) {
+        // 1. Redis에서 Refresh Token 정보 조회
+        String refreshKey = "auth:refresh:" + refreshTokenId;
+        String json = redisRepository.find(refreshKey);
+
+        if (json == null) {
+            log.warn("[Refresh Token 실패] Redis에 토큰 없음: refreshTokenId={}", refreshTokenId);
+            throw new BusinessException(AuthErrorCode.REFRESH_TOKEN_NOT_FOUND);
+        }
+
+        RefreshTokenInfo tokenInfo;
+        try {
+            tokenInfo = objectMapper.readValue(json, RefreshTokenInfo.class);
+        } catch (Exception e) {
+            log.error("[Refresh Token 실패] 토큰 정보 파싱 오류: refreshTokenId={}", refreshTokenId, e);
+            throw new BusinessException(AuthErrorCode.INVALID_REFRESH_TOKEN);
+        }
+
+        // 2. Refresh Token 검증 (서명 및 만료 여부 확인)
+        try {
+            JWTUtil.validateToken(tokenInfo.refreshToken());
+        } catch (CustomJWTException e) {
+            log.warn("[Refresh Token 실패] 토큰 검증 실패: refreshTokenId={}, error={}",
+                    refreshTokenId, e.getErrorCode().getMessage());
+            // 검증 실패 시 Redis에서 기존 토큰 삭제
+            redisRepository.delete(refreshKey);
+            throw new BusinessException(AuthErrorCode.INVALID_REFRESH_TOKEN);
+        }
+
+        // 3. 사용자 정보 조회 (사용자가 존재하는지 확인)
+        UsersEntity entity = usersRepository.findByEmail(tokenInfo.email())
+                .orElseThrow(() -> {
+                    log.warn("[Refresh Token 실패] 사용자 존재하지 않음: email={}", maskEmail(tokenInfo.email()));
+                    redisRepository.delete(refreshKey);
+                    return new BusinessException(AuthErrorCode.USER_NOT_FOUND);
+                });
+
+        Users user = Users.fromEntity(entity);
+        Map<String, Object> newClaims = user.getClaims();
+
+        // 4. 새로운 Access Token 생성
+        String newAccessToken = JWTUtil.generateToken(newClaims, accessTokenExpiresIn);
+
+        // 5. 새로운 Refresh Token 생성 (Refresh Rotation)
+        String newRefreshToken = JWTUtil.generateToken(newClaims, refreshTokenExpiresIn);
+        String newRefreshTokenId = UUID.randomUUID().toString();
+        String newRefreshKey = "auth:refresh:" + newRefreshTokenId;
+
+        try {
+            String newRefreshTokenInfo = objectMapper.writeValueAsString(
+                new RefreshTokenInfo(tokenInfo.email(), newRefreshToken)
+            );
+            // 새로운 Refresh Token을 Redis에 저장
+            redisRepository.save(newRefreshKey, newRefreshTokenInfo, refreshTokenExpiresIn);
+            log.info("Refresh Token Redis 재저장 완료: key={}", newRefreshKey);
+        } catch (Exception e) {
+            log.error("Refresh Token Redis 저장 실패", e);
+            throw new RuntimeException("Refresh Token 저장에 실패했습니다.", e);
+        }
+
+        // 6. 기존 Refresh Token 삭제 (Refresh Rotation)
+        redisRepository.delete(refreshKey);
+        log.info("기존 Refresh Token 삭제 완료: key={}", refreshKey);
+
+        // 7. 쿠키 생성
+        HttpHeaders headers = new HttpHeaders();
+
+        // 새로운 Access Token 쿠키
+        ResponseCookie accessCookie = ResponseCookie.from("access_token", newAccessToken)
+                .httpOnly(false)
+                .secure(cookieSecure)
+                .sameSite("Lax")
+                .path("/")
+                .maxAge(accessTokenExpiresIn)
+                .build();
+        headers.add(HttpHeaders.SET_COOKIE, accessCookie.toString());
+
+        // 새로운 RefreshTokenId 쿠키
+        ResponseCookie refreshCookie = ResponseCookie.from("refresh_token_id", newRefreshTokenId)
+                .httpOnly(true)
+                .secure(cookieSecure)
+                .sameSite("Strict")
+                .path("/")
+                .maxAge(refreshTokenExpiresIn)
+                .build();
+        headers.add(HttpHeaders.SET_COOKIE, refreshCookie.toString());
+
+        log.info("[Refresh Token 성공] email={}, newRefreshTokenId={}",
+                maskEmail(tokenInfo.email()), newRefreshTokenId);
+
+        return ResponseEntity.ok()
+                .headers(headers)
+                .body(newClaims);
+    }
+
+    /**
      * 이메일 마스킹 (보안 로깅용)
      * 예: admin@example.com -> a***n@example.com
      */
@@ -220,5 +329,10 @@ public class TwoFactorAuthService {
     private record MagicLinkTokenInfo(
         String email,
         long createdAt
+    ) {}
+
+    private record RefreshTokenInfo(
+        String email,
+        String refreshToken
     ) {}
 }

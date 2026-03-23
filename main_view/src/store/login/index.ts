@@ -5,6 +5,7 @@ import { devtools } from "zustand/middleware";
 interface LoginStateWithActions extends LoginState {
     setUser: (user: User) => void;
     setAuthentication: (isAuthenticated: boolean) => void;
+    setRefreshingToken: (isRefreshingToken: boolean) => void;
     setPhoneVerified: (phoneVerified: boolean) => void;
     setSigning: (signing: boolean) => void;
     setSendedEmail: (sendedEmail: boolean) => void;
@@ -17,6 +18,7 @@ interface LoginStateWithActions extends LoginState {
 const initialState: LoginState = {
     user: null,
     isAuthenticated: false,
+    isRefreshingToken: false,
     phoneVerified: false,
     signing: false,
     sendedEmail: false,
@@ -31,6 +33,7 @@ export const useLoginStore = create<LoginStateWithActions>()(
             ...initialState,
             setUser: (user) => set({ user }),
             setAuthentication: (isAuthenticated) => set({isAuthenticated}),
+            setRefreshingToken: (isRefreshingToken) => set({isRefreshingToken}),
             setPhoneVerified: (phoneVerified) => set({phoneVerified}),
             setSigning: (signing) => set({signing}),
             setSendedEmail: (sendedEmail) => set({sendedEmail}),

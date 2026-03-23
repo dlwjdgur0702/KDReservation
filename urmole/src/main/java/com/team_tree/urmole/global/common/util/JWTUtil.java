@@ -6,6 +6,9 @@ import java.util.Map;
 
 import javax.crypto.SecretKey;
 
+import com.team_tree.urmole.global.error.code.impl.JwtErrorCode;
+import com.team_tree.urmole.global.error.exception.CustomJWTException;
+
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.InvalidClaimException;
 import io.jsonwebtoken.JwtException;
@@ -20,12 +23,7 @@ public class JWTUtil { //토큰 발행
     private static String key = "1234567890123456789012345678901234567890";
 
     //토큰 생성
-    public static String generateToken(Map<String, Object> valueMap, int min) {
-        // TODO: !!!! 테스트를 위해 만료기간을 하루로 설정. 프로덕트 실행 시 수정 바람. !!!!
-        min = 60 * 24;
-
-
-
+    public static String generateToken(Map<String, Object> valueMap, long second) {
         SecretKey key = null;
 
         try{
@@ -38,7 +36,7 @@ public class JWTUtil { //토큰 발행
         .setHeader(Map.of("type", "JWT"))
         .setClaims(valueMap)
         .setIssuedAt(Date.from(ZonedDateTime.now().toInstant()))
-        .setExpiration(Date.from(ZonedDateTime.now().plusMinutes(min).toInstant()))
+        .setExpiration(Date.from(ZonedDateTime.now().plusSeconds(second).toInstant()))
         .signWith(key)
         .compact();
 
@@ -60,15 +58,15 @@ public class JWTUtil { //토큰 발행
             .getBody();
         
         }catch (MalformedJwtException malformedJwtException) {
-            throw new CustomJWTException("MalFormed");
+            throw new CustomJWTException(JwtErrorCode.MELFORMED_TOKEN);
         }catch (ExpiredJwtException expiredJwtException) {
-            throw new CustomJWTException("Expired");
+            throw new CustomJWTException(JwtErrorCode.EXPIRED_TOKEN);
         }catch (InvalidClaimException invalidClaimException) {
-            throw new CustomJWTException("Invalid"); 
+            throw new CustomJWTException(JwtErrorCode.INVALID_CLAIMS); 
         }catch (JwtException jwtException) {
-            throw new CustomJWTException("JWTError");
+            throw new CustomJWTException(JwtErrorCode.UNSUPPORTED_TOKEN);
         }catch (Exception e) {
-            throw new CustomJWTException("Error");
+            throw new CustomJWTException(JwtErrorCode.UNOWN_ERROR);
         }
 
         return claim;

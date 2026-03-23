@@ -15,6 +15,7 @@ export interface LoginParams {
 export interface LoginState {
     user: User | null;
     isAuthenticated: boolean;
+    isRefreshingToken: boolean;
     phoneVerified: boolean;
     signing: boolean;
     sendedEmail: boolean;

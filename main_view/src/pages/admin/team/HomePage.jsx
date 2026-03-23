@@ -21,11 +21,11 @@ const HomePage = () => {
         teamActions.fetchTeams();
 
         // 자동 갱신 (polling)
-        const interval = setInterval(() => {
-            teamActions.fetchTeams();
-        }, POLLING_INTERVAL);
+        // const interval = setInterval(() => {
+        //     teamActions.fetchTeams();
+        // }, POLLING_INTERVAL);
 
-        return () => clearInterval(interval);
+        // return () => clearInterval(interval);
     }, []);
 
     // 애니메이션 상태 관리

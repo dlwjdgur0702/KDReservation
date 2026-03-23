@@ -4,11 +4,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.team_tree.urmole.application.service.auth.TwoFactorAuthService;
-import com.team_tree.urmole.global.common.dto.ResponseDTO;
+import com.team_tree.urmole.global.common.util.CookieUtil;
 import com.team_tree.urmole.interfaces.dto.request.auth.AdminLoginRequest;
 import com.team_tree.urmole.interfaces.dto.request.auth.SendEmailCodeRequest;
 import com.team_tree.urmole.interfaces.dto.request.auth.VerifyCodeRequest;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -65,4 +66,17 @@ public class AdminAuthController {
         Map<String, Boolean> result = Map.of("result", twoFactorAuthService.checkAdminUser(request));
         return ResponseEntity.ok(result);
     }
+
+    /**
+     * Access Token 갱신
+     * Refresh Token을 검증하고 새로운 Access Token을 발급
+     * POST /api/admin/auth/refresh
+     */
+    @PostMapping("/refresh")
+    @Transactional(readOnly = true)
+    public ResponseEntity<?> refreshToken(HttpServletRequest request) {
+        String refreshTokenId = CookieUtil.getCookie("refresh_token_id", request.getCookies());
+        return twoFactorAuthService.refreshAccessToken(refreshTokenId);
+    }
+    
 }

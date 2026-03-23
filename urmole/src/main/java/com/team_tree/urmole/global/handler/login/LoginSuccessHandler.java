@@ -42,7 +42,7 @@ public class LoginSuccessHandler implements AuthenticationSuccessHandler {
         String json = gson.toJson(claims);
 
         response.setContentType("application/json; charset=UTF-8");
-
+                
         PrintWriter printWriter = response.getWriter();
         printWriter.print(json);
         printWriter.close();

@@ -4,6 +4,7 @@ import { useLoginStore } from "./index";
 export const loginSelectors = {
     useUser: () => useLoginStore((state) => state.user),
     useIsAuthenticated: () => useLoginStore((state) => state.isAuthenticated),
+    useIsRefreshingToken: () => useLoginStore((state) => state.isRefreshingToken),
     usePhoneVerified: () => useLoginStore((state) => state.phoneVerified),
     useSigning: () => useLoginStore((state) => state.signing),
     useSendedEmail: () => useLoginStore((state) => state.sendedEmail),
