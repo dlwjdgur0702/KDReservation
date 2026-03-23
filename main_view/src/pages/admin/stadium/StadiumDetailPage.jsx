@@ -1,133 +1,96 @@
-import React, { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom'; // 🚨 이 줄을 꼭 추가해야 합니다!
-import SeatRowConfig from '../../../components/stadium/SeatGridConfig';
+import React, { useEffect, useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import axios from 'axios';
 
-const SeatAdminView = () => {
-  const { id } = useParams(); 
+const StadiumDetailPage = () => {
+  const { id } = useParams();
   const navigate = useNavigate();
+  const [stadium, setStadium] = useState(null);
 
-  const [rows, setRows] = useState({
-    "A": Array.from({ length: 15 }, (_, i) => ({ id: i, active: true })),
-    "B": Array.from({ length: 13 }, (_, i) => ({ id: i, active: true })),
-    "C": Array.from({ length: 10 }, (_, i) => ({ id: i, active: true }))
-  });
+  useEffect(() => {
 
-  const currentMax = Math.max(...Object.values(rows).map(seats => seats.length));
+    const stadiumId = id || "1";
+    
+    const fetchStadium = async () => {
+      try {
+        // 백엔드에서 특정 구장 정보 가져오기
+        const response = await axios.get(`http://localhost:8080/api/stadiums/${id}`);
+        setStadium(response.data);
+      } catch (error) {
+        console.error("구장 정보 로드 실패", error);
+        // 에러 발생 시 목록으로 튕기게 하거나 알림을 줄 수 있어
+      }
+    };
+    fetchStadium();
+  }, [id]);
 
-  // 🖱️ 좌석 클릭 토글
-  const toggleSeat = (rowName, index) => {
-    setRows(prev => {
-      const newRow = [...prev[rowName]];
-      newRow[index] = { ...newRow[index], active: !newRow[index].active };
-      return { ...prev, [rowName]: newRow };
-    });
-  };
-
-  const updateRowCount = (rowName, newCount) => {
-    setRows(prev => ({
-      ...prev,
-      [rowName]: Array.from({ length: newCount }, (_, i) => ({ id: i, active: true }))
-    }));
-  };
-
-  const addRow = () => {
-    const rowNames = Object.keys(rows);
-    const lastRowName = rowNames[rowNames.length - 1];
-    const nextRowName = String.fromCharCode(lastRowName.charCodeAt(0) + 1);
-    setRows(prev => ({
-      ...prev,
-      [nextRowName]: Array.from({ length: 10 }, (_, i) => ({ id: i, active: true }))
-    }));
-  };
-
-  const deleteRow = (rowName) => {
-    if (Object.keys(rows).length <= 1) {
-      alert("최소 한 개의 행은 있어야 합니다.");
-      return;
-    }
-    const newRows = { ...rows };
-    delete newRows[rowName];
-    setRows(newRows);
-  };
-
-  const handleSave = () => {
-    const payload = { stadiumId: id, seats: rows };
-    console.log("서버 전송 데이터:", payload);
-    alert(`${id}번 구장 설정이 저장되었습니다.`);
-    navigate('/admin/stadiums'); 
-  };
+  if (!stadium) return <div className="p-10 text-center font-bold text-gray-500">정보를 불러오는 중...</div>;
 
   return (
-    <div className="p-6 bg-gray-50 min-h-screen">
-      {/* 💾 상단 헤더 & 저장 버튼 */}
-      <div className="flex justify-between items-center bg-white p-4 rounded-lg shadow-sm mb-6">
-        <h2 className="text-xl font-bold text-gray-800">{id}번 구장 좌석 설정</h2>
-        <button
-          onClick={handleSave}
-          className="px-6 py-2 bg-blue-600 text-white rounded-lg font-bold hover:bg-blue-700 transition shadow-md"
-        >
-          설정 저장하기
-        </button>
+    <div className="p-8 bg-[#F3F4F6] min-h-screen">
+      {/* 타이틀 바: 설계안의 초록색 테두리 스타일 적용 */}
+      <div className="bg-white p-2 mb-8 inline-block border-2 border-[#548D54]">
+        <h1 className="text-xl font-bold text-gray-700 px-4">관리자 구장 관리 - 구장 상세 정보</h1>
       </div>
 
-      <div className="flex flex-row gap-8">
-        {/* 왼쪽: 행 설정 리스트 */}
-        <div className="w-1/3 bg-white p-6 rounded-lg shadow-md border">
-          <h3 className="text-lg font-bold mb-4 text-gray-800">좌석 행 설정</h3>
-          <div className="flex flex-col gap-2">
-            {Object.entries(rows).map(([name, count]) => (
-              <SeatRowConfig
-                key={name}
-                rowName={name}
-                count={count}
-                onUpdate={updateRowCount}
-                onDelete={deleteRow}
-              />
-            ))}
-          </div>
-          <button
-            onClick={addRow}
-            className="mt-4 w-full py-2 bg-green-600 text-white rounded hover:bg-green-700 transition font-bold"
-          >
-            + 행 추가
-          </button>
+      <div className="bg-[#E5E7EB] p-10 rounded-[3rem] shadow-inner relative max-w-6xl mx-auto border-4 border-white">
+        
+        {/* 구역 추가 버튼: 클릭 시 좌석 설정 페이지로 이동 */}
+        <button 
+          onClick={() => navigate(`/admin/stadiums/${id}/seats`)} 
+          className="absolute -top-5 right-12 bg-[#548D54] text-white px-10 py-3 rounded-2xl font-bold hover:bg-[#437043] transition shadow-xl z-10"
+        >
+          구역 추가
+        </button>
+
+        {/* 상단 4개 정보 카드 구역 */}
+        <div className="grid grid-cols-4 gap-6 mb-12">
+          <InfoCard title="구장이름" value={stadium.name} />
+          <InfoCard title="주소" value={stadium.address} />
+          <InfoCard title="수용 인원" value={`${stadium.totalSeats || 0} 명`} />
+          <InfoCard title="설립 연도" value="2000.03.01" /> 
         </div>
 
-        {/* 오른쪽: 실시간 좌석 미리보기 */}
-        <div className="w-2/3 bg-white p-6 rounded-lg shadow-md border overflow-auto">
-          <div
-            className="grid gap-2"
-            style={{
-              gridTemplateColumns: `30px repeat(${currentMax}, 30px)`,
-              width: 'max-content',
-              justifyContent: 'start',
-            }}
-          >
-            {Object.entries(rows).map(([rowName, seats]) => (
-              <React.Fragment key={rowName}>
-                <div className="flex items-center justify-center font-bold text-gray-400">
-                  {rowName}
-                </div>
-                {seats.map((seat, i) => (
-                  <div
-                    key={i}
-                    onClick={() => toggleSeat(rowName, i)}
-                    className={`w-[30px] h-[30px] rounded-md cursor-pointer transition-all ${
-                      seat.active ? 'bg-blue-500 hover:bg-blue-600 shadow-sm' : 'bg-gray-200 hover:bg-gray-300 opacity-40'
-                    }`}
-                    title={`${rowName}열 ${i + 1}번`}
-                  />
-                ))}
-                {Array.from({ length: currentMax - seats.length }).map((_, i) => (
-                  <div key={`empty-${i}`} className="w-[30px] h-[30px]" />
-                ))}
-              </React.Fragment>
-            ))}
+        {/* 하단 구역 리스트: 설계안의 구역 상세 박스 */}
+        <div className="bg-[#D1E2D1] p-12 rounded-[2.5rem] flex items-center gap-16 relative border border-[#B8CBB8] shadow-sm">
+          {/* 사진 영역 */}
+          <div className="w-56 h-56 bg-[#BDC3C7] rounded-2xl flex items-center justify-center text-gray-500 font-extrabold text-2xl shadow-inner">
+            사진
           </div>
+          
+          {/* 데이터 영역 */}
+          <div className="flex-1 grid grid-cols-2 gap-y-8 gap-x-16">
+            <DataField label="구역" value="내야 B4" />
+            <DataField label="좌석 수" value="52" />
+            <DataField label="가격" value="72000" />
+            <DataField label="상태" value="정상" color="text-green-600" />
+          </div>
+
+          {/* 수정 버튼 */}
+          <button className="absolute bottom-10 right-12 bg-white px-8 py-2 border border-gray-300 rounded-xl hover:bg-gray-50 transition font-bold text-gray-600 shadow-sm">
+            수정
+          </button>
         </div>
       </div>
     </div>
   );
 };
 
-export default SeatAdminView;
+// 내부 컴포넌트: 상단 요약 카드
+const InfoCard = ({ title, value }) => (
+  <div className="bg-[#D1E2D1] p-8 rounded-[2rem] flex flex-col items-center border border-[#B8CBB8] shadow-sm transition-transform hover:scale-105">
+    <div className="w-6 h-6 bg-[#7CB37C] rounded-full mb-4 shadow-inner"></div>
+    <span className="text-xs text-gray-600 mb-2 font-bold uppercase tracking-wider">{title}</span>
+    <span className="font-extrabold text-gray-800 text-base">{value}</span>
+  </div>
+);
+
+// 내부 컴포넌트: 상세 데이터 필드
+const DataField = ({ label, value, color = "text-gray-800" }) => (
+  <div className="flex flex-col border-b border-[#B8CBB8] pb-2">
+    <span className="text-gray-500 text-xs mb-1 font-bold">{label}</span>
+    <span className={`font-black text-xl ${color}`}>{value}</span>
+  </div>
+);
+
+export default StadiumDetailPage;

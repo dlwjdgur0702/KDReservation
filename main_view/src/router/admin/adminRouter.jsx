@@ -36,7 +36,7 @@ export const adminRouter = [
     },
     {
         path: 'stadiums',
-        element: <Suspense fallback={<LoadingFallback />}><StadiumIndex /></Suspense>,
+        // element: <Suspense fallback={<LoadingFallback />}><StadiumIndex /></Suspense>,
         children: stadiumRouter
     }
 ]
