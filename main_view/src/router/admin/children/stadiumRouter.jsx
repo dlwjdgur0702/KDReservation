@@ -1,19 +1,22 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense } from 'react'; // 👈 이 줄이 반드시 있어야 해!
 
-const StadiumIndex = lazy(() => import("../../../pages/admin/stadium/StadiumIndex"));
 const StadiumDetail = lazy(() => import("../../../pages/admin/stadium/StadiumDetailPage"));
 const StadiumSeatConfigPage = lazy(() => import("../../../pages/admin/stadium/StadiumSeatConfigPage"));
+const AddPage = lazy(() => import("../../../pages/admin/stadium/AddPage"));
 
 const LoadingFallback = () => <div className="p-10 text-center">Loading...</div>;
 
-// stadiumRouter.jsx
 const stadiumRouter = [
     {
-        path: "", // http://localhost:5173/admin/stadiums 접속 시
-        element: <Suspense fallback={<LoadingFallback />}><StadiumDetail /></Suspense> // 👈 Index가 아니라 Detail로 변경!
+        path: "",
+        element: <Suspense fallback={<LoadingFallback />}><StadiumDetail /></Suspense>
     },
     {
-        path: ":id", // http://localhost:5173/admin/stadiums/1
+        path: "add", 
+        element: <Suspense fallback={<LoadingFallback />}><AddPage /></Suspense>
+    },
+    {
+        path: ":id",
         element: <Suspense fallback={<LoadingFallback />}><StadiumDetail /></Suspense>
     },
     {

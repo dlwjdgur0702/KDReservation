@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import com.team_tree.urmole.domain.seat.model.SeatType;
 import com.team_tree.urmole.infrastructure.persistence.entity.SeatEntity;
 
 public interface SeatRepository extends JpaRepository<SeatEntity, Long> {
@@ -26,4 +27,6 @@ public interface SeatRepository extends JpaRepository<SeatEntity, Long> {
     // 좌석 중복 확인
     boolean existsBySectionIdAndRowNameAndSeatNumber(Long sectionId, String rowName, Integer seatNumber);
 
+    @Query("SELECT COUNT(s) FROM SeatEntity s WHERE s.section.stadium.id = :stadiumId AND s.seatType = :seatType")
+    long countByStadiumIdAndSeatType(@Param("stadiumId") Long stadiumId, @Param("seatType") SeatType seatType); //좌석 합산 메소드
 }

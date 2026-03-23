@@ -10,8 +10,10 @@ import com.team_tree.urmole.domain.seat.model.SeatType;
 import com.team_tree.urmole.domain.seat.service.interfaces.SeatService;
 import com.team_tree.urmole.infrastructure.persistence.entity.SeatEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.SeatSectionEntity;
+import com.team_tree.urmole.infrastructure.persistence.entity.StadiumEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.SeatRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.SeatSectionRepository;
+import com.team_tree.urmole.infrastructure.persistence.repository.StadiumRepository;
 import com.team_tree.urmole.interfaces.dto.request.seat.SeatCreateRequestDTO;
 import com.team_tree.urmole.interfaces.dto.request.seat.SeatLayoutUpdateDTO;
 
@@ -26,6 +28,7 @@ public class SeatServiceImpl implements SeatService {
 
     private final SeatRepository seatRepository;
     private final SeatSectionRepository seatSectionRepository;
+    private final StadiumRepository stadiumRepository;
 
     @Transactional
     public List<Seat> createSeatsByRow(SeatCreateRequestDTO request) {
@@ -64,6 +67,8 @@ public class SeatServiceImpl implements SeatService {
 
         List<SeatEntity> saved = seatRepository.saveAll(seatList);
 
+        updateStadiumCapacity(request.getSectionId());
+
         return saved.stream()
                 .map(Seat::fromEntity)
                 .toList();
@@ -94,13 +99,15 @@ public class SeatServiceImpl implements SeatService {
             }
         }
 
+        updateStadiumCapacity(request.getSectionId());
+
         return rowSeats.stream()
                 .map(Seat::fromEntity)
                 .toList();
 
     }
 
-    public List<SeatEntity> findBySectionIdOrderByRowYAscColXAsc(Long sectionId){
+    public List<SeatEntity> findBySectionIdOrderByRowYAscColXAsc(Long sectionId) {
 
         return seatRepository.findBySectionIdOrderByRowYAscColXAsc(sectionId);
     }
@@ -118,11 +125,33 @@ public class SeatServiceImpl implements SeatService {
     @Transactional
     public void delete(Long id) {
         seatRepository.deleteById(id);
+
+        updateStadiumCapacity(id);
     }
 
     @Transactional
     public void deleteRowSeats(String rowName, Long sectionId) {
         seatRepository.deleteByRowNameAndSectionId(rowName, sectionId);
+
+        updateStadiumCapacity(sectionId);
+    }
+
+    private void updateStadiumCapacity(Long sectionId) {
+        // 1. 구역 정보로 구장 ID 찾기
+        SeatSectionEntity section = seatSectionRepository.findById(sectionId)
+                .orElseThrow(() -> new RuntimeException("구역을 찾을 수 없습니다."));
+        Long stadiumId = section.getStadium().getId();
+
+        // 2. 해당 구장의 '일반 좌석' 총 개수 계산 [cite: 2026-03-23]
+        long totalCapacity = seatRepository.countByStadiumIdAndSeatType(stadiumId, SeatType.regular);
+
+        // 3. Stadium 엔티티 업데이트 (dirty checking 활용)
+        StadiumEntity stadium = stadiumRepository.findById(stadiumId)
+                .orElseThrow(() -> new RuntimeException("구장을 찾을 수 없습니다."));
+        stadium.setTotalSeats((int) totalCapacity);
+        
+        // 명시적으로 save를 호출해줘도 좋고, Transactional 안이라서 자동으로 반영될 거야.
+        stadiumRepository.save(stadium); 
     }
 
 }
