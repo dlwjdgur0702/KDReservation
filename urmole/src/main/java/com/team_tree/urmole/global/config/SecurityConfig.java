@@ -5,12 +5,12 @@ import java.util.Arrays;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -37,7 +37,7 @@ import lombok.extern.log4j.Log4j2;
 public class SecurityConfig { // 260303
 
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    protected SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         log.info("security config...");
 
         http.cors(httpSecurityCorsConfigurer -> {
@@ -67,19 +67,19 @@ public class SecurityConfig { // 260303
     }
 
     @Bean
-    PasswordEncoder passwordEncoder() {
+    protected PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder(); // 비밀번호 암호화
     }
 
     @Bean
-    AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration)
+    protected AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration)
             throws Exception {
         return authenticationConfiguration.getAuthenticationManager();
         // id만 갖고 DB에서 갖고 있는 id와 password를 비교해서 확인
     }
 
     @Bean
-    public CorsConfigurationSource corsConfigurationSource() { // cors 보안정책 설정
+    protected CorsConfigurationSource corsConfigurationSource() { // cors 보안정책 설정
         CorsConfiguration config = new CorsConfiguration();
 
         config.setAllowedOriginPatterns(Arrays.asList("*")); // 전부 다 허용, 나중에 개발 후 수정

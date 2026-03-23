@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 
+import com.google.gson.Gson;
 import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.global.common.util.JWTUtil;
 
@@ -15,7 +16,6 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.log4j.Log4j2;
-import com.google.gson.Gson;
 
 @Log4j2
 public class LoginSuccessHandler implements AuthenticationSuccessHandler {
@@ -41,11 +41,19 @@ public class LoginSuccessHandler implements AuthenticationSuccessHandler {
         Gson gson = new Gson();
         String json = gson.toJson(claims);
 
+        // 쿠키 설정
+        jakarta.servlet.http.Cookie cookie = new jakarta.servlet.http.Cookie("token", accessToken);
+        cookie.setHttpOnly(true);
+        cookie.setSecure(false); // 개발 환경에서는 false, 프로덕션에서는 true로 변경 필요
+        cookie.setPath("/");
+        cookie.setMaxAge(60 * 60 * 24 * 7); // 7일
+        response.addCookie(cookie);
+
         response.setContentType("application/json; charset=UTF-8");
-                
-        PrintWriter printWriter = response.getWriter();
-        printWriter.print(json);
-        printWriter.close();
+
+        try (PrintWriter printWriter = response.getWriter()) {
+            printWriter.print(json);
+        }
     }
 
 }

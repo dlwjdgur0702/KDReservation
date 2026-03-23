@@ -41,7 +41,7 @@ const StadiumForm = ({ onSubmit, onCancel, isLoading }) => {
                 <MediumHeader
                     icon="team"
                     title={"새 구장 추가"}
-                    summery={"구장 정보를 추가하세요"}
+                    summary={"구장 정보를 추가하세요"}
                 />
             </div>
 

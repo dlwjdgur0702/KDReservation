@@ -1,23 +1,22 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { getTeam, deleteTeam } from "../../../apis/team";
+import { deleteTeam } from "../../../apis/team";
 import {
-    DeleteConfirmModal,
     StadiumManager,
     DetailHeader,
     DetailInfoCard,
 } from "../../../components/team";
+import { DeleteConfirmModal } from "../../../components/common";
 import AddStadiumModal from "../../../components/team/stadium/AddStadiumModal";
 import BackButton from "../../../components/team/BackButton";
 import Icons from "../../../components/team/Icons";
-import useFormatDate from "../../../hooks/useFormatDate";
+import { formatDate, formatNumber } from "../../../utils/dateUtil";
 import { teamActions, teamSelectors } from "../../../store";
 import { Modal } from "../../../components/common";
 import { ImageUpload } from "../../../components/common";
 
 const DetailPage = () => {
     const { teamId } = useParams();
-    const { formatDate, formatNumber } = useFormatDate();
     const team = teamSelectors.useTeamById(teamId);
 
     const navigate = useNavigate();
@@ -32,7 +31,6 @@ const DetailPage = () => {
     const [showLogoModal, setShowLogoModal] = useState(false);
     const [logoFile, setLogoFile] = useState(null);
     const [updatingLogo, setUpdatingLogo] = useState(false);
-    const fileInputRef = useRef(null);
 
     useEffect(() => {
        teamActions.fetchTeamById(teamId)
@@ -333,9 +331,11 @@ const DetailPage = () => {
             <DeleteConfirmModal
                 isOpen={showDeleteModal}
                 itemName={team.name}
+                title="팀 삭제"
+                itemLabel="팀"
                 onCancel={() => setShowDeleteModal(false)}
                 onConfirm={handleDelete}
-                deleting={deleting}
+                loading={deleting}
             />
         </div>
     );

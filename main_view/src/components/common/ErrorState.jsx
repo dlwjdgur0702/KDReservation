@@ -1,6 +1,5 @@
 // src/components/common/ErrorState.jsx
 import PropTypes from "prop-types";
-import { Button } from "./button/Button";
 
 export const ErrorState = ({ error, onRetry, retryText = "다시 시도" }) => {
     return (
@@ -19,12 +18,11 @@ export const ErrorState = ({ error, onRetry, retryText = "다시 시도" }) => {
             </svg>
             <p className="text-red-400 font-medium">{error}</p>
             {onRetry && (
-                <Button
+                <button
                     onClick={onRetry}
-                    variant="ghost"
-                    className="mt-4 !bg-red-500/20 hover:!bg-red-500/30 !text-red-400">
+                    className="mt-4 px-6 py-3 bg-red-500/20 hover:bg-red-500/30 text-red-400 rounded-lg transition-all duration-300">
                     {retryText}
-                </Button>
+                </button>
             )}
         </div>
     );

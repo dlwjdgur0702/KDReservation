@@ -12,6 +12,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.team_tree.urmole.domain.match.exception.MatchScheduleRuntimeException;
 import com.team_tree.urmole.domain.match.model.Match;
 import com.team_tree.urmole.domain.match.model.MatchSchedule;
 import com.team_tree.urmole.domain.match.service.interfaces.MatchScheduleService;
@@ -40,6 +41,9 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
     @Override
     @Transactional
     public Long create(ScheduleCreateDTO dto) {
+        // 홈팀/어웨이팀 중복 검증
+        validateTeamIds(dto.getHomeTeamId(), dto.getAwayTeamId());
+
         LocalDateTime now = LocalDateTime.now();
 
         // MatchService에 위임하여 Match 찾기 또는 생성
@@ -58,6 +62,7 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
                 .updatedAt(now)
                 .build();
 
+        
         matchScheduleRepository.save(saved);
         return saved.getId();
     }
@@ -101,9 +106,8 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
     @Transactional
     public MatchSchedule update(Long id, MatchScheduleUpdateDTO dto) {
         // Step 1: MatchSchedule 조회 및 검증
-        MatchScheduleEntity schedule = matchScheduleRepository.findById(id)
-                .orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
-
+        MatchScheduleEntity schedule = getOne(id);
+        
         if (schedule.isDelFlag()) {
             throw GlobalRuntimeException.DEL_FLAG_ON();
         }
@@ -117,13 +121,18 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
             schedule.updateMatchDate(dto.getMatchDate());
         }
 
-        // Step 3: Match 관계 변경 확인 및 처리
+        // Step 3: 팀 중복 검증 (팀 변경 시도 시)
+        if (dto.getHomeTeamId() != null && dto.getAwayTeamId() != null) {
+            validateTeamIds(dto.getHomeTeamId(), dto.getAwayTeamId());
+        }
+
+        // Step 4: Match 관계 변경 확인 및 처리
         if (isMatchRelationChanged(schedule.getMatch(), dto)) {
             MatchEntity newMatch = findOrCreateMatch(dto);
             schedule.updateMatch(newMatch);
         }
 
-        // Step 4: 저장 및 반환
+        // Step 5: 저장 및 반환
         matchScheduleRepository.save(schedule);
         return MatchSchedule.fromEntity(schedule);
     }
@@ -148,11 +157,7 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
         if (dto.getAwayTeamId() != null && !dto.getAwayTeamId().equals(currentMatch.getAwayTeam().getId())) {
             return true;
         }
-        if (dto.getStadiumId() != null && !dto.getStadiumId().equals(currentMatch.getStadium().getId())) {
-            return true;
-        }
-
-        return false;
+        return dto.getStadiumId() != null && !dto.getStadiumId().equals(currentMatch.getStadium().getId());
     }
 
     /**
@@ -176,12 +181,40 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
     @Override
     @Transactional
     public void delete(Long id) {
-        MatchScheduleEntity schedule = matchScheduleRepository.findById(id).orElseThrow();
+        MatchScheduleEntity schedule = getOne(id);
         if (schedule.isDelFlag()) {
             throw GlobalRuntimeException.DEL_FLAG_ON();
         }
 
         schedule.setDelFlag();
         matchScheduleRepository.save(schedule);
+    }
+
+    /**
+     * 홈팀과 어웨이팀이 같은지 검증합니다.
+     *
+     * @param homeTeamId 홈팀 ID
+     * @param awayTeamId 어웨이팀 ID
+     * @throws MatchScheduleRuntimeException 홈팀과 어웨이팀이 같은 경우
+     */
+    private void validateTeamIds(Long homeTeamId, Long awayTeamId) {
+        if (homeTeamId.equals(awayTeamId)) {
+            throw MatchScheduleRuntimeException.SAME_TEAM_NOT_ALLOWED();
+        }
+    }
+
+    /**
+     * 에러처리 포함한 스케줄 하나를 불러옵니다.
+     *
+     * @param id 스케줄 ID
+     * @throws GlobalRuntimeException ID가 null인 경우
+     * @throws GlobalRuntimeException 엔티티를 찾을 수 없는 경우
+     */
+    private MatchScheduleEntity getOne(Long id) {
+        if (id == null) {
+            throw GlobalRuntimeException.NO_ID();
+        }
+        return matchScheduleRepository.findById(id)
+                .orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
     }
 }

@@ -1,6 +1,7 @@
 // src/components/team/TeamCard.jsx
 import { useNavigate } from 'react-router-dom';
 import PropTypes from 'prop-types';
+import { formatEstablishedDate } from '../../../utils/dateUtil';
 
 const getInitial = (name) => name?.charAt(0).toUpperCase() || '?';
 
@@ -8,11 +9,6 @@ const getHomeStadium = (stadiumTeams) => {
   if (!stadiumTeams || stadiumTeams.length === 0) return null;
   const homeTeam = stadiumTeams.find((st) => st.isHome);
   return homeTeam ? homeTeam.stadium : stadiumTeams[0].stadium;
-};
-
-const truncateDescription = (desc, maxLength = 60) => {
-  if (!desc) return '등록된 설명이 없습니다';
-  return desc.length > maxLength ? desc.substring(0, maxLength) + '...' : desc;
 };
 
 // 로고 URL 생성
@@ -66,9 +62,12 @@ export const TeamCard = ({ team, index, animating }) => {
         {team.name}
       </h3>
 
-      <p className="text-slate-400 text-sm leading-relaxed mb-4 line-clamp-2">
-        {truncateDescription(team.description)}
-      </p>
+      <div className="flex items-center gap-2 text-slate-400 text-sm mb-4">
+        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <span>{formatEstablishedDate(team.foundationDate)}</span>
+      </div>
 
       {stadium && (
         <div className="flex items-center gap-2 text-xs text-slate-500">

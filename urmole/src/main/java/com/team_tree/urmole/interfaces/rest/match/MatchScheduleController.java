@@ -1,10 +1,13 @@
 package com.team_tree.urmole.interfaces.rest.match;
 
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.team_tree.urmole.domain.match.model.MatchSchedule;
 import com.team_tree.urmole.domain.match.service.interfaces.MatchScheduleService;
+import com.team_tree.urmole.interfaces.dto.request.match_schedule.MatchScheduleUpdateDTO;
 import com.team_tree.urmole.interfaces.dto.request.match_schedule.ScheduleCreateDTO;
 import com.team_tree.urmole.interfaces.dto.request.match_schedule.ScheduleSearchDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageRequestDTO;
@@ -42,14 +45,16 @@ public class MatchScheduleController {
         return ResponseEntity.ok(matchScheduleService.create(createDTO));
     }
 
-    // @PutMapping("/{id}")
-    // public MatchScheduleRespDTO update(@PathVariable("id") Long id, @Valid
-    // @RequestBody MatchScheduleUpdateDTO updateDTO) {
-    // return matchScheduleService.update(id, updateDTO);
-    // }
+    @PutMapping("/{id}")
+    public ResponseEntity<MatchSchedule> update(
+            @PathVariable("id") Long id,
+            @Valid @RequestBody MatchScheduleUpdateDTO updateDTO) {
+        return ResponseEntity.ok(matchScheduleService.update(id, updateDTO));
+    }
 
-    // @DeleteMapping("/{id}")
-    // public void delete(@PathVariable("id") Long id) {
-    // matchScheduleService.delete(id);
-    // }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable("id") Long id) {
+        matchScheduleService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
 }

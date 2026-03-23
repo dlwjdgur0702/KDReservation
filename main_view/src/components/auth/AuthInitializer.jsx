@@ -1,10 +1,7 @@
 // src/components/auth/AuthInitializer.jsx
 import { useEffect } from "react";
-import { loginSelectors, useLoginStore } from "../../store";
-import {
-    getTokenFromCookie,
-    getRefreshTokenFromCookie,
-} from "../../utils/cookie";
+import { useLoginStore } from "../../store";
+import { getTokenFromCookie } from "../../utils/cookie";
 import { refreshAccessToken } from "../../apis/auth";
 
 /**
@@ -12,9 +9,7 @@ import { refreshAccessToken } from "../../apis/auth";
  * 로그인 상태를 복원하는 컴포넌트
  */
 const AuthInitializer = () => {
-    const { setUser, setAuthentication, setPhoneVerified, setInitialized, setRefreshingToken } =
-        useLoginStore();
-    
+    const { setUser, setAuthentication, setPhoneVerified, setInitialized, setRefreshingToken } = useLoginStore();
 
     useEffect(() => {
         const token = getTokenFromCookie();
@@ -32,9 +27,7 @@ const AuthInitializer = () => {
             setRefreshingToken(true);
             refreshAccessToken().then((res) => {
                 // 새 access token을 쿠키에 저장하고 store 상태 복원
-                console.log(
-                    "[AuthInitializer] refresh token으로 로그인 상태 복원 완료",
-                );
+                console.log("[AuthInitializer] refresh token으로 로그인 상태 복원 완료");
                 setUser(res);
                 setAuthentication(true);
                 setPhoneVerified(res.phoneVerified);

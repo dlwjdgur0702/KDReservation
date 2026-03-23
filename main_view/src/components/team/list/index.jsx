@@ -1,4 +1,4 @@
-// src/components/team/home/index.jsx
+// src/components/team/list/index.jsx
 export { TeamCard } from './TeamCard';
 export { TeamList } from './TeamList';
 export { TeamHeader } from './TeamHeader';
