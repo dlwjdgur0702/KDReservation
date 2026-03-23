@@ -23,6 +23,8 @@ public class Seat {
 
     private Integer rowY;
 
+    private boolean hasViewpoint;
+
     private SeatType seatType;
 
     private SeatSection section;
