@@ -62,7 +62,7 @@ public class StadiumController {
     // 6. 팀에 구장 등록
     @PostMapping("/teams")
     public ResponseEntity<Void> registerStadiumToTeam(@RequestBody StadiumTeam stadiumTeam) {
-        // 2. stadiumService가 아니라 stadiumTeamService를 호출!
+       
         stadiumTeamService.registerStadiumToTeam(stadiumTeam); 
         return ResponseEntity.ok().build();
     }
@@ -70,14 +70,14 @@ public class StadiumController {
     // 7. 특정 팀의 구장 목록 조회
     @GetMapping("/teams/{teamId}")
     public ResponseEntity<List<StadiumTeam>> getStadiumsByTeam(@PathVariable Long teamId) {
-        // 3. 여기도 stadiumTeamService 호출!
+       
         return ResponseEntity.ok(stadiumTeamService.getStadiumsByTeam(teamId));
     }
 
     // 8. 팀에서 구장 연결 해제
     @DeleteMapping("/teams/{stadiumTeamId}")
     public ResponseEntity<Void> removeStadiumFromTeam(@PathVariable Long stadiumTeamId) {
-        // 4. 여기도 마찬가지!
+        
         stadiumTeamService.removeStadiumFromTeam(stadiumTeamId);
         return ResponseEntity.ok().build();
     }
