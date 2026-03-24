@@ -48,9 +48,5 @@ export const router = createBrowserRouter([
                 <MagicLinkPage />
             </Suspense>
         )
-    },
-    {
-        path: "admin/stadiums/*", // 👈 뒤에 /* 를 꼭 붙여줘야 합니다!
-        children: stadiumRouter
     }
 ]);

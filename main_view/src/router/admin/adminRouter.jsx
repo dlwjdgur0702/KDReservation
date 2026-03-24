@@ -39,15 +39,6 @@ export const adminRouter = [
     {
         path: "stadiums",
         element: <Suspense fallback={<LoadingFallback />}><StadiumIndex /></Suspense>,
-        children: [
-            {
-                index: true, // /admin/stadiums 접속 시 바로 실행
-                element: <Suspense fallback={<LoadingFallback />}><StadiumDetailPage /></Suspense>
-            },
-            {
-                path: "add",
-                element: <Suspense fallback={<LoadingFallback />}><AddPage /></Suspense>
-            }
-        ]
+        children: stadiumRouter
     }
 ]
