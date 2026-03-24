@@ -1,4 +1,6 @@
+
 import api, { url } from "./axios";
+import { userApi } from "./userAxios";
 
 export const adminLogin = async (params) => {
     const response = await api.post(`/admin/auth/login`, params);
@@ -23,3 +25,13 @@ export const refreshAccessToken = async () => {
     const response = await api.post(`/admin/auth/refresh`)
     return response.data
 }
+
+export const register = async (formData) => {
+    const response = await userApi.post(`/users/register`, formData);
+    return response.data;
+} //User 회원가입 API
+
+export const login = async (formData) => {
+    const response = await userApi.post(`/users/login`, formData);
+    return response.data;
+} //User 회원가입 API

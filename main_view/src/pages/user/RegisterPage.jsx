@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import React from "react";
 import FormContainer from "../../components/users/login/FormContainer";
 import LogoBrand from "../../components/users/login/UserLogoBrand";
@@ -7,14 +7,11 @@ import InputFieldBox from "../../components/users/login/InputFieldBox";
 import UserButton from "../../components/users/login/UserButton";
 import Icons from "../../components/team/Icons";
 import { useNavigate } from "react-router-dom";
+import { register } from "../../apis/auth"
 
 const RegisterPage = () => {
 
     const navigate = useNavigate();
-
-    const [email, setEmail] = useState("");
-    const [emailError, setEmailError] = useState("");
-    const [showPassword, setShowPassword] = useState(false);
 
     const [formData, setFormData] = useState({ name: "", email: "", password: "", password2: "" });
 
@@ -23,6 +20,17 @@ const RegisterPage = () => {
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
     }
+
+    useEffect( () => {
+        const newErrors = {...errors};
+
+        if(formData.password !== formData.password2) {
+            newErrors.password2 = "비밀번호가 일치하지 않습니다."
+        } else{
+            newErrors.password2 = "";
+        }
+        setErrors(newErrors);
+    }, [formData.password, formData.password2]); //비밀번호 확인 검증
 
     const isFormValid =
         formData.name &&
@@ -34,8 +42,20 @@ const RegisterPage = () => {
         !errors.password &&
         !errors.password2;
 
-    const handleRegister = () => {
-        console.log(formData)
+    const handleRegister = async() => {
+        
+        try{
+            const res = await register(formData)
+
+            console.log("회원가입 성공:", res)
+
+            alert("회원가입 성공!")
+            navigate("/login");
+        
+        } catch (error) {
+            console.error(error)
+            alert(error.response?.data?.message || "회원가입 실패");
+        }        
     }
 
     return (
@@ -97,7 +117,7 @@ const RegisterPage = () => {
 
                 <div className="mt-8">
                     <UserButton
-                        type="submit"
+                        type="button"
                         disabled={!isFormValid}
                         onClick={handleRegister}
                     >
