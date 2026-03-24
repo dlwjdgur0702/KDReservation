@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import logo from "../../assets/Gemini_Generated_logo22.png";
 import { Navigate, useNavigate } from "react-router-dom";
+import LogoBrand from "../../components/users/login/UserLogoBrand";
 
 
 const LoginPage = () => {
@@ -22,12 +23,9 @@ const LoginPage = () => {
             <main className="flex flex-1 items-center justify-center px-6 py-12 z-10">
                 <div className="w-full max-w-md">
                     <div className="bg-white rounded-2xl shadow-lg p-8 md:p-10">
+                        
                         {/* Logo */}
-                        <div className="flex items-center gap-3 cursor-pointer" onClick={() => navigate("/")}>
-                                                                {/*버튼 클릭 시 손가락 커서 모양으로 바꿔줌*/}
-                            <h1 className="text-3xl font-extrabold text-green-800">HIT3</h1>
-                            <img src={logo} alt="logo" className="w-20 h-20" />
-                        </div>
+                       <LogoBrand logo={logo}></LogoBrand>
 
                         <form className="space-y-6">
                             <div className="mt-5">
@@ -95,7 +93,7 @@ const LoginPage = () => {
 
                         <div className="mt-8 text-center text-sm">
                             HIT3에 가입해주세요!!!
-                            <a href="#" className="ml-1 text-green-900 font-bold">   회원가입</a>
+                            <a href="/register" className="ml-1 text-green-900 font-bold">   회원가입</a>
                         </div>
 
                     </div>
