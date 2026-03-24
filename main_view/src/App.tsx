@@ -8,7 +8,7 @@ import AuthInitializer from './components/auth/AuthInitializer.jsx';
 function App() {
   return (
     <CookiesProvider defaultSetOptions={{ path: '/' }}>
-      {/* <AuthInitializer /> */}
+      <AuthInitializer />
       <RouterProvider router={router} />
     </CookiesProvider>
   );
