@@ -90,7 +90,9 @@ const LoginPage = () => {
                                 GOOGLE
                             </button>
                         </div>
-
+                        
+                        {/*TODO: a 태그 노노해!!!!!!*/}
+                        
                         <div className="mt-8 text-center text-sm">
                             HIT3에 가입해주세요!!!
                             <a href="/register" className="ml-1 text-green-900 font-bold">   회원가입</a>
