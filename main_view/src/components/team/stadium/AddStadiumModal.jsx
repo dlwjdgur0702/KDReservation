@@ -12,7 +12,6 @@ const AddStadiumModal = ({
     const [allStadiums, setAllStadiums] = useState([]);
     const [loading, setLoading] = useState(false);
     const [selectedStadiumId, setSelectedStadiumId] = useState("");
-    const [isHome, setIsHome] = useState(false);
     const [priority, setPriority] = useState(1);
     const [adding, setAdding] = useState(false);
 
@@ -42,7 +41,6 @@ const AddStadiumModal = ({
     useEffect(() => {
         if (isOpen) {
             setSelectedStadiumId("");
-            setIsHome(false);
             setPriority(1);
         }
     }, [isOpen]);
@@ -61,9 +59,8 @@ const AddStadiumModal = ({
 
         setAdding(true);
         try {
-            await onAdd(Number(selectedStadiumId), isHome, priority);
+            await onAdd(Number(selectedStadiumId), false, priority);
             setSelectedStadiumId("");
-            setIsHome(false);
             setPriority(1);
             onClose();
         } catch (err) {
@@ -171,32 +168,6 @@ const AddStadiumModal = ({
                     {/* 옵션 설정 - 경기장 선택 후 표시 */}
                     {selectedStadium && (
                         <div className="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-200">
-                            {/* 홈 구장 여부 */}
-                            <div className="flex items-center justify-between p-4 rounded-xl bg-dark-bg/50 border border-dark-border/50">
-                                <div>
-                                    <p className="font-medium text-white">홈 구장으로 지정</p>
-                                    <p className="text-xs text-gray-500 mt-0.5">
-                                        이 경기장을 팀의 홈 구장으로 설정합니다
-                                    </p>
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={() => setIsHome(!isHome)}
-                                    disabled={adding}
-                                    className={`
-                                        relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary/20
-                                        ${isHome ? 'bg-primary' : 'bg-gray-600'}
-                                        disabled:opacity-50
-                                    `}>
-                                    <span
-                                        className={`
-                                            inline-block h-4 w-4 transform rounded-full bg-white transition duration-200
-                                            ${isHome ? 'translate-x-6' : 'translate-x-1'}
-                                        `}
-                                    />
-                                </button>
-                            </div>
-
                             {/* 우선순위 */}
                             <div className="p-4 rounded-xl bg-dark-bg/50 border border-dark-border/50">
                                 <label className="block text-sm font-medium text-gray-300 mb-2">

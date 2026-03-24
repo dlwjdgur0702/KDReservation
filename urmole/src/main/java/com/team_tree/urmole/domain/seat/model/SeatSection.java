@@ -21,11 +21,11 @@ public class SeatSection {
 
     private String floor;
 
-    private Number priceMultiplier;
+    private Double priceMultiplier;
 
     private int price;
 
-    private String status;
+    private SeatSectionStatus status;
 
     @Builder.Default
     private LocalDateTime createdAt = LocalDateTime.now();

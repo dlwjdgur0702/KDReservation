@@ -9,6 +9,9 @@ import LoginPage from '../pages/admin/LoginPage';
 import { ProtectedRoute } from '@/components/auth';
 // @ts-expect-error - .jsx file import
 import MagicLinkPage from '../pages/auth/MagicLinkPage';
+import stadiumRouter from './admin/children/stadiumRouter';
+
+
 
 export const router = createBrowserRouter([
     {
@@ -45,5 +48,10 @@ export const router = createBrowserRouter([
                 <MagicLinkPage />
             </Suspense>
         )
+        element: <Suspense fallback={<div>Loading...</div>}><LoginPage /></Suspense>,
+    },
+    {
+        path: "admin/stadiums/*", // 👈 뒤에 /* 를 꼭 붙여줘야 합니다!
+        children: stadiumRouter
     }
 ]);

@@ -12,8 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.team_tree.urmole.domain.seat.model.SeatSection;
-import com.team_tree.urmole.domain.seat.service.SeatSectionService;
-import com.team_tree.urmole.interfaces.dto.request.seat.SeatSectionRepuestDTO;
+import com.team_tree.urmole.domain.seat.service.interfaces.SeatSectionService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -25,32 +24,22 @@ public class SeatSectionController {
     private final SeatSectionService seatSectionService;
 
     @PostMapping
-    public SeatSection create(@RequestBody SeatSectionRepuestDTO dto) {
-        return seatSectionService.create(dto);
+    public SeatSection create(@RequestBody SeatSection seatSection) {
+        return seatSectionService.create(seatSection);
     }
 
     @PutMapping("/{id}")
-    public SeatSection update(@PathVariable("id") Long id, @RequestBody SeatSectionRepuestDTO dto) {
-        return seatSectionService.update(id, dto);
+    public SeatSection update(@PathVariable("id") Long id, @RequestBody SeatSection seatSection) {
+        return seatSectionService.update(id, seatSection);
     }
 
     @GetMapping("/{id}")
-    public SeatSection findByIdWithStadium(@PathVariable("id") Long id) {
+    public SeatSection findById(@PathVariable("id") Long id) {
         return seatSectionService.findByIdWithStadium(id);
     }
 
-    @GetMapping
-    public List<SeatSection> findAllWithStadium() {
-        return seatSectionService.findAllWithStadium();
-    }
-
-    @DeleteMapping("/{id}")
-    public void delete(@PathVariable("id") Long id) {
-        seatSectionService.delete(id);
-    }
-
-    @GetMapping("/stadiums/{stadiumId}")
-    public List<SeatSection> findByStadiumId(@PathVariable("stadiumId") Long stadiumId) {
+    @GetMapping("/stadium/{stadiumId}")
+    public List<SeatSection> findByStadium(@PathVariable("stadiumId") Long stadiumId) {
         return seatSectionService.findByStadiumId(stadiumId);
     }
 
