@@ -1,8 +1,9 @@
 // main_view/src/components/team/form/TeamForm.jsx
 
 import { BaseForm } from "@/components/common";
-import MediumHeader from "@/components/header/MediumHeader";
+
 import BackButton from "../BackButton";
+import { MediumHeader } from "../../common";
 
 const TeamForm = ({
     mode = "create",
@@ -56,7 +57,7 @@ const TeamForm = ({
                 <MediumHeader
                     icon="team"
                     title={isCreateMode ? "새 팀 추가" : "팀 수정"}
-                    summery={
+                    summary={
                         isCreateMode
                             ? "팀 정보를 입력하세요"
                             : "팀 정보를 수정하세요"

@@ -17,3 +17,8 @@ export interface TeamState {
     loading: boolean;
     error: string | null;
 }
+
+export interface TeamRequest {
+    name: string;
+    foundationDate: string;
+}

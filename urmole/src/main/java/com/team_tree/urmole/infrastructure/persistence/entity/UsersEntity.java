@@ -10,9 +10,11 @@ import org.springframework.data.annotation.LastModifiedDate;
 import com.team_tree.urmole.domain.user.model.Role;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -48,6 +50,7 @@ public class UsersEntity {
     private String provider; //oauth 구글, 카카오, 네이버
     private String providerId; //oauth 구글, 카카오, 네이버
 
+    @ElementCollection(fetch = FetchType.LAZY)
     @Enumerated(EnumType.STRING) //Enum을 문자열로 저장
     @Builder.Default
     private List<Role> roles = new ArrayList<>();

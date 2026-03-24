@@ -17,10 +17,10 @@
     "jsx": "react-jsx",
 
     /* Path Alias */
-    "baseUrl": ".",
-    "paths": {
-      "@/*": ["./src/*"]
-    },
+    // "baseUrl": "http://localhost:8080",
+    // "paths": {
+    //   "@/*": ["./src/*"]
+    // },
 
     /* Linting */
     "strict": true,

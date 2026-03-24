@@ -1,86 +1,58 @@
-import { useState } from 'react';
+import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
 import ErrorMessage from '../common/ErrorMessage';
 import Icons from '../team/Icons';
 
-const ScheduleForm = ({ teams, stadiums, onSubmit, onCancel, loading }) => {
-    const [formData, setFormData] = useState({
-        title: '',
-        homeTeamId: '',
-        awayTeamId: '',
-        stadiumId: '',
-        matchDate: ''
+const ScheduleForm = ({ teams, stadiums, onSubmit, onCancel, loading, initialData }) => {
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+        setValue,
+        watch
+    } = useForm({
+        defaultValues: {
+            title: '',
+            homeTeamId: '',
+            awayTeamId: '',
+            stadiumId: '',
+            matchDate: ''
+        }
     });
 
-    const [fieldErrors, setFieldErrors] = useState({});
-
-    const handleInputChange = (e) => {
-        const { name, value } = e.target;
-        setFormData(prev => ({ ...prev, [name]: value }));
-        // 입력 시 필드 에러 초기화
-        if (fieldErrors[name]) {
-            setFieldErrors(prev => ({ ...prev, [name]: null }));
-        }
-    };
-
-    const validateForm = () => {
-        const errors = {};
-
-        // 빈 값 체크
-        if (!formData.title.trim()) {
-            errors.title = '제목을 입력해주세요.';
-        }
-        if (!formData.homeTeamId) {
-            errors.homeTeamId = '홈 팀을 선택해주세요.';
-        }
-        if (!formData.awayTeamId) {
-            errors.awayTeamId = '어웨이 팀을 선택해주세요.';
-        }
-        if (!formData.stadiumId) {
-            errors.stadiumId = '경기장을 선택해주세요.';
-        }
-        if (!formData.matchDate) {
-            errors.matchDate = '경기 일시를 선택해주세요.';
-        }
-
-        // 홈/어웨이 팀 다름 체크
-        if (formData.homeTeamId && formData.awayTeamId &&
-            formData.homeTeamId === formData.awayTeamId) {
-            errors.awayTeamId = '홈 팀과 어웨이 팀은 같을 수 없습니다.';
-        }
-
-        // 과거 날짜 방지
-        if (formData.matchDate) {
-            const selectedDate = new Date(formData.matchDate);
-            const now = new Date();
-            if (selectedDate < now) {
-                errors.matchDate = '과거 날짜는 선택할 수 없습니다.';
+    // initialData가 있으면 폼 값 설정
+    useEffect(() => {
+        if (initialData) {
+            setValue('title', initialData.title || '');
+            setValue('homeTeamId', initialData.match?.homeTeam?.id || initialData.homeTeamId || '');
+            setValue('awayTeamId', initialData.match?.awayTeam?.id || initialData.awayTeamId || '');
+            setValue('stadiumId', initialData.match?.stadium?.id || initialData.stadiumId || '');
+            // datetime-local 형식으로 변환
+            if (initialData.matchDate) {
+                const date = new Date(initialData.matchDate);
+                const offset = date.getTimezoneOffset() * 60000;
+                const localDate = new Date(date.getTime() - offset);
+                setValue('matchDate', localDate.toISOString().slice(0, 16));
             }
         }
+    }, [initialData, setValue]);
 
-        setFieldErrors(errors);
-        return Object.keys(errors).length === 0;
-    };
+    const homeTeamId = watch('homeTeamId');
+    const awayTeamId = watch('awayTeamId');
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
-
-        if (!validateForm()) {
-            return;
-        }
-
+    const onFormSubmit = (data) => {
         const payload = {
-            matchDate: new Date(formData.matchDate).toISOString(),
-            title: formData.title,
-            homeTeamId: Number(formData.homeTeamId),
-            awayTeamId: Number(formData.awayTeamId),
-            stadiumId: Number(formData.stadiumId)
+            matchDate: new Date(data.matchDate).toISOString(),
+            title: data.title,
+            homeTeamId: Number(data.homeTeamId),
+            awayTeamId: Number(data.awayTeamId),
+            stadiumId: Number(data.stadiumId)
         };
-
         onSubmit(payload);
     };
 
     return (
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-6">
             {/* 기본 정보 섹션 */}
             <div className="bg-dark-surface/50 border border-dark-border/50 rounded-xl">
                 <div className="p-6 space-y-5">
@@ -92,17 +64,17 @@ const ScheduleForm = ({ teams, stadiums, onSubmit, onCancel, loading }) => {
                         </label>
                         <input
                             type="text"
-                            name="title"
-                            value={formData.title}
-                            onChange={handleInputChange}
+                            {...register('title', {
+                                required: '제목을 입력해주세요.'
+                            })}
                             disabled={loading}
                             placeholder="예: 삼성 vs KIA"
                             className={`w-full px-4 py-3 bg-dark-bg/50 border rounded-xl text-white placeholder-gray-500 focus:ring-2 focus:ring-primary/20 outline-none transition-all ${
-                                fieldErrors.title ? 'border-red-500' : 'border-dark-border focus:border-primary'
+                                errors.title ? 'border-red-500' : 'border-dark-border focus:border-primary'
                             }`}
                         />
-                        {fieldErrors.title && (
-                            <p className="mt-1 text-sm text-red-400">{fieldErrors.title}</p>
+                        {errors.title && (
+                            <p className="mt-1 text-sm text-red-400">{errors.title.message}</p>
                         )}
                     </div>
 
@@ -113,12 +85,12 @@ const ScheduleForm = ({ teams, stadiums, onSubmit, onCancel, loading }) => {
                             <span className="text-primary">*</span>
                         </label>
                         <select
-                            name="homeTeamId"
-                            value={formData.homeTeamId}
-                            onChange={handleInputChange}
+                            {...register('homeTeamId', {
+                                required: '홈 팀을 선택해주세요.'
+                            })}
                             disabled={loading}
                             className={`w-full px-4 py-3 bg-dark-bg/50 border rounded-xl text-white focus:ring-2 focus:ring-primary/20 outline-none transition-all appearance-none ${
-                                fieldErrors.homeTeamId ? 'border-red-500' : 'border-dark-border focus:border-primary'
+                                errors.homeTeamId ? 'border-red-500' : 'border-dark-border focus:border-primary'
                             }`}
                         >
                             <option value="">홈 팀 선택</option>
@@ -126,8 +98,8 @@ const ScheduleForm = ({ teams, stadiums, onSubmit, onCancel, loading }) => {
                                 <option key={team.id} value={team.id}>{team.name}</option>
                             ))}
                         </select>
-                        {fieldErrors.homeTeamId && (
-                            <p className="mt-1 text-sm text-red-400">{fieldErrors.homeTeamId}</p>
+                        {errors.homeTeamId && (
+                            <p className="mt-1 text-sm text-red-400">{errors.homeTeamId.message}</p>
                         )}
                     </div>
 
@@ -138,12 +110,18 @@ const ScheduleForm = ({ teams, stadiums, onSubmit, onCancel, loading }) => {
                             <span className="text-primary">*</span>
                         </label>
                         <select
-                            name="awayTeamId"
-                            value={formData.awayTeamId}
-                            onChange={handleInputChange}
+                            {...register('awayTeamId', {
+                                required: '어웨이 팀을 선택해주세요.',
+                                validate: (value) => {
+                                    if (homeTeamId && value === homeTeamId) {
+                                        return '홈 팀과 어웨이 팀은 같을 수 없습니다.';
+                                    }
+                                    return true;
+                                }
+                            })}
                             disabled={loading}
                             className={`w-full px-4 py-3 bg-dark-bg/50 border rounded-xl text-white focus:ring-2 focus:ring-primary/20 outline-none transition-all appearance-none ${
-                                fieldErrors.awayTeamId ? 'border-red-500' : 'border-dark-border focus:border-primary'
+                                errors.awayTeamId ? 'border-red-500' : 'border-dark-border focus:border-primary'
                             }`}
                         >
                             <option value="">어웨이 팀 선택</option>
@@ -151,8 +129,8 @@ const ScheduleForm = ({ teams, stadiums, onSubmit, onCancel, loading }) => {
                                 <option key={team.id} value={team.id}>{team.name}</option>
                             ))}
                         </select>
-                        {fieldErrors.awayTeamId && (
-                            <p className="mt-1 text-sm text-red-400">{fieldErrors.awayTeamId}</p>
+                        {errors.awayTeamId && (
+                            <p className="mt-1 text-sm text-red-400">{errors.awayTeamId.message}</p>
                         )}
                     </div>
 
@@ -163,12 +141,12 @@ const ScheduleForm = ({ teams, stadiums, onSubmit, onCancel, loading }) => {
                             <span className="text-primary">*</span>
                         </label>
                         <select
-                            name="stadiumId"
-                            value={formData.stadiumId}
-                            onChange={handleInputChange}
+                            {...register('stadiumId', {
+                                required: '경기장을 선택해주세요.'
+                            })}
                             disabled={loading}
                             className={`w-full px-4 py-3 bg-dark-bg/50 border rounded-xl text-white focus:ring-2 focus:ring-primary/20 outline-none transition-all appearance-none ${
-                                fieldErrors.stadiumId ? 'border-red-500' : 'border-dark-border focus:border-primary'
+                                errors.stadiumId ? 'border-red-500' : 'border-dark-border focus:border-primary'
                             }`}
                         >
                             <option value="">경기장 선택</option>
@@ -176,8 +154,8 @@ const ScheduleForm = ({ teams, stadiums, onSubmit, onCancel, loading }) => {
                                 <option key={stadium.id} value={stadium.id}>{stadium.name}</option>
                             ))}
                         </select>
-                        {fieldErrors.stadiumId && (
-                            <p className="mt-1 text-sm text-red-400">{fieldErrors.stadiumId}</p>
+                        {errors.stadiumId && (
+                            <p className="mt-1 text-sm text-red-400">{errors.stadiumId.message}</p>
                         )}
                     </div>
 
@@ -189,16 +167,26 @@ const ScheduleForm = ({ teams, stadiums, onSubmit, onCancel, loading }) => {
                         </label>
                         <input
                             type="datetime-local"
-                            name="matchDate"
-                            value={formData.matchDate}
-                            onChange={handleInputChange}
+                            {...register('matchDate', {
+                                required: '경기 일시를 선택해주세요.',
+                                validate: (value) => {
+                                    if (value) {
+                                        const selectedDate = new Date(value);
+                                        const now = new Date();
+                                        if (selectedDate < now) {
+                                            return '과거 날짜는 선택할 수 없습니다.';
+                                        }
+                                    }
+                                    return true;
+                                }
+                            })}
                             disabled={loading}
                             className={`w-full px-4 py-3 bg-dark-bg/50 border rounded-xl text-white focus:ring-2 focus:ring-primary/20 outline-none transition-all ${
-                                fieldErrors.matchDate ? 'border-red-500' : 'border-dark-border focus:border-primary'
+                                errors.matchDate ? 'border-red-500' : 'border-dark-border focus:border-primary'
                             }`}
                         />
-                        {fieldErrors.matchDate && (
-                            <p className="mt-1 text-sm text-red-400">{fieldErrors.matchDate}</p>
+                        {errors.matchDate && (
+                            <p className="mt-1 text-sm text-red-400">{errors.matchDate.message}</p>
                         )}
                     </div>
                 </div>
@@ -228,7 +216,7 @@ const ScheduleForm = ({ teams, stadiums, onSubmit, onCancel, loading }) => {
                     ) : (
                         <>
                             <Icons.check />
-                            <span>일정 추가</span>
+                            <span>{initialData ? '일정 수정' : '일정 추가'}</span>
                         </>
                     )}
                 </button>

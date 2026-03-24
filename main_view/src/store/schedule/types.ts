@@ -5,11 +5,18 @@ import type { Team } from "../team/types";
 
 export interface Schedule {
     id: number;
-    title: string;
+    title?: string;
     matchDate: string;
-    homeTeam: Team;
-    awayTeam: Team;
-    stadium: Stadium;
+    match?: {
+        id: number;
+        title?: string;
+        homeTeam: Team;
+        awayTeam: Team;
+        stadium: Stadium;
+    };
+    homeTeamId?: number;
+    awayTeamId?: number;
+    stadiumId?: number;
     createdAt: string;
     updatedAt: string;
 }
@@ -31,7 +38,21 @@ export interface ScheduleSearchParams {
 }
 
 export interface ScheduleState {
+    // 데이터
     schedules: Schedule[];
+    // 로딩/에러 상태
     loading: boolean;
     error: string | null;
+    // 페이징 상태
+    currentPage: number;
+    totalPages: number;
+    totalElements: number;
+    pageSize: number;
+    // 검색 필터 상태
+    filters: ScheduleSearchParams;
+    // 상세페이지 상태
+    currentSchedule: Schedule | null;
+    detailLoading: boolean;
+    detailError: string | null;
+    isEditing: boolean;
 }

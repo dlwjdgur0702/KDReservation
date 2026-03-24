@@ -1,12 +1,5 @@
 // 공통 타입 정의
 
-export interface User {
-  id: string;
-  email: string;
-  name: string;
-  phone: string;
-  status: 'ACTIVE' | 'INACTIVE' | 'WITHDRAWN';
-}
 
 export interface Performance {
   id: string;

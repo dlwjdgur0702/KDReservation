@@ -6,8 +6,104 @@ const SearchFilterBar = ({
     onSearch,
     onReset,
     teams = [],
-    stadiums = []
+    stadiums = [],
+    inlineMode = false
 }) => {
+    // inlineMode일 때 간단한 필터만 표시
+    if (inlineMode) {
+        return (
+            <div className="bg-dark-surface/80 border border-dark-border/50 rounded-xl p-5">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                    {/* 홈팀 필터 */}
+                    <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-300">홈팀</label>
+                        <select
+                            value={filters?.homeTeamId || ''}
+                            onChange={(e) => onFilterChange('homeTeamId', e.target.value)}
+                            className="w-full px-4 py-2.5 bg-dark-bg/50 border border-dark-border rounded-lg text-white text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all appearance-none"
+                        >
+                            <option value="">전체</option>
+                            {teams.map(team => (
+                                <option key={team.id} value={team.id}>{team.name}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    {/* 어웨이팀 필터 */}
+                    <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-300">어웨이팀</label>
+                        <select
+                            value={filters?.awayTeamId || ''}
+                            onChange={(e) => onFilterChange('awayTeamId', e.target.value)}
+                            className="w-full px-4 py-2.5 bg-dark-bg/50 border border-dark-border rounded-lg text-white text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all appearance-none"
+                        >
+                            <option value="">전체</option>
+                            {teams.map(team => (
+                                <option key={team.id} value={team.id}>{team.name}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    {/* 경기장 필터 */}
+                    <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-300">경기장</label>
+                        <select
+                            value={filters?.stadiumId || ''}
+                            onChange={(e) => onFilterChange('stadiumId', e.target.value)}
+                            className="w-full px-4 py-2.5 bg-dark-bg/50 border border-dark-border rounded-lg text-white text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all appearance-none"
+                        >
+                            <option value="">전체</option>
+                            {stadiums.map(stadium => (
+                                <option key={stadium.id} value={stadium.id}>{stadium.name}</option>
+                            ))}
+                        </select>
+                    </div>
+                </div>
+
+                {/* 경기일 범위 */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-300">경기일 시작</label>
+                        <input
+                            type="datetime-local"
+                            value={filters?.matchDateFrom || ''}
+                            onChange={(e) => onFilterChange('matchDateFrom', e.target.value)}
+                            className="w-full px-4 py-2.5 bg-dark-bg/50 border border-dark-border rounded-lg text-white text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <label className="text-sm font-medium text-gray-300">경기일 종료</label>
+                        <input
+                            type="datetime-local"
+                            value={filters?.matchDateTo || ''}
+                            onChange={(e) => onFilterChange('matchDateTo', e.target.value)}
+                            className="w-full px-4 py-2.5 bg-dark-bg/50 border border-dark-border rounded-lg text-white text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                        />
+                    </div>
+                </div>
+
+                {/* 버튼 */}
+                <div className="flex gap-3">
+                    <button
+                        type="button"
+                        onClick={onReset}
+                        className="px-5 py-2.5 border border-dark-border text-gray-300 rounded-lg hover:border-gray-500 hover:text-white text-sm transition-all"
+                    >
+                        초기화
+                    </button>
+                    <button
+                        type="button"
+                        onClick={onSearch}
+                        className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-primary to-primary-hover text-white rounded-lg hover:shadow-lg hover:shadow-primary/25 text-sm transition-all"
+                    >
+                        <Icons.search className="w-4 h-4" />
+                        필터 적용
+                    </button>
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div className="bg-dark-surface/50 border border-dark-border/50 rounded-xl p-6 space-y-5">
             {/* 키워드 검색 */}
@@ -91,6 +187,28 @@ const SearchFilterBar = ({
                         type="datetime-local"
                         value={filters.createdBefore}
                         onChange={(e) => onFilterChange('createdBefore', e.target.value)}
+                        className="w-full px-4 py-3 bg-dark-bg/50 border border-dark-border rounded-xl text-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                    />
+                </div>
+            </div>
+
+            {/* 경기일 범위 */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                    <label className="text-sm font-medium text-gray-300">경기일 시작</label>
+                    <input
+                        type="datetime-local"
+                        value={filters.matchDateFrom}
+                        onChange={(e) => onFilterChange('matchDateFrom', e.target.value)}
+                        className="w-full px-4 py-3 bg-dark-bg/50 border border-dark-border rounded-xl text-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                    />
+                </div>
+                <div className="space-y-2">
+                    <label className="text-sm font-medium text-gray-300">경기일 종료</label>
+                    <input
+                        type="datetime-local"
+                        value={filters.matchDateTo}
+                        onChange={(e) => onFilterChange('matchDateTo', e.target.value)}
                         className="w-full px-4 py-3 bg-dark-bg/50 border border-dark-border rounded-xl text-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                     />
                 </div>
