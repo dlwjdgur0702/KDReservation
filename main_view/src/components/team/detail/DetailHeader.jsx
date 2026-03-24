@@ -1,5 +1,5 @@
 // main_view/src/components/team/detail/DetailHeader.jsx
-import Icons from "../Icons";
+import Icons from "../../common/Icons";
 
 /**
  * 디테일 페이지 헤더 컴포넌트

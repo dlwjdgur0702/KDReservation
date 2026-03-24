@@ -1,6 +1,6 @@
 import { useState } from "react";
 import BaseForm from "@/components/common/BaseForm";
-import BackButton from "../BackButton";
+import BackButton from "../../common/button/BackButton";
 import { MediumHeader } from "../../common";
 
 

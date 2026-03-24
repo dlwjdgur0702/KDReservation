@@ -26,7 +26,7 @@ export const router = createBrowserRouter([
         path: '/admin',
         element: (
             <Suspense fallback={<div>Loading...</div>}>
-                {/* <ProtectedRoute> */}
+                {/* <ProtectedRoute navigate="/admin/login"> */}
                     <IndexPage />
                 {/* </ProtectedRoute> */}
             </Suspense>

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { EnvelopeIcon } from '@heroicons/react/24/outline';
-import { Icons } from '@/components/team';
+import { Icons } from '@/components';
 import { loginActions, loginSelectors } from '@/store';
 
 /**

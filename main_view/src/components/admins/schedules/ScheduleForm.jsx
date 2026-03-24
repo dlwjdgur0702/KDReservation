@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import ErrorMessage from '../common/ErrorMessage';
-import Icons from '../team/Icons';
+// import {ErrorMessage} from '@/components';
+import { Icons } from '@/components';
 
 const ScheduleForm = ({ teams, stadiums, onSubmit, onCancel, loading, initialData }) => {
     const {

@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types';
-import SectionCard from '../../team/SectionCard';
+import {SectionCard} from '@/components';
 
 const ReservationStatus = ({ schedule }) => {
     if (!schedule?.match?.stadium?.viewpoints) {

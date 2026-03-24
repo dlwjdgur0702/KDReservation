@@ -2,10 +2,10 @@
 import { useForm } from "react-hook-form";
 import LabelTextInput from "@/components/common/input/LabelTextInput";
 import { LockClosedIcon } from "@heroicons/react/24/outline";
-import { Icons } from "@/components/team";
-import { useState } from "react";
+import { Icons } from "@/components/common";
+
 import useAuthMove from "../../hooks/navigate/useAuthMove";
-import { loginActions, loginSelectors } from "../../store"
+import { loginSelectors } from "../../store"
 
 const LoginForm = ({onSubmit}) => {
     const { moveToAdminLogin } = useAuthMove();

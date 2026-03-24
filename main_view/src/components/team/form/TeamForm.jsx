@@ -2,7 +2,7 @@
 
 import { BaseForm } from "@/components/common";
 
-import BackButton from "../BackButton";
+import BackButton from "../../common/button/BackButton";
 import { MediumHeader } from "../../common";
 
 const TeamForm = ({

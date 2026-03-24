@@ -8,10 +8,8 @@ import { useTeamStore } from '../../../store/team';
 import { useStadiumStore } from '../../../store/stadium';
 import { formatDateTime } from '../../../utils/dateUtil';
 import ErrorMessage from '../../../components/common/ErrorMessage';
-import ListView from '@/components/common/ListView.jsx';
+import { ListView, SearchFilterBar, AdminContentHeader } from '@/components';
 
-import SearchFilterBar from '@/components/schedules/SearchFilterBar.jsx';
-import { AdminContentHeader } from '../../../components/common';
 
 const ListPage = () => {
     const navigate = useNavigate();

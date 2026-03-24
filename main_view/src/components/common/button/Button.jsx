@@ -1,7 +1,7 @@
 // src/components/common/button/Button.jsx
 import PropTypes from "prop-types";
 
-export const Button = ({
+const Button = ({
     children,
     onClick,
     variant = "primary",
@@ -37,3 +37,5 @@ Button.defaultProps = {
     onClick: () => {},
     className: "",
 };
+
+export default Button;

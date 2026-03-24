@@ -1,6 +1,6 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import logo from "../../assets/headerlogo333.png";
-import Icons from "../../components/team/Icons";
+import Icons from "../../components/common/Icons";
 import Blogo from "../../assets/doosanBears.png";
 import Elogo from "../../assets/hanhwaEagles.png";
 import Llogo from "../../assets/ssgLanders.png";

@@ -89,7 +89,7 @@ export const clearAllCookies = () => {
 // 토큰 관련 편의 함수 (기존 코드 호환용)
 // ============================================================
 
-const TOKEN_COOKIE_NAME = 'accessToken';
+const TOKEN_COOKIE_NAME = 'access_token';
 
 /**
  * 토큰을 쿠키에 저장
@@ -119,7 +119,7 @@ export const removeTokenFromCookie = () => {
 // 리프레시 토큰 관련 편의 함수
 // ============================================================
 
-const REFRESH_TOKEN_COOKIE_NAME = 'refreshToken';
+const REFRESH_TOKEN_ID_COOKIE_NAME = 'refresh_token_id';
 
 /**
  * 리프레시 토큰을 쿠키에 저장
@@ -127,7 +127,7 @@ const REFRESH_TOKEN_COOKIE_NAME = 'refreshToken';
  * @param {number} maxAge - 쿠키 유효기간 (초), 기본값 30일
  */
 export const setRefreshTokenInCookie = (refreshToken, maxAge = 30 * 24 * 60 * 60) => {
-  setCookie(REFRESH_TOKEN_COOKIE_NAME, refreshToken, { maxAge });
+  setCookie(REFRESH_TOKEN_ID_COOKIE_NAME, refreshToken, { maxAge });
 };
 
 /**
@@ -135,14 +135,14 @@ export const setRefreshTokenInCookie = (refreshToken, maxAge = 30 * 24 * 60 * 60
  * @returns {string | null}
  */
 export const getRefreshTokenFromCookie = () => {
-  return getCookie(REFRESH_TOKEN_COOKIE_NAME);
+  return getCookie(REFRESH_TOKEN_ID_COOKIE_NAME);
 };
 
 /**
  * 쿠키에서 리프레시 토큰 삭제
  */
 export const removeRefreshTokenFromCookie = () => {
-  removeCookie(REFRESH_TOKEN_COOKIE_NAME);
+  removeCookie(REFRESH_TOKEN_ID_COOKIE_NAME);
 };
 
 // ============================================================
