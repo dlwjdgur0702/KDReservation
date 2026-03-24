@@ -4,11 +4,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.team_tree.urmole.domain.seat.model.SeatSection;
+import com.team_tree.urmole.domain.seat.service.interfaces.SeatSectionService;
 import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;
 import com.team_tree.urmole.infrastructure.persistence.entity.StadiumEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.SeatSectionRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.StadiumRepository;
-import com.team_tree.urmole.interfaces.dto.request.seat.SeatSectionRepuestDTO;
 
 import lombok.RequiredArgsConstructor;
 
@@ -32,16 +32,16 @@ public class SeatSectionServiceImpl implements SeatSectionService {
 
     @Override
     @Transactional
-    public SeatSection create(SeatSectionRepuestDTO dto) {
-        StadiumEntity stadium = stadiumRepository.findById(dto.getStadiumId())
+    public SeatSection create(SeatSection seatSection) {
+        StadiumEntity stadium = stadiumRepository.findById(seatSection.getStadium().getId())
                 .orElseThrow(() -> new RuntimeException("해당 경기장을 찾을 수 없습니다."));
 
         SeatSectionEntity section = SeatSectionEntity.builder()
-                .name(dto.getName())
-                .floor(dto.getFloor())
-                .priceMultiplier(dto.getPriceMultiplier())
-                .price(dto.getPrice())
-                .status(dto.getStatus())
+                .name(seatSection.getName())
+                .floor(seatSection.getFloor())
+                .priceMultiplier(seatSection.getPriceMultiplier())
+                .price(seatSection.getPrice())
+                .status(seatSection.getStatus())
                 .createdAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
                 .stadium(stadium)
@@ -82,20 +82,20 @@ public class SeatSectionServiceImpl implements SeatSectionService {
 
     @Override
     @Transactional
-    public SeatSection update(Long id, SeatSectionRepuestDTO dto) {
+    public SeatSection update(Long id, SeatSection seatSection) {
 
-        StadiumEntity stadium = stadiumRepository.findById(dto.getStadiumId())
+        StadiumEntity stadium = stadiumRepository.findById(seatSection.getStadium().getId())
                 .orElseThrow(() -> new RuntimeException("해당 경기장을 찾을 수 없습니다."));
 
         SeatSectionEntity sections = getSection(id);
 
         SeatSectionEntity section = SeatSectionEntity.builder()
                 .id(id)
-                .name(dto.getName())
-                .floor(dto.getFloor())
-                .priceMultiplier(dto.getPriceMultiplier())
-                .price(dto.getPrice())
-                .status(dto.getStatus())
+                .name(seatSection.getName())
+                .floor(seatSection.getFloor())
+                .priceMultiplier(seatSection.getPriceMultiplier())
+                .price(seatSection.getPrice())
+                .status(seatSection.getStatus())
                 .createdAt(sections.getCreatedAt())
                 .updatedAt(LocalDateTime.now())
                 .stadium(stadium)
@@ -103,14 +103,6 @@ public class SeatSectionServiceImpl implements SeatSectionService {
 
         SeatSectionEntity updateSeatSection = seatSectionRepository.save(section);
         return SeatSection.fromEntity(updateSeatSection);
-    }
-
-    // 섹션 소프트 삭제 메서드 수정 요청 by khj
-    @Override
-    @Transactional
-    public void delete(Long id) {
-        // seatSectionRepository.deleteById(id);
-
     }
 
     // 섹션 단일 조회 메서드 by khj

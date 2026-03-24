@@ -8,5 +8,6 @@ skills-lock.json
 .vscode/extensions.json
 # React Component Preview
 previewConfig.json
+node_modules/
 .bkit/
 .images/

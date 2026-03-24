@@ -68,6 +68,7 @@ public class Users extends User {
         user.setId(entity.getId());
         user.setName(entity.getName());
         user.setPhone(entity.getPhone());
+        user.setRoles(entity.getRoles());
         user.setPhoneVerified(entity.isPhoneVerified());
         user.setProvider(entity.getProvider());
         user.setProviderId(entity.getProviderId());

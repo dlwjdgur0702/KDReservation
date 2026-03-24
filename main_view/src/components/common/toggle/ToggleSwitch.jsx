@@ -1,4 +1,4 @@
-// main_view/src/components/team/stadium/ToggleSwitch.jsx
+// main_view/src/components/common/toggle/ToggleSwitch.jsx
 import { useState } from "react";
 
 const ToggleSwitch = ({ checked = false, onChange, disabled = false }) => {

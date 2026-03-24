@@ -1,12 +1,5 @@
 // 공통 타입 정의
 
-export interface User {
-  id: string;
-  email: string;
-  name: string;
-  phone: string;
-  status: 'ACTIVE' | 'INACTIVE' | 'WITHDRAWN';
-}
 
 export interface Performance {
   id: string;
@@ -32,19 +25,30 @@ export interface PerformanceSchedule {
 
 export interface SeatSection {
   id: string;
-  name: string;
-  price: number;
-  totalSeats: number;
-  availableSeats: number;
+  stadiumId: string;
+  name: string;      
+  floor: string;     
+  price: number;     
+  status: '정상' | '공사중'; 
+  rows: { [rowName: string]: number }; 
 }
 
 export interface Seat {
   id: string;
   sectionId: string;
-  row: string;
-  number: number;
-  status: 'AVAILABLE' | 'LOCKED' | 'SOLD';
-  price: number;
+  rowName: string;   
+  seatNumber: number; 
+  hasViewPhoto: boolean; 
+}
+
+export interface Stadium {
+  id: string;
+  name: string;     
+  address: string;   
+  capacity: number; 
+  openedAt: string;  
+  stadiumRole: 'PRIMARY' | 'SECONDARY' | 'FUTURES';
+  isManaged: boolean; 
 }
 
 export interface Reservation {

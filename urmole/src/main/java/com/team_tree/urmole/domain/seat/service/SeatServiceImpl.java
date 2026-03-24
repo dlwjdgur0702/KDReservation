@@ -6,16 +6,18 @@ import org.springframework.transaction.annotation.Transactional;
 import com.team_tree.urmole.domain.seat.exception.SeatRuntimeException;
 import com.team_tree.urmole.domain.seat.model.Seat;
 import com.team_tree.urmole.domain.seat.model.SeatStatus;
+import com.team_tree.urmole.domain.seat.model.SeatType;
+import com.team_tree.urmole.domain.seat.service.interfaces.SeatService;
 import com.team_tree.urmole.infrastructure.persistence.entity.SeatEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.SeatSectionEntity;
+import com.team_tree.urmole.infrastructure.persistence.entity.StadiumEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.SeatRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.SeatSectionRepository;
-import com.team_tree.urmole.interfaces.dto.request.seat.SeatRequestDTO;
-import com.team_tree.urmole.interfaces.dto.request.seat.SeatRowRequestDTO;
+import com.team_tree.urmole.infrastructure.persistence.repository.StadiumRepository;
+import com.team_tree.urmole.interfaces.dto.request.seat.SeatCreateRequestDTO;
+import com.team_tree.urmole.interfaces.dto.request.seat.SeatLayoutUpdateDTO;
 
 import lombok.RequiredArgsConstructor;
-
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,102 +28,88 @@ public class SeatServiceImpl implements SeatService {
 
     private final SeatRepository seatRepository;
     private final SeatSectionRepository seatSectionRepository;
+    private final StadiumRepository stadiumRepository;
 
     @Transactional
-    public Seat create(SeatRequestDTO dto) {
-        // 좌석 상태 유효성 검사 추가 by khj
-        if (!SeatStatus.values().toString().toLowerCase().contains(dto.getStatus().toLowerCase())) {
-            throw SeatRuntimeException.STATUS_INCORRECT();
-        }
+    public List<Seat> createSeatsByRow(SeatCreateRequestDTO request) {
 
-        SeatSectionEntity section = seatSectionRepository.findById(dto.getSectionId())
-                .orElseThrow(() -> new RuntimeException("해당 섹션을 찾을 수 없습니다."));
+        SeatSectionEntity section = seatSectionRepository.findById(request.getSectionId())
+                .orElseThrow(() -> new RuntimeException("해당 구역을 찾을 수 없습니다."));
 
-        SeatEntity seat = SeatEntity.builder()
-                .rowName(dto.getRowName())
-                .seatNumber(dto.getSeatNumber())
-                .createdAt(LocalDateTime.now())
-                .updatedAt(LocalDateTime.now())
-                .seatStatus(SeatStatus.valueOf(dto.getStatus().toLowerCase()))
-                .section(section)
-                .build();
+        int rowYValue = (int) request.getRowName().toUpperCase().charAt(0);
 
-        SeatEntity seatSaved = seatRepository.save(seat);
+        List<SeatEntity> seatList = new ArrayList<>();
 
-        return Seat.fromEntity(seatSaved);
-    }
-
-    @Transactional
-    public List<Seat> createRowSeats(SeatRowRequestDTO dto) {
-
-        SeatSectionEntity section = seatSectionRepository.findById(dto.getSectionId())
-                .orElseThrow(() -> new RuntimeException("해당 섹션을 찾을 수 없습니다."));
-
-        List<SeatEntity> seats = new ArrayList<>();
-
-        for (int i = 1; i <= dto.getSeatCount(); i++) {
+        for (int i = 1; i <= request.getSeatCount(); i++) {
 
             SeatEntity seat = SeatEntity.builder()
-                    .rowName(dto.getRowName())
-                    .seatNumber(i)
-                    .seatStatus(SeatStatus.vacant)
-                    .createdAt(LocalDateTime.now())
-                    .updatedAt(LocalDateTime.now())
                     .section(section)
+                    .rowName(request.getRowName())
+                    .rowY(rowYValue)
+                    .colX(i)
                     .build();
 
-            seats.add(seat);
+            seatList.add(seat);
         }
 
-        List<SeatEntity> savedSeats = seatRepository.saveAll(seats);
+        int actualNumber = 1;
 
-        return savedSeats
-                .stream()
+        for (SeatEntity seat : seatList) {
+            if (request.getAislePositions() != null && request.getAislePositions().contains(seat.getColX())) {
+
+                seat.setSeatType(SeatType.aisle);
+                seat.setSeatNumber(null);
+            } else {
+                seat.setSeatType(SeatType.regular);
+                seat.setSeatNumber(actualNumber++);
+            }
+        }
+
+        List<SeatEntity> saved = seatRepository.saveAll(seatList);
+
+        updateStadiumCapacity(request.getSectionId());
+
+        return saved.stream()
                 .map(Seat::fromEntity)
                 .toList();
+
     }
 
     @Transactional
-    public Seat update(Long id, SeatRequestDTO dto) {
-        SeatSectionEntity section = seatSectionRepository.findById(dto.getSectionId())
-                .orElseThrow(() -> new RuntimeException("해당 섹션을 찾을 수 없습니다."));
+    public List<Seat> updateLayout(SeatLayoutUpdateDTO request) {
 
-        SeatEntity seats = seatRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("해당 섹션을 찾을 수 없습니다."));
+        for (SeatLayoutUpdateDTO.SeatUnitInfo unit : request.getSeats()) {
+            SeatEntity seat = seatRepository.findById(unit.getSeatId())
+                    .orElseThrow(() -> new RuntimeException("좌석 없음: " + unit.getSeatId()));
+            seat.setSeatType(unit.getSeatType());
+        }
 
-        SeatEntity seat = SeatEntity.builder()
-                .id(id)
-                .rowName(dto.getRowName())
-                .seatNumber(dto.getSeatNumber())
-                .seatStatus(SeatStatus.valueOf(dto.getStatus().toLowerCase()))
-                .createdAt(seats.getCreatedAt())
-                .updatedAt(LocalDateTime.now())
-                .section(section)
-                .build();
+        List<SeatEntity> allInSection = seatRepository.findBySectionIdOrderByRowYAscColXAsc(request.getSectionId());
 
-        SeatEntity updateSeat = seatRepository.save(seat);
+        List<SeatEntity> rowSeats = allInSection.stream()
+                .filter(s -> s.getRowName().equals(request.getRowName()))
+                .toList();
 
-        return Seat.fromEntity(updateSeat);
+        int currentNum = 1;
+        for (SeatEntity seat : rowSeats) {
+            if (seat.getSeatType() == SeatType.regular) {
+                seat.setSeatNumber(currentNum++);
+            } else {
+                seat.setSeatNumber(null);
+            }
+        }
+
+        updateStadiumCapacity(request.getSectionId());
+
+        return rowSeats.stream()
+                .map(Seat::fromEntity)
+                .toList();
+
     }
 
-    // 좌석 상태 일괄 업데이트 메서드 수정 요청 by khj
-    @Transactional
-    public List<Seat> updateRowSeats(Long id, SeatRowRequestDTO dto) {
+    public List<SeatEntity> findBySectionIdOrderByRowYAscColXAsc(Long sectionId) {
 
-        // List<SeatEntity> seats = seatRepository.findBySectionId(dto.getSectionId());
-
-        // for (SeatEntity seat : seats) {
-        // seat.setSeatStatus(null);
-        // }
-
-        // List<Seat> responseList = new ArrayList<>();
-        // for (SeatEntity s : seats) {
-        // responseList.add(Seat.fromEntity(s));
-        // }
-
-        // return responseList;
-
-        return null;
+        return seatRepository.findBySectionIdOrderByRowYAscColXAsc(sectionId);
     }
 
     public Seat findById(Long id) {
@@ -137,15 +125,33 @@ public class SeatServiceImpl implements SeatService {
     @Transactional
     public void delete(Long id) {
         seatRepository.deleteById(id);
+
+        updateStadiumCapacity(id);
     }
 
     @Transactional
     public void deleteRowSeats(String rowName, Long sectionId) {
         seatRepository.deleteByRowNameAndSectionId(rowName, sectionId);
+
+        updateStadiumCapacity(sectionId);
     }
 
-    public List<Seat> findBySectionAllSeatId(Long sectionID) {
-        List<SeatEntity> seats = seatRepository.findBySectionId(sectionID);
-        return seats.stream().map(Seat::fromEntity).toList();
+    private void updateStadiumCapacity(Long sectionId) {
+        // 1. 구역 정보로 구장 ID 찾기
+        SeatSectionEntity section = seatSectionRepository.findById(sectionId)
+                .orElseThrow(() -> new RuntimeException("구역을 찾을 수 없습니다."));
+        Long stadiumId = section.getStadium().getId();
+
+        // 2. 해당 구장의 '일반 좌석' 총 개수 계산 [cite: 2026-03-23]
+        long totalCapacity = seatRepository.countByStadiumIdAndSeatType(stadiumId, SeatType.regular);
+
+        // 3. Stadium 엔티티 업데이트 (dirty checking 활용)
+        StadiumEntity stadium = stadiumRepository.findById(stadiumId)
+                .orElseThrow(() -> new RuntimeException("구장을 찾을 수 없습니다."));
+        stadium.setTotalSeats((int) totalCapacity);
+        
+        // 명시적으로 save를 호출해줘도 좋고, Transactional 안이라서 자동으로 반영될 거야.
+        stadiumRepository.save(stadium); 
     }
+
 }

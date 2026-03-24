@@ -20,3 +20,4 @@ LoadingSpinner.defaultProps = {
 };
 
 export default LoadingSpinner;
+

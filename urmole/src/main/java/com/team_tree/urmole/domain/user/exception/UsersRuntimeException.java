@@ -18,6 +18,10 @@ public class UsersRuntimeException extends RuntimeException {
         return new UsersRuntimeException(UserErrorCode.USER_ROLE_INCORRECT);
     } //
 
+    public static UsersRuntimeException USER_ROLE_EXSIST() {
+        return new UsersRuntimeException(UserErrorCode.USER_ROLE_EXSIST);
+    } // 이미 존재하는 권한
+
     public static UsersRuntimeException USER_ALREADY_EXISTS() {
         return new UsersRuntimeException(UserErrorCode.USER_ALREADY_EXISTS);
     } //아이디가 이미 생성되어 있음

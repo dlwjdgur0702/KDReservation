@@ -1,7 +1,7 @@
 // main_view/src/components/common/BaseForm.jsx
 
 import { useForm } from "react-hook-form";
-import LabelTextInput from "@/components/input/LabelTextInput";
+import LabelTextInput from "@/components/common/input/LabelTextInput";
 import OutlineButton from "./button/OutlineButton";
 import Icons from "@/components/team/Icons";
 
@@ -26,17 +26,22 @@ const BaseForm = ({
     isLoading = false,
     submitText = "확인",
     cancelText = "취소",
+    externalMethods
 }) => {
+
+    const internalMethods = useForm();
+
+    // 2. 외부에서 넘겨준 methods가 있으면 그걸 최우선으로 사용
+    const methods = externalMethods || internalMethods;
+
+    // 3. 필드 등록 및 에러 처리에 필요한 함수들 추출
     const {
         register,
         handleSubmit,
         formState: { errors },
         setError,
-        clearErrors,
-    } = useForm({
-        defaultValues: initialData,
-        mode: "onChange",
-    });
+        clearErrors
+    } = methods;
 
     const onFormSubmit = async (data) => {
         try {
@@ -78,18 +83,49 @@ const BaseForm = ({
             );
         }
 
+        if (type === "checkbox") {
+            const isChecked = methods.watch(name);
+
+            return (
+                <div key={name} className="bg-[#111827] border border-slate-800 rounded-xl p-5 flex items-center justify-between">
+                    <div>
+                        <label htmlFor={name} className="font-bold text-white cursor-pointer">
+                            {field.label}
+                        </label>
+                        {field.description && (
+                            <p className="text-sm text-slate-500 mt-1">{field.description}</p>
+                        )}
+                    </div>
+                    <input
+                        id={name}
+                        type="checkbox"
+                        checked={!!isChecked}
+                        disabled={field.disabled}
+                        {...register(name, field.validation)}
+                        onChange={(e) => {
+                            const val = e.target.checked;
+                            methods.setValue(name, val);
+                            if (field.onChange) field.onChange(e);
+                        }}
+                        className="w-6 h-6 rounded bg-slate-800 border-slate-700 text-green-500 focus:ring-green-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                    />
+                </div>
+            );
+        }
+
         // 그 외 타입은 LabelTextInput 사용
-        return (
-            <LabelTextInput
-                key={name}
-                label={field.label}
-                type={type}
-                required={field.required}
-                placeholder={field.placeholder}
-                error={errors[name]?.message}
-                {...register(name, field.validation)}
-            />
-        );
+       return (
+    <LabelTextInput
+        key={name}
+        label={field.label}
+        type={type}
+        required={field.required}
+        placeholder={field.placeholder}
+        error={errors[name]?.message}
+        disabled={field.disabled} // 👈 추가
+        {...register(name, field.validation)}
+    />
+);
     };
 
     return (

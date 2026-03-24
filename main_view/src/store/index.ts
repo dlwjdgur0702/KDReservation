@@ -1,4 +1,9 @@
 // src/store/index.ts
+// Auth
+export { loginActions } from "./login/actions";
+export { loginSelectors } from "./login/selectors";
+export { useLoginStore } from "./login/index";
+export type { LoginParams, LoginState, User } from "./login/types";
 
 // Team
 export { useTeamStore } from "./team/index";

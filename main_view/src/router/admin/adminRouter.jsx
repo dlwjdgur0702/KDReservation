@@ -8,6 +8,8 @@ const DashboardPage = lazy(() => import('../../pages/admin/DashboardPage'));
 const TeamIndex = lazy(() => import('../../pages/admin/team/TeamIndex'));
 const ScheduleIndex = lazy(() => import('../../pages/admin/schedules/ScheduleIndex'));
 const StadiumIndex = lazy(() => import('../../pages/admin/stadium/StadiumIndex'));
+const StadiumDetailPage = lazy(() => import('@/pages/admin/stadium/StadiumDetailPage'));
+const AddPage = lazy(() => import('@/pages/admin/stadium/AddPage'));
 
 const LoadingFallback = () => <div>Loading...</div>;
 
@@ -35,8 +37,8 @@ export const adminRouter = [
         children: scheduleRouter
     },
     {
-        path: 'stadiums',
+        path: "stadiums",
         element: <Suspense fallback={<LoadingFallback />}><StadiumIndex /></Suspense>,
         children: stadiumRouter
-    },
+    }
 ]

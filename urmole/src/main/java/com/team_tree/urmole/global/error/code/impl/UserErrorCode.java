@@ -13,6 +13,7 @@ import lombok.Getter;
 public enum UserErrorCode implements ErrorCode {
   
     USER_ROLE_INCORRECT(HttpStatus.BAD_REQUEST, "invalid user role"),
+    USER_ROLE_EXSIST(HttpStatus.BAD_REQUEST, "user role already exists"),
     USER_ALREADY_EXISTS(HttpStatus.BAD_REQUEST, "user already exists"),
     INVALID_EAMIL_FORMAT(HttpStatus.BAD_REQUEST, "invalid email format"),
     INVALID_PASSWORD_FORMAT(HttpStatus.BAD_REQUEST, "invalid password format"); 

@@ -35,10 +35,6 @@ public class MatchScheduleRepositoryImpl implements MatchScheduleCustomRepositor
         QTeamEntity awayTeam = new QTeamEntity("awayTeam");
         QStadiumEntity stadium = QStadiumEntity.stadiumEntity;
 
-        // TODO: 정렬 문제 해결해야함, 필터링 되거나 키워크로 가져오는 것까지는 좋은데 정렬되는 순서대로 가져오기 때문에 만족스럽지 않음.
-        // 수정 방향 -> 키워드에 제일 가까운 값을 찾아 가져와야함. title, teams, stadium 등등
-        // match, two teams, stadium 다 합쳐 가져오기
-        // 검색 키워드: title, homeTeam, awayTeam, stadium 비슷 글자가 있다면 가져옴.
         List<MatchScheduleEntity> content = queryFactory.selectFrom(schedule)
                 .leftJoin(schedule.match, match).fetchJoin()
                 .leftJoin(match.homeTeam, homeTeam).fetchJoin()
@@ -82,8 +78,7 @@ public class MatchScheduleRepositoryImpl implements MatchScheduleCustomRepositor
                 .limit(pageable.getPageSize())
                 .fetch();
 
-        // TODO: 이건 과연 효율적인가??
-        // 두번 쿼리는 좀 ㄷㄷ
+        // PageableExecutionUtils를 사용한 효율적인 count 쿼리
         Long total = queryFactory.select(schedule.count())
                 .from(schedule)
                 .leftJoin(schedule.match, match)

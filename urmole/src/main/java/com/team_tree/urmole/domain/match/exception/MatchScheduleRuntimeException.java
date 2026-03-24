@@ -17,4 +17,8 @@ public class MatchScheduleRuntimeException extends RuntimeException {
     public static MatchScheduleRuntimeException notEnoughParameters() {
         return new MatchScheduleRuntimeException(MatchScheduleErrorCode.NOT_ENOUGH_PARAMETERS);
     }
+
+    public static MatchScheduleRuntimeException SAME_TEAM_NOT_ALLOWED() {
+        return new MatchScheduleRuntimeException(MatchScheduleErrorCode.SAME_TEAM_NOT_ALLOWED);
+    }
 }

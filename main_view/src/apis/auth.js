@@ -1,0 +1,25 @@
+import api, { url } from "./axios";
+
+export const adminLogin = async (params) => {
+    const response = await api.post(`/admin/auth/login`, params);
+    return response.data;
+};
+
+export const sendMagicLink = async (email) => {
+    const response = await api.post(
+        `/admin/auth/send-magic-link`,
+        {email, baseUrl: `${url}/auth/magic-link`},
+        {timeout: 30000} // 30초 타임아웃 (이메일 전송 고려)
+    )
+    return response.data
+}
+
+export const verifyMagicLink = async (token) => {
+    const response = await api.post(`/admin/auth/verify-magic-link`, {token})
+    return response.data
+}
+
+export const refreshAccessToken = async () => {
+    const response = await api.post(`/admin/auth/refresh`)
+    return response.data
+}

@@ -69,4 +69,8 @@ public class MatchScheduleEntity {
     public void updateMatchDate(LocalDateTime matchDate) {
         this.matchDate = matchDate;
     }
+
+    public void updateStatus(MatchScheduleStatus status) {
+        this.status = status;
+    }
 }

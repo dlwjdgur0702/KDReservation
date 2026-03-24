@@ -1,6 +1,8 @@
 package com.team_tree.urmole.domain.user.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -17,7 +19,9 @@ import com.team_tree.urmole.infrastructure.persistence.repository.UsersRepositor
 import com.team_tree.urmole.interfaces.dto.request.user.UsersRegisterDTO;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
 
+@Log4j2
 @Service
 @RequiredArgsConstructor
 public class UsersServiceImpl implements UsersService {
@@ -27,33 +31,35 @@ public class UsersServiceImpl implements UsersService {
 
     // modelMapper 대신 fromEntity custom mapper 사용.
     // private final ModelMapper modelMapper;
-    
+
     @Override
     @Transactional
     public Users register(UsersRegisterDTO dto) { // Id 생성
 
         if (usersRepository.findByEmail(dto.getEmail()).isPresent()) {
             throw UsersRuntimeException.USER_ALREADY_EXISTS();
-         // 이메일 중복 검사
+            // 이메일 중복 검사
         }
 
         if (dto.getEmail() == null || !dto.getEmail().contains("@")) {
             throw UsersRuntimeException.INVALID_EAMIL_FORMAT();
-        // 이메일 형식 검사
-        }   
-        
+            // 이메일 형식 검사
+        }
+
         if (dto.getPassword() == null || dto.getPassword().length() < 8) {
             throw UsersRuntimeException.INVALID_PASSWORD_FORMAT();
-        // 비밀번호 형식 검사
+            // 비밀번호 형식 검사
         }
 
         String encodedPassword = passwordEncoder.encode(dto.getPassword()); // 비번 암호화
-        
+
         UsersEntity entity = UsersEntity.builder()
                 .email(dto.getEmail())
                 .password(encodedPassword)
                 .name(dto.getName())
                 .roles(List.of(Role.USER))
+                .createdAt(LocalDateTime.now())
+                .updatedAt(LocalDateTime.now())
                 .build();
 
         usersRepository.save(entity);
@@ -62,6 +68,7 @@ public class UsersServiceImpl implements UsersService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Users findById(Long id) { // Id 찾기
         UsersEntity entity = getOne(id);
         return Users.fromEntity(entity);
@@ -75,19 +82,27 @@ public class UsersServiceImpl implements UsersService {
 
     private UsersEntity getOne(Long id) {
         // TODO: 에러 처리
-        return usersRepository.findById(id).orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
+        return usersRepository.findById(id)
+                .orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
     }
 
     @Override
+    @Transactional
     public void addRole(Long id, String role) {
-        if (!Role.values().toString().contains(role)) { 
+        Optional<Role> or = Optional.ofNullable(Role.valueOf(role));
+
+        if (!or.isPresent()) {
             throw UsersRuntimeException.USER_ROLE_INCORRECT();
         }
-        Role roleEnum = Role.valueOf(role);
+
+        Role result = or.get();
         UsersEntity entity = getOne(id);
-        entity.addRole(roleEnum);
+        if (entity.getRoles().contains(result)) {
+            throw UsersRuntimeException.USER_ROLE_EXSIST();
+        }
+
+        entity.addRole(result);
         usersRepository.save(entity);
+
     }
-
-
 }
