@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { LoginState, User } from "./types";
+import type { LoginState, User, PendingRequestCallback } from "./types";
 import { devtools } from "zustand/middleware";
 
 interface LoginStateWithActions extends LoginState {
@@ -11,6 +11,21 @@ interface LoginStateWithActions extends LoginState {
     setSendedEmail: (sendedEmail: boolean) => void;
     setError: (error: string | null) => void;
     setInitialized: (initialized: boolean) => void;
+    /**
+     * 대기 요청 큐에 콜백 추가
+     * 리프레시 진행 중 추가 401 에러가 발생한 요청을 큐에 등록
+     */
+    addPendingRequest: (callback: PendingRequestCallback) => void;
+    /**
+     * 대기 요청 큐 비우기
+     * 리프레시 실패 시 큐 정리
+     */
+    clearPendingRequests: () => void;
+    /**
+     * 대기 요청 큐 처리
+     * 리프레시 성공 후 모든 대기 요청을 새 토큰으로 재시도
+     */
+    processPendingRequests: (token: string) => void;
     reset: () => void;
 }
 
@@ -24,12 +39,13 @@ const initialState: LoginState = {
     sendedEmail: false,
     error: null,
     isInitialized: false,
+    pendingRequests: [],
 };
 
 
 export const useLoginStore = create<LoginStateWithActions>()(
     devtools(
-        (set) => ({
+        (set, get) => ({
             ...initialState,
             setUser: (user) => set({ user }),
             setAuthentication: (isAuthenticated) => set({isAuthenticated}),
@@ -39,6 +55,16 @@ export const useLoginStore = create<LoginStateWithActions>()(
             setSendedEmail: (sendedEmail) => set({sendedEmail}),
             setError: (error) => set({ error }),
             setInitialized: (initialized) => set({ isInitialized: initialized }),
+            addPendingRequest: (callback) => {
+                const currentQueue = get().pendingRequests;
+                set({ pendingRequests: [...currentQueue, callback] });
+            },
+            clearPendingRequests: () => set({ pendingRequests: [] }),
+            processPendingRequests: (token) => {
+                const state = get();
+                state.pendingRequests.forEach((callback) => callback(token));
+                set({ pendingRequests: [] });
+            },
             reset: () => set(initialState),
         }),
         { name: "LoginStore" },

@@ -35,3 +35,7 @@ export const login = async (formData) => {
     const response = await userApi.post(`/users/login`, formData);
     return response.data;
 } //User 회원가입 API
+export const logout = async () => {
+    const response = await api.post(`/users/logout`)
+    return response.data
+}

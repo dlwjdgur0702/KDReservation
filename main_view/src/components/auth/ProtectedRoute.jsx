@@ -18,7 +18,7 @@ const ProtectedRoute = ({ children }) => {
 
   if (!isAuthenticated) {
     // 현재 위치를 state에 저장하여 로그인 후 되돌아올 수 있도록 함
-    return <Navigate to="/admin/login" state={{ from: location }} replace />;
+    return <Navigate to={"/admin/login"} state={{ from: location }} replace />;
   }
 
   return children;

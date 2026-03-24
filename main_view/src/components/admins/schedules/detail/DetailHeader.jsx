@@ -1,6 +1,5 @@
 import PropTypes from 'prop-types';
-import Icons from '../../team/Icons';
-import BackButton from '../../team/BackButton';
+import {Icons, BackButton} from '@/components';
 
 const DetailHeader = ({ isEditing, onEditToggle, onDelete, onClick, onSendEmail }) => {
     return (

@@ -5,7 +5,7 @@ import LogoBrand from "../../components/users/login/UserLogoBrand";
 import logo from "../../assets/Gemini_Generated_logo22.png";
 import InputFieldBox from "../../components/users/login/InputFieldBox";
 import UserButton from "../../components/users/login/UserButton";
-import Icons from "../../components/team/Icons";
+import { Icons } from "@/components";
 import { useNavigate } from "react-router-dom";
 import { register } from "../../apis/auth"
 

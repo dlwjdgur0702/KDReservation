@@ -8,8 +8,8 @@ import {
 } from "../../../components/team";
 import { DeleteConfirmModal } from "../../../components/common";
 import AddStadiumModal from "../../../components/team/stadium/AddStadiumModal";
-import BackButton from "../../../components/team/BackButton";
-import Icons from "../../../components/team/Icons";
+import BackButton from "../../../components/common/button/BackButton";
+import Icons from "../../../components/common/Icons";
 import { formatDate, formatNumber } from "../../../utils/dateUtil";
 import { teamActions, teamSelectors } from "../../../store";
 import { Modal } from "../../../components/common";

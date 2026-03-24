@@ -1,5 +1,5 @@
 // src/components/common/button/OutlineButton.jsx
-import Icons from "../../team/Icons";
+import Icons from "../Icons";
 
 const OutlineButton = ({ onClick, disabled, icon, title }) => {
     const IconComponent = Icons[icon];

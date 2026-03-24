@@ -1,6 +1,6 @@
 // src/components/common/DeleteConfirmModal.jsx
 import { AlertTriangle } from "lucide-react";
-import Icons from "../team/Icons";
+import Icons from "./Icons";
 import Modal from "./Modal";
 
 const DeleteConfirmModal = ({

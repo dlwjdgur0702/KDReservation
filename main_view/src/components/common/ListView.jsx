@@ -1,4 +1,4 @@
-import Icons from '../team/Icons';
+import { Icons } from '../common';
 import PropTypes from 'prop-types';
 
 const ListView = ({

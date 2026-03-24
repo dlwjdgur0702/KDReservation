@@ -1,7 +1,7 @@
 // src/components/common/ImageUpload.jsx
 
 import { useState, useRef } from "react";
-import Icons from "../team/Icons";
+import Icons from "./Icons";
 
 const ImageUpload = ({
     label = "이미지",

@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { stadiumActions } from "../../../store";
 import StadiumForm from "../../../components/team/form/StadiumForm";
 
+//팀 관리 페이지에 있는 구장 추가 페이지
 const AddPage = () => {
     const navigate = useNavigate();
     const [isSubmitting, setIsSubmitting] = useState(false);

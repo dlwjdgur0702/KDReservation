@@ -1,9 +1,9 @@
 import { useState } from "react";
 import BaseForm from "@/components/common/BaseForm";
-import BackButton from "../BackButton";
+import BackButton from "../../common/button/BackButton";
 import { MediumHeader } from "../../common";
 
-
+//팀 관리 페이지에서 구장 추가를 나왔을 때의 구장 추가 폼
 const StadiumForm = ({ onSubmit, onCancel, isLoading }) => {
     // 1. 홈구장 여부를 관리할 로컬 상태 추가
     const [isHomeStadium, setIsHomeStadium] = useState(false);

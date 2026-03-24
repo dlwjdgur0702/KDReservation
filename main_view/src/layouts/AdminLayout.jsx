@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
+import { loginActions } from "@/store/login/actions.ts";
 
 // SVG 아이콘 컴포넌트
 const Icons = {
@@ -141,12 +142,23 @@ const Icons = {
                 strokeLinejoin="round"
                 d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v3.75m0 6H9m9-6h9m-9 6v6m-3-3h.01M12 12h4.5M4.5 12h3m6-4.5v12"
             />
+            <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M9 15l3-3m0 0l-3-3m3 3H4.5"
+            />
         </svg>
     ),
 };
 
 const AdminLayout = ({ children }) => {
     const [isCollapsed, setIsCollapsed] = useState(false);
+
+    const handleLogout = async () => {
+        if (window.confirm("로그아웃 하시겠습니까?")) {
+            await loginActions.logout();
+        }
+    };
 
     const menuItems = [
         { path: "/admin/dash", label: "대시보드", icon: Icons.dashboard },
@@ -256,12 +268,26 @@ const AdminLayout = ({ children }) => {
                                     admin@hit3.com
                                 </p>
                             </div>
+                            <button
+                                onClick={handleLogout}
+                                className="p-2 rounded-lg text-gray-400 hover:text-red-400 hover:bg-red-400/10 transition-all duration-200"
+                                title="로그아웃">
+                                <Icons.logout className="w-5 h-5" />
+                            </button>
                         </div>
                     </div>
                 )}
 
                 {/* Collapse Toggle & Footer */}
                 <div className="p-4 border-t border-dark-border/50">
+                    {isCollapsed && (
+                        <button
+                            onClick={handleLogout}
+                            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 mb-2 rounded-lg text-gray-400 hover:text-red-400 hover:bg-red-400/10 transition-all duration-200"
+                            title="로그아웃">
+                            <Icons.logout className="w-5 h-5" />
+                        </button>
+                    )}
                     <button
                         onClick={() => setIsCollapsed(!isCollapsed)}
                         className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-gray-400 hover:text-white hover:bg-dark-border/30 transition-all duration-200">

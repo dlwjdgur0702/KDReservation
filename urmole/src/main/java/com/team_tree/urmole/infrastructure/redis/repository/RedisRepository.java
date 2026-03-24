@@ -1,10 +1,13 @@
 package com.team_tree.urmole.infrastructure.redis.repository;
 
 import java.time.Duration;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Repository;
+
+import com.team_tree.urmole.infrastructure.redis.repository.interfaces.BasicRedisRepository;
 
 
 /**
@@ -97,5 +100,90 @@ public class RedisRepository implements BasicRedisRepository {
         }
         return count != null ? count : 0;
     }
-    
+
+    // ==================== ZSet (Sorted Set) Operations ====================
+
+    /**
+     * ZSet에 멤버 추가 (score와 함께)
+     * @param key 키 (예: match:123:seat:locks)
+     * @param member 멤버 (예: seat:456:user:789)
+     * @param score 점수 (보통 만료 시간 timestamp)
+     * @return 추가 성공 시 true
+     */
+    @Override
+    public boolean zAdd(String key, String member, double score) {
+        Boolean result = redisTemplate.opsForZSet().add(key, member, score);
+        return Boolean.TRUE.equals(result);
+    }
+
+    /**
+     * ZSet에서 멤버 삭제
+     * @param key 키
+     * @param member 멤버
+     * @return 삭제된 멤버 수
+     */
+    @Override
+    public long zRemove(String key, String member) {
+        Long result = redisTemplate.opsForZSet().remove(key, member);
+        return result != null ? result : 0;
+    }
+
+    /**
+     * ZSet에서 score 범위에 해당하는 멤버 삭제
+     * @param key 키
+     * @param minScore 최소 점수
+     * @param maxScore 최대 점수
+     * @return 삭제된 멤버 수
+     */
+    @Override
+    public long zRemoveRangeByScore(String key, double minScore, double maxScore) {
+        Long result = redisTemplate.opsForZSet().removeRangeByScore(key, minScore, maxScore);
+        return result != null ? result : 0;
+    }
+
+    /**
+     * ZSet에서 특정 멤버의 score 조회
+     * @param key 키
+     * @param member 멤버
+     * @return 점수, 없으면 null
+     */
+    @Override
+    public Double zScore(String key, String member) {
+        return redisTemplate.opsForZSet().score(key, member);
+    }
+
+    /**
+     * ZSet에서 멤버 존재 확인
+     * @param key 키
+     * @param member 멤버
+     * @return 존재하면 true
+     */
+    @Override
+    public boolean zIsMember(String key, String member) {
+        return Boolean.TRUE.equals(redisTemplate.opsForZSet().score(key, member) != null);
+    }
+
+    /**
+     * ZSet에서 지정된 순위 범위의 멤버 조회 (오름차순)
+     * @param key 키
+     * @param start 시작 순위 (0부터)
+     * @param end 끝 순위 (-1은 끝까지)
+     * @return 멤버 목록
+     */
+    @Override
+    public Set<String> zRange(String key, long start, long end) {
+        return redisTemplate.opsForZSet().range(key, start, end);
+    }
+
+    /**
+     * ZSet의 전체 멤버 수 조회
+     * @param key 키
+     * @return 멤버 수
+     */
+    @Override
+    public long zSize(String key) {
+        Long result = redisTemplate.opsForZSet().size(key);
+        return result != null ? result : 0;
+    }
+
 }

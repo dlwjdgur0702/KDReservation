@@ -1,4 +1,4 @@
-import Icons from "../team/Icons";
+import Icons from "./Icons";
 
 const ErrorMessage = ({ message }) => {
     if (!message) return null;

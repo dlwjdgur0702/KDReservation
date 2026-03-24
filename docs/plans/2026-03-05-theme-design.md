@@ -1,66 +1,150 @@
 # KDReservation Theme Design Document
 
-**Date:** 2026-03-05
+**Date:** 2026-03-05 (Updated: 2026-03-24)
 **Project:** KDReservation - 스포츠 경기장 예약 시스템
-**Design Type:** Theme System
+**Design Type:** Multi-Theme System (User/Admin)
 
 ---
 
 ## 1. Overview
 
-KDReservation은 스포츠 경기장 예약 시스템으로, **에너지와 성장(Sports, Dynamic, Modern)** 느낌을 전달하는 그린 기반 테마를 사용합니다.
+KDReservation은 스포츠 경기장 예약 시스템으로, **User 페이지(라이트 모드)**와 **Admin 페이지(다크 모드)**를 위한 별도 테마를 제공합니다.
 
 ### Tech Stack
 - React 19.2.0 + TypeScript
 - TailwindCSS 3.4.19
 - React Router DOM 7.13.1
 
----
-
-## 2. Color System
-
-### Base Colors (Green Palette)
-| Hex | Color Name | Usage |
-|-----|------------|-------|
-| #84B179 | Primary | 주요 버튼, 강조 요소, 활성 상태 |
-| #6E9F64 | Primary Hover | 버튼 호버 상태 |
-| #A2CB8B | Primary Light | 보조 강조, 배경 포인트 |
-| #C7EABB | Secondary | 카드 배경, 하이라이트 |
-| #E8F6BD | Accent | 페이지 배경, 섹션 구분 |
-
-### Light Mode (User Pages)
-| Token | Hex | Usage |
-|-------|-----|-------|
-| background | #FFFFFF | 메인 배경 |
-| text-primary | #1F2937 | 본문 텍스트 |
-| text-secondary | #6B7280 | 보조 텍스트 |
-| border | #E5E7EB | 경계선 |
-
-### Dark Mode (Admin Pages)
-| Token | Hex | Usage |
-|-------|-----|-------|
-| dark-bg | #0F172A | 메인 배경 |
-| dark-surface | #1E293B | 카드, 사이드바 |
-| dark-border | #334155 | 경계선 |
-| text-primary-dark | #F9FAFB | 본문 텍스트 |
-| text-secondary-dark | #94A3B8 | 보조 텍스트 |
+### Theme Files Location
+```
+main_view/src/theme/
+├── userTheme.ts    # User 페이지 전용 테마
+├── adminTheme.ts   # Admin 페이지 전용 테마
+└── index.ts        # 테마 export 및 유틸리티
+```
 
 ---
 
-## 3. Typography
+## 2. User Theme (Light Mode)
+
+### Design Philosophy
+- **따뜻하고 친근한 분위기**: 베이지 & 그린 컬러 팔레트
+- **야구장의 느낌**: 자연스러운 그린 + 따뜻한 베이지 배경
+- **가독성**: 높은 대비로 명확한 정보 전달
+
+### Color System
+
+#### Primary Green (User)
+| Token | Hex | Usage |
+|-------|-----|-------|
+| `user-primary` | `#4a7c59` | 주요 버튼, 강조 요소, 활성 상태 |
+| `user-primary-hover` | `#3a6346` | 버튼 호버 상태 |
+| `user-primary-light` | `#5a8c69` | 보조 강조 |
+| `user-primary-lighter` | `#c8e8d0` | 하이라이트 배경 |
+| `user-primary-accent` | `#d8f0de` | 페이지 배경 포인트 |
+
+#### Background Beige
+| Token | Hex | Usage |
+|-------|-----|-------|
+| `user-bg` | `#faf6f0` | 메인 페이지 배경 |
+| `user-bg-light` | `#fefcf8` | 밝은 배경 |
+| `user-bg-dark` | `#f0ece4` | 어두운 베이지 |
+
+#### Card Colors
+| Token | Hex | Usage |
+|-------|-----|-------|
+| `user-card` | `#ffffff` | 기본 카드 배경 |
+| `user-card-light` | `#f5f1ea` | 일반 카드 배경 |
+| `user-card-featured` | `#f0ece4` | 특별 카드 배경 |
+
+#### Accent Gold
+| Token | Hex | Usage |
+|-------|-----|-------|
+| `user-gold` | `#c4a66a` | 배지, 뱃지, 특별 하이라이트 |
+| `user-gold-light` | `#d4b67a` | 밝은 골드 |
+| `user-gold-dark` | `#b4965a` | 어두운 골드 |
+
+#### Text Colors (User)
+| Token | Hex | Usage |
+|-------|-----|-------|
+| text-primary | `#1f2937` | 본문 텍스트 |
+| text-secondary | `#6b7280` | 보조 텍스트 |
+| text-tertiary | `#9ca3af` | 3차 텍스트 |
+| text-light | `#d1d5db` | 연한 텍스트 |
+
+---
+
+## 3. Admin Theme (Dark Mode)
+
+### Design Philosophy
+- **효율적인 데이터 관리**: 다크 모드로 장시간 작업 최적화
+- **명확한 정보 계층**: 높은 대비로 데이터 가독성 확보
+- **브랜드 아이덴티티 유지**: Admin 전용 그린 컬러 사용
+
+### Color System
+
+#### Primary Green (Admin)
+| Token | Hex | Usage |
+|-------|-----|-------|
+| `admin-primary` | `#84B179` | 주요 버튼, 강조 요소 |
+| `admin-primary-hover` | `#6E9F64` | 버튼 호버 상태 |
+| `admin-primary-light` | `#A2CB8B` | 보조 강조 |
+| `admin-primary-lighter` | `#C7EABB` | 하이라이트 배경 |
+| `admin-primary-accent` | `#E8F6BD` | 페이지 배경 포인트 |
+
+#### Dark Background
+| Token | Hex | Usage |
+|-------|-----|-------|
+| `admin-dark-bg` | `#0F172A` | 메인 배경 |
+| `admin-dark-surface` | `#1E293B` | 카드, 사이드바 |
+| `admin-dark-border` | `#334155` | 경계선 |
+| `admin-dark-hover` | `#334155` | 호버 상태 |
+
+#### Text Colors (Admin)
+| Token | Hex | Usage |
+|-------|-----|-------|
+| text-primary | `#F9FAFB` | 주요 텍스트 |
+| text-secondary | `#94A3B8` | 보조 텍스트 |
+| text-tertiary | `#64748B` | 3차 텍스트 |
+| text-disabled | `#475569` | 비활성 텍스트 |
+
+---
+
+## 4. Typography
 
 ### Font Family
-시스템 기본 폰트 사용 (가볍고 빠름):
+
+#### User Pages
 ```css
-system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial
+/* Headline (English) */
+font-headline: system-ui, -apple-system, sans-serif
+
+/* Headline (Korean) */
+font-headline-kr: system-ui, -apple-system, Pretendard, Malgun Gothic, sans-serif
+
+/* Body */
+font-body: system-ui, -apple-system, Segoe UI, Roboto, sans-serif
+```
+
+#### Admin Pages
+```css
+/* Sans */
+font-sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif
+
+/* Mono (for code, numbers) */
+font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace
 ```
 
 ### Type Scale
 | Tailwind | Size | Weight | Usage |
 |----------|------|--------|-------|
-| text-4xl | 36px | bold | 페이지 제목 (H1) |
-| text-3xl | 30px | semibold | 섹션 제목 (H2) |
-| text-2xl | 24px | semibold | 카드 제목 (H3) |
+| text-8xl | 96px | bold | Hero 제목 (User) |
+| text-7xl | 72px | bold | 큰 제목 (User) |
+| text-6xl | 60px | bold | 페이지 제목 (User) |
+| text-5xl | 48px | bold | 섹션 제목 (User) |
+| text-4xl | 36px | bold | 페이지 제목 (Admin) |
+| text-3xl | 30px | semibold | 섹션 제목 |
+| text-2xl | 24px | semibold | 카드 제목 |
 | text-xl | 20px | medium | 소제목 |
 | text-base | 16px | normal | 본문 텍스트 |
 | text-sm | 14px | normal | 보조 텍스트, 라벨 |
@@ -72,39 +156,50 @@ system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neu
 
 ---
 
-## 4. Component Styles
+## 5. Component Styles
 
-### Button
+### User Pages
+
+#### Button (User)
 | Type | Classes |
 |------|---------|
-| Primary | `bg-primary hover:bg-primary-hover text-white rounded-lg px-6 py-3 font-medium transition-colors` |
-| Secondary | `bg-white border-2 border-primary text-primary hover:bg-primary hover:text-white rounded-lg px-6 py-3 font-medium transition-colors` |
-| Outline | `border border-gray-300 text-gray-700 hover:border-primary hover:text-primary rounded-lg px-6 py-3 font-medium transition-colors` |
-| Disabled | `bg-gray-300 text-gray-500 rounded-lg px-6 py-3 font-medium cursor-not-allowed` |
+| Primary | `bg-user-primary hover:bg-user-primary-hover text-white rounded-lg px-6 py-3 font-bold transition-colors` |
+| Secondary | `bg-white border-2 border-user-primary text-user-primary hover:bg-user-primary hover:text-white rounded-lg px-6 py-3 font-bold transition-colors` |
+| Gold | `bg-user-gold text-white rounded-lg px-6 py-3 font-bold hover:opacity-90 transition-opacity` |
 
-### Card
+#### Card (User)
 ```
-bg-white rounded-xl shadow-sm border border-gray-100 p-6
+bg-white rounded-xl shadow-sm border border-stone-200 p-6
 ```
 
-### Input
+#### Featured Card (User)
+```
+bg-user-card-featured rounded-xl p-8 border border-stone-200
+```
+
+#### Input (User)
 ```
 w-full px-4 py-3 rounded-lg border border-gray-300
-focus:border-primary focus:ring-2 focus:ring-primary/20
+focus:border-user-primary focus:ring-2 focus:ring-user-primary/20
 outline-none transition-all
 ```
 
-### Badge
+### Admin Pages
+
+#### Button (Admin)
+| Type | Classes |
+|------|---------|
+| Primary | `bg-admin-primary hover:bg-admin-primary-hover text-white rounded-lg px-6 py-3 font-medium transition-colors` |
+| Secondary | `bg-admin-dark-surface border border-admin-dark-border text-white hover:bg-admin-dark-border rounded-lg px-6 py-3 font-medium transition-colors` |
+
+#### Card (Admin)
 ```
-px-3 py-1 rounded-full text-sm font-medium
+bg-admin-dark-surface rounded-xl shadow-sm border border-admin-dark-border p-6
 ```
-- Success: `bg-secondary text-gray-800`
-- Warning: `bg-yellow-100 text-yellow-800`
-- Error: `bg-red-100 text-red-800`
 
 ---
 
-## 5. Spacing & Layout
+## 6. Spacing & Layout
 
 ### Spacing Scale
 | Tailwind | Size | Usage |
@@ -131,7 +226,7 @@ px-3 py-1 rounded-full text-sm font-medium
 
 ---
 
-## 6. Border Radius
+## 7. Border Radius
 
 | Name | Size | Usage |
 |------|------|-------|
@@ -141,72 +236,174 @@ px-3 py-1 rounded-full text-sm font-medium
 
 ---
 
-## 7. Implementation
+## 8. Implementation
 
-### Tailwind Config Extension
+### Tailwind Config
 ```javascript
 // tailwind.config.js
 export default {
-  darkMode: 'class', // 관리자 페이지에서 다크모드 사용
+  darkMode: 'class',
   theme: {
     extend: {
       colors: {
-        primary: {
+        // User Theme Colors
+        'user-primary': {
+          DEFAULT: '#4a7c59',
+          hover: '#3a6346',
+          light: '#5a8c69',
+          lighter: '#c8e8d0',
+          accent: '#d8f0de',
+        },
+        'user-bg': {
+          DEFAULT: '#faf6f0',
+          light: '#fefcf8',
+          dark: '#f0ece4',
+        },
+        'user-card': {
+          DEFAULT: '#ffffff',
+          light: '#f5f1ea',
+          featured: '#f0ece4',
+        },
+        'user-gold': {
+          DEFAULT: '#c4a66a',
+          light: '#d4b67a',
+          dark: '#b4965a',
+        },
+
+        // Admin Theme Colors
+        'admin-primary': {
           DEFAULT: '#84B179',
           hover: '#6E9F64',
           light: '#A2CB8B',
           lighter: '#C7EABB',
           accent: '#E8F6BD',
         },
-        dark: {
+        'admin-dark': {
           bg: '#0F172A',
           surface: '#1E293B',
           border: '#334155',
-        }
-      },
-      fontFamily: {
-        sans: [
-          'system-ui', '-apple-system', 'BlinkMacSystemFont',
-          'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial'
-        ],
+          hover: '#334155',
+        },
       },
     },
   },
 }
 ```
 
+### Theme Import
+```typescript
+// import theme
+import { userTheme, adminTheme } from '@/theme';
+
+// use in components
+const colors = userTheme.colors;
+```
+
 ### Usage Examples
 ```jsx
-// 사용자 페이지 - Primary Button
-<button className="bg-primary hover:bg-primary-hover text-white rounded-lg px-6 py-3">
-  예약하기
+// User Page - Primary Button
+<button className="bg-user-primary hover:bg-user-primary-hover text-white rounded-lg px-6 py-3 font-bold">
+  예매하기
 </button>
 
-// 관리자 페이지 - Dark Mode
-<div className="dark">
-  <aside className="bg-dark-surface text-white">
-    ...
-  </aside>
+// User Page - Featured Card
+<div className="bg-user-card-featured rounded-xl p-8 border border-stone-200">
+  {/* content */}
+</div>
+
+// Admin Page - Dark Mode Card
+<div className="dark bg-admin-dark-surface rounded-xl border border-admin-dark-border p-6">
+  {/* content */}
 </div>
 ```
 
 ---
 
-## 8. Design Decisions
+## 9. Design Decisions
 
 | Decision | Rationale |
 |----------|-----------|
-| Tailwind Theme Extension | 프로젝트가 이미 Tailwind 사용 중, 가장 효율적 |
+| User/Admin 테마 분리 | 각 페이지의 목적과 사용 환경이 다름 |
+| User: 베이지 & 그린 | 야구장의 따뜻하고 친근한 분위기 |
+| Admin: 다크 모드 | 장시간 작업과 데이터 관리에 최적화 |
 | 시스템 기본 폰트 | 가볍고 빠름, 별도 로딩 없음 |
-| 관리자만 다크모드 | 사용자는 가벼운 라이트모드, 관리자는 장시간 사용 고려 |
-| Primary 컬러 #84B179 | 에너지와 성장 느낌의 메인 그린 |
-| 약간 둥근 모서리 (8px) | 스포츠의 역동성 + 사용성 밸런스 |
+| User Gold Accent (#c4a66a) | 특별 요소 강조, 프리미엄 느낌 |
 
 ---
 
-## 9. Next Steps
+## 10. Theme File Structure
 
-1. `tailwind.config.js` 업데이트
-2. `index.css` 기본 스타일 정의
-3. 기존 컴포넌트 테마 적용
-4. 다크모드 전환 로직 추가 (관리자 페이지)
+```
+main_view/src/theme/
+├── userTheme.ts      # User 페이지 테마 정의
+├── adminTheme.ts     # Admin 페이지 테마 정의
+└── index.ts          # 통합 export 및 유틸리티
+```
+
+### Export Structure
+```typescript
+// Theme Objects
+export { userTheme } from './userTheme';
+export { adminTheme } from './adminTheme';
+
+// Type Exports
+export type { UserTheme } from './userTheme';
+export type { AdminTheme } from './adminTheme';
+
+// Utilities
+export const themePrefixes = {
+  user: '',
+  admin: 'dark',
+} as const;
+```
+
+---
+
+## 11. Next Steps
+
+1. ✅ `tailwind.config.js` 업데이트 완료
+2. ✅ `src/theme/` 디렉토리 생성 완료
+3. ✅ User/Admin 테마 정의 완료
+4. ⏳ 기존 컴포넌트 테마 적용 (진행중)
+5. ⏳ User 페이지: `user-*` 프리픽스 클래스 적용
+6. ⏳ Admin 페이지: `admin-*` 프리픽스 클래스 적용
+7. ⏳ 테마 전환 컨텍스트/훅 구현 (선택사항)
+
+---
+
+## 12. Migration Guide
+
+### User Pages (Light Mode)
+```jsx
+// Before
+<button className="bg-primary hover:bg-primary-hover text-white">
+  예매하기
+</button>
+
+// After
+<button className="bg-user-primary hover:bg-user-primary-hover text-white font-bold">
+  예매하기
+</button>
+```
+
+### Admin Pages (Dark Mode)
+```jsx
+// Before
+<button className="bg-primary hover:bg-primary-hover text-white">
+  저장
+</button>
+
+// After
+<button className="bg-admin-primary hover:bg-admin-primary-hover text-white font-medium">
+  저장
+</button>
+```
+
+---
+
+## 13. Version History
+
+| Version | Date | Changes |
+|---------|------|---------|
+| 1.0 | 2026-03-05 | 초기 테마 디자인 문서 작성 |
+| 2.0 | 2026-03-24 | User/Admin 테마 분리, 베이지 & 골드 컬러 추가 |

@@ -3,7 +3,7 @@
 import { useForm } from "react-hook-form";
 import LabelTextInput from "@/components/common/input/LabelTextInput";
 import OutlineButton from "./button/OutlineButton";
-import Icons from "@/components/team/Icons";
+import { Icons } from "../common";
 
 /**
  * 필드 구성 예시:

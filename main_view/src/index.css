@@ -2,7 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 
-/* 기본 스타일 오버라이드 */
+/* ============================================
+   Base Styles
+   ============================================ */
 @layer base {
   body {
     @apply bg-white text-gray-900 antialiased;
@@ -10,22 +12,24 @@
 
   /* 다크모드 기본 스타일 */
   .dark body {
-    @apply bg-dark-bg text-white;
+    @apply bg-admin-dark-bg text-white;
   }
 }
 
-/* 커스텀 컴포넌트 클래스 */
+/* ============================================
+   Component Classes
+   ============================================ */
 @layer components {
   .btn-primary {
-    @apply bg-primary hover:bg-primary-hover text-white rounded-lg px-6 py-3 font-medium transition-colors;
+    @apply bg-admin-primary hover:bg-admin-primary-hover text-white rounded-lg px-6 py-3 font-medium transition-colors;
   }
 
   .btn-secondary {
-    @apply bg-white border-2 border-primary text-primary hover:bg-primary hover:text-white rounded-lg px-6 py-3 font-medium transition-colors;
+    @apply bg-white border-2 border-admin-primary text-admin-primary hover:bg-admin-primary hover:text-white rounded-lg px-6 py-3 font-medium transition-colors;
   }
 
   .btn-outline {
-    @apply border border-gray-300 text-gray-700 hover:border-primary hover:text-primary rounded-lg px-6 py-3 font-medium transition-colors;
+    @apply border border-gray-300 text-gray-700 hover:border-admin-primary hover:text-admin-primary rounded-lg px-6 py-3 font-medium transition-colors;
   }
 
   .card {
@@ -33,7 +37,7 @@
   }
 
   .input-field {
-    @apply w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all;
+    @apply w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-admin-primary focus:ring-2 focus:ring-admin-primary/20 outline-none transition-all;
   }
 
   .badge {
@@ -41,7 +45,7 @@
   }
 
   .badge-success {
-    @apply bg-secondary text-gray-800;
+    @apply bg-admin-primary-lighter text-gray-800;
   }
 
   .badge-warning {
@@ -52,3 +56,370 @@
     @apply bg-red-100 text-red-800;
   }
 }
+
+/* ============================================
+   Admin Login Page Styles
+   Cyber-Industrial Authority Theme
+   ============================================ */
+
+/* Container */
+.admin-login-container {
+  @apply min-h-screen relative overflow-hidden flex items-center justify-center p-4;
+  background: linear-gradient(135deg, #0a0f1a 0%, #0f172a 50%, #1a1f2e 100%);
+}
+
+/* Grid Pattern Background */
+.admin-login-bg-grid {
+  @apply absolute inset-0 opacity-10;
+  background-image:
+    linear-gradient(rgba(132, 177, 121, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(132, 177, 121, 0.1) 1px, transparent 1px);
+  background-size: 50px 50px;
+  animation: gridMove 20s linear infinite;
+}
+
+@keyframes gridMove {
+  0% { transform: translate(0, 0); }
+  100% { transform: translate(50px, 50px); }
+}
+
+/* Glowing orbs */
+.admin-login-bg-glow {
+  @apply absolute rounded-full blur-3xl opacity-20;
+  animation: float 8s ease-in-out infinite;
+}
+
+.admin-login-glow-1 {
+  @apply w-96 h-96 -top-48 -left-48;
+  background: radial-gradient(circle, rgba(132, 177, 121, 0.4) 0%, transparent 70%);
+  animation-delay: 0s;
+}
+
+.admin-login-glow-2 {
+  @apply w-80 h-80 -bottom-40 -right-40;
+  background: radial-gradient(circle, rgba(132, 177, 121, 0.3) 0%, transparent 70%);
+  animation-delay: -4s;
+}
+
+.admin-login-glow-3 {
+  @apply w-64 h-64 top-1/4 right-1/4;
+  background: radial-gradient(circle, rgba(196, 166, 106, 0.2) 0%, transparent 70%);
+  animation-delay: -2s;
+}
+
+@keyframes float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(20px, -20px) scale(1.1); }
+}
+
+/* Content wrapper */
+.admin-login-content {
+  @apply relative z-10 w-full max-w-lg;
+}
+
+/* Watermark */
+.admin-login-watermark {
+  @apply absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 pointer-events-none;
+}
+
+.admin-login-watermark-text {
+  @apply text-[12rem] font-bold tracking-wider;
+  color: rgba(132, 177, 121, 0.03);
+  -webkit-text-stroke: 2px rgba(132, 177, 121, 0.05);
+  letter-spacing: 0.5em;
+}
+
+/* Card */
+.admin-login-card {
+  @apply relative bg-admin-dark-surface/80 backdrop-blur-xl rounded-2xl shadow-2xl p-8;
+  border: 1px solid rgba(132, 177, 121, 0.1);
+  animation: cardEnter 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Footer */
+.admin-login-footer {
+  @apply text-center mt-8;
+}
+
+.admin-login-footer-text {
+  @apply text-xs text-gray-600;
+}
+
+/* ============================================
+   LoginForm Component Styles
+   ============================================ */
+
+.admin-login-form {
+  @apply w-full;
+}
+
+/* Header */
+.admin-login-header {
+  @apply text-center mb-10;
+}
+
+.admin-login-icon-wrapper {
+  @apply relative inline-flex items-center justify-center mb-6;
+}
+
+.admin-login-icon-ring {
+  @apply absolute inset-0 rounded-full;
+  border: 2px solid transparent;
+  background: linear-gradient(135deg, rgba(132, 177, 121, 0.2), rgba(132, 177, 121, 0.1)) padding-box;
+  animation: pulseRing 2s ease-in-out infinite;
+}
+
+@keyframes pulseRing {
+  0%, 100% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+
+.admin-login-icon {
+  @apply w-16 h-16 text-admin-primary;
+  position: relative;
+  z-index: 1;
+}
+
+.admin-login-title {
+  @apply text-3xl font-bold text-white mb-2;
+  font-family: system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.admin-login-subtitle {
+  @apply text-sm text-gray-400;
+  letter-spacing: 0.05em;
+}
+
+/* Form */
+.admin-login-form-element {
+  @apply space-y-6;
+}
+
+.admin-login-input-group {
+  @apply relative;
+}
+
+.admin-login-label {
+  @apply text-sm font-medium text-gray-300 mb-2 flex items-center gap-2;
+}
+
+.admin-login-required {
+  @apply text-admin-primary;
+}
+
+.admin-login-input-wrapper {
+  @apply relative;
+}
+
+.admin-login-input-icon {
+  @apply absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-500 pointer-events-none;
+  transition: color 0.2s ease;
+}
+
+.admin-login-input {
+  @apply w-full pl-12 pr-4 py-3.5 bg-admin-dark-bg/50 border border-admin-dark-border rounded-xl text-white placeholder-gray-500 outline-none transition-all duration-200;
+}
+
+.admin-login-input:focus {
+  @apply border-admin-primary;
+  box-shadow: 0 0 0 3px rgba(132, 177, 121, 0.1);
+}
+
+.admin-login-input:focus + .admin-login-input-icon {
+  @apply text-admin-primary;
+}
+
+.admin-login-input-error {
+  @apply border-red-500/50;
+}
+
+.admin-login-error-text {
+  @apply mt-2 text-sm text-red-400;
+}
+
+/* Divider */
+.admin-login-divider {
+  @apply flex items-center gap-4 my-6;
+}
+
+.admin-login-divider-line {
+  @apply flex-1 h-px bg-gradient-to-r from-transparent via-admin-dark-border to-transparent;
+}
+
+.admin-login-divider-text {
+  @apply text-xs font-medium text-gray-500 tracking-widest;
+}
+
+/* Submit Button */
+.admin-login-submit-btn {
+  @apply w-full flex items-center justify-center gap-3 px-6 py-4 mt-8 bg-gradient-to-r from-admin-primary to-admin-primary-hover text-white rounded-xl font-medium transition-all duration-300 hover:shadow-lg hover:shadow-admin-primary/25 disabled:opacity-50 disabled:cursor-not-allowed relative overflow-hidden;
+}
+
+.admin-login-submit-btn::before {
+  content: '';
+  @apply absolute inset-0 bg-gradient-to-r from-admin-primary-hover to-admin-primary opacity-0 transition-opacity duration-300;
+}
+
+.admin-login-submit-btn:hover::before {
+  @apply opacity-100;
+}
+
+.admin-login-submit-text {
+  @apply relative z-10;
+}
+
+.admin-login-submit-arrow {
+  @apply w-5 h-5 relative z-10 transition-transform duration-200;
+}
+
+.admin-login-submit-btn:hover .admin-login-submit-arrow {
+  @apply translate-x-1;
+}
+
+/* Security Badge */
+.admin-login-security-badge {
+  @apply flex items-center justify-center gap-2 mt-8 px-4 py-2 bg-admin-dark-bg/30 rounded-lg border border-admin-dark-border/50;
+}
+
+.admin-login-security-badge svg {
+  @apply text-admin-primary;
+}
+
+.admin-login-security-badge span {
+  @apply text-xs text-gray-500;
+}
+
+/* ============================================
+   CheckEmail Component Styles
+   ============================================ */
+
+.admin-login-check-email {
+  @apply w-full;
+}
+
+/* Icon */
+.admin-login-check-icon-wrapper {
+  @apply relative inline-flex items-center justify-center mb-6;
+}
+
+.admin-login-check-icon-ring {
+  @apply absolute inset-0 rounded-full;
+  border: 2px dashed rgba(132, 177, 121, 0.3);
+  animation: spin 10s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.admin-login-check-icon {
+  @apply w-16 h-16 text-admin-primary relative z-10;
+}
+
+.admin-login-check-envelope-fly {
+  @apply absolute -right-4 -top-2 w-6 h-6 text-admin-primary/60;
+  animation: fly 3s ease-in-out infinite;
+}
+
+@keyframes fly {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); opacity: 0.6; }
+  50% { transform: translate(-10px, -10px) rotate(-10deg); opacity: 1; }
+}
+
+/* Header */
+.admin-login-check-header {
+  @apply text-center mb-8;
+}
+
+.admin-login-check-title {
+  @apply text-2xl font-bold text-white mb-2;
+}
+
+.admin-login-check-subtitle {
+  @apply text-sm text-gray-400;
+}
+
+/* Email Card */
+.admin-login-check-email-card {
+  @apply bg-admin-dark-bg/50 border border-admin-dark-border rounded-xl p-5 mb-6;
+}
+
+.admin-login-check-email-label {
+  @apply flex items-center gap-2 text-xs text-gray-500 mb-2;
+}
+
+.admin-login-check-email-value {
+  @apply text-white font-medium text-center py-2;
+}
+
+/* Instructions */
+.admin-login-check-instructions {
+  @apply text-center mb-6;
+}
+
+.admin-login-check-instruction-text {
+  @apply text-sm text-gray-300 mb-2;
+}
+
+.admin-login-check-instruction-note {
+  @apply text-xs text-gray-500;
+}
+
+/* Progress Bar */
+.admin-login-check-progress {
+  @apply h-1 bg-admin-dark-bg/50 rounded-full overflow-hidden mb-6;
+}
+
+.admin-login-check-progress-bar {
+  @apply h-full bg-gradient-to-r from-admin-primary to-admin-primary-hover rounded-full transition-all duration-1000;
+}
+
+/* Resend Button */
+.admin-login-check-resend-btn {
+  @apply w-full flex items-center justify-center gap-2 px-6 py-3.5 bg-admin-dark-bg/50 border border-admin-dark-border rounded-xl text-gray-300 font-medium transition-all duration-200 hover:border-admin-primary hover:text-white disabled:opacity-50 disabled:cursor-not-allowed mb-4;
+}
+
+.admin-login-check-resend-btn:hover:not(:disabled) {
+  @apply bg-admin-primary/10;
+}
+
+/* Help */
+.admin-login-check-help {
+  @apply text-center space-y-1;
+}
+
+.admin-login-check-help p {
+  @apply text-xs text-gray-600;
+}
+
+/* ============================================
+   Responsive Adjustments
+   ============================================ */
+@media (max-width: 640px) {
+  .admin-login-watermark-text {
+    @apply text-[8rem];
+  }
+
+  .admin-login-card {
+    @apply p-6;
+  }
+
+  .admin-login-title,
+  .admin-login-check-title {
+    @apply text-2xl;
+  }
+}
+
