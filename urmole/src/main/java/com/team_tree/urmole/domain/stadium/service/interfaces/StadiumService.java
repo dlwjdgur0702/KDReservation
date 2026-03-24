@@ -16,6 +16,6 @@ public interface StadiumService {
 
     void deleteStadium(Long id); // 삭제 (Soft Delete)
 
-    
+    void refreshTotalSeats(Long stadiumId);
 
 }

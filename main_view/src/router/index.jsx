@@ -48,7 +48,6 @@ export const router = createBrowserRouter([
                 <MagicLinkPage />
             </Suspense>
         )
-        element: <Suspense fallback={<div>Loading...</div>}><LoginPage /></Suspense>,
     },
     {
         path: "admin/stadiums/*", // 👈 뒤에 /* 를 꼭 붙여줘야 합니다!
