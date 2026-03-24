@@ -5,6 +5,7 @@ import userPublicRouter from './user/userPublicRouter';
 import { Suspense } from 'react';
 import IndexPage from '../pages/admin/IndexPage';
 import LoginPage from '../pages/admin/LoginPage';
+import stadiumRouter from './admin/children/stadiumRouter';
 
 
 
@@ -25,5 +26,9 @@ export const router = createBrowserRouter([
     {
         path: '/admin/login',
         element: <Suspense fallback={<div>Loading...</div>}><LoginPage /></Suspense>,
+    },
+    {
+        path: "admin/stadiums/*", // 👈 뒤에 /* 를 꼭 붙여줘야 합니다!
+        children: stadiumRouter
     }
 ]);

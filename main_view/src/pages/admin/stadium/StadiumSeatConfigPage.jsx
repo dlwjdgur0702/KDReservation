@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom'; // 🚨 이 줄을 꼭 추가해야 합니다!
+import { useParams, useNavigate } from 'react-router-dom';
 import SeatRowConfig from '../../../components/stadium/SeatGridConfig';
 
 
