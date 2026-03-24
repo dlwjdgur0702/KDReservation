@@ -19,7 +19,7 @@ const SeatRowConfig = ({ rowName, count, onUpdate, onDelete }) => {
         {isEditing ? (
           <input
             type="number"
-            className="w-16 px-2 py-1 border rounded focus:ring-2 focus:ring-green-500 outline-none"
+            className="w-16 px-2 py-1 border rounded focus:ring-2 focus:ring-green-500 outline-none bg-dark-bg"
             defaultValue={count.length} 
             onBlur={(e) => {
               setIsEditing(false);
