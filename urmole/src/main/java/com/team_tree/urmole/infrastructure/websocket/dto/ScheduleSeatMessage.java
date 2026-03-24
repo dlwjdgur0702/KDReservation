@@ -1,0 +1,12 @@
+package com.team_tree.urmole.infrastructure.websocket.dto;
+
+import lombok.Builder;
+import lombok.Data;
+
+@Data
+@Builder
+public class ScheduleSeatMessage {
+    private Long scheduleId;
+    private Long seatId;
+    private Long userId;
+}

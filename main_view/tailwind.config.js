@@ -8,6 +8,50 @@ export default {
   theme: {
     extend: {
       colors: {
+        // ============================================
+        // User Theme Colors (Light Mode)
+        // ============================================
+        'user-primary': {
+          DEFAULT: '#4a7c59',
+          hover: '#3a6346',
+          light: '#5a8c69',
+          lighter: '#c8e8d0',
+          accent: '#d8f0de',
+        },
+        'user-bg': {
+          DEFAULT: '#faf6f0',
+          light: '#fefcf8',
+          dark: '#f0ece4',
+        },
+        'user-card': {
+          DEFAULT: '#ffffff',
+          light: '#f5f1ea',
+          featured: '#f0ece4',
+        },
+        'user-gold': {
+          DEFAULT: '#c4a66a',
+          light: '#d4b67a',
+          dark: '#b4965a',
+        },
+
+        // ============================================
+        // Admin Theme Colors (Dark Mode)
+        // ============================================
+        'admin-primary': {
+          DEFAULT: '#84B179',
+          hover: '#6E9F64',
+          light: '#A2CB8B',
+          lighter: '#C7EABB',
+          accent: '#E8F6BD',
+        },
+        'admin-dark-bg': '#0F172A',
+        'admin-dark-surface': '#1E293B',
+        'admin-dark-border': '#334155',
+        'admin-dark-hover': '#334155',
+
+        // ============================================
+        // Legacy Colors (Backward Compatibility)
+        // ============================================
         primary: {
           DEFAULT: '#84B179',
           hover: '#6E9F64',
@@ -21,6 +65,14 @@ export default {
           border: '#334155',
         },
         secondary: '#C7EABB',
+
+        // ============================================
+        // Semantic Colors
+        // ============================================
+        success: '#10B981',
+        warning: '#F59E0B',
+        error: '#EF4444',
+        info: '#3B82F6',
       },
       fontFamily: {
         sans: [
@@ -33,6 +85,20 @@ export default {
           'Arial',
           'sans-serif',
           'Black Han Sans',
+        ],
+        headline: [
+          'system-ui',
+          '-apple-system',
+          'BlinkMacSystemFont',
+          'sans-serif',
+        ],
+        'headline-kr': [
+          'system-ui',
+          '-apple-system',
+          'BlinkMacSystemFont',
+          'Pretendard',
+          'Malgun Gothic',
+          'sans-serif',
         ],
       },
       borderRadius: {

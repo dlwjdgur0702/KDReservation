@@ -9,7 +9,7 @@ import { useStadiumStore } from '../../../store/stadium';
 import Icons from '../../../components/common/Icons';
 import ErrorMessage from '../../../components/common/ErrorMessage';
 import BackButton from '../../../components/common/button/BackButton';
-import ScheduleForm from '../../../components/schedules/ScheduleForm';
+import ScheduleForm from '@/components';
 
 const AddPage = () => {
     const navigate = useNavigate();

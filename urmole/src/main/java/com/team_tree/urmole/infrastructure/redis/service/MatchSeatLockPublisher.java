@@ -5,8 +5,9 @@ import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.team_tree.urmole.application.service.seat.MatchSeatLockService;
-import com.team_tree.urmole.domain.match.model.MatchSeat;
+
 import com.team_tree.urmole.global.error.exception.RedisRuntimeException;
+import com.team_tree.urmole.infrastructure.websocket.dto.ScheduleSeatMessage;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -19,14 +20,14 @@ public class MatchSeatLockPublisher {
     private final MatchSeatLockService matchSeatLockService;
     private final ObjectMapper objectMapper;
 
-    public void lock(MatchSeat matchSeat) {
-        if (matchSeat == null) {throw RedisRuntimeException.REDIS_PUBLISH_ERROR();}
-        if (matchSeat.getScheduleId() == null || matchSeat.getSeatId() == null || matchSeat.getUserId() == null) {throw RedisRuntimeException.REDIS_PUBLISH_ERROR();} 
-        String channel = "stadium/" + matchSeat.getScheduleId() + "/seat/lock";
+    public void lock(ScheduleSeatMessage message) {
+        if (message == null) {throw RedisRuntimeException.REDIS_PUBLISH_ERROR();}
+        if (message.getScheduleId() == null || message.getSeatId() == null || message.getUserId() == null) {throw RedisRuntimeException.REDIS_PUBLISH_ERROR();} 
+        String channel = "stadium/" + message.getScheduleId() + "/seat/lock";
 
         try {
-            if (!matchSeatLockService.acquireLock(matchSeat)) { throw RedisRuntimeException.REDIS_PUBLISH_ERROR(); }
-            String jsonMessage = objectMapper.writeValueAsString(matchSeat);
+            if (!matchSeatLockService.acquireLock(message)) { throw RedisRuntimeException.REDIS_PUBLISH_ERROR(); }
+            String jsonMessage = objectMapper.writeValueAsString(message);
             log.info("Redis로 전송: {}", jsonMessage);
             redisTemplate.convertAndSend(channel, jsonMessage);
         } catch (Exception e) {

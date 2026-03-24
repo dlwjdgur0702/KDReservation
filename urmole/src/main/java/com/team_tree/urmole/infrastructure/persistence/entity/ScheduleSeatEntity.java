@@ -28,13 +28,13 @@ public class ScheduleSeatEntity {
     private Long id;
 
     @ManyToOne
-    private Long scheduleId;
+    private MatchScheduleEntity marchSchedule;
 
     @ManyToOne
-    private Long userId;
+    private UsersEntity users;
 
     @ManyToOne
-    private Long seatId;
+    private SeatEntity seat;
 
     private boolean isLocked;
 }

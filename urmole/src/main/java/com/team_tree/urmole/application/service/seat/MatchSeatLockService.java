@@ -4,9 +4,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.team_tree.urmole.domain.match.model.MatchSeat;
+
 import com.team_tree.urmole.global.error.exception.RedisRuntimeException;
 import com.team_tree.urmole.infrastructure.redis.repository.interfaces.ZSetRedisRepository;
+import com.team_tree.urmole.infrastructure.websocket.dto.ScheduleSeatMessage;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -187,7 +188,7 @@ public class MatchSeatLockService {
      * @return 락 획득 성공 시 true
      */
     @Transactional
-    public boolean acquireLock(MatchSeat matchSeat) {
+    public boolean acquireLock(ScheduleSeatMessage matchSeat) {
         validateParameters(matchSeat);
         return acquireLock(matchSeat.getScheduleId(), matchSeat.getSeatId(), matchSeat.getUserId());
     }
@@ -200,7 +201,7 @@ public class MatchSeatLockService {
      * @return 해제된 락 수
      */
     @Transactional
-    public long releaseLock(MatchSeat matchSeat) {
+    public long releaseLock(ScheduleSeatMessage matchSeat) {
         validateParameters(matchSeat);
         return releaseLock(matchSeat.getScheduleId(), matchSeat.getSeatId(), matchSeat.getUserId());
     }
@@ -223,7 +224,7 @@ public class MatchSeatLockService {
     /**
      * 파라미터 검증 
      */
-    private void validateParameters(MatchSeat matchSeat) {
+    private void validateParameters(ScheduleSeatMessage matchSeat) {
         if (matchSeat == null) {
             throw RedisRuntimeException.REDIS_PUBLISH_ERROR();
         }
