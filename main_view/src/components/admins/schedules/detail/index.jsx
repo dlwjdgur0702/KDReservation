@@ -8,11 +8,8 @@ import { stadiumActions } from '../../../store/stadium/actions';
 import { updateSchedule, deleteSchedule } from '../../../apis/schedule';
 import ErrorMessage from '../../common/ErrorMessage';
 import { DeleteConfirmModal } from '../../common';
-import ScheduleForm from '../ScheduleForm';
-import DetailHeader from './DetailHeader';
-import DetailBasicInfo from './DetailBasicInfo';
-import DetailManagementInfo from './DetailManagementInfo';
-import ReservationStatus from './ReservationStatus';
+import { ScheduleForm, DetailHeader, DetailBasicInfo, DetailManagementInfo, ReservationStatus} from '@/components';
+
 import { scheduleActions } from '../../../store/schedule/actions';
 
 const ScheduleDetailView = () => {

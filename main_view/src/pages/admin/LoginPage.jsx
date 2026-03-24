@@ -5,6 +5,12 @@ import { loginSelectors, loginActions } from '../../store';
 /**
  * LoginPage - Admin authentication with 2FA
  * Flow: Email → Method Selection → Verification (Email/Phone) → Dashboard
+ *
+ * Design: Cyber-Industrial Authority
+ * - Dark, professional aesthetic with subtle grid pattern
+ * - Glassmorphism card with animated gradient border
+ * - Staggered entrance animations
+ * - Micro-interactions on focus/hover
  */
 const LoginPage = () => {
     const sendedEmail = loginSelectors.useSendedEmail();
@@ -14,7 +20,6 @@ const LoginPage = () => {
     if (isAuthenticated) {
         window.location.href = '/admin';
     }
-
 
     const onSubmit = async (data) => {
         try {
@@ -30,13 +35,35 @@ const LoginPage = () => {
     }
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 flex items-center justify-center p-4">
-            <div className="w-full max-w-lg">
-                {sendedEmail ? (
-                    <CheckEmail email={email || ''} />
-                ) : (
-                    <LoginForm onSubmit={onSubmit}></LoginForm>
-                )}
+        <div className="admin-login-container">
+            {/* Animated background elements */}
+            <div className="admin-login-bg-grid" />
+            <div className="admin-login-bg-glow admin-login-glow-1" />
+            <div className="admin-login-bg-glow admin-login-glow-2" />
+            <div className="admin-login-bg-glow admin-login-glow-3" />
+
+            {/* Main content */}
+            <div className="admin-login-content">
+                {/* Brand watermark */}
+                <div className="admin-login-watermark">
+                    <span className="admin-login-watermark-text">KD RESERVATION</span>
+                </div>
+
+                {/* Login card */}
+                <div className="admin-login-card">
+                    {sendedEmail ? (
+                        <CheckEmail email={email || ''} />
+                    ) : (
+                        <LoginForm onSubmit={onSubmit} />
+                    )}
+                </div>
+
+                {/* Footer */}
+                <div className="admin-login-footer">
+                    <p className="admin-login-footer-text">
+                        © 2026 KD Reservation. All rights reserved.
+                    </p>
+                </div>
             </div>
         </div>
     );

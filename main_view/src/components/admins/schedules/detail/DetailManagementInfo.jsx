@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
-import SectionCard from '../../team/SectionCard';
-import { formatDate } from '../../../utils/dateUtil';
+import { SectionCard } from '@/components';
+import { formatDate } from '../../../../utils/dateUtil';
 
 const DetailManagementInfo = ({ schedule }) => {
     if (!schedule) return null;

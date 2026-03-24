@@ -1,6 +1,6 @@
 // main_view/src/components/team/stadium/AddStadiumModal.jsx
 import { useState, useEffect } from "react";
-import Icons from "../Icons";
+import Icons from "../../common/Icons.jsx";
 import { Modal } from "../../../components/common";
 
 const AddStadiumModal = ({

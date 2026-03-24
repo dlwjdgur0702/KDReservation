@@ -26,9 +26,9 @@ export const router = createBrowserRouter([
         path: '/admin',
         element: (
             <Suspense fallback={<div>Loading...</div>}>
-                {/* <ProtectedRoute> */}
+                <ProtectedRoute>
                     <IndexPage />
-                {/* </ProtectedRoute> */}
+                </ProtectedRoute>
             </Suspense>
         ),
         children: adminRouter

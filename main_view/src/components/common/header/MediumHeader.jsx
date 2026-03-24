@@ -1,4 +1,4 @@
-import Icons from "../../team/Icons"
+import Icons from "../Icons"
 
 
 const MediumHeader = ({icon, title, summary}) => {

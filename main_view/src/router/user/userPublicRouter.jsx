@@ -6,6 +6,7 @@ const LoadingFallback = () => <div>Loading...</div>;
 const Login = lazy( () => import("../../pages/user/LoginPage"))
 const Main = lazy( () => import("../../pages/user/MainPage"))
 const Register = lazy( () => import("../../pages/user/RegisterPage"))
+const My = lazy( () => import("../../pages/user/UserMyPage"))
 
 
 const userPublicRouter = [
@@ -20,6 +21,10 @@ const userPublicRouter = [
         {
             path:"register",
             element:<Suspense fallback={<LoadingFallback/>}><Register></Register></Suspense> 
+        },
+        {
+            path:"my",
+            element:<Suspense fallback={<LoadingFallback/>}><My></My></Suspense>
         },
     ]
 

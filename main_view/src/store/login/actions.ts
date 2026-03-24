@@ -1,7 +1,8 @@
 import {
     adminLogin,
     sendMagicLink,
-    verifyMagicLink as verifyMagicLinkApi
+    verifyMagicLink as verifyMagicLinkApi,
+    logout as logoutApi
     // @ts-expect-error - .js file import
 } from "../../apis/auth.js";
 
@@ -67,6 +68,19 @@ export const loginActions = {
             console.error("마법 링크 검증 실패:", err);
         } finally {
             setSigning(false);
+        }
+    },
+    logout: async () => {
+        const { reset } = useLoginStore.getState();
+        try {
+            await logoutApi();
+            reset();
+            window.location.href = '/admin/login';
+        } catch (err) {
+            console.error("로그아웃 실패:", err);
+            // 에러가 발생해도 로컬 상태는 초기화하고 로그인 페이지로 이동
+            reset();
+            window.location.href = '/admin/login';
         }
     }
 };

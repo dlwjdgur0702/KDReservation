@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
-import SectionCard from '../../team/SectionCard';
+import {SectionCard} from '@/components';
 import MatchStatusBadge from './MatchStatusBadge';
-import { formatDateTime } from '../../../utils/dateUtil';
+import { formatDateTime } from '../../../../utils/dateUtil';
 
 const DetailBasicInfo = ({ schedule }) => {
     if (!schedule) return null;

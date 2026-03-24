@@ -1,5 +1,5 @@
 // main_view/src/components/team/stadium/StadiumTable.jsx
-import Icons from "../Icons";
+import Icons from "../../common/Icons";
 
 const StadiumTable = ({
     stadiumTeams = [],

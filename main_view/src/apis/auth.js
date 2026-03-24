@@ -23,3 +23,8 @@ export const refreshAccessToken = async () => {
     const response = await api.post(`/admin/auth/refresh`)
     return response.data
 }
+
+export const logout = async () => {
+    const response = await api.post(`/users/logout`)
+    return response.data
+}

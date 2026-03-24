@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import StadiumTable from "./StadiumTable";
 import { DeleteConfirmModal } from "../../common";
-import Icons from "../Icons";
+import Icons from "../../common/Icons";
 import { teamActions } from "../../../store";
 
 const StadiumManager = ({
