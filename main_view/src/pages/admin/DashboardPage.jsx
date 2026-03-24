@@ -18,15 +18,15 @@ const DashboardPage = () => {
             clientRef.current = client
 
             client.subscribe('/topic/messages', (msg) => {
-                const received = JSON.parse(msg.message)
+                const received = JSON.parse(msg.body)
                 console.log("받은 메시지:", received)
-                setMessages(prev => [...prev, { sender: 'received', message: msg.body }])
+                setMessages(prev => [...prev, { sender: 'received', content: received.content }])
             });
 
-            setMessages(prev => [...prev, { sender: 'system', message: 'WebSocket 연결됨' }])
+            setMessages(prev => [...prev, { sender: 'system', content: 'WebSocket 연결됨' }])
         }, (error) => {
             console.error("WebSocket 연결 실패:", error)
-            setMessages(prev => [...prev, { sender: 'error', message: '연결 실패: ' + error }])
+            setMessages(prev => [...prev, { sender: 'error', content: '연결 실패: ' + error }])
         });
     }
 
@@ -35,7 +35,7 @@ const DashboardPage = () => {
             clientRef.current.disconnect(() => {
                 console.log("WebSocket 연결 해제")
                 setConnected(false)
-                setMessages(prev => [...prev, { sender: 'system', message: 'WebSocket 연결 해제됨' }])
+                setMessages(prev => [...prev, { sender: 'system', content: 'WebSocket 연결 해제됨' }])
                 clientRef.current = null
             })
         }
@@ -43,8 +43,8 @@ const DashboardPage = () => {
 
     const sendMessage = () => {
         if (clientRef.current && connected && inputMessage.trim()) {
-            clientRef.current.send('/app/chat', {}, JSON.stringify({ sender: 'user', message: inputMessage }))
-            setMessages(prev => [...prev, { sender: 'sent', message: inputMessage }])
+            clientRef.current.send('/app/chat', {}, JSON.stringify({ sender: 'user', content: inputMessage }))
+            setMessages(prev => [...prev, { sender: 'sent', content: inputMessage }])
             setInputMessage("")
         }
     }
@@ -109,7 +109,7 @@ const DashboardPage = () => {
                                 msg.sender === 'error' ? 'text-red-600' :
                                 'text-gray-500'
                             }`}>
-                                <span className="font-medium">[{msg.sender}]</span> {msg.message}
+                                <span className="font-medium">[{msg.sender}]</span> {msg.content}
                             </div>
                         ))}
                     </div>

@@ -30,6 +30,7 @@ public class RedisConfig {
         template.setValueSerializer(new StringRedisSerializer());
         template.setHashKeySerializer(new StringRedisSerializer());
         template.setHashValueSerializer(new StringRedisSerializer());
+        template.setEnableTransactionSupport(true);
         template.afterPropertiesSet(); // RedisTemplate 초기화
         return template;
     }
@@ -37,12 +38,5 @@ public class RedisConfig {
     @Bean
     protected LettuceConnectionFactory redisConnectionFactory() {
         return new LettuceConnectionFactory(host, port);
-    }
-
-    @Bean
-    public RedisTemplate<String, Object> redisObjectTemplate() {
-        RedisTemplate<String, Object> template = new RedisTemplate<>();
-        template.setConnectionFactory(redisConnectionFactory());
-        return template;
     }
 }

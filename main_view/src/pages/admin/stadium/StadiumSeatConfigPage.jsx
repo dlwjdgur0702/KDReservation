@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import SeatRowConfig from '../../../components/stadium/SeatGridConfig';
+import SeatRowConfig from '../../../components/admins/stadium/SeatGridConfig';
 
 
 

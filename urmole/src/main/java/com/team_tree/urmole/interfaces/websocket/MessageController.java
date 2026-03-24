@@ -14,8 +14,12 @@ public class MessageController {
     private final RedisPublisher redisPublisher;
 
     @MessageMapping("/test")
-    public void sendMessage(Message message) {
+    public void sendMessageTest(Message message) {
+        redisPublisher.publish("test", message);
+    }
 
+    @MessageMapping("/chat")
+    public void sendMessageChat(Message message) {
         redisPublisher.publish("test", message);
     }
 }
