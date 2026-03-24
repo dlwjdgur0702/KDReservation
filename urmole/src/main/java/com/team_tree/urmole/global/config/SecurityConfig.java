@@ -50,17 +50,17 @@ public class SecurityConfig { // 260303
                 .sessionManagement(conf -> conf.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests((authorizeHttpRequests) -> authorizeHttpRequests
                         .requestMatchers("/**").permitAll())
-                .formLogin(formLogin -> formLogin
-                        .loginPage("/api/users/login")
-                        .usernameParameter("email")
-                        .successHandler(new LoginSuccessHandler())
-                        .successHandler(new LoginSuccessForAdminHandler())
-                        .failureHandler(new LoginFailHandler()))
-                .logout(conf -> conf
-                    .logoutUrl("/api/users/logout")   
-                    .logoutSuccessHandler(new LogoutSuccessCustomHandler())
-                )
-                .addFilterBefore(new JWTCheckFilter(), UsernamePasswordAuthenticationFilter.class)
+                // .formLogin(formLogin -> formLogin
+                //         .loginPage("/api/users/login")
+                //         .usernameParameter("email")
+                //         .successHandler(new LoginSuccessHandler())
+                //         .successHandler(new LoginSuccessForAdminHandler())
+                //         .failureHandler(new LoginFailHandler()))
+                // .logout(conf -> conf
+                //     .logoutUrl("/api/users/logout")   
+                //     .logoutSuccessHandler(new LogoutSuccessCustomHandler())
+                // )
+                // .addFilterBefore(new JWTCheckFilter(), UsernamePasswordAuthenticationFilter.class)
                 // JWT 체크 필터
 
                 .build();
