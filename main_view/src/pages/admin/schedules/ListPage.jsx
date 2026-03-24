@@ -9,8 +9,9 @@ import { useStadiumStore } from '../../../store/stadium';
 import { formatDateTime } from '../../../utils/dateUtil';
 import ErrorMessage from '../../../components/common/ErrorMessage';
 import ListView from '@/components/common/ListView.jsx';
-import AdminContentHeader from '../../../components/header/AdminContentHeader';
+
 import SearchFilterBar from '@/components/schedules/SearchFilterBar.jsx';
+import { AdminContentHeader } from '../../../components/common';
 
 const ListPage = () => {
     const navigate = useNavigate();

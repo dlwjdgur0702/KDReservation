@@ -8,7 +8,13 @@ import { loginSelectors, loginActions } from '../../store';
  */
 const LoginPage = () => {
     const sendedEmail = loginSelectors.useSendedEmail();
+    const isAuthenticated = loginSelectors.useIsAuthenticated();
     const [email, setEmail] = useState()
+
+    if (isAuthenticated) {
+        window.location.href = '/admin';
+    }
+
 
     const onSubmit = async (data) => {
         try {

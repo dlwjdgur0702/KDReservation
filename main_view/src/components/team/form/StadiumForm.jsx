@@ -1,7 +1,8 @@
 // main_view/src/components/team/form/StadiumForm.jsx
 import BaseForm from "@/components/common/BaseForm";
 import BackButton from "../BackButton";
-import MediumHeader from "@/components/header/MediumHeader";
+import { MediumHeader } from "../../common";
+
 
 const StadiumForm = ({ onSubmit, onCancel, isLoading }) => {
     const fields = [

@@ -1,8 +1,9 @@
 // main_view/src/components/team/form/TeamForm.jsx
 
 import { BaseForm } from "@/components/common";
-import MediumHeader from "@/components/header/MediumHeader";
+
 import BackButton from "../BackButton";
+import { MediumHeader } from "../../common";
 
 const TeamForm = ({
     mode = "create",
