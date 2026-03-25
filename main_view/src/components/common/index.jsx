@@ -11,6 +11,7 @@ export { default as Modal } from "./Modal";
 
 export * from "./button";
 export * from "./header";
+export * from './card'
 // export * from "./input";
 // export * from "./toggle";
 

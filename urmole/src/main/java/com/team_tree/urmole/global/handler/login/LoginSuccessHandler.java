@@ -13,6 +13,7 @@ import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.global.common.util.JWTUtil;
 
 import jakarta.servlet.ServletException;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.log4j.Log4j2;
@@ -35,14 +36,14 @@ public class LoginSuccessHandler implements AuthenticationSuccessHandler {
         String refreshToken = JWTUtil.generateToken(users.getClaims(), refreshTokenExpiration);
 
         Map<String, Object> claims = users.getClaims();
-        claims.put("accessToken", accessToken);
-        claims.put("refreshToken", refreshToken);
+        claims.put("access_token", accessToken);
+        claims.put("refresh_token", refreshToken);
 
         Gson gson = new Gson();
         String json = gson.toJson(claims);
 
         // 쿠키 설정
-        jakarta.servlet.http.Cookie cookie = new jakarta.servlet.http.Cookie("token", accessToken);
+        Cookie cookie = new Cookie("token", accessToken);
         cookie.setHttpOnly(true);
         cookie.setSecure(false); // 개발 환경에서는 false, 프로덕션에서는 true로 변경 필요
         cookie.setPath("/");

@@ -62,7 +62,6 @@ public class SecurityConfig { // 260303
                 )
                 .addFilterBefore(new JWTCheckFilter(), UsernamePasswordAuthenticationFilter.class)
                 // JWT 체크 필터
-
                 .build();
     }
 

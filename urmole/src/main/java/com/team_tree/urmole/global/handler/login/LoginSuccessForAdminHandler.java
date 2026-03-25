@@ -17,7 +17,7 @@ public class LoginSuccessForAdminHandler implements AuthenticationSuccessHandler
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
             Authentication authentication) throws IOException, ServletException {
         
-        authentication.getAuthorities().stream().map(auth -> auth.getAuthority()).forEach(data -> log.info(data));;
+        // authentication.getAuthorities().stream().map(auth -> auth.getAuthority()).forEach(data -> log.info(data));;
     }
 
 }

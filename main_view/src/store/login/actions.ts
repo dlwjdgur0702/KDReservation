@@ -2,6 +2,7 @@ import {
     adminLogin,
     sendMagicLink,
     verifyMagicLink as verifyMagicLinkApi,
+    login,
     logout as logoutApi
     // @ts-expect-error - .js file import
 } from "../../apis/auth.js";
@@ -68,6 +69,21 @@ export const loginActions = {
             console.error("마법 링크 검증 실패:", err);
         } finally {
             setSigning(false);
+        }
+    },
+    login: async (email: string, password: string) => {
+        const { setAuthentication, setError, setUser, setSigning, setPhoneVerified } = useLoginStore.getState();
+        setSigning(true)
+        try {
+            const data = await login(email, password)
+            console.log(data)
+            
+        } catch (err) {
+            const message = err instanceof Error
+                    ? err.message
+                    : "알 수 없는 오류가 발생했습니다";
+            setError(message)
+            setSigning(false)
         }
     },
     logout: async () => {
