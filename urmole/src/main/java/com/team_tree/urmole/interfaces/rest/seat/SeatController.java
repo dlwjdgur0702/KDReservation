@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.team_tree.urmole.domain.seat.model.Seat;
 import com.team_tree.urmole.domain.seat.service.interfaces.SeatService;
-import com.team_tree.urmole.infrastructure.persistence.entity.SeatEntity;
 import com.team_tree.urmole.interfaces.dto.request.seat.SeatCreateRequestDTO;
 import com.team_tree.urmole.interfaces.dto.request.seat.SeatLayoutUpdateDTO;
 

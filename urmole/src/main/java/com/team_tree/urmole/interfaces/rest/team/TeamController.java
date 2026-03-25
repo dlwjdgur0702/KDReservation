@@ -3,6 +3,7 @@ package com.team_tree.urmole.interfaces.rest.team;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -40,45 +41,53 @@ public class TeamController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public Team create(@Valid @RequestBody TeamRequestDTO dto) {
         return teamService.create(dto);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public Team update(@PathVariable("id") Long id, @Valid @RequestBody TeamRequestDTO dto) {
         return teamService.update(id, dto);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public void delete(@PathVariable("id") Long id) {
         teamService.delete(id);
     }
 
     @PostMapping("/{teamId}/stadiums/{stadiumId}")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<Team> addStadiums(@PathVariable("teamId") Long teamId, @PathVariable("stadiumId") Long stadiumId, @RequestBody TeamStadiumAddedReqDTO stadium) {
         Team team = teamService.addStadiums(teamId, stadiumId, stadium);
         return ResponseEntity.ok(team);
     }
 
     @DeleteMapping("/{teamId}/stadiumteams/{stadiumTeamId}")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<Team> removeStadium(@PathVariable("teamId") Long teamId, @PathVariable("stadiumTeamId") Long stadiumTeamId) {
         Team team = teamService.removeStadium(teamId, stadiumTeamId);
         return ResponseEntity.ok(team);
     }
 
     @PostMapping("/{id}/logo")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<Team> addLogo(@PathVariable("id") Long id, @RequestParam("file") MultipartFile file) {
         Team team = teamService.addLogo(id, file);
         return ResponseEntity.ok(team);
     }
 
     @PutMapping("/{id}/logo")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<Team> updateLogo(@PathVariable("id") Long id, @RequestParam("file") MultipartFile file) {
         Team team = teamService.updateLogo(id, file);
         return ResponseEntity.ok(team);
     }
 
     @DeleteMapping("/{id}/logo")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<Team> deleteLogo(@PathVariable("id") Long id) {
         Team team = teamService.deleteLogo(id);
         return ResponseEntity.ok(team);

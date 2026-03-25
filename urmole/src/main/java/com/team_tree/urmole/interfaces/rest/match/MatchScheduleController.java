@@ -17,6 +17,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,8 +29,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 @RequiredArgsConstructor
 public class MatchScheduleController {
     private final MatchScheduleService matchScheduleService;
-
+    /*
+     * Feature for ADMIN
+     */
     @GetMapping
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public PageResponseDTO<MatchSchedule> search(@ModelAttribute ScheduleSearchDTO searchDTO,
             @ModelAttribute PageRequestDTO pageRequestDTO) {
         return matchScheduleService.search(searchDTO, pageRequestDTO);
@@ -41,11 +45,13 @@ public class MatchScheduleController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<Long> create(@Valid @RequestBody ScheduleCreateDTO createDTO) {
         return ResponseEntity.ok(matchScheduleService.create(createDTO));
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<MatchSchedule> update(
             @PathVariable("id") Long id,
             @Valid @RequestBody MatchScheduleUpdateDTO updateDTO) {
@@ -53,8 +59,14 @@ public class MatchScheduleController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable("id") Long id) {
         matchScheduleService.delete(id);
         return ResponseEntity.noContent().build();
     }
+
+    /*
+     * Feature for User
+     */
+    
 }
