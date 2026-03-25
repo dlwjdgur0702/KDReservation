@@ -1,9 +1,11 @@
 import { useNavigate } from "react-router-dom"
 import logo from "../../../assets/Gemini_Generated_logo22.png";
+import { loginActions, loginSelectors } from "../../../store";
 
 const Header = () => {
 
     const navigate = useNavigate();
+    const user = loginSelectors.useUser()
 
     const NavLink = ({ label, active }) => (
         <a
@@ -14,6 +16,10 @@ const Header = () => {
             {label}
         </a>
     );
+
+    const handleLogout = () => {
+        loginActions.logout()
+    }
 
 
     return (
@@ -39,9 +45,9 @@ const Header = () => {
                         className="hidden lg:flex items-center text-stone-600 font-medium hover:text-primary transition-colors">
                         마이페이지
                     </button>
-                    <button onClick={() => navigate("/login")}
-                        className="bg-[#4a7c59] text-white px-6 py-2.5 rounded-lg font-bold hover:opacity-80 transition-opacity uppercase tracking-wide text-sm">
-                        로그인
+                    <button onClick={() => (user == null ? navigate("/login") : handleLogout())}
+                        className={`${user == null ? "bg-[#4a7c59]" : "bg-red-500"} text-white px-6 py-2.5 rounded-lg font-bold hover:opacity-80 transition-opacity uppercase tracking-wide text-sm`}>
+                        {user == null ? "로그인" : "로그아웃"}
                     </button>
                 </div>
             </div>

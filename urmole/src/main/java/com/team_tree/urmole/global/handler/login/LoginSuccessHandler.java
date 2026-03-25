@@ -3,22 +3,32 @@ package com.team_tree.urmole.global.handler.login;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.Map;
+import java.util.UUID;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
+import org.springframework.stereotype.Component;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.global.common.util.JWTUtil;
+import com.team_tree.urmole.global.error.code.impl.JwtErrorCode;
+import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;
+import com.team_tree.urmole.infrastructure.redis.repository.RedisRepository;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 @Log4j2
+@Component
+@RequiredArgsConstructor
 public class LoginSuccessHandler implements AuthenticationSuccessHandler {
     @Value("${app.team_tree.time.token.access}")
     private int accessTokenExpiration;
@@ -26,35 +36,62 @@ public class LoginSuccessHandler implements AuthenticationSuccessHandler {
     @Value("${app.team_tree.time.token.refresh}")
     private int refreshTokenExpiration;
 
+    
+    private final RedisRepository redisRepository;
+    
+    private final ObjectMapper objectMapper;
+
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
             Authentication authentication) throws IOException, ServletException {
         log.info("Login success!!!");
 
-        Users users  = (Users) authentication.getPrincipal();
-        String accessToken = JWTUtil.generateToken(users.getClaims(), accessTokenExpiration); //10분
+        Users users = (Users) authentication.getPrincipal();
+        Map<String, Object> claims = users.getClaims();
+        // claims로 토큰 생성
+        String accessToken = JWTUtil.generateToken(users.getClaims(), accessTokenExpiration); // 10분
         String refreshToken = JWTUtil.generateToken(users.getClaims(), refreshTokenExpiration);
 
-        Map<String, Object> claims = users.getClaims();
-        claims.put("access_token", accessToken);
-        claims.put("refresh_token", refreshToken);
+        // redis 저장소에 토큰 저장
+        String refreshTokenId = UUID.randomUUID().toString();
+        String refreshKey = "auth:refresh:" + refreshTokenId;
 
-        Gson gson = new Gson();
-        String json = gson.toJson(claims);
+        try {
+            String refreshTokenValue = objectMapper.writeValueAsString(new RefreshTokenInfo(users.getEmail(), refreshToken));
+            redisRepository.save(refreshKey, refreshTokenValue, refreshTokenExpiration);
+            Gson gson = new Gson();
+            String json = gson.toJson(claims);
 
-        // 쿠키 설정
-        Cookie cookie = new Cookie("token", accessToken);
-        cookie.setHttpOnly(true);
-        cookie.setSecure(false); // 개발 환경에서는 false, 프로덕션에서는 true로 변경 필요
-        cookie.setPath("/");
-        cookie.setMaxAge(60 * 60 * 24 * 7); // 7일
-        response.addCookie(cookie);
+            // 쿠키 설정
+            Cookie cookie = new Cookie("access_token", accessToken);
+            cookie.setHttpOnly(false);
+            cookie.setSecure(true);
+            cookie.setPath("/");
+            cookie.setMaxAge(accessTokenExpiration);
+            response.addCookie(cookie);
 
-        response.setContentType("application/json; charset=UTF-8");
+            Cookie cookie2 = new Cookie("refresh_token_id", refreshTokenId);
+            cookie2.setHttpOnly(true);
+            cookie2.setSecure(true);
+            cookie2.setPath("/");
+            cookie2.setMaxAge(refreshTokenExpiration);
+            response.addCookie(cookie2);
 
-        try (PrintWriter printWriter = response.getWriter()) {
-            printWriter.print(json);
+            response.setContentType("application/json; charset=UTF-8");
+
+            try (PrintWriter printWriter = response.getWriter()) {
+                printWriter.print(json);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new GlobalRuntimeException(JwtErrorCode.MELFORMED_TOKEN);
         }
+
+    }
+
+    private record RefreshTokenInfo(
+            String email,
+            String refreshToken) {
     }
 
 }

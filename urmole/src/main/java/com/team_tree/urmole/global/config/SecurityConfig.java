@@ -21,7 +21,6 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import com.team_tree.urmole.global.common.filter.JWTCheckFilter;
 import com.team_tree.urmole.global.handler.login.LoginFailHandler;
-import com.team_tree.urmole.global.handler.login.LoginSuccessForAdminHandler;
 import com.team_tree.urmole.global.handler.login.LoginSuccessHandler;
 import com.team_tree.urmole.global.handler.logout.LogoutSuccessCustomHandler;
 
@@ -35,6 +34,11 @@ import lombok.extern.log4j.Log4j2;
 @EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfig { // 260303
+
+    private final LoginSuccessHandler loginSuccessHandler;
+    private final LoginFailHandler loginFailHandler;
+    private final LogoutSuccessCustomHandler logoutSuccessCustomHandler;
+    private final JWTCheckFilter jwtCheckFilter;
 
     @Bean
     protected SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -53,14 +57,13 @@ public class SecurityConfig { // 260303
                 .formLogin(formLogin -> formLogin
                         .loginPage("/api/users/login")
                         .usernameParameter("email")
-                        .successHandler(new LoginSuccessHandler())
-                        .successHandler(new LoginSuccessForAdminHandler())
-                        .failureHandler(new LoginFailHandler()))
+                        .successHandler(loginSuccessHandler)
+                        .failureHandler(loginFailHandler))
                 .logout(conf -> conf
-                    .logoutUrl("/api/users/logout")   
-                    .logoutSuccessHandler(new LogoutSuccessCustomHandler())
+                    .logoutUrl("/api/users/logout")
+                    .logoutSuccessHandler(logoutSuccessCustomHandler)
                 )
-                .addFilterBefore(new JWTCheckFilter(), UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(jwtCheckFilter, UsernamePasswordAuthenticationFilter.class)
                 // JWT 체크 필터
                 .build();
     }

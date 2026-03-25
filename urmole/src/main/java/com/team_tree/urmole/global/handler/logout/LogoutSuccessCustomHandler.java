@@ -12,8 +12,10 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.stereotype.Component;
 
 @Log4j2
+@Component
 public class LogoutSuccessCustomHandler implements LogoutSuccessHandler {
 
     private static final String ACCESS_TOKEN_COOKIE = "access_token";
