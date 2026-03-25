@@ -43,8 +43,8 @@ public class SeatController {
 
     // 3. 특정 구역 좌석 전체 조회 (그리드/배치도 출력용)
     @GetMapping("/section/{sectionId}")
-    public ResponseEntity<List<SeatEntity>> getSeatsBySection(@PathVariable("sectionId") Long sectionId) {
-        List<SeatEntity> seats = seatService.findBySectionIdOrderByRowYAscColXAsc(sectionId);
+    public ResponseEntity<List<Seat>> getSeatsBySection(@PathVariable("sectionId") Long sectionId) {
+        List<Seat> seats = seatService.findBySectionIdOrderByRowYAscColXAsc(sectionId);
         return ResponseEntity.ok(seats);
     }
 

@@ -3,9 +3,7 @@ package com.team_tree.urmole.domain.seat.service;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.team_tree.urmole.domain.seat.exception.SeatRuntimeException;
 import com.team_tree.urmole.domain.seat.model.Seat;
-import com.team_tree.urmole.domain.seat.model.SeatStatus;
 import com.team_tree.urmole.domain.seat.model.SeatType;
 import com.team_tree.urmole.domain.seat.service.interfaces.SeatService;
 import com.team_tree.urmole.infrastructure.persistence.entity.SeatEntity;
@@ -107,9 +105,12 @@ public class SeatServiceImpl implements SeatService {
 
     }
 
-    public List<SeatEntity> findBySectionIdOrderByRowYAscColXAsc(Long sectionId) {
+    public List<Seat> findBySectionIdOrderByRowYAscColXAsc(Long sectionId) {
 
-        return seatRepository.findBySectionIdOrderByRowYAscColXAsc(sectionId);
+        return seatRepository.findBySectionIdOrderByRowYAscColXAsc(sectionId)
+                .stream()
+                .map(Seat::fromEntity)
+                .toList();
     }
 
     public Seat findById(Long id) {
