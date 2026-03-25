@@ -1,3 +1,4 @@
+
 import api, { url } from "./axios";
 
 export const adminLogin = async (params) => {
@@ -23,6 +24,20 @@ export const refreshAccessToken = async () => {
     const response = await api.post(`/admin/auth/refresh`)
     return response.data
 }
+
+export const register = async (formData) => {
+    const response = await api.post(`/users/register`, formData);
+    return response.data;
+} //User 회원가입 API
+
+export const login = async (email, password) => {
+    const formData = new FormData()
+    formData.append("email", email)
+    formData.append("password", password)
+    const headers = {headers:{"Content-Type": "x-www-form-urlencoded"}}
+    const response = await api.post(`/users/login`, formData, headers);
+    return response.data;
+} //User 회원가입 API
 
 export const logout = async () => {
     const response = await api.post(`/users/logout`)

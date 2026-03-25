@@ -1,5 +1,6 @@
 import { element } from "prop-types";
-import { lazy, Suspense } from "react";
+import { Children, lazy, Suspense } from "react";
+import UserLayout from "../../layouts/UserLayout";
 
 const LoadingFallback = () => <div>Loading...</div>;
 const Login = lazy(() => import("../../pages/user/LoginPage"));

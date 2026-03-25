@@ -1,17 +1,37 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import logo from "../../assets/Gemini_Generated_logo22.png";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import LogoBrand from "../../components/users/login/UserLogoBrand";
+import { loginActions } from "@/store";
+import { useForm } from "react-hook-form";
 
 
 const LoginPage = () => {
-
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-
     const [showPassword, setShowPassword] = useState(false);
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+        setError,
+        clearErrors
+    } = useForm({
+        initState: {
+            email: "",
+            password: ""
+        }
+    })
 
+    useEffect(() => {
+
+    }, [])
+    
     const navigate = useNavigate();
+
+    const handleLogin = (data) => {
+        loginActions.login(data.email, data.password)
+    }
+
+    
 
     return (
         <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 relative overflow-hidden">
@@ -27,12 +47,13 @@ const LoginPage = () => {
                         {/* Logo */}
                        <LogoBrand logo={logo}></LogoBrand>
 
-                        <form className="space-y-6">
+                        <form onSubmit={handleSubmit(handleLogin)} className="space-y-6">
                             <div className="mt-5">
                                 <label className="block text-s font-bold mb-2">Email</label>
                                 <input
                                     type="text"
-                                    placeholder="Email 형식으로 입력해 주십시오."
+                                    // placeholder="Email 형식으로 입력해 주십시오."
+                                    {...register("email", {required: "이메일을 입력해주세요."})}
                                     className="w-full px-4 py-3 rounded-r 
                                 bg-slate-100 focus:outline-none focus:ring-2 focus:ring-green-400">
                                 </input>
@@ -43,8 +64,7 @@ const LoginPage = () => {
                                 <div className="relative">
                                     <input
                                         type={showPassword ? "text" : "password"}
-                                        placeholder="********"
-                                        onChange={(e) => setPassword(e.target.value)}
+                                        {...register("password", {required: "비밀번호를 입력해주세요."})}
                                         className="w-full px-4 py-3 rounded-lg
                                     bg-slate-100 focus:outline-none focus:ring-2 focus:ring-green-400">
                                     </input>
@@ -90,28 +110,17 @@ const LoginPage = () => {
                                 GOOGLE
                             </button>
                         </div>
-                        
-                        {/*TODO: a 태그 노노해!!!!!!*/}
+                    
                         
                         <div className="mt-8 text-center text-sm">
                             HIT3에 가입해주세요!!!
-                            <a href="/register" className="ml-1 text-green-900 font-bold">   회원가입</a>
+                            <Link to="/register" className="ml-1 text-green-900 font-bold">회원가입</Link>
                         </div>
 
                     </div>
                 </div>
             </main>
 
-            {/*footer*/}
-            <footer className="bg-slate-100 px-8 py-6 text-sm flex flex-col md:flex-row justify-between items-center">
-                <div className="mb-4 md:mb-0">
-                    <a href="#" className="hover:text-gray-700">[회사소개]</a>
-                    <a href="#" className="hover:text-gray-700">[이용약관]</a>
-                    <a href="#" className="hover:text-gray-700">[개인정보 처리방침]</a>
-                    <a href="#" className="hover:text-gray-700">[고객센터]</a>
-                </div>
-                    <p className="text-slate-500">Copyright ©2026 KD Reservation All rights reserved.</p>
-            </footer>
         </div>
     );
 };
