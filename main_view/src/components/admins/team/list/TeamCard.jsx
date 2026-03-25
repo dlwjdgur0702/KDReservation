@@ -1,7 +1,7 @@
 // src/components/team/TeamCard.jsx
 import { useNavigate } from 'react-router-dom';
 import PropTypes from 'prop-types';
-import { formatEstablishedDate } from '../../../utils/dateUtil';
+import { formatEstablishedDate } from '../../../../utils/dateUtil';
 
 const getInitial = (name) => name?.charAt(0).toUpperCase() || '?';
 

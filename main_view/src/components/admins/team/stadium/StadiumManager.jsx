@@ -2,9 +2,8 @@
 import { useState } from "react";
 
 import StadiumTable from "./StadiumTable";
-import { DeleteConfirmModal } from "../../common";
-import Icons from "../../common/Icons";
-import { teamActions } from "../../../store";
+import {Icons, DeleteConfirmModal} from "@/components";
+import { teamActions } from "@/store";
 
 const StadiumManager = ({
     stadiumTeams = [],

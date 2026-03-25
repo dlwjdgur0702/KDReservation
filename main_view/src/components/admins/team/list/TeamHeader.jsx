@@ -1,7 +1,7 @@
 // src/components/team/TeamHeader.jsx
 import { useNavigate } from "react-router-dom";
-import { Button } from "../../common";
-import {useTeamMove} from '../../../hooks'
+import { Button } from "@/components";
+import {useTeamMove} from '../../../../hooks'
 
 
 export const TeamHeader = () => {

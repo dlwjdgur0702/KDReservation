@@ -1,7 +1,6 @@
 // main_view/src/components/team/stadium/AddStadiumModal.jsx
 import { useState, useEffect } from "react";
-import Icons from "../../common/Icons.jsx";
-import { Modal } from "../../../components/common";
+import { Modal, Icons } from "@/components";
 
 const AddStadiumModal = ({
     isOpen,
@@ -24,7 +23,7 @@ const AddStadiumModal = ({
             try {
                 // @ts-expect-error - .js file import
                 const { getStadiums } =
-                    await import("../../../apis/stadium.js");
+                    await import("../../../../apis/stadium.js");
                 const data = await getStadiums();
                 setAllStadiums(data);
             } catch (err) {

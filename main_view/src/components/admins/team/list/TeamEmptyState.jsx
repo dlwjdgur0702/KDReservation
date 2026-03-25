@@ -1,6 +1,6 @@
 // src/components/team/TeamEmptyState.jsx
 import { useNavigate } from 'react-router-dom';
-import { Button } from '../../common';
+import { Button } from '@/components';
 
 export const TeamEmptyState = () => {
   const navigate = useNavigate();

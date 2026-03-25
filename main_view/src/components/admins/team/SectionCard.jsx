@@ -1,4 +1,4 @@
-import Icons from "../common/Icons";
+import {Icons} from "@/components";
 
 const SectionCard = ({ icon, title, badge, children, className = "" }) => {
     const IconComponent = icon ? Icons[icon] : null;

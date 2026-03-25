@@ -1,5 +1,5 @@
 // main_view/src/components/team/detail/DetailInfoCard.jsx
-import Icons from "../../common/Icons";
+import {Icons} from "@/components";
 
 /**
  * 디테일 페이지 정보 카드 컴포넌트
