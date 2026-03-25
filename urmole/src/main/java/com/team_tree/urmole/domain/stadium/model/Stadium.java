@@ -37,7 +37,6 @@ public class Stadium {
                 .address(address)
                 .totalSeats(totalSeats)
                 .isDeleted(isDeleted)
-                // createdAt, updatedAt은 JPA Auditing이 처리하므로 제외
                 .build();
     }
 

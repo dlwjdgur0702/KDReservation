@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.team_tree.urmole.domain.stadium.model.Stadium;
-import com.team_tree.urmole.domain.stadium.model.StadiumType;
 import com.team_tree.urmole.domain.stadium.service.interfaces.StadiumService;
 import com.team_tree.urmole.infrastructure.persistence.entity.StadiumEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.StadiumTeamEntity;
@@ -31,7 +30,7 @@ public class StadiumServiceImpl implements StadiumService {
         StadiumEntity entity = stadium.toEntity();
         StadiumEntity savedStadium = stadiumRepository.save(entity);
 
-        // 만약 홈구장으로 등록 체크를 했다면 마이팀과 자동 연결
+        // 수정 필요
         if (stadium.isHome()) {
             TeamEntity myTeam = teamRepository.findByIsMyTeamTrue()
                     .orElseThrow(() -> new IllegalArgumentException("마이팀이 설정되어 있지 않습니다."));
@@ -39,7 +38,6 @@ public class StadiumServiceImpl implements StadiumService {
             StadiumTeamEntity stadiumTeam = StadiumTeamEntity.builder()
                     .team(myTeam)
                     .stadium(savedStadium)
-                    .stadiumType(StadiumType.primary) // 제 1구장
                     .isHome(true)
                     .priority(1) // 제 1구장 (우선순위 1)
                     .build();
