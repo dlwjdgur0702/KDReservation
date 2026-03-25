@@ -1,0 +1,32 @@
+// src/store/seatSection/index.ts
+import { create } from "zustand";
+import { devtools } from "zustand/middleware";
+import type { SeatSection, SeatSectionState } from "./types";
+
+interface SeatSectionStateWithActions extends SeatSectionState {
+    setSections: (sections: SeatSection[]) => void;
+    setLoading: (loading: boolean) => void;
+    setError: (error: string | null) => void;
+    reset: () => void;
+}
+
+const initialState: SeatSectionState = {
+    sections: [],
+    loading: false,
+    error: null,
+};
+
+export const useSeatSectionStore = create<SeatSectionStateWithActions>()(
+    devtools(
+        (set) => ({
+            ...initialState,
+
+            setSections: (sections) => set({ sections }),
+            setLoading: (loading) => set({ loading }),
+            setError: (error) => set({ error }),
+
+            reset: () => set(initialState),
+        }),
+        { name: "SeatSectionStore" },
+    ),
+);

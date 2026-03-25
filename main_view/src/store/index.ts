@@ -26,3 +26,9 @@ export type {
     ScheduleState,
     ScheduleSearchParams,
 } from "./schedule/types";
+
+// SeatSection
+export { useSeatSectionStore } from "./seatSection/index";
+export { seatSectionActions } from "./seatSection/actions";
+export { seatSectionSelectors } from "./seatSection/selectors";
+export type { SeatSection, SeatSectionState } from "./seatSection/types";

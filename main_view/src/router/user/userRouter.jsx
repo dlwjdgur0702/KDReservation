@@ -5,6 +5,7 @@ import { Suspense, lazy } from "react";
 // User Layout (to be implemented)
 
 const LoadingFallback = () => <div>Loading...</div>;
+const My = lazy( () => import("../../pages/user/UserMyPage"))
 
 const userRouter = [
     {
