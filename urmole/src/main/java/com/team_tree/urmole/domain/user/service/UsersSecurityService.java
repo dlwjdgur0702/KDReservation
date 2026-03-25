@@ -26,7 +26,6 @@ public class UsersSecurityService implements UserDetailsService{
         log.info(email);
         UsersEntity user = usersRepository.findByEmail(email).orElseThrow(() 
         -> new UsernameNotFoundException("사용자를 찾을 수 없습니다."));
-        log.info("test: ",user);
         // Security 전용 User 객체 생성
         return Users.fromEntity(user);
     }
