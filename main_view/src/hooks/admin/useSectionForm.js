@@ -50,19 +50,11 @@ export const useSectionForm = (stadiumIdFromParams, sectionId = null) => {
       return;
     }
     
-    // 백엔드가 기대하는 데이터 구조로 변환
-    const submissionData = {
-      ...formData,
-      price: parseInt(formData.price),
-      priceMultiplier: 1.0, 
-      stadium: { id: parseInt(stadiumId) } 
-    };
-
     try {
       if (sectionId) {
-        await updateSection(sectionId, submissionData);
+        await updateSection(sectionId, formData);
       } else {
-        await addSection(submissionData);
+        await addSection(stadiumId, formData);
       }
       navigate(-1);
     } catch (error) {

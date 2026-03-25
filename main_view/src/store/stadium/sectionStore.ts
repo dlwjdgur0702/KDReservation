@@ -11,6 +11,9 @@ import {
 // @ts-expect-error - .js file import
 } from "../../apis/section.js";
 
+import { useSectionStore } from "./sectionStore";
+import { useSeatStore } from "./seatStore";
+
 interface SectionStoreWithActions extends SectionState {
     setSections: (sections: Section[]) => void;
     setCurrentSection: (section: Section | null) => void;
@@ -20,8 +23,9 @@ interface SectionStoreWithActions extends SectionState {
     // API Actions
     fetchSections: (stadiumId: string | number) => Promise<void>;
     fetchSectionDetail: (sectionId: string | number) => Promise<void>;
-    addSection: (sectionData: Partial<Section>) => Promise<void>;
-    updateSection: (sectionId: string | number, sectionData: Partial<Section>) => Promise<void>;
+    fetchSectionWithSeats: (sectionId: string | number) => Promise<void>;
+    addSection: (stadiumId: string | number, sectionData: any) => Promise<void>;
+    updateSection: (sectionId: string | number, sectionData: any) => Promise<void>;
     deleteSection: (sectionId: string | number) => Promise<void>;
     
     reset: () => void;
@@ -65,10 +69,29 @@ export const useSectionStore = create<SectionStoreWithActions>()(
                 }
             },
 
-            addSection: async (sectionData) => {
+            fetchSectionWithSeats: async (sectionId) => {
+                const { fetchSectionDetail } = useSectionStore.getState();
+                const { fetchSeatsForSection } = useSeatStore.getState();
+                
                 set({ loading: true, error: null });
                 try {
-                    await createSection(sectionData);
+                    await fetchSectionDetail(sectionId);
+                    await fetchSeatsForSection(sectionId.toString());
+                    set({ loading: false });
+                } catch (err) {
+                    set({ loading: false });
+                }
+            },
+                set({ loading: true, error: null });
+                try {
+                    // 데이터 가공 로직을 스토어로 이전
+                    const submissionData = {
+                        ...sectionData,
+                        price: parseInt(sectionData.price),
+                        priceMultiplier: 1.0,
+                        stadium: { id: parseInt(stadiumId.toString()) }
+                    };
+                    await createSection(submissionData);
                     set({ loading: false });
                 } catch (err) {
                     const message = err instanceof Error ? err.message : "구역 추가 실패";
@@ -80,7 +103,12 @@ export const useSectionStore = create<SectionStoreWithActions>()(
             updateSection: async (sectionId, sectionData) => {
                 set({ loading: true, error: null });
                 try {
-                    await updateSection(sectionId, sectionData);
+                    // 데이터 가공 로직을 스토어로 이전 (필요 시 stadium 정보 포함)
+                    const submissionData = {
+                        ...sectionData,
+                        price: parseInt(sectionData.price),
+                    };
+                    await updateSection(sectionId, submissionData);
                     set({ loading: false });
                 } catch (err) {
                     const message = err instanceof Error ? err.message : "구역 수정 실패";
