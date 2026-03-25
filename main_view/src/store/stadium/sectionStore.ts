@@ -2,6 +2,14 @@
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
 import type { SectionState, Section } from "./types";
+import { 
+    getSectionsByStadium, 
+    getSectionDetail, 
+    createSection, 
+    updateSection, 
+    deleteSection 
+// @ts-expect-error - .js file import
+} from "../../apis/section.js";
 
 interface SectionStoreWithActions extends SectionState {
     setSections: (sections: Section[]) => void;
@@ -9,12 +17,12 @@ interface SectionStoreWithActions extends SectionState {
     setLoading: (loading: boolean) => void;
     setError: (error: string | null) => void;
     
-    // API Actions (Mocked for now)
-    fetchSections: (stadiumId: string) => Promise<void>;
-    fetchSectionDetail: (sectionId: string) => Promise<void>;
-    addSection: (stadiumId: string, sectionData: Partial<Section>) => Promise<void>;
-    updateSection: (sectionId: string, sectionData: Partial<Section>) => Promise<void>;
-    deleteSection: (sectionId: string) => Promise<void>;
+    // API Actions
+    fetchSections: (stadiumId: string | number) => Promise<void>;
+    fetchSectionDetail: (sectionId: string | number) => Promise<void>;
+    addSection: (sectionData: Partial<Section>) => Promise<void>;
+    updateSection: (sectionId: string | number, sectionData: Partial<Section>) => Promise<void>;
+    deleteSection: (sectionId: string | number) => Promise<void>;
     
     reset: () => void;
 }
@@ -28,7 +36,7 @@ const initialState: SectionState = {
 
 export const useSectionStore = create<SectionStoreWithActions>()(
     devtools(
-        (set, get) => ({
+        (set) => ({
             ...initialState,
             setSections: (sections) => set({ sections }),
             setCurrentSection: (currentSection) => set({ currentSection }),
@@ -36,53 +44,61 @@ export const useSectionStore = create<SectionStoreWithActions>()(
             setError: (error) => set({ error }),
 
             fetchSections: async (stadiumId) => {
-                set({ loading: true });
-                // Mock API call
-                setTimeout(() => {
-                    const mockSections = [
-                        { id: 1, name: "내야 B4", seats: 52, price: 72000, status: "정상", floor: "2" }
-                    ];
-                    set({ sections: mockSections, loading: false });
-                }, 500);
+                set({ loading: true, error: null });
+                try {
+                    const data = await getSectionsByStadium(stadiumId);
+                    set({ sections: data, loading: false });
+                } catch (err) {
+                    const message = err instanceof Error ? err.message : "구역 목록 조회 실패";
+                    set({ error: message, loading: false });
+                }
             },
 
             fetchSectionDetail: async (sectionId) => {
-                set({ loading: true });
-                // Mock API call
-                setTimeout(() => {
-                    const mockDetail = { id: parseInt(sectionId), name: "내야 B4", floor: "2", price: 72000, status: "정상", seats: 52 };
-                    set({ currentSection: mockDetail, loading: false });
-                }, 500);
+                set({ loading: true, error: null });
+                try {
+                    const data = await getSectionDetail(sectionId);
+                    set({ currentSection: data, loading: false });
+                } catch (err) {
+                    const message = err instanceof Error ? err.message : "구역 상세 조회 실패";
+                    set({ error: message, loading: false });
+                }
             },
 
-            addSection: async (stadiumId, sectionData) => {
-                set({ loading: true });
-                console.log("Adding section to stadium:", stadiumId, sectionData);
-                // Mock API call
-                setTimeout(() => {
+            addSection: async (sectionData) => {
+                set({ loading: true, error: null });
+                try {
+                    await createSection(sectionData);
                     set({ loading: false });
-                    alert("구역이 추가되었습니다.");
-                }, 500);
+                } catch (err) {
+                    const message = err instanceof Error ? err.message : "구역 추가 실패";
+                    set({ error: message, loading: false });
+                    throw err;
+                }
             },
 
             updateSection: async (sectionId, sectionData) => {
-                set({ loading: true });
-                console.log("Updating section:", sectionId, sectionData);
-                // Mock API call
-                setTimeout(() => {
+                set({ loading: true, error: null });
+                try {
+                    await updateSection(sectionId, sectionData);
                     set({ loading: false });
-                    alert("구역 정보가 수정되었습니다.");
-                }, 500);
+                } catch (err) {
+                    const message = err instanceof Error ? err.message : "구역 수정 실패";
+                    set({ error: message, loading: false });
+                    throw err;
+                }
             },
 
             deleteSection: async (sectionId) => {
-                set({ loading: true });
-                console.log("Deleting section:", sectionId);
-                // Mock API call
-                setTimeout(() => {
+                set({ loading: true, error: null });
+                try {
+                    await deleteSection(sectionId);
                     set({ loading: false });
-                    alert("구역이 삭제되었습니다.");
-                }, 500);
+                } catch (err) {
+                    const message = err instanceof Error ? err.message : "구역 삭제 실패";
+                    set({ error: message, loading: false });
+                    throw err;
+                }
             },
 
             reset: () => set(initialState),

@@ -59,6 +59,12 @@ public class StadiumController {
         return ResponseEntity.ok().build();
     }
 
+    // 5-1. 마이팀의 기본 구장 조회 (우선순위 0번)
+    @GetMapping("/my-team/default")
+    public ResponseEntity<Stadium> getMyTeamDefaultStadium() {
+        return ResponseEntity.ok(stadiumService.getMyTeamDefaultStadium());
+    }
+
     // 6. 팀에 구장 등록
     @PostMapping("/teams")
     public ResponseEntity<Void> registerStadiumToTeam(@RequestBody StadiumTeam stadiumTeam) {

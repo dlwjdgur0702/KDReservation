@@ -4,11 +4,22 @@ import React from 'react';
 const StadiumInfoGrid = ({ stadium }) => {
   if (!stadium) return null;
 
+  // 날짜 포맷팅 (YYYY.MM.DD)
+  const formatDate = (dateString) => {
+    if (!dateString) return "-";
+    const date = new Date(dateString);
+    return date.toLocaleDateString('ko-KR', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).replace(/\. /g, '.').replace(/\.$/, '');
+  };
+
   const infoList = [
     { label: "구장 이름", value: stadium.name },
     { label: "주소", value: stadium.address },
-    { label: "수용 인원", value: `${Number(stadium.capacity || 0).toLocaleString()}명` },
-    { label: "설립 연도", value: stadium.established },
+    { label: "수용 인원", value: `${Number(stadium.totalSeats || 0).toLocaleString()}명` },
+    { label: "구장 우선순위", value: stadium.priority ? `제 ${stadium.priority}구장` : "-" },
   ];
 
   return (

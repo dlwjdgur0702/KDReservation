@@ -29,3 +29,9 @@ export const deleteStadium = async (stadiumId) => {
     const response = await api.delete(`/stadiums/${stadiumId}`);
     return response.data;
 };
+
+// 마이팀의 기본 경기장 조회
+export const getMyTeamDefaultStadium = async () => {
+    const response = await api.get('/stadiums/my-team/default');
+    return response.data;
+};

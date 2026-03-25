@@ -21,6 +21,8 @@ public class Stadium {
     private String name;
     private String address;
     private int totalSeats;
+    private boolean isHome; // 프론트엔드에서 보낸 홈구장 여부를 받기 위함
+    private Integer priority; // 구장 우선순위 (1구장, 2구장 등)
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private boolean isDeleted;

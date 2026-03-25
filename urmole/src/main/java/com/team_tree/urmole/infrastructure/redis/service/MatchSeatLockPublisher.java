@@ -1,5 +1,6 @@
 package com.team_tree.urmole.infrastructure.redis.service;
 
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
@@ -14,11 +15,19 @@ import lombok.extern.log4j.Log4j2;
 
 @Log4j2
 @Service
-@RequiredArgsConstructor
 public class MatchSeatLockPublisher {
     private final RedisTemplate<String, String> redisTemplate;
     private final MatchSeatLockService matchSeatLockService;
     private final ObjectMapper objectMapper;
+
+    public MatchSeatLockPublisher(
+            @Qualifier("redisTemplate") RedisTemplate<String, String> redisTemplate,
+            MatchSeatLockService matchSeatLockService,
+            ObjectMapper objectMapper) {
+        this.redisTemplate = redisTemplate;
+        this.matchSeatLockService = matchSeatLockService;
+        this.objectMapper = objectMapper;
+    }
 
     public void lock(ScheduleSeatMessage message) {
         if (message == null) {throw RedisRuntimeException.REDIS_PUBLISH_ERROR();}

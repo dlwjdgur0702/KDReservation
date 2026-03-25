@@ -9,9 +9,9 @@ const SectionForm = ({ formData, onChange, onSubmit, onCancel, submitLabel }) =>
           <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">구역 이름</label>
           <input
             type="text"
-            name="sectionName"
+            name="name"
             placeholder="예: VIP 라운지"
-            value={formData.sectionName}
+            value={formData.name}
             onChange={onChange}
             className="w-full bg-dark-bg/50 border border-white/10 rounded-2xl px-6 py-4 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/30 transition-all placeholder:text-gray-600 text-white"
             required
@@ -54,9 +54,8 @@ const SectionForm = ({ formData, onChange, onSubmit, onCancel, submitLabel }) =>
               onChange={onChange}
               className="w-full bg-dark-bg/50 border border-white/10 rounded-2xl px-6 py-4 focus:outline-none focus:border-primary/50 transition-all appearance-none cursor-pointer text-white"
             >
-              <option value="정상">정상 운영</option>
-              <option value="공사중">공사중</option>
-              <option value="폐쇄">일시 폐쇄</option>
+              <option value="available">정상 운영</option>
+              <option value="construction">공사중</option>
             </select>
             <span className="absolute right-6 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none">▼</span>
           </div>

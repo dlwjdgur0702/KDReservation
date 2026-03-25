@@ -7,9 +7,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.team_tree.urmole.domain.stadium.model.Stadium;
+import com.team_tree.urmole.domain.stadium.model.StadiumType;
 import com.team_tree.urmole.domain.stadium.service.interfaces.StadiumService;
 import com.team_tree.urmole.infrastructure.persistence.entity.StadiumEntity;
+import com.team_tree.urmole.infrastructure.persistence.entity.StadiumTeamEntity;
+import com.team_tree.urmole.infrastructure.persistence.entity.TeamEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.StadiumRepository;
+import com.team_tree.urmole.infrastructure.persistence.repository.TeamRepository;
+
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -18,12 +23,32 @@ import lombok.RequiredArgsConstructor;
 public class StadiumServiceImpl implements StadiumService {
 
     private final StadiumRepository stadiumRepository;
+    private final TeamRepository teamRepository;
 
     @Override
     @Transactional
     public Long registerStadium(Stadium stadium) {
         StadiumEntity entity = stadium.toEntity();
-        return stadiumRepository.save(entity).getId();
+        StadiumEntity savedStadium = stadiumRepository.save(entity);
+
+        // 만약 홈구장으로 등록 체크를 했다면 마이팀과 자동 연결
+        if (stadium.isHome()) {
+            TeamEntity myTeam = teamRepository.findByIsMyTeamTrue()
+                    .orElseThrow(() -> new IllegalArgumentException("마이팀이 설정되어 있지 않습니다."));
+
+            StadiumTeamEntity stadiumTeam = StadiumTeamEntity.builder()
+                    .team(myTeam)
+                    .stadium(savedStadium)
+                    .stadiumType(StadiumType.primary) // 제 1구장
+                    .isHome(true)
+                    .priority(1) // 제 1구장 (우선순위 1)
+                    .build();
+
+            myTeam.addStadiumTeam(stadiumTeam);
+            teamRepository.save(myTeam); // 연결 관계 저장
+        }
+
+        return savedStadium.getId();
     }
 
     @Override
@@ -67,5 +92,29 @@ public class StadiumServiceImpl implements StadiumService {
         // 🚨 실제 좌석 테이블에서 해당 구장의 좌석 수를 카운트해서 업데이트
         // int seatCount = seatRepository.countByStadiumId(stadiumId);
         // stadium.updateTotalSeats(seatCount);
+    }
+
+    @Override
+    public Stadium getMyTeamDefaultStadium() {
+        TeamEntity myTeam = teamRepository.findByIsMyTeamTrue()
+                .orElseThrow(() -> new IllegalArgumentException("마이팀이 설정되어 있지 않습니다."));
+
+        return myTeam.getStadiumTeams().stream()
+                .filter(st -> st.getPriority() != null && st.getPriority() == 1)
+                .map(st -> {
+                    Stadium stadium = Stadium.fromEntity(st.getStadium());
+                    return Stadium.builder()
+                            .id(stadium.getId())
+                            .name(stadium.getName())
+                            .address(stadium.getAddress())
+                            .totalSeats(stadium.getTotalSeats())
+                            .priority(st.getPriority()) // 우선순위 추가
+                            .createdAt(stadium.getCreatedAt())
+                            .updatedAt(stadium.getUpdatedAt())
+                            .isDeleted(stadium.isDeleted())
+                            .build();
+                })
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("마이팀의 제 1구장(우선순위 1)이 설정되어 있지 않습니다."));
     }
 }

@@ -18,4 +18,6 @@ public interface StadiumService {
 
     void refreshTotalSeats(Long stadiumId);
 
+    Stadium getMyTeamDefaultStadium(); // 마이팀의 우선순위 0번 구장 조회
+
 }
