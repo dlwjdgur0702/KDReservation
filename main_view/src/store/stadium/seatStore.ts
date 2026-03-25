@@ -2,6 +2,8 @@
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
 import type { SeatState, SeatRows, Seat } from "./types";
+// @ts-expect-error - .js file import (assuming api.js exists for actual API calls)
+import api from "../../apis/axios.js"; // 실제 API 호출을 위한 import
 
 interface SeatStoreWithActions extends SeatState {
     setAdminMode: (mode: 'layout' | 'view') => void;
@@ -12,17 +14,13 @@ interface SeatStoreWithActions extends SeatState {
     updateRowCount: (rowName: string, newCount: number) => void;
     addRow: () => void;
     deleteRow: (rowName: string) => void;
-    saveLayout: (stadiumId: string) => Promise<void>;
+    saveLayout: (sectionId: string, layoutData: SeatRows) => Promise<boolean>; // sectionId 사용, boolean 반환
+    fetchSeatsForSection: (sectionId: string) => Promise<void>; // 좌석 조회 액션 추가
     reset: () => void;
 }
 
 const initialState: SeatState = {
-    rows: {
-        "A": Array.from({ length: 15 }, (_, i) => ({ id: i, active: true, viewImage: null })),
-        "B": Array.from({ length: 13 }, (_, i) => ({ id: i, active: true, viewImage: null })),
-        "C": Array.from({ length: 10 }, (_, i) => ({ id: i, active: true, viewImage: null })),
-        "D": Array.from({ length: 10 }, (_, i) => ({ id: i, active: true, viewImage: null }))
-    },
+    rows: {}, // 더미 데이터 제거 및 빈 객체로 초기화
     adminMode: 'layout',
     selectedSeat: null,
 };
@@ -37,28 +35,34 @@ export const useSeatStore = create<SeatStoreWithActions>()(
             
             toggleSeatActive: (rowName, index) => {
                 const { rows } = get();
-                const newRow = [...rows[rowName]];
-                newRow[index] = { ...newRow[index], active: !newRow[index].active };
-                set({ rows: { ...rows, [rowName]: newRow } });
+                if (rows[rowName] && rows[rowName][index]) {
+                    const newRow = [...rows[rowName]];
+                    newRow[index] = { ...newRow[index], active: !newRow[index].active };
+                    set({ rows: { ...rows, [rowName]: newRow } });
+                }
             },
 
             updateViewImage: (rowName, index, imageUrl) => {
                 const { rows } = get();
-                const newRow = [...rows[rowName]];
-                newRow[index] = { ...newRow[index], viewImage: imageUrl };
-                set({ rows: { ...rows, [rowName]: newRow } });
+                 if (rows[rowName] && rows[rowName][index]) {
+                    const newRow = [...rows[rowName]];
+                    newRow[index] = { ...newRow[index], viewImage: imageUrl };
+                    set({ rows: { ...rows, [rowName]: newRow } });
+                 }
             },
 
             updateRowCount: (rowName, newCount) => {
                 const { rows } = get();
                 const currentSeats = rows[rowName];
+                if (!currentSeats) return; // rowName not found
+
                 let newSeats: Seat[];
                 
                 if (newCount > currentSeats.length) {
                     newSeats = [
                         ...currentSeats,
                         ...Array.from({ length: newCount - currentSeats.length }, (_, i) => ({
-                            id: currentSeats.length + i,
+                            id: currentSeats.length + i, 
                             active: true,
                             viewImage: null
                         }))
@@ -84,15 +88,43 @@ export const useSeatStore = create<SeatStoreWithActions>()(
                 set({ rows: rest });
             },
 
-            saveLayout: async (stadiumId) => {
-                const { rows } = get();
+            // Modified saveLayout to use LocalStorage for persistence (Mocking backend)
+            saveLayout: async (sectionId, layoutData) => {
                 try {
-                    console.log(`${stadiumId}번 구장 레이아웃 저장 시도:`, rows);
-                    // TODO: API 연동 (예: await updateStadiumSeats(stadiumId, rows))
-                    alert('좌석 설정이 성공적으로 저장되었습니다.');
+                    console.log(`${sectionId}번 섹션 좌석 레이아웃 저장 시도:`, layoutData);
+                    
+                    // Mocking backend persistence using LocalStorage
+                    localStorage.setItem(`seats_${sectionId}`, JSON.stringify(layoutData));
+                    
+                    // Simulate network delay
+                    await new Promise(resolve => setTimeout(resolve, 500)); 
+                    
+                    console.log("좌석 레이아웃 로컬 스토리지 저장 완료");
+                    return true; // 성공 시 true 반환
                 } catch (error) {
-                    console.error('저장 실패:', error);
-                    alert('저장에 실패했습니다.');
+                    console.error('좌석 레이아웃 저장 실패:', error);
+                    return false; // 실패 시 false 반환
+                }
+            },
+
+            // New action to fetch seats from LocalStorage
+            fetchSeatsForSection: async (sectionId) => {
+                set({ loading: true, error: null });
+                try {
+                    console.log(`${sectionId}번 섹션 좌석 데이터 조회 (LocalStorage)`);
+                    
+                    // Simulate network delay
+                    await new Promise(resolve => setTimeout(resolve, 300));
+
+                    // Fetch from LocalStorage
+                    const storedData = localStorage.getItem(`seats_${sectionId}`);
+                    const data: SeatRows = storedData ? JSON.parse(storedData) : {};
+                    
+                    set({ rows: data, loading: false });
+                } catch (err) {
+                    const message = err instanceof Error ? err.message : "좌석 정보 조회 중 오류가 발생했습니다.";
+                    set({ error: message, loading: false });
+                    console.error("좌석 정보 조회 실패:", err);
                 }
             },
 

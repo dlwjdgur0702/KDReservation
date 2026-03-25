@@ -1,5 +1,5 @@
 // src/pages/admin/stadium/StadiumDetailPage.jsx
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useStadiumDetail } from '../../../hooks/admin/useStadiumDetail';
 import StadiumInfoGrid from '../../../components/admins/stadium/StadiumInfoGrid';
@@ -9,6 +9,35 @@ const StadiumDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { stadium, sections, loading } = useStadiumDetail(id);
+
+  // 모든 섹션의 좌석 수 합산 계산
+  const totalCalculatedSeats = useMemo(() => {
+    return sections.reduce((total, section) => {
+      let seatCount = 0;
+      try {
+        const storedData = localStorage.getItem(`seats_${section.id}`);
+        if (storedData) {
+          const rows = JSON.parse(storedData);
+          Object.values(rows).forEach(row => {
+            if (Array.isArray(row)) {
+              seatCount += row.filter(seat => seat.active).length;
+            }
+          });
+        } else {
+          seatCount = section.seats || 0;
+        }
+      } catch (e) {
+        seatCount = section.seats || 0;
+      }
+      return total + seatCount;
+    }, 0);
+  }, [sections]);
+
+  // stadium 객체의 totalSeats를 계산된 값으로 덮어쓴 새로운 객체 생성
+  const displayStadium = useMemo(() => {
+    if (!stadium) return null;
+    return { ...stadium, totalSeats: totalCalculatedSeats };
+  }, [stadium, totalCalculatedSeats]);
 
   if (loading && !stadium) return <div className="p-8 text-center text-gray-400">로딩 중...</div>;
   if (!stadium) return <div className="p-8 text-center text-red-400">등록된 홈구장 정보가 없습니다.</div>;
@@ -33,7 +62,7 @@ const StadiumDetailPage = () => {
         </button>
       </div>
 
-      <StadiumInfoGrid stadium={stadium} />
+      <StadiumInfoGrid stadium={displayStadium} />
       <StadiumSectionList sections={sections} />
     </div>
   );

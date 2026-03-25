@@ -1,9 +1,32 @@
 // src/components/admins/stadium/StadiumSectionList.jsx
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 const StadiumSectionItem = ({ section }) => {
   const navigate = useNavigate();
+  const [seatCount, setSeatCount] = useState(0);
+
+  useEffect(() => {
+    try {
+      const storedData = localStorage.getItem(`seats_${section.id}`);
+      if (storedData) {
+        const rows = JSON.parse(storedData);
+        let count = 0;
+        Object.values(rows).forEach(row => {
+          if (Array.isArray(row)) {
+            count += row.filter(seat => seat.active).length;
+          }
+        });
+        setSeatCount(count);
+      } else {
+        // 저장된 데이터가 없으면 기본값 (API에서 온 값이 있다면 그것을 사용, 없으면 0)
+        setSeatCount(section.seats || 0);
+      }
+    } catch (e) {
+      console.error("좌석 데이터 파싱 오류", e);
+      setSeatCount(section.seats || 0);
+    }
+  }, [section.id, section.seats]);
 
   return (
     <div 
@@ -23,7 +46,7 @@ const StadiumSectionItem = ({ section }) => {
           </div>
           <div className="space-y-1">
             <p className="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Capacity</p>
-            <p className="text-xl font-black text-white">{section.seats}석</p>
+            <p className="text-xl font-black text-white">{seatCount}석</p>
           </div>
           <div className="space-y-1">
             <p className="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Price</p>

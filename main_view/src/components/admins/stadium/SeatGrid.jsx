@@ -1,9 +1,11 @@
 // src/components/admins/stadium/SeatGrid.jsx
 import React from 'react';
 import { useSeatStore } from '../../../store/stadium/seatStore';
+import { useSeatAdmin } from '../../../hooks/admin/useSeatAdmin'; // useSeatAdmin import
 
 const SeatGrid = ({ id, onSeatClick }) => {
-  const { rows, adminMode, saveLayout } = useSeatStore();
+  const { rows, adminMode } = useSeatStore(); // saveLayout 제거 (useSeatAdmin에서 처리)
+  const { handleSaveLayout } = useSeatAdmin(); // handleSaveLayout 가져오기
   const currentMax = Math.max(...Object.values(rows).map(seats => seats.length), 1);
 
   return (
@@ -47,7 +49,7 @@ const SeatGrid = ({ id, onSeatClick }) => {
         </div>
 
         <div className="flex justify-end mt-8">
-          <button onClick={() => saveLayout(id)} className="group flex items-center gap-3 px-12 py-4 bg-[#82b44a] hover:bg-[#92c45a] text-white rounded-2xl font-black shadow-[0_10px_25px_rgba(130,180,74,0.4)] transition-all hover:-translate-y-1 active:scale-95">
+          <button onClick={() => handleSaveLayout(id)} className="group flex items-center gap-3 px-12 py-4 bg-[#82b44a] hover:bg-[#92c45a] text-white rounded-2xl font-black shadow-[0_10px_25px_rgba(130,180,74,0.4)] transition-all hover:-translate-y-1 active:scale-95">
             <span className="text-xl">💾</span>
             <span>설정 저장하기</span>
             <span className="group-hover:translate-x-1 transition-transform ml-2">→</span>
