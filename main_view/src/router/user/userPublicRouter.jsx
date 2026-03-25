@@ -7,6 +7,7 @@ const Login = lazy( () => import("../../pages/user/LoginPage"))
 const Main = lazy( () => import("../../pages/user/MainPage"))
 const Register = lazy( () => import("../../pages/user/RegisterPage"))
 const My = lazy( () => import("../../pages/user/UserMyPage"))
+const ScheduleDetail = lazy(() => import("../../pages/user/schedule/ScheduleDetailPage"))
 
 
 const userPublicRouter = [
@@ -23,9 +24,9 @@ const userPublicRouter = [
             element:<Suspense fallback={<LoadingFallback/>}><Register></Register></Suspense> 
         },
         {
-            path:"my",
-            element:<Suspense fallback={<LoadingFallback/>}><My></My></Suspense>
-        },
+            path:"detail/:scheduleId",
+            element:<Suspense fallback={<LoadingFallback/>}><ScheduleDetail></ScheduleDetail></Suspense>
+        }
     ]
 
 export default userPublicRouter
