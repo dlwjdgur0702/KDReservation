@@ -17,7 +17,6 @@ export const loginActions = {
         try {
             setSigning(true);
             setError(null);
-            
             const res = await adminLogin(params)
             return res
         } catch (err) {
@@ -47,7 +46,7 @@ export const loginActions = {
         }
     },
     verifyMagicLink: async (token: string) => {
-        const { setSigning, setUser, setAuthentication, setError } = useLoginStore.getState();
+        const { setSigning, setUser, setAuthentication, setError, setIsAdmin } = useLoginStore.getState();
         try {
             setSigning(true);
             setError(null);
@@ -58,6 +57,8 @@ export const loginActions = {
             // Store 상태 업데이트
             setAuthentication(true);
             setUser(res);
+            // TODO: 어드민 설정, 롤 분리하여 Admin을 찾고 맞다면 어드민 IsAmin true로.
+            setIsAdmin(true)
 
             // userInfo 쿠키는 백엔드에서 설정됨
         } catch (err) {
@@ -73,30 +74,41 @@ export const loginActions = {
     },
     login: async (email: string, password: string) => {
         const { setAuthentication, setError, setUser, setSigning, setPhoneVerified } = useLoginStore.getState();
-        setSigning(true)
+        
         try {
-            const data = await login(email, password)
-            console.log(data)
-            
+            setSigning(true)
+            setError(null)
+            const res = await login(email, password)
+            setAuthentication(true)
+            setUser(res)
+            setPhoneVerified(res.phoneVerified)
         } catch (err) {
             const message = err instanceof Error
                     ? err.message
                     : "알 수 없는 오류가 발생했습니다";
             setError(message)
+        } finally {
             setSigning(false)
         }
     },
     logout: async () => {
-        const { reset } = useLoginStore.getState();
+        const { reset, isAdmin } = useLoginStore.getState();
         try {
             await logoutApi();
+            if (isAdmin) {
+                window.location.href = '/admin/login';
+            } else {
+                window.location.href = '/login';
+            }
             reset();
-            window.location.href = '/admin/login';
         } catch (err) {
             console.error("로그아웃 실패:", err);
             // 에러가 발생해도 로컬 상태는 초기화하고 로그인 페이지로 이동
-            reset();
-            window.location.href = '/admin/login';
+            if (isAdmin) {
+                window.location.href = '/admin';
+            } else {
+                window.location.href = '/';
+            }
         }
     }
 };
