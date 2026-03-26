@@ -115,4 +115,27 @@ public class StadiumServiceImpl implements StadiumService {
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("마이팀의 제 1구장(우선순위 1)이 설정되어 있지 않습니다."));
     }
+
+    public List<Stadium> getMyTeamAllStadiums() {
+        
+        TeamEntity myTeam = teamRepository.findByIsMyTeamTrue()
+                .orElseThrow(() -> new IllegalArgumentException("마이팀이 설정되어 있지 않습니다."));
+
+        // 2. 연결된 모든 구장 정보를 Stream으로 변환 및 매핑
+        return myTeam.getStadiumTeams().stream()
+                .map(st -> {
+                    Stadium stadium = Stadium.fromEntity(st.getStadium());
+                    return Stadium.builder()
+                            .id(stadium.getId())
+                            .name(stadium.getName())
+                            .address(stadium.getAddress())
+                            .totalSeats(stadium.getTotalSeats())
+                            .priority(st.getPriority()) // 해당 구장의 우선순위 포함
+                            .createdAt(stadium.getCreatedAt())
+                            .updatedAt(stadium.getUpdatedAt())
+                            .isDeleted(stadium.isDeleted())
+                            .build();
+                })
+                .collect(Collectors.toList()); // 모든 결과를 리스트로 반환
+    }
 }

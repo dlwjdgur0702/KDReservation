@@ -35,3 +35,8 @@ export const getMyTeamDefaultStadium = async () => {
     const response = await api.get('/stadiums/my-team/default');
     return response.data;
 };
+
+export const getMyTeamAllStadiums = async () => {
+    const response = await api.get('/stadiums/my-team/list');
+    return response.data;
+}

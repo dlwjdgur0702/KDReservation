@@ -18,9 +18,7 @@ const StadiumDetailPage = () => {
   const dropdownRef = useRef(null);
 
   useEffect(() => {
-    if (stadiums.length === 0) {
-      stadiumActions.fetchStadiums(); 
-    }
+    stadiumActions.fetchMyTeamStadiums();
   }, [stadiums.length]);
 
   // 바깥 클릭 시 닫기

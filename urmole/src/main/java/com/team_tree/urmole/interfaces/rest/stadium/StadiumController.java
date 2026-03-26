@@ -65,6 +65,11 @@ public class StadiumController {
         return ResponseEntity.ok(stadiumService.getMyTeamDefaultStadium());
     }
 
+    @GetMapping("/my-team/list")
+    public ResponseEntity<List<Stadium>> getMyTeamStadiums() {
+        return ResponseEntity.ok(stadiumService.getMyTeamAllStadiums());
+    }
+
     // 6. 팀에 구장 등록
     @PostMapping("/teams")
     public ResponseEntity<Void> registerStadiumToTeam(@RequestBody StadiumTeam stadiumTeam) {

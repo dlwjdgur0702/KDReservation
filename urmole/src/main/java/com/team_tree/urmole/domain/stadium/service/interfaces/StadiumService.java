@@ -20,4 +20,6 @@ public interface StadiumService {
 
     Stadium getMyTeamDefaultStadium(); // 마이팀의 우선순위 0번 구장 조회
 
+    List<Stadium> getMyTeamAllStadiums();
+
 }
