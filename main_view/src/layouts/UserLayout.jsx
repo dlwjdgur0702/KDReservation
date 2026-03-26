@@ -1,5 +1,5 @@
-import Header from "../components/users/common/Header"
-import Footer from "../components/users/common/Footer"
+import Header from "./menus/Header"
+import Footer from "./menus/Footer"
 import { Outlet } from "react-router-dom";
 
 const UserLayout = () => {

@@ -40,7 +40,6 @@ const userPublicRouter = [
         path: "detail/:scheduleId",
         element: (
             <Suspense fallback={<LoadingFallback />}>
-                
                 <ScheduleDetail />
             </Suspense>
         ),

@@ -41,6 +41,10 @@ public class JWTCheckFilter extends OncePerRequestFilter {
             return true;
         }
 
+        if (path.startsWith("/api/matches/schedules/") || path.startsWith("/api/seatsections/stadium/")) {
+            return true;
+        }
+
         if (path.startsWith("/api/admin/auth")) {
             return true;
         }

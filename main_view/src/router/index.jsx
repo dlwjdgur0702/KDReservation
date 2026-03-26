@@ -9,13 +9,16 @@ import LoginPage from '../pages/admin/LoginPage';
 import { ProtectedRoute } from '@/components/auth';
 // @ts-expect-error - .jsx file import
 import MagicLinkPage from '../pages/auth/MagicLinkPage';
-import stadiumRouter from './admin/children/stadiumRouter';
+import UserLayout from '../layouts/UserLayout';
 
 
 
 export const router = createBrowserRouter([
     {
         path: '/',
+        element: (
+            <Suspense fallback={<div>Loading...</div>}><UserLayout></UserLayout></Suspense>
+        ),
         children: userPublicRouter
     },
     {

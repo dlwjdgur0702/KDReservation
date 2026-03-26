@@ -44,7 +44,7 @@ api.interceptors.response.use(
           // 리프레시 실패: 큐 정리 및 로그인 페이지로 리다이렉트
           useLoginStore.getState().clearPendingRequests();
           useLoginStore.getState().setRefreshingToken(false);
-          window.location.href = '/login';
+          // window.location.href = '/login';
           return Promise.reject(refreshError);
         }
       } else {

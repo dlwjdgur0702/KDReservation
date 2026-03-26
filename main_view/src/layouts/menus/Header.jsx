@@ -1,6 +1,5 @@
 import { useNavigate } from "react-router-dom"
-import logo from "../../../assets/Gemini_Generated_logo22.png";
-import { loginActions, loginSelectors } from "../../../store";
+import { loginActions, loginSelectors } from "@/store";
 
 const Header = () => {
 
@@ -28,7 +27,7 @@ const Header = () => {
             <div className="flex justify-between items-center w-full px-6 max-w-7xl mx-auto">
                 {/* 로고 영역 */}
                 <div className="flex items-center gap-3 cursor-pointer group" onClick={() => navigate("/")}>
-                    <img src={logo} alt="HIT3 Logo" className="w-20 h-20 object-contain group-hover:scale-105 transition-transform" />
+                    <img src={null} alt="HIT3 Logo" className="w-20 h-20 object-contain group-hover:scale-105 transition-transform" />
                     <div className="text-2xl font-bold font-headline uppercase tracking-tight text-[#4a7c59] group-hover:text-[#3a6346] transition-colors">
                         HIT3
                     </div>

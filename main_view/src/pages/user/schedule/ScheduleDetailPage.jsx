@@ -50,7 +50,7 @@ const ScheduleDetailPage = () => {
     if (scheduleLoading) {
         return (
             <div className="bg-background text-on-surface font-body selection:text-on-primary-container min-h-screen">
-                <Header />
+                
                 <LoadingSpinner message="경기 정보를 불러오는 중..." />
             </div>
         );
@@ -60,7 +60,7 @@ const ScheduleDetailPage = () => {
     if (scheduleError) {
         return (
             <div className="bg-background text-on-surface font-body selection:text-on-primary-container min-h-screen">
-                <Header />
+                
                 <div className="min-h-screen flex items-center justify-center p-6">
                     <ErrorState
                         error={scheduleError}
@@ -68,7 +68,7 @@ const ScheduleDetailPage = () => {
                         retryText="홈으로 이동"
                     />
                 </div>
-                <Footer />
+                
             </div>
         );
     }
@@ -77,7 +77,7 @@ const ScheduleDetailPage = () => {
     if (!schedule) {
         return (
             <div className="bg-background text-on-surface font-body selection:text-on-primary-container min-h-screen">
-                <Header />
+                
                 <div className="min-h-screen flex items-center justify-center p-6">
                     <div className="bg-white rounded-2xl shadow-lg p-8 text-center">
                         <p className="text-stone-600">경기 정보를 찾을 수 없습니다.</p>
@@ -89,7 +89,7 @@ const ScheduleDetailPage = () => {
                         </button>
                     </div>
                 </div>
-                <Footer />
+                
             </div>
         );
     }
@@ -149,7 +149,7 @@ const ScheduleDetailPage = () => {
 
     return (
         <div className="bg-background text-on-surface font-body selection:text-on-primary-container min-h-screen flex flex-col">
-            <Header />
+            
 
             <main className="flex-1">
                 {/* Match Header */}
@@ -176,7 +176,7 @@ const ScheduleDetailPage = () => {
                 </div>
             </main>
 
-            <Footer />
+            
         </div>
     );
 };
