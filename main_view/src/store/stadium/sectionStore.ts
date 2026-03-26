@@ -11,7 +11,6 @@ import {
 // @ts-expect-error - .js file import
 } from "../../apis/section.js";
 
-import { useSectionStore } from "./sectionStore";
 import { useSeatStore } from "./seatStore";
 
 interface SectionStoreWithActions extends SectionState {
@@ -40,7 +39,7 @@ const initialState: SectionState = {
 
 export const useSectionStore = create<SectionStoreWithActions>()(
     devtools(
-        (set) => ({
+        (set, get) => ({
             ...initialState,
             setSections: (sections) => set({ sections }),
             setCurrentSection: (currentSection) => set({ currentSection }),
@@ -70,7 +69,7 @@ export const useSectionStore = create<SectionStoreWithActions>()(
             },
 
             fetchSectionWithSeats: async (sectionId) => {
-                const { fetchSectionDetail } = useSectionStore.getState();
+                const { fetchSectionDetail } = get();
                 const { fetchSeatsForSection } = useSeatStore.getState();
                 
                 set({ loading: true, error: null });
@@ -82,6 +81,8 @@ export const useSectionStore = create<SectionStoreWithActions>()(
                     set({ loading: false });
                 }
             },
+
+            addSection: async (stadiumId, sectionData) => {
                 set({ loading: true, error: null });
                 try {
                     // 데이터 가공 로직을 스토어로 이전

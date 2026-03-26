@@ -23,6 +23,8 @@ const initialState: SeatState = {
     rows: {}, // 더미 데이터 제거 및 빈 객체로 초기화
     adminMode: 'layout',
     selectedSeat: null,
+    loading: false,
+    error: null,
 };
 
 export const useSeatStore = create<SeatStoreWithActions>()(

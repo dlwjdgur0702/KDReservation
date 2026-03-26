@@ -54,4 +54,6 @@ export interface SeatState {
     rows: SeatRows;
     adminMode: 'layout' | 'view';
     selectedSeat: { rowName: string; index: number } | null;
+    loading: boolean;
+    error: string | null;
 }
