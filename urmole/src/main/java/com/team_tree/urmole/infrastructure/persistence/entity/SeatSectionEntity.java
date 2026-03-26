@@ -37,6 +37,11 @@ public class SeatSectionEntity {
 
     private String name;
 
+    /*
+     * 구역을 쉽게 알아보기 위한 번호.
+    */
+    private Integer number;
+    
     private String floor;
 
     private Double priceMultiplier;
@@ -45,6 +50,11 @@ public class SeatSectionEntity {
 
     @Enumerated(EnumType.STRING)
     private SeatSectionStatus status;
+
+    private String color;
+
+    // TODO: add Section vector locations
+    
 
     @CreatedDate
     @Column(updatable = false)
