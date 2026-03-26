@@ -1,8 +1,7 @@
 import { lazy, Suspense } from 'react';
 
 // Import components from correct paths
-const StadiumDetail = lazy(() => import("../../../pages/admin/stadium/StadiumDetail")); // For stadium list view
-const StadiumDetailPage = lazy(() => import("@/pages/admin/stadium/StadiumDetailPage")); // For stadium detail view
+const StadiumDetailPage = lazy(() => import("../../../pages/admin/stadium/StadiumDetailPage")); // For stadium detail view
 const StadiumSeatConfigPage = lazy(() => import("../../../pages/admin/stadium/StadiumSeatConfigPage")); // For seat configuration
 const AddStadiumPage = lazy(() => import("../../../pages/admin/stadium/AddPage")); // Renamed for clarity
 const StadiumSectionAddPage = lazy(() => import("../../../pages/admin/stadium/StadiumSectionAddPage")); // For section management base
@@ -15,7 +14,7 @@ const stadiumRouter = [
     // Stadium List: http://localhost:5173/admin/stadiums
     {
         path: "",   // Base path for stadiums, renders the list
-        element: <Suspense fallback={<LoadingFallback />}><StadiumDetail /></Suspense>
+        element: <Suspense fallback={<LoadingFallback />}><StadiumDetailPage /></Suspense>
     },
     // Add Stadium: http://localhost:5173/admin/stadiums/add
     {
@@ -59,3 +58,5 @@ const stadiumRouter = [
         element: <Suspense fallback={<LoadingFallback />}><StadiumSectionModifyPage /></Suspense>
     }
 ];
+
+export default stadiumRouter;
