@@ -29,7 +29,7 @@ public class MatchSeatLockSubscriber implements MessageListener {
             String jsonMessage = new String(message.getBody());
             log.debug("Redis에서 받은 메시지: " + jsonMessage);
 
-            messagingTemplate.convertAndSend("stadium/" + matchSeat.getScheduleId() + "/seat/lock", jsonMessage);
+            messagingTemplate.convertAndSend("channel:" + "stadium/" + matchSeat.getScheduleId() + "/section/" + matchSeat.getSectionId(), jsonMessage);
         } catch (Exception e) {
             log.error("onMessage of Subscriber: " + e.getMessage());
         }

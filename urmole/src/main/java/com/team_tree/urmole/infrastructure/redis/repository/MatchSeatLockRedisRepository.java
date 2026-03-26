@@ -24,21 +24,21 @@ public class MatchSeatLockRedisRepository implements ZSetRedisRepository {
         return "match:" + matchId + ":seat:locks";
     }
 
-    private String getMember(Long seatId, Long userId) {
-        return "seat:" + seatId + ":user:" + userId;
+    private String getMember(Long sectionId, Long seatId, Long userId) {
+        return "seaction:" + sectionId + "seat:" + seatId + ":user:" + userId;
     }
 
     @Override
-    public boolean lockSeat(Long matchId, Long seatId, Long userId, long expiresAt) {
+    public boolean lockSeat(Long matchId, Long sectionId, Long seatId, Long userId, long expiresAt) {
         String key = getLockKey(matchId);
-        String member = getMember(seatId, userId);
+        String member = getMember(sectionId, seatId, userId);
         return redisRepository.zAdd(key, member, (double) expiresAt);
     }
 
     @Override
-    public long unlockSeat(Long matchId, Long seatId, Long userId) {
+    public long unlockSeat(Long matchId, Long sectionId, Long seatId, Long userId) {
         String key = getLockKey(matchId);
-        String member = getMember(seatId, userId);
+        String member = getMember(sectionId, seatId, userId);
         return redisRepository.zRemove(key, member);
     }
 
@@ -51,17 +51,17 @@ public class MatchSeatLockRedisRepository implements ZSetRedisRepository {
     }
 
     @Override
-    public Long getLockExpiration(Long matchId, Long seatId, Long userId) {
+    public Long getLockExpiration(Long matchId, Long sectionId, Long seatId, Long userId) {
         String key = getLockKey(matchId);
-        String member = getMember(seatId, userId);
+        String member = getMember(sectionId, seatId, userId);
         Double score = redisRepository.zScore(key, member);
         return score != null ? score.longValue() : null;
     }
 
     @Override
-    public boolean isSeatLocked(Long matchId, Long seatId, Long userId) {
+    public boolean isSeatLocked(Long matchId, Long sectionId, Long seatId, Long userId) {
         String key = getLockKey(matchId);
-        String member = getMember(seatId, userId);
+        String member = getMember(sectionId, seatId, userId);
 
         // 먼저 만료된 락 정리
         cleanupExpiredLocks(matchId);

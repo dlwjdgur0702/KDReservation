@@ -22,8 +22,8 @@ public class MatchSeatLockPublisher {
 
     public void lock(ScheduleSeatMessage message) {
         if (message == null) {throw RedisRuntimeException.REDIS_PUBLISH_ERROR();}
-        if (message.getScheduleId() == null || message.getSeatId() == null || message.getUserId() == null) {throw RedisRuntimeException.REDIS_PUBLISH_ERROR();} 
-        String channel = "stadium/" + message.getScheduleId() + "/seat/lock";
+        if (message.getScheduleId() == null || message.getSeatId() == null || message.getUserId() == null || message.getSectionId() == null) {throw RedisRuntimeException.REDIS_PUBLISH_ERROR();} 
+        String channel = "channel:" + "stadium/" + message.getScheduleId() + "/section/" + message.getSectionId();
 
         try {
             if (!matchSeatLockService.acquireLock(message)) { throw RedisRuntimeException.REDIS_PUBLISH_ERROR(); }

@@ -18,7 +18,7 @@ public interface ZSetRedisRepository {
      * @param expiresAt 만료 시간 (timestamp)
      * @return 락 획득 성공 시 true
      */
-    boolean lockSeat(Long matchId, Long seatId, Long userId, long expiresAt);
+    boolean lockSeat(Long matchId, Long sectionId, Long seatId, Long userId, long expiresAt);
 
     /**
      * 좌석 락 해제
@@ -27,7 +27,7 @@ public interface ZSetRedisRepository {
      * @param userId 사용자 ID
      * @return 해제된 락 수
      */
-    long unlockSeat(Long matchId, Long seatId, Long userId);
+    long unlockSeat(Long matchId, Long sectionId, Long seatId, Long userId);
 
     /**
      * 만료된 좌석 락 정리
@@ -43,7 +43,7 @@ public interface ZSetRedisRepository {
      * @param userId 사용자 ID
      * @return 만료 시간 timestamp, 없으면 null
      */
-    Long getLockExpiration(Long matchId, Long seatId, Long userId);
+    Long getLockExpiration(Long matchId, Long sectionId, Long seatId, Long userId);
 
     /**
      * 좌석 락 존재 확인
@@ -52,7 +52,7 @@ public interface ZSetRedisRepository {
      * @param userId 사용자 ID
      * @return 락이 존재하면 true
      */
-    boolean isSeatLocked(Long matchId, Long seatId, Long userId);
+    boolean isSeatLocked(Long matchId, Long sectionId, Long seatId, Long userId);
 
     /**
      * 매치의 전체 좌석 락 수 조회
