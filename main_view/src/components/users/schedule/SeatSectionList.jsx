@@ -39,12 +39,12 @@ const SeatSectionList = ({ onSectionSelect }) => {
     }
 
     return (
-        <section className="bg-white rounded-2xl shadow-lg p-6 border border-stone-200">
-            <h3 className="font-headline-kr text-2xl font-bold text-[#4a7c59] mb-6">
-                좌석 섹션
+        <section className="bg-white rounded-2xl shadow-lg p-6">
+            <h3 className="font-headline-kr text-xl font-bold text-stone-700 mb-4">
+                좌석 섹션 선택
             </h3>
 
-            <div className="space-y-4">
+            <div className="space-y-3 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
                 {sectionsArray.map((section) => (
                     <SeatSectionCard
                         key={section.id}

@@ -1,56 +1,177 @@
 import { useNavigate } from "react-router-dom"
-import { loginActions, loginSelectors } from "@/store";
+import { loginActions, loginSelectors } from "@/store"
+import { useState, useEffect } from "react"
 
 const Header = () => {
-
-    const navigate = useNavigate();
+    const navigate = useNavigate()
     const user = loginSelectors.useUser()
+    const [scrolled, setScrolled] = useState(false)
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
-    const NavLink = ({ label, active }) => (
-        <a
-            href="#"
-            className={`${active ? 'text-[#4a7c59] font-bold border-b-2 border-[#4a7c59]' : 'text-stone-600 font-medium'
-                } pb-1 hover:text-[#4a7c59] transition-colors`}
+    useEffect(() => {
+        const handleScroll = () => {
+            setScrolled(window.scrollY > 10)
+        }
+        window.addEventListener('scroll', handleScroll)
+        return () => window.removeEventListener('scroll', handleScroll)
+    }, [])
+
+    const navLinks = [
+        { label: "스케줄", path: "/schedule", active: false },
+        { label: "예매하기", path: "/tickets", active: true },
+        { label: "공연장", path: "/venues", active: false },
+    ]
+
+    const NavLink = ({ label, active, onClick }) => (
+        <button
+            onClick={onClick}
+            className={`
+                relative py-2 px-1 font-semibold text-sm transition-all duration-200
+                ${active ? 'text-user-primary' : 'text-stone-600 hover:text-user-primary'}
+            `}
         >
             {label}
-        </a>
-    );
-
-    const handleLogout = () => {
-        loginActions.logout()
-    }
-
+            {active && (
+                <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-user-primary rounded-full" />
+            )}
+        </button>
+    )
 
     return (
+        <header className="sticky top-0 z-50 bg-user-bg">
+            <div className="max-w-7xl mx-auto">
+                <div className="flex justify-between items-center px-6 lg:px-8 h-20">
 
-        <header className="bg-[#faf6f0] border-b border-stone-200 shadow-sm sticky top-0 z-50">
-            <div className="flex justify-between items-center w-full px-6 max-w-7xl mx-auto">
-                {/* 로고 영역 */}
-                <div className="flex items-center gap-3 cursor-pointer group" onClick={() => navigate("/")}>
-                    <img src={null} alt="HIT3 Logo" className="w-20 h-20 object-contain group-hover:scale-105 transition-transform" />
-                    <div className="text-2xl font-bold font-headline uppercase tracking-tight text-[#4a7c59] group-hover:text-[#3a6346] transition-colors">
-                        HIT3
+                    {/* Logo Section */}
+                    <div
+                        className="flex items-center gap-3 cursor-pointer group/logo"
+                        onClick={() => navigate("/")}
+                    >
+                        <div className="relative w-14 h-14 bg-gradient-to-br from-user-primary-lighter to-user-primary-accent rounded-2xl flex items-center justify-center border border-user-primary/30 group-hover/logo:scale-105 group-hover/logo:border-user-primary/50 transition-all duration-300 shadow-sm">
+                            <span className="text-2xl font-black text-user-primary">
+                                H
+                            </span>
+                        </div>
+                        <div className="hidden sm:flex flex-col">
+                            <span className="text-lg font-bold text-stone-800 tracking-tight">
+                                HIT3
+                            </span>
+                            <span className="text-[10px] font-semibold text-stone-400 tracking-wider uppercase">
+                                Reservation
+                            </span>
+                        </div>
+                    </div>
+
+                    {/* Desktop Navigation */}
+                    <nav className="hidden md:flex items-center gap-8">
+                        {navLinks.map((link) => (
+                            <NavLink
+                                key={link.label}
+                                label={link.label}
+                                active={link.active}
+                                onClick={() => navigate(link.path)}
+                            />
+                        ))}
+                    </nav>
+
+                    {/* Right Section */}
+                    <div className="flex items-center gap-3">
+                        {/* My Page Button */}
+                        <button
+                            onClick={() => navigate("/my")}
+                            className="hidden lg:flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-stone-600 hover:text-user-primary hover:bg-user-primary-lighter rounded-xl transition-all duration-200 group/mypage"
+                        >
+                            <svg className="w-5 h-5 text-stone-400 group-hover/mypage:text-user-primary transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            </svg>
+                            <span>마이페이지</span>
+                        </button>
+
+                        {/* Login/Logout Button */}
+                        <button
+                            onClick={() => user == null ? navigate("/login") : loginActions.logout()}
+                            className={`
+                                flex items-center gap-2 px-5 py-2.5 text-sm font-bold rounded-xl
+                                transition-all duration-200
+                                ${user == null
+                                    ? 'bg-user-primary text-white hover:bg-user-primary-hover shadow-md shadow-user-primary/20 hover:shadow-lg hover:shadow-user-primary/30'
+                                    : 'bg-stone-100 text-stone-600 hover:bg-stone-200 hover:text-stone-700'
+                                }
+                            `}
+                        >
+                            {user == null ? (
+                                <>
+                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+                                    </svg>
+                                    로그인
+                                </>
+                            ) : (
+                                <>
+                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                    </svg>
+                                    로그아웃
+                                </>
+                            )}
+                        </button>
+
+                        {/* Mobile Menu Button */}
+                        <button
+                            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                            className="lg:hidden p-2.5 text-stone-600 hover:text-user-primary hover:bg-user-primary-lighter rounded-xl transition-all duration-200"
+                        >
+                            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                {mobileMenuOpen ? (
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                ) : (
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                                )}
+                            </svg>
+                        </button>
                     </div>
                 </div>
 
-                <nav className="md:flex items-center space-x-8">
-                    <NavLink label="Schedule" />
-                    <NavLink label="Tickets" active />
-                    <NavLink label="Venues" />
-                </nav>
-
-                <div className="flex items-center gap-4">
-                    <button onClick={() => navigate("/my")}
-                        className="hidden lg:flex items-center text-stone-600 font-medium hover:text-primary transition-colors">
-                        마이페이지
-                    </button>
-                    <button onClick={() => (user == null ? navigate("/login") : handleLogout())}
-                        className={`${user == null ? "bg-[#4a7c59]" : "bg-red-500"} text-white px-6 py-2.5 rounded-lg font-bold hover:opacity-80 transition-opacity uppercase tracking-wide text-sm`}>
-                        {user == null ? "로그인" : "로그아웃"}
-                    </button>
-                </div>
+                {/* Mobile Menu */}
+                {mobileMenuOpen && (
+                    <div className="lg:hidden border-t border-stone-200 bg-user-bg pb-4 animate-in slide-in-from-top">
+                        <nav className="flex flex-col px-6 py-4 space-y-2">
+                            {navLinks.map((link) => (
+                                <button
+                                    key={link.label}
+                                    onClick={() => {
+                                        navigate(link.path)
+                                        setMobileMenuOpen(false)
+                                    }}
+                                    className={`
+                                        text-left py-3 px-4 rounded-xl font-semibold transition-all duration-200
+                                        ${link.active
+                                            ? 'bg-user-primary-lighter text-user-primary'
+                                            : 'text-stone-600 hover:bg-user-card-light'
+                                        }
+                                    `}
+                                >
+                                    {link.label}
+                                </button>
+                            ))}
+                            <button
+                                onClick={() => {
+                                    navigate("/my")
+                                    setMobileMenuOpen(false)
+                                }}
+                                className="text-left py-3 px-4 text-stone-600 hover:bg-user-card-light rounded-xl font-semibold transition-all duration-200"
+                            >
+                                마이페이지
+                            </button>
+                        </nav>
+                    </div>
+                )}
             </div>
+
+            {/* Bottom accent line */}
+            <div className="h-0.5 bg-gradient-to-r from-transparent via-user-primary to-transparent" />
         </header>
     )
 }
-export default Header;
+
+export default Header

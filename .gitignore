@@ -17,3 +17,5 @@ node_modules/
 .bkit/
 docs/01-plan/
 docs/02-design/
+docs/03-analysis/
+docs/04-report

@@ -217,4 +217,38 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
         return matchScheduleRepository.findById(id)
                 .orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
     }
+
+    @Override
+    public List<MatchSchedule> findUpcomingDays(int days) {
+        // days 파라미터 검증
+        if (days < 1 || days > 30) {
+            throw MatchScheduleRuntimeException.INVALID_DAYS_PARAM();
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime endDateTime = now.plusDays(days);
+
+        List<MatchScheduleEntity> entities = matchScheduleRepository.findByMatchDateBetween(now, endDateTime);
+
+        return entities.stream()
+                .map(MatchSchedule::fromEntity)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<MatchSchedule> findByMonth(int year, int month) {
+        // year, month 파라미터 검증
+        if (year < 2020 || year > 2100) {
+            throw MatchScheduleRuntimeException.INVALID_YEAR_PARAM();
+        }
+        if (month < 1 || month > 12) {
+            throw MatchScheduleRuntimeException.INVALID_MONTH_PARAM();
+        }
+
+        List<MatchScheduleEntity> entities = matchScheduleRepository.findByMonth(year, month);
+
+        return entities.stream()
+                .map(MatchSchedule::fromEntity)
+                .collect(Collectors.toList());
+    }
 }
