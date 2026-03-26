@@ -1,5 +1,5 @@
 // src/pages/admin/stadium/StadiumDetailPage.jsx
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useStadiumDetail } from '../../../hooks/admin/useStadiumDetail';
 import { useStadiumStore } from '../../../store/stadium';
@@ -15,12 +15,24 @@ const StadiumDetailPage = () => {
   
   const { stadiums } = useStadiumStore(); 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
 
   useEffect(() => {
     if (stadiums.length === 0) {
       stadiumActions.fetchStadiums(); 
     }
   }, [stadiums.length]);
+
+  // 바깥 클릭 시 닫기
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const totalCalculatedSeats = useMemo(() => {
     return sections.reduce((total, section) => {
@@ -53,21 +65,22 @@ const StadiumDetailPage = () => {
   if (!stadium) return <div className="p-8 text-center text-red-400">등록된 홈구장 정보가 없습니다.</div>;
 
   return (
-    <div className="p-8 min-h-screen text-white">
+    <div className="p-8 min-h-screen text-white"> {/* 전체 배경색 건드리지 않음 */}
       <div className="flex justify-between items-start mb-10">
         <div>
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-2 h-8 bg-primary rounded-full shadow-[0_0_15px_rgba(var(--primary-rgb),0.4)]" />
+            <div className="w-2 h-8 bg-primary rounded-full shadow-[0_0_10px_rgba(34,197,94,0.4)]" />
             <h2 className="text-3xl font-bold tracking-tight text-white">
               구장 <span className="text-primary">관리</span>
             </h2>
           </div>
-          <p className="text-gray-400 ml-5 text-sm mb-5">
+          <p className="text-gray-400 ml-5 text-sm mb-5 font-medium">
             구장의 상세 정보와 구역별 설정을 관리합니다.
           </p>
 
-          {/* StadiumInfoGrid 스타일과 맞춘 드롭다운 박스 */}
-          <div className="relative ml-5 group">
+          {/* 드롭다운 영역 */}
+          <div className="relative ml-5" ref={dropdownRef}>
+            {/* 드롭다운 버튼: StadiumInfoGrid와 동일한 스타일 */}
             <button
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
               className="
@@ -84,35 +97,32 @@ const StadiumDetailPage = () => {
               <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-300 ${isDropdownOpen ? 'rotate-180 text-primary' : ''}`} />
             </button>
 
+            {/* 드롭다운 목록: 카드 색상에 맞춰 투명하게 변경 */}
             {isDropdownOpen && (
-              <>
-                <div className="absolute top-[115%] left-0 z-50 w-64 bg-[#1a1f26] backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl py-2 overflow-hidden animate-in fade-in slide-in-from-top-1 duration-200">
-                  <div className="px-4 py-2 text-[10px] font-bold text-gray-500 uppercase tracking-widest border-b border-white/5 mb-1">
-                    구장 목록
-                  </div>
-                  <div className="max-h-60 overflow-y-auto scrollbar-hide">
-                    {stadiums?.map((s) => (
-                      <button
-                        key={s.id}
-                        onClick={() => {
-                          navigate(`/admin/stadium/${s.id}`);
-                          setIsDropdownOpen(false);
-                        }}
-                        className={`
-                          w-full text-left px-5 py-3 text-sm transition-all
-                          ${s.id === id 
-                            ? 'text-primary bg-primary/10 font-bold' 
-                            : 'text-gray-300 hover:bg-white/5 hover:text-white'}
-                        `}
-                      >
-                        {s.name}
-                      </button>
-                    ))}
-                  </div>
+              <div className="absolute top-[115%] left-0 z-50 w-64 bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl py-2 overflow-hidden animate-in fade-in slide-in-from-top-1 duration-200">
+                <div className="px-5 py-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest border-b border-white/5 mb-1">
+                  구장 목록
                 </div>
-                {/* 바깥 클릭 시 닫기용 오버레이 */}
-                <div className="fixed inset-0 z-40" onClick={() => setIsDropdownOpen(false)} />
-              </>
+                <div className="max-h-60 overflow-y-auto scrollbar-hide">
+                  {stadiums?.map((s) => (
+                    <button
+                      key={s.id}
+                      onClick={() => {
+                        navigate(`/admin/stadium/${s.id}`);
+                        setIsDropdownOpen(false);
+                      }}
+                      className={`
+                        w-full text-left px-5 py-3.5 text-sm transition-all
+                        ${s.id === id 
+                          ? 'text-primary bg-primary/10 font-bold' 
+                          : 'text-gray-300 hover:bg-white/10 hover:text-white'}
+                      `}
+                    >
+                      {s.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
             )}
           </div>
         </div>
