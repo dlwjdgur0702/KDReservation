@@ -1,16 +1,27 @@
 // src/pages/admin/stadium/StadiumDetailPage.jsx
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useStadiumDetail } from '../../../hooks/admin/useStadiumDetail';
+import { useStadiumStore } from '../../../store/stadium';
+import { stadiumActions } from '../../../store/stadium/actions';
 import StadiumInfoGrid from '../../../components/admins/stadium/StadiumInfoGrid';
 import StadiumSectionList from '../../../components/admins/stadium/StadiumSectionList';
+import { ChevronDown } from 'lucide-react';
 
 const StadiumDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { stadium, sections, loading } = useStadiumDetail(id);
+  
+  const { stadiums } = useStadiumStore(); 
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
-  // 모든 섹션의 좌석 수 합산 계산
+  useEffect(() => {
+    if (stadiums.length === 0) {
+      stadiumActions.fetchStadiums(); 
+    }
+  }, [stadiums.length]);
+
   const totalCalculatedSeats = useMemo(() => {
     return sections.reduce((total, section) => {
       let seatCount = 0;
@@ -33,7 +44,6 @@ const StadiumDetailPage = () => {
     }, 0);
   }, [sections]);
 
-  // stadium 객체의 totalSeats를 계산된 값으로 덮어쓴 새로운 객체 생성
   const displayStadium = useMemo(() => {
     if (!stadium) return null;
     return { ...stadium, totalSeats: totalCalculatedSeats };
@@ -44,21 +54,74 @@ const StadiumDetailPage = () => {
 
   return (
     <div className="p-8 min-h-screen text-white">
-      <div className="flex justify-between items-end mb-10">
+      <div className="flex justify-between items-start mb-10">
         <div>
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-2 h-8 bg-primary rounded-full" />
+            <div className="w-2 h-8 bg-primary rounded-full shadow-[0_0_15px_rgba(var(--primary-rgb),0.4)]" />
             <h2 className="text-3xl font-bold tracking-tight text-white">
               구장 <span className="text-primary">관리</span>
             </h2>
           </div>
-          <p className="text-gray-400 ml-5 text-sm">구장의 상세 정보와 구역별 설정을 관리합니다.</p>
+          <p className="text-gray-400 ml-5 text-sm mb-5">
+            구장의 상세 정보와 구역별 설정을 관리합니다.
+          </p>
+
+          {/* StadiumInfoGrid 스타일과 맞춘 드롭다운 박스 */}
+          <div className="relative ml-5 group">
+            <button
+              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+              className="
+                flex items-center justify-between w-64 
+                bg-white/5 backdrop-blur-md border border-white/10 
+                px-5 py-2.5 rounded-2xl text-sm transition-all
+                hover:bg-white/10 hover:border-white/20
+                shadow-lg
+              "
+            >
+              <span className="font-bold text-white tracking-tight">
+                {stadium?.name}
+              </span>
+              <ChevronDown className={`w-4 h-4 text-gray-400 transition-transform duration-300 ${isDropdownOpen ? 'rotate-180 text-primary' : ''}`} />
+            </button>
+
+            {isDropdownOpen && (
+              <>
+                <div className="absolute top-[115%] left-0 z-50 w-64 bg-[#1a1f26] backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl py-2 overflow-hidden animate-in fade-in slide-in-from-top-1 duration-200">
+                  <div className="px-4 py-2 text-[10px] font-bold text-gray-500 uppercase tracking-widest border-b border-white/5 mb-1">
+                    구장 목록
+                  </div>
+                  <div className="max-h-60 overflow-y-auto scrollbar-hide">
+                    {stadiums?.map((s) => (
+                      <button
+                        key={s.id}
+                        onClick={() => {
+                          navigate(`/admin/stadium/${s.id}`);
+                          setIsDropdownOpen(false);
+                        }}
+                        className={`
+                          w-full text-left px-5 py-3 text-sm transition-all
+                          ${s.id === id 
+                            ? 'text-primary bg-primary/10 font-bold' 
+                            : 'text-gray-300 hover:bg-white/5 hover:text-white'}
+                        `}
+                      >
+                        {s.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                {/* 바깥 클릭 시 닫기용 오버레이 */}
+                <div className="fixed inset-0 z-40" onClick={() => setIsDropdownOpen(false)} />
+              </>
+            )}
+          </div>
         </div>
+
         <button 
           onClick={() => navigate("section")} 
-          className="bg-primary hover:bg-primary-hover text-white px-6 py-2.5 rounded-xl font-bold shadow-lg shadow-primary/20 transition-all active:scale-95"
+          className="bg-primary hover:bg-primary-hover text-white px-6 py-2.5 rounded-xl font-bold shadow-lg shadow-primary/20 transition-all active:scale-95 flex items-center gap-2"
         >
-          + 구역 추가
+          <span className="text-xl">+</span> 구역 추가
         </button>
       </div>
 
