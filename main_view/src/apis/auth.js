@@ -37,7 +37,7 @@ export const login = async (email, password) => {
     const headers = {headers:{"Content-Type": "x-www-form-urlencoded"}}
     const response = await api.post(`/users/login`, formData, headers);
     return response.data;
-} //User 회원가입 API
+} //User 로그인 API
 
 export const logout = async () => {
     const response = await api.post(`/users/logout`)

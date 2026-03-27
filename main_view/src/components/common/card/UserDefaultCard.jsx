@@ -1,11 +1,11 @@
 const UserDefaultCard = ({
     children,
     bgColor="bg-white",
-    borderColor="border-stone-200",
+    borderColor="",
     textColor="text-black"
 }) => {
     return (
-        <div className={`md:col-span-4 ${bgColor} ${textColor} rounded-xl p-6 flex flex-col justify-between border ${borderColor} shadow-md`}>
+        <div className={`md:col-span-4 ${bgColor} ${textColor} rounded-xl p-6 flex flex-col justify-between shadow-lg`}>
             {children}
         </div>
     )
