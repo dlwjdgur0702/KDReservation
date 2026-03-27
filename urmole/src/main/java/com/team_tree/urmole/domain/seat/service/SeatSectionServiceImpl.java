@@ -3,6 +3,8 @@ package com.team_tree.urmole.domain.seat.service;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.team_tree.urmole.domain.seat.model.SeatSection;
 import com.team_tree.urmole.domain.seat.service.interfaces.SeatSectionService;
 import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;
@@ -25,6 +27,7 @@ public class SeatSectionServiceImpl implements SeatSectionService {
 
     private final SeatSectionRepository seatSectionRepository;
     private final StadiumRepository stadiumRepository;
+    private final ObjectMapper objectMapper;
 
     // ModelMapper 제거 및 수동 매핑으로 변경 by khj
     // fromEntity 메서드로 매핑 로직 이동 by khj
@@ -95,6 +98,7 @@ public class SeatSectionServiceImpl implements SeatSectionService {
                 .floor(seatSection.getFloor())
                 .priceMultiplier(seatSection.getPriceMultiplier())
                 .price(seatSection.getPrice())
+                .seatLayout(sections.getSeatLayout())
                 .status(seatSection.getStatus())
                 .createdAt(sections.getCreatedAt())
                 .updatedAt(LocalDateTime.now())
@@ -113,5 +117,35 @@ public class SeatSectionServiceImpl implements SeatSectionService {
         // 예외처리 globalRuntimeException으로 적용 필요
         return seatSectionRepository.findById(id)
                 .orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
+    }
+
+    @Override
+    @Transactional
+    public void saveLayout(Long sectionId, Object layoutData) {
+        SeatSectionEntity section = seatSectionRepository.findById(sectionId)
+                .orElseThrow(() -> new RuntimeException("구역을 찾을 수 없습니다."));
+
+        try {
+            // 객체를 JSON 문자열로 변환하여 저장
+            String jsonLayout = objectMapper.writeValueAsString(layoutData);
+            section.updateSeatLayout(jsonLayout);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException("좌석 레이아웃 저장 중 오류 발생", e);
+        }
+    }
+
+    @Override
+    public Object getLayout(Long sectionId) {
+        SeatSectionEntity section = seatSectionRepository.findById(sectionId)
+                .orElseThrow(() -> new RuntimeException("구역을 찾을 수 없습니다."));
+
+        try {
+            if (section.getSeatLayout() == null)
+                return null;
+            // JSON 문자열을 다시 객체로 변환하여 반환
+            return objectMapper.readValue(section.getSeatLayout(), Object.class);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException("좌석 레이아웃 조회 중 오류 발생", e);
+        }
     }
 }

@@ -11,6 +11,7 @@ import com.team_tree.urmole.domain.stadium.service.interfaces.StadiumService;
 import com.team_tree.urmole.infrastructure.persistence.entity.StadiumEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.StadiumTeamEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.TeamEntity;
+import com.team_tree.urmole.infrastructure.persistence.repository.SeatRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.StadiumRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.TeamRepository;
 
@@ -23,6 +24,7 @@ public class StadiumServiceImpl implements StadiumService {
 
     private final StadiumRepository stadiumRepository;
     private final TeamRepository teamRepository;
+    private final SeatRepository seatRepository;
 
     @Override
     @Transactional
@@ -88,8 +90,8 @@ public class StadiumServiceImpl implements StadiumService {
                 .orElseThrow(() -> new IllegalArgumentException("구장을 찾을 수 없습니다."));
 
         // 🚨 실제 좌석 테이블에서 해당 구장의 좌석 수를 카운트해서 업데이트
-        // int seatCount = seatRepository.countByStadiumId(stadiumId);
-        // stadium.updateTotalSeats(seatCount);
+        int seatCount = (int)seatRepository.countByStadiumId(stadiumId);
+        stadium.updateTotalSeats(seatCount);
     }
 
     @Override

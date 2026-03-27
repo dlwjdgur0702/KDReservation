@@ -28,5 +28,9 @@ public interface SeatRepository extends JpaRepository<SeatEntity, Long> {
     boolean existsBySectionIdAndRowNameAndSeatNumber(Long sectionId, String rowName, Integer seatNumber);
 
     @Query("SELECT COUNT(s) FROM SeatEntity s WHERE s.section.stadium.id = :stadiumId AND s.seatType = :seatType")
-    long countByStadiumIdAndSeatType(@Param("stadiumId") Long stadiumId, @Param("seatType") SeatType seatType); //좌석 합산 메소드
+    long countByStadiumIdAndSeatType(@Param("stadiumId") Long stadiumId, @Param("seatType") SeatType seatType); // 좌석 합산
+                                                                                                                // 메소드
+
+    @Query("SELECT COUNT(s) FROM SeatEntity s WHERE s.section.stadium.id = :stadiumId")
+    long countByStadiumId(@Param("stadiumId") Long stadiumId);
 }
