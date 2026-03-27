@@ -22,9 +22,34 @@ public class SeatLockEventConsumer {
         @Header(KafkaHeaders.RECEIVED_PARTITION) int partition,
         @Header(KafkaHeaders.OFFSET) long offset
     ) {
-        log.info("[Kafka] Consumed seat lock event: partition={}, offset={}, type={}, seatId={}, userId={}",
-            partition, offset, event.getEventType(), event.getSeatId(), event.getUserId());
+        try {
+            // Null safety check
+            if (event == null) {
+                log.error("[Kafka] Received null event from partition={}, offset={}", partition, offset);
+                return;
+            }
 
-        // TODO: Future enhancement - Save event to database for audit trail
+            // Event type validation
+            if (!isValidEventType(event.getEventType())) {
+                log.warn("[Kafka] Invalid event type: {} from partition={}, offset={}",
+                    event.getEventType(), partition, offset);
+                return;
+            }
+
+            // Log the valid event
+            log.info("[Kafka] Consumed seat lock event: partition={}, offset={}, type={}, seatId={}, userId={}",
+                partition, offset, event.getEventType(), event.getSeatId(), event.getUserId());
+
+            // TODO: Future enhancement - Save event to database for audit trail
+
+        } catch (Exception e) {
+            log.error("[Kafka] Error processing seat lock event from partition={}, offset={}",
+                partition, offset, e);
+        }
+    }
+
+    private boolean isValidEventType(String eventType) {
+        return eventType != null &&
+               (eventType.equals("LOCK") || eventType.equals("UNLOCK") || eventType.equals("EXPIRED"));
     }
 }
