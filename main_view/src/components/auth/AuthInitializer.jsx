@@ -17,14 +17,13 @@ const AuthInitializer = () => {
 
     useEffect(() => {
         const token = getTokenFromCookie();
-        console.log(token)
         if (token) {
             // access token이 존재하면 store 상태 복원
             setUser(token);
             setAuthentication(true);
             setPhoneVerified(token.phoneVerified ?? false);
             setInitialized(true);
-            console.log("[AuthInitializer] 로그인 상태 복원 완료");
+            console.debug("[AuthInitializer] 로그인 상태 복원 완료");
         } else {
             // access token이 없으면 refresh token으로 갱신 시도
             console.log("[AuthInitializer] access token 인증 정보 없음, refresh token으로 갱신 시도");
