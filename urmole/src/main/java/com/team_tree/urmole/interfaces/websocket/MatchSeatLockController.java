@@ -4,14 +4,17 @@ import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PathVariable;
 
+import com.team_tree.urmole.infrastructure.messaging.message.SeatLockEventType;
 import com.team_tree.urmole.infrastructure.messaging.producer.SeatLockEventProducer;
 import com.team_tree.urmole.infrastructure.redis.service.MatchSeatLockPublisher;
 import com.team_tree.urmole.infrastructure.websocket.dto.ScheduleSeatMessage;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Controller
 @RequiredArgsConstructor
+@Slf4j
 public class MatchSeatLockController {
     private final MatchSeatLockPublisher matchSeatLockPublisher;
     private final SeatLockEventProducer seatLockEventProducer;
@@ -27,14 +30,19 @@ public class MatchSeatLockController {
         matchSeatLockPublisher.lock(ms);
 
         // Send Kafka event after successful seat lock
-        seatLockEventProducer.sendSeatLockEvent(
-                "LOCK",
-                userId,
-                scheduleId,
-                seatId,
-                sectionId,
-                getClientIp()
-        );
+        try {
+            seatLockEventProducer.sendSeatLockEvent(
+                    SeatLockEventType.LOCK.name(),
+                    userId,
+                    scheduleId,
+                    seatId,
+                    sectionId,
+                    getClientIp()
+            );
+        } catch (Exception e) {
+            log.error("[Kafka] Failed to send seat lock event for userId={}, scheduleId={}, seatId={}",
+                    userId, scheduleId, seatId, e);
+        }
     }
 
     private String getClientIp() {
