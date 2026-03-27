@@ -5,9 +5,9 @@ import {
     StadiumManager,
     DetailHeader,
     DetailInfoCard,
-} from "../../../components/team";
+    AddStadiumModal,
+} from "@/components";
 import { DeleteConfirmModal } from "../../../components/common";
-import AddStadiumModal from "../../../components/team/stadium/AddStadiumModal";
 import BackButton from "../../../components/common/button/BackButton";
 import Icons from "../../../components/common/Icons";
 import { formatDate, formatNumber } from "../../../utils/dateUtil";
@@ -18,11 +18,12 @@ import { ImageUpload } from "../../../components/common";
 const DetailPage = () => {
     const { teamId } = useParams();
     const team = teamSelectors.useTeamById(teamId);
-
+    const error = teamSelectors.useError();
+    const loading = teamSelectors.useLoading();
     const navigate = useNavigate();
-    const [error, setError] = useState(null);
+    // const [error, setError] = useState(null);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
-    const [deleting, setDeleting] = useState(false);
+    // const [deleting, setDeleting] = useState(false);
 
     // 구장 추가 모달 상태
     const [showAddStadiumModal, setShowAddStadiumModal] = useState(false);
@@ -335,7 +336,7 @@ const DetailPage = () => {
                 itemLabel="팀"
                 onCancel={() => setShowDeleteModal(false)}
                 onConfirm={handleDelete}
-                loading={deleting}
+                loading={loading}
             />
         </div>
     );

@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import {Icons, BackButton} from '@/components';
 
-const DetailHeader = ({ isEditing, onEditToggle, onDelete, onClick, onSendEmail }) => {
+const ScheduleDetailHeader = ({ isEditing, onEditToggle, onDelete, onClick, onSendEmail }) => {
     return (
         <div className="mb-8">
             <BackButton onClick={onClick} />
@@ -50,7 +50,7 @@ const DetailHeader = ({ isEditing, onEditToggle, onDelete, onClick, onSendEmail 
     );
 };
 
-DetailHeader.propTypes = {
+ScheduleDetailHeader.propTypes = {
     isEditing: PropTypes.bool.isRequired,
     onEditToggle: PropTypes.func.isRequired,
     onDelete: PropTypes.func.isRequired,
@@ -58,4 +58,4 @@ DetailHeader.propTypes = {
     onSendEmail: PropTypes.func
 };
 
-export default DetailHeader;
+export default ScheduleDetailHeader;

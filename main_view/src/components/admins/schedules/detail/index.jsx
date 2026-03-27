@@ -1,16 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useScheduleStore } from '../../../store/schedule';
-import { useTeamStore } from '../../../store/team';
-import { useStadiumStore } from '../../../store/stadium';
-import { teamActions } from '../../../store/team/actions';
-import { stadiumActions } from '../../../store/stadium/actions';
-import { updateSchedule, deleteSchedule } from '../../../apis/schedule';
-import ErrorMessage from '../../common/ErrorMessage';
-import { DeleteConfirmModal } from '../../common';
-import { ScheduleForm, DetailHeader, DetailBasicInfo, DetailManagementInfo, ReservationStatus} from '@/components';
+import { useScheduleStore, useTeamStore, useStadiumStore, teamActions, stadiumActions, scheduleActions } from '@/store';
+import { updateSchedule, deleteSchedule } from '../../../../apis/schedule';
+import { ScheduleDetailHeader, ScheduleForm, DetailBasicInfo, DetailManagementInfo, ReservationStatus, ErrorMessage, DeleteConfirmModal } from '@/components';
 
-import { scheduleActions } from '../../../store/schedule/actions';
+
 
 const ScheduleDetailView = () => {
     const { scheduleId } = useParams();
@@ -136,7 +130,7 @@ const ScheduleDetailView = () => {
                 />
             ) : (
                 <>
-                    <DetailHeader
+                    <ScheduleDetailHeader
                         onClick={() => navigate('/admin/schedules')}
                         isEditing={isEditing}
                         onEditToggle={() => setIsEditing(!isEditing)}
