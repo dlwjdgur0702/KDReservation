@@ -7,8 +7,8 @@ import SeatControlPanel from '../../../components/admins/stadium/SeatControlPane
 import SeatGrid from '../../../components/admins/stadium/SeatGrid';
 
 const SeatAdminView = () => {
-  const { id } = useParams();
-  const { fileInputRef, handleSeatClick, handleImageUpload } = useSeatAdmin();
+  const { sectionId } = useParams();
+  const { fileInputRef, handleSeatClick, handleImageUpload } = useSeatAdmin(sectionId);
 
   return (
     <div className="min-h-screen text-slate-200 p-6 lg:p-10 relative">
@@ -21,11 +21,11 @@ const SeatAdminView = () => {
           accept="image/*" 
         />
 
-        <SeatHeader id={id} />
+        <SeatHeader id={sectionId} />
 
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-10 items-start">
           <SeatControlPanel />
-          <SeatGrid id={id} onSeatClick={handleSeatClick} />
+          <SeatGrid id={sectionId} onSeatClick={handleSeatClick} />
         </div>
       </div>
 

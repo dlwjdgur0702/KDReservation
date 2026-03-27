@@ -9,17 +9,34 @@ import StadiumSectionList from '../../../components/admins/stadium/StadiumSectio
 import { ChevronDown } from 'lucide-react';
 
 const StadiumDetailPage = () => {
-  const { id } = useParams();
+  const { stadiumId } = useParams();
   const navigate = useNavigate();
-  const { stadium, sections, loading } = useStadiumDetail(id);
-  
-  const { stadiums } = useStadiumStore(); 
+  const { stadium, sections, loading } = useStadiumDetail(stadiumId);
+
+  const { stadiums } = useStadiumStore();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
 
   useEffect(() => {
-    stadiumActions.fetchMyTeamStadiums();
-  }, [stadiums.length]);
+    // 만약 스토어에 구장 목록이 없다면 먼저 불러옵니다.
+    if (!stadiums || stadiums.length === 0) {
+      stadiumActions.fetchMyTeamStadiums();
+    }
+  }, []);
+
+  useEffect(() => {
+    // 1. 현재 주소에 ID가 없고 (/admin/stadiums)
+    // 2. 구장 목록 데이터가 로드되었다면
+    if (!stadiumId && stadiums && stadiums.length > 0) {
+
+      // 3. 우선순위(priority 등)가 가장 낮은 숫자를 가진 구장 찾기
+      // (이미 정렬되어 있다면 0번째, 아니라면 sort 사용)
+      const topStadium = [...stadiums].sort((a, b) => a.priority - b.priority)[0];
+
+      // 4. 해당 구장의 ID로 주소를 즉시 변경 (replace: true로 뒤로가기 방지)
+      navigate(`/admin/stadiums/${topStadium.id}`, { replace: true });
+    }
+  }, [stadiumId, stadiums, navigate]);
 
   // 바깥 클릭 시 닫기
   useEffect(() => {
@@ -61,6 +78,18 @@ const StadiumDetailPage = () => {
 
   if (loading && !stadium) return <div className="p-8 text-center text-gray-400">로딩 중...</div>;
   if (!stadium) return <div className="p-8 text-center text-red-400">등록된 홈구장 정보가 없습니다.</div>;
+
+  const handleAddSection = () => {
+    // 1. URL 파라미터에 ID가 있는지 먼저 확인
+    // 2. 없다면(기본 페이지라면) 스토어에 저장된 구장 목록 중 첫 번째 구장의 ID를 사용
+    const currentId = stadiumId || (stadiums && stadiums.length > 0 ? stadiums[0].id : null);
+
+    if (!currentId) {
+      alert("구장 정보를 불러오는 중입니다. 잠시만 기다려주세요.");
+      return;
+    }
+    navigate(`/admin/stadiums/${currentId}/section/add`);
+  };
 
   return (
     <div className="p-8 min-h-screen text-white"> {/* 전체 배경색 건드리지 않음 */}
@@ -106,13 +135,13 @@ const StadiumDetailPage = () => {
                     <button
                       key={s.id}
                       onClick={() => {
-                        navigate(`/admin/stadium/${s.id}`);
+                        navigate(`/admin/stadiums/${s.id}`);
                         setIsDropdownOpen(false);
                       }}
                       className={`
                         w-full text-left px-5 py-3.5 text-sm transition-all
-                        ${s.id === id 
-                          ? 'text-primary bg-primary/10 font-bold' 
+                        ${s.id === stadiumId
+                          ? 'text-primary bg-primary/10 font-bold'
                           : 'text-gray-300 hover:bg-white/10 hover:text-white'}
                       `}
                     >
@@ -125,8 +154,8 @@ const StadiumDetailPage = () => {
           </div>
         </div>
 
-        <button 
-          onClick={() => navigate("section")} 
+        <button
+          onClick={handleAddSection}
           className="bg-primary hover:bg-primary-hover text-white px-6 py-2.5 rounded-xl font-bold shadow-lg shadow-primary/20 transition-all active:scale-95 flex items-center gap-2"
         >
           <span className="text-xl">+</span> 구역 추가

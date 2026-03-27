@@ -5,7 +5,7 @@ import { useSeatStore } from '../../store/stadium/seatStore';
 
 export const useSeatAdmin = () => {
   const navigate = useNavigate();
-  const { id } = useParams(); // URL 파라미터에서 id(sectionId) 가져오기
+  const { sectionId } = useParams(); // URL 파라미터에서 id(sectionId) 가져오기
   const fileInputRef = useRef(null);
   
   const { 
@@ -22,11 +22,11 @@ export const useSeatAdmin = () => {
 
   // 컴포넌트 마운트 시 좌석 데이터 불러오기 및 언마운트 시 초기화
   useEffect(() => {
-    if (id) {
-      fetchSeatsForSection(id);
+    if (sectionId) {
+      fetchSeatsForSection(sectionId);
     }
     return () => reset();
-  }, [id, fetchSeatsForSection, reset]);
+  }, [sectionId, fetchSeatsForSection, reset]);
 
   const handleSeatClick = (rowName, index) => {
     const targetSeat = rows[rowName]?.[index];

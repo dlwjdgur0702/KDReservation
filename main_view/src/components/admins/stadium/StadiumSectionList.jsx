@@ -29,8 +29,8 @@ const StadiumSectionItem = ({ section }) => {
   }, [section.id, section.seats]);
 
   return (
-    <div 
-      onClick={() => navigate(`${section.id}`)}
+    <div
+      onClick={() => navigate(`/admin/stadiums/section/${section.id}`)}
       className="group bg-white/5 backdrop-blur-xl border border-white/10 p-8 rounded-[2.5rem] flex items-center justify-between hover:border-primary/30 transition-all shadow-xl cursor-pointer"
     >
       <div className="flex items-center gap-16">
@@ -38,7 +38,7 @@ const StadiumSectionItem = ({ section }) => {
           <span className="text-gray-600 font-bold tracking-widest uppercase italic">Photo</span>
           <div className="absolute inset-0 bg-gradient-to-tr from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
         </div>
-        
+
         <div className="grid grid-cols-2 md:grid-cols-4 gap-x-16 gap-y-4">
           <div className="space-y-1">
             <p className="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Section</p>
