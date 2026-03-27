@@ -45,6 +45,7 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-websocket'
 	implementation 'org.springframework.boot:spring-boot-starter-data-redis'
 	implementation 'org.springframework.boot:spring-boot-starter-mail'
+	implementation 'org.springframework.kafka:spring-kafka'
 
 	// 모델 Mapper
 	implementation 'org.modelmapper:modelmapper:3.1.0'
