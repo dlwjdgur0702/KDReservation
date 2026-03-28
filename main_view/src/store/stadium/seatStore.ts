@@ -35,7 +35,7 @@ const transformSeatListToRows = (seatList: any[]) => {
         if (!rows[rowName]) rows[rowName] = [];
         rows[rowName].push({
             ...seat,
-            active: true
+            active: seat.seatType === 'regular'
         });
     });
     return rows;
@@ -110,7 +110,7 @@ export const useSeatStore = create<SeatStoreWithActions>()(
                     console.log(`${sectionId}번 섹션 좌석 저장 시도:`, layoutData);
 
                     // 로컬 스토리지 대신 실제 백엔드 API 호출
-                    const response = await api.post(`/admin/stadiums/section/${sectionId}/seats`, layoutData);
+                    const response = await api.post(`/seatsections/${sectionId}/seats`, { rows: layoutData });
 
                     if (response.status === 200) {
                         console.log("백엔드 DB 저장 완료");

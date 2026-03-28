@@ -26,4 +26,6 @@ public interface SeatService {
 
     List<Seat> findAll(); // 전체 좌석 찾기
 
+    void saveSeats(Long sectionId, com.team_tree.urmole.interfaces.dto.request.seat.SeatLayoutRequestDTO request);
+
 }

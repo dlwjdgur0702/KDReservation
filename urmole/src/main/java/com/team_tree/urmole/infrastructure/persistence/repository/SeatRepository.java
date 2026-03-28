@@ -24,6 +24,11 @@ public interface SeatRepository extends JpaRepository<SeatEntity, Long> {
 
     void deleteByRowNameAndSectionId(String rowName, Long id);
 
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.transaction.annotation.Transactional
+    @Query("DELETE FROM SeatEntity s WHERE s.section.id = :sectionId")
+    void deleteBySectionId(@Param("sectionId") Long sectionId);
+
     // 좌석 중복 확인
     boolean existsBySectionIdAndRowNameAndSeatNumber(Long sectionId, String rowName, Integer seatNumber);
 
