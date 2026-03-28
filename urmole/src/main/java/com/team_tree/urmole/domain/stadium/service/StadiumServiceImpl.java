@@ -52,18 +52,49 @@ public class StadiumServiceImpl implements StadiumService {
     }
 
     @Override
-    public List<Stadium> getAllStadiums() {
-        return stadiumRepository.findAllByIsDeletedFalse().stream()
-                .map(Stadium::fromEntity)
-                .collect(Collectors.toList());
-    }
+public List<Stadium> getAllStadiums() {
+    return stadiumRepository.findAllByIsDeletedFalse().stream()
+            .map(entity -> {
+                // 1. 먼저 엔티티로부터 기본 정보를 가져옵니다.
+                Stadium stadium = Stadium.fromEntity(entity);
+                
+                // 2. 해당 구장의 실제 좌석 수를 DB에서 직접 셉니다.
+                int actualSeatCount = (int) seatRepository.countByStadiumId(entity.getId());
+                
+                // 3. 기존 정보 + 실제 좌석 수로 새로운 Stadium 객체를 빌드해서 반환합니다.
+                // (기존 필드값이 누락되지 않도록 모두 넣어줍니다)
+                return Stadium.builder()
+                        .id(stadium.getId())
+                        .name(stadium.getName())
+                        .address(stadium.getAddress())
+                        .totalSeats(actualSeatCount) // 👈 여기서 실제 값을 꽂아줍니다!
+                        .createdAt(stadium.getCreatedAt())
+                        .updatedAt(stadium.getUpdatedAt())
+                        .isDeleted(stadium.isDeleted())
+                        .build();
+            })
+            .collect(Collectors.toList());
+}
 
     @Override
-    public Stadium getStadiumById(Long id) {
-        StadiumEntity entity = stadiumRepository.findByIdAndIsDeletedFalse(id)
-                .orElseThrow(() -> new IllegalArgumentException("해당 구장을 찾을 수 없습니다. ID: " + id));
-        return Stadium.fromEntity(entity);
-    }
+public Stadium getStadiumById(Long id) {
+    StadiumEntity entity = stadiumRepository.findByIdAndIsDeletedFalse(id)
+            .orElseThrow(() -> new IllegalArgumentException("해당 구장을 찾을 수 없습니다."));
+    
+    Stadium domain = Stadium.fromEntity(entity);
+    int realCount = (int) seatRepository.countByStadiumId(id);
+    
+    // totalSeats를 실시간 값으로 교체해서 반환
+    return Stadium.builder()
+            .id(domain.getId())
+            .name(domain.getName())
+            .address(domain.getAddress())
+            .totalSeats(realCount)
+            .createdAt(domain.getCreatedAt())
+            .updatedAt(domain.getUpdatedAt())
+            .isDeleted(domain.isDeleted())
+            .build();
+}
 
     @Override
     @Transactional

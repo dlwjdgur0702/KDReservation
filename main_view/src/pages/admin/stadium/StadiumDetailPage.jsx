@@ -29,16 +29,17 @@ const StadiumDetailPage = () => {
     }
   }, [stadiumId, stadiums, navigate]);
 
-  const totalCalculatedSeats = useMemo(() => {
-    return sections.reduce((total, section) => {
-      return total + getActiveSeatsFromStorage(section.id, section.seats || 0);
-    }, 0);
-  }, [sections]);
-
   const displayStadium = useMemo(() => {
-    if (!stadium) return null;
-    return { ...stadium, totalSeats: totalCalculatedSeats };
-  }, [stadium, totalCalculatedSeats]);
+  if (!stadium) return null;
+  
+  console.log("실제 stadium 데이터:", stadium);
+
+  // 서버에서 온 totalSeats가 있으면 그걸 쓰고, 없으면 0으로 표시합니다.
+  return { 
+    ...stadium, 
+    totalSeats: stadium.totalSeats || 0 
+  };
+}, [stadium]);
 
   if (loading && !stadium) return <div className="p-8 text-center text-gray-400">로딩 중...</div>;
   if (!stadium) return <div className="p-8 text-center text-red-400">등록된 홈구장 정보가 없습니다.</div>;

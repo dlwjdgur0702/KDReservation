@@ -20,13 +20,13 @@ const StadiumSectionItem = ({ section }) => {
         setSeatCount(count);
       } else {
         // 저장된 데이터가 없으면 기본값 (API에서 온 값이 있다면 그것을 사용, 없으면 0)
-        setSeatCount(section.seats || 0);
+        setSeatCount(section.stadium?.totalSeats || 0);
       }
     } catch (e) {
       console.error("좌석 데이터 파싱 오류", e);
-      setSeatCount(section.seats || 0);
+      setSeatCount(section.stadium?.totalSeats || 0);
     }
-  }, [section.id, section.seats]);
+  }, [section.id, section.stadium?.totalSeats]);
 
   return (
     <div

@@ -20,4 +20,5 @@ public interface SeatSectionRepository extends JpaRepository<SeatSectionEntity, 
 
     @Query("select ss from SeatSectionEntity ss join fetch ss.stadium s where ss.id = :id")
     Optional<SeatSectionEntity> findByIdWithStadium(@Param("id") Long id);
+    
 }

@@ -23,6 +23,8 @@ public class SeatSection {
 
     private Double priceMultiplier;
 
+    private int capacity;
+
     private int price;
 
     private SeatSectionStatus status;

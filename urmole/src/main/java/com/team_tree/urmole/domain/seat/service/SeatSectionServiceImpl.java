@@ -9,6 +9,7 @@ import com.team_tree.urmole.domain.seat.model.SeatSection;
 import com.team_tree.urmole.domain.seat.service.interfaces.SeatSectionService;
 import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;
 import com.team_tree.urmole.infrastructure.persistence.entity.StadiumEntity;
+import com.team_tree.urmole.infrastructure.persistence.repository.SeatRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.SeatSectionRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.StadiumRepository;
 
@@ -28,6 +29,7 @@ public class SeatSectionServiceImpl implements SeatSectionService {
     private final SeatSectionRepository seatSectionRepository;
     private final StadiumRepository stadiumRepository;
     private final ObjectMapper objectMapper;
+    private final SeatRepository seatRepository;
 
     // ModelMapper 제거 및 수동 매핑으로 변경 by khj
     // fromEntity 메서드로 매핑 로직 이동 by khj
@@ -61,25 +63,38 @@ public class SeatSectionServiceImpl implements SeatSectionService {
         SeatSectionEntity entity = seatSectionRepository.findByIdWithStadium(id)
                 .orElseThrow(() -> new RuntimeException("해당 섹션을 찾을 수 없음"));
 
-        return SeatSection.fromEntity(entity);
+        SeatSection domain = SeatSection.fromEntity(entity);
+        // 단일 조회 시에도 좌석 수 세팅
+        domain.setCapacity((int) seatRepository.countBySectionId(id));
+
+        return domain;
     }
 
     @Override
-    public List<SeatSection> findByStadiumId(Long stadiumID) {
-        List<SeatSectionEntity> sections = seatSectionRepository.findByStadiumId(stadiumID);
+    public List<SeatSection> findByStadiumId(Long stadiumId) {
+        List<SeatSectionEntity> entities = seatSectionRepository.findByStadiumId(stadiumId);
 
-        return sections.stream()
-                .map(SeatSection::fromEntity)
+        return entities.stream()
+                .map(entity -> {
+                    SeatSection domain = SeatSection.fromEntity(entity);
+                    // 구역 목록 조회 시 좌석 수 세팅 (작성하신 코드 확인됨)
+                    domain.setCapacity((int) seatRepository.countBySectionId(entity.getId()));
+                    return domain;
+                })
                 .collect(Collectors.toList());
     }
 
     @Override
     @Transactional
     public List<SeatSection> findAllWithStadium() {
-        return seatSectionRepository
-                .findAllWithStadium()
+        return seatSectionRepository.findAllWithStadium()
                 .stream()
-                .map(section -> SeatSection.fromEntity(section))
+                .map(entity -> {
+                    SeatSection domain = SeatSection.fromEntity(entity);
+                    // 전체 조회 시에도 좌석 수 세팅
+                    domain.setCapacity((int) seatRepository.countBySectionId(entity.getId()));
+                    return domain;
+                })
                 .toList();
     }
 
