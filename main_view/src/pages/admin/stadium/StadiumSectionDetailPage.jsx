@@ -21,13 +21,18 @@ const StadiumSectionDetailPage = () => {
     handleSeatClick,
     closeModal
   } = useSectionDetail(sectionId);
+  
+  console.log("백엔드에서 온 rows 데이터:", rows);
 
   const totalCalculatedSeats = useMemo(() => {
-    if (!rows || Object.keys(rows).length === 0) {
-      return section?.seats || 0;
-    }
-    return calculateActiveSeats(rows);
-  }, [rows, section]);
+  if (!rows || Object.keys(rows).length === 0) {
+    return 0; // 데이터가 없으면 0개
+  }
+  return Object.values(rows).reduce((total, currentRow) => {
+    const activeInRow = currentRow.filter(seat => seat !== null && seat.id).length;
+    return total + activeInRow;
+  }, 0);
+}, [rows]);
 
   const hasSeats = useMemo(() => {
     return rows && Object.keys(rows).length > 0;
