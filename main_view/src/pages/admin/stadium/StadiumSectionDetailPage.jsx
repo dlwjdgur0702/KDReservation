@@ -43,7 +43,7 @@ const StadiumSectionDetailPage = () => {
   }
 
   return (
-    <div className="p-8 min-h-screen text-white bg-[#0a0b10]">
+    <div className="p-8 min-h-screen text-white">
       <StadiumAdminHeader 
         title={`${section?.name} 구역 상세`}
         subtitle="구역의 상세 정보와 좌석 현황을 관리합니다."

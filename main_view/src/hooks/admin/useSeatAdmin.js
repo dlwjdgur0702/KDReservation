@@ -2,6 +2,7 @@
 import { useRef, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom'; // useParams import
 import { useSeatStore } from '../../store/stadium/seatStore';
+import axios from 'axios';
 
 export const useSeatAdmin = () => {
   const navigate = useNavigate();
@@ -50,16 +51,25 @@ export const useSeatAdmin = () => {
   };
 
   const handleSaveLayout = async (sectionId) => {
-    const layoutData = { ...rows }; // 현재 스토어의 rows 데이터를 가져옴
-    const success = await saveLayout(sectionId, layoutData); 
+  try {
+    const requestData = {
+      // 💡 'seats'를 'rows'로 변경합니다!
+      rows: rows 
+    };
 
-    if (success) {
-      alert('좌석 설정이 성공적으로 저장되었습니다.');
-      navigate(-1); // 이전 페이지(섹션 상세)로 이동
-    } else {
-      alert('좌석 설정 저장에 실패했습니다. 다시 시도해주세요.');
+    console.log(">>> 서버로 보내는 데이터 (수정됨):", requestData);
+
+    const response = await axios.post(`/api/seatsections/${sectionId}/seats`, requestData);
+    
+    if (response.status === 200) {
+      alert("좌석 설정이 성공적으로 저장되었습니다.");
+      return true;
     }
-  };
+  } catch (error) {
+    console.error("서버 저장 에러:", error);
+    return false;
+  }
+};
 
   return {
     fileInputRef,
