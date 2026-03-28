@@ -3,6 +3,7 @@ package com.team_tree.urmole.domain.user.service;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -16,6 +17,7 @@ import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;
 import com.team_tree.urmole.infrastructure.persistence.entity.UsersEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.UsersRepository;
+import com.team_tree.urmole.interfaces.dto.request.auth.KakaoUserInfo;
 import com.team_tree.urmole.interfaces.dto.request.user.UsersRegisterDTO;
 
 import lombok.RequiredArgsConstructor;
@@ -36,7 +38,7 @@ public class UsersServiceImpl implements UsersService {
     @Transactional
     public Users register(UsersRegisterDTO dto) { // Id 생성
 
-        if (usersRepository.findByEmail(dto.getEmail()).isPresent()) {
+        if (usersRepository.existsByEmail(dto.getEmail())) {
             throw UsersRuntimeException.USER_ALREADY_EXISTS();
             // 이메일 중복 검사
         }
@@ -103,6 +105,35 @@ public class UsersServiceImpl implements UsersService {
 
         entity.addRole(result);
         usersRepository.save(entity);
+    }
 
+    @Transactional
+    public Users kakaoRegister(KakaoUserInfo userInfo) {
+        String email = userInfo.getKakaoAccount().getEmail();
+        String name = userInfo.getKakaoAccount().getProfile().getNickname();
+        String providerId = userInfo.getId().toString();
+        LocalDateTime now = LocalDateTime.now();
+
+        Optional<UsersEntity> entity = usersRepository.findByEmail(email);
+        
+        if (entity.isPresent()) {
+            Users user = Users.fromEntity(entity.get());
+        return user;
+        } else {
+            UsersEntity entityBuilder = UsersEntity.builder()
+                    .email(email)
+                    .password(UUID.randomUUID().toString())
+                    .phone(null)
+                    .phoneVerified(false)
+                    .createdAt(now)
+                    .updatedAt(now)
+                    .name(name)
+                    .provider("KAKAO")
+                    .providerId(providerId)
+                    .roles(List.of(Role.USER))
+                    .build();
+            Users savedUser = Users.fromEntity(usersRepository.save(entityBuilder));
+            return savedUser;
+        }
     }
 }

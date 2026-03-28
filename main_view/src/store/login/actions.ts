@@ -7,8 +7,15 @@ import {
     // @ts-expect-error - .js file import
 } from "../../apis/auth.js";
 
+import {
+    getKakaoLoginLink,
+    kakaoLogin
+    // @ts-expect-error - .js file import
+ } from "../../apis/oauthApi.js";
+
 import { useLoginStore } from "./index";
 import type { LoginParams } from "./types";
+
 
 export const loginActions = {
     adminLogin: async (params: LoginParams) => {
@@ -74,7 +81,7 @@ export const loginActions = {
     },
     login: async (email: string, password: string) => {
         const { setAuthentication, setError, setUser, setSigning, setPhoneVerified } = useLoginStore.getState();
-        
+
         try {
             setSigning(true)
             setError(null)
@@ -84,8 +91,8 @@ export const loginActions = {
             setPhoneVerified(res.phoneVerified)
         } catch (err) {
             const message = err instanceof Error
-                    ? err.message
-                    : "알 수 없는 오류가 발생했습니다";
+                ? err.message
+                : "알 수 없는 오류가 발생했습니다";
             setError(message)
         } finally {
             setSigning(false)
@@ -110,5 +117,52 @@ export const loginActions = {
                 window.location.href = '/';
             }
         }
+    },
+    //카카오 로그인 추가
+    kakaoAuthorize: () => {
+        const { setSigning, setError } = useLoginStore.getState();
+        try {
+            setSigning(true);
+            setError(null);
+            const kakaoURL = getKakaoLoginLink();
+            window.location.href = kakaoURL;
+            //백엔드에 코드 전달
+            
+        } catch (error) {
+            const message = error instanceof Error
+                ? error.message
+                : "로그인 중 오류가 발생했습니다";
+            setError(message);
+            setSigning(false);
+            console.error("카카오 로그인 실패", error);
+        }
+    },
+    kakaoLogin: async (code: string) => {
+        const { setSigning, setUser, setAuthentication, setPhoneVerified, setIsAdmin, setError } = useLoginStore.getState();
+
+        try {
+            setSigning(true)
+            setError(null)
+            
+            const user = await kakaoLogin(code);
+
+            if(!user) {
+                throw new Error("서버로부터 유저 정보를 가져오지 못했습니다.");
+            }
+            console.log("받은 유저 정보 : ", user)
+            setUser(user)
+            setAuthentication(true)
+            setPhoneVerified(user.phoneVerified)
+            setIsAdmin(false)
+            return true
+        } catch (error) {
+            const message = error instanceof Error
+                ? error.message
+                : "로그인 중 오류가 발생했습니다";
+            setError(message);
+            console.error("카카오 로그인 실패", error);
+        } finally {
+            setSigning(false);
+}
     }
-};
+}

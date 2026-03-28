@@ -7,7 +7,9 @@ const LoadingFallback = () => <div>Loading...</div>;
 const Login = lazy(() => import("../../pages/user/LoginPage"))
 const Main = lazy(() => import("../../pages/user/MainPage"))
 const Register = lazy(() => import("../../pages/user/RegisterPage"))
-const My = lazy(() => import("../../pages/user/UserMyPage"))
+// const My = lazy(() => import("../../pages/user/UserMyPage"))
+
+const KakaoRedirect = lazy(() => import("../../pages/user/KakaoRedirectPage"))
 
 
 const userPublicRouter = [
@@ -38,6 +40,14 @@ const userPublicRouter = [
                         <Register />
                     </Suspense>
                 ),
+            },
+            {
+                path:"user/kakao",
+                element: (
+                    <Suspense fallback={<LoadingFallback />}>
+                        <KakaoRedirect />
+                    </Suspense>
+                )
             },
         ],
     },

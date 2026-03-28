@@ -5,6 +5,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import com.team_tree.urmole.domain.user.model.Users;
+import com.team_tree.urmole.interfaces.dto.request.auth.KakaoUserInfo;
 import com.team_tree.urmole.interfaces.dto.request.user.UsersRegisterDTO;
 
 
@@ -18,6 +19,7 @@ public interface UsersService {
 
     public void addRole(Long id, String role);
 
+    public Users kakaoRegister(KakaoUserInfo userInfo);
 
     // public boolean resetPassword(UsersResetPasswordReqDTO dto);
 

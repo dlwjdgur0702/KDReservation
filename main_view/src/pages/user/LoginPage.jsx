@@ -31,6 +31,10 @@ const LoginPage = () => {
         loginActions.login(data.email, data.password)
     }
 
+    const handleKakaoLogin = () => {
+        loginActions.kakaoAuthorize()
+    }
+
     
 
     return (
@@ -103,7 +107,9 @@ const LoginPage = () => {
 
 
                         <div className="grid grid-cols-2 gap-4">
-                            <button className="border rounded-lg py-3 bg-yellow-300 hover:brightness-90">
+                            <button 
+                            onClick={handleKakaoLogin}
+                            className="border rounded-lg py-3 bg-yellow-300 hover:brightness-90">
                                 KAKAO
                             </button>
                             <button className="border rounded-lg py-3 bg-white hover:bg-slate-100">
