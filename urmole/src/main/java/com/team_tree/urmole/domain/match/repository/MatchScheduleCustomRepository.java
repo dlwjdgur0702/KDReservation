@@ -8,7 +8,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import com.team_tree.urmole.infrastructure.persistence.entity.MatchScheduleEntity;
-import com.team_tree.urmole.interfaces.dto.request.match_schedule.ScheduleSearchDTO;
+import com.team_tree.urmole.interfaces.dto.request.match.ScheduleSearchDTO;
 
 public interface MatchScheduleCustomRepository {
     public Page<MatchScheduleEntity> search(ScheduleSearchDTO searchDTO, Pageable pageable);

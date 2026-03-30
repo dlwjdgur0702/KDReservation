@@ -10,7 +10,6 @@ import com.team_tree.urmole.domain.seat.exception.SeatRuntimeException;
 import com.team_tree.urmole.global.error.exception.RedisRuntimeException;
 import com.team_tree.urmole.infrastructure.websocket.dto.ScheduleSeatMessage;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 @Log4j2

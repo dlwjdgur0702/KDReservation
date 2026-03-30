@@ -19,7 +19,7 @@ import com.team_tree.urmole.infrastructure.persistence.entity.QMatchEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.QMatchScheduleEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.QStadiumEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.QTeamEntity;
-import com.team_tree.urmole.interfaces.dto.request.match_schedule.ScheduleSearchDTO;
+import com.team_tree.urmole.interfaces.dto.request.match.ScheduleSearchDTO;
 
 import lombok.RequiredArgsConstructor;
 

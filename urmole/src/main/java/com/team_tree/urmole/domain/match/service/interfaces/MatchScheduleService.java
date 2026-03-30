@@ -2,9 +2,9 @@ package com.team_tree.urmole.domain.match.service.interfaces;
 import java.util.List;
 
 import com.team_tree.urmole.domain.match.model.MatchSchedule;
-import com.team_tree.urmole.interfaces.dto.request.match_schedule.ScheduleCreateDTO;
-import com.team_tree.urmole.interfaces.dto.request.match_schedule.ScheduleSearchDTO;
-import com.team_tree.urmole.interfaces.dto.request.match_schedule.MatchScheduleUpdateDTO;
+import com.team_tree.urmole.interfaces.dto.request.match.MatchScheduleUpdateDTO;
+import com.team_tree.urmole.interfaces.dto.request.match.ScheduleCreateDTO;
+import com.team_tree.urmole.interfaces.dto.request.match.ScheduleSearchDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageResponseDTO;
 

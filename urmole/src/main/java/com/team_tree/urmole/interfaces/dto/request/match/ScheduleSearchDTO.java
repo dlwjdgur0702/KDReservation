@@ -13,8 +13,9 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class MatchSearchRequestDTO {
+public class ScheduleSearchDTO {
     private String keyword;
+    private String title;
     private Long homeTeamId;
     private Long awayTeamId;
     private Long stadiumId;
@@ -26,4 +27,5 @@ public class MatchSearchRequestDTO {
     private LocalDateTime createdBefore;
 
     private String sort;
+    private boolean isDesc;
 }

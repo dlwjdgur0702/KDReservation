@@ -64,11 +64,13 @@ public class StadiumController {
 
     // 5-1. 마이팀의 기본 구장 조회 (우선순위 0번)
     @GetMapping("/my-team/default")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<StadiumResponseDTO> getMyTeamDefaultStadium() {
         return ResponseEntity.ok(stadiumService.getMyTeamDefaultStadium());
     }
 
     @GetMapping("/my-team/list")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<List<StadiumResponseDTO>> getMyTeamStadiums() {
         return ResponseEntity.ok(stadiumService.getMyTeamAllStadiums());
     }

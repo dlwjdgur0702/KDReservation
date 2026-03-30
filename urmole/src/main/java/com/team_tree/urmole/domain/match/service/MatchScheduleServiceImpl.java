@@ -21,9 +21,9 @@ import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;
 import com.team_tree.urmole.infrastructure.persistence.entity.MatchEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.MatchScheduleEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.MatchScheduleRepository;
-import com.team_tree.urmole.interfaces.dto.request.match_schedule.MatchScheduleUpdateDTO;
-import com.team_tree.urmole.interfaces.dto.request.match_schedule.ScheduleCreateDTO;
-import com.team_tree.urmole.interfaces.dto.request.match_schedule.ScheduleSearchDTO;
+import com.team_tree.urmole.interfaces.dto.request.match.MatchScheduleUpdateDTO;
+import com.team_tree.urmole.interfaces.dto.request.match.ScheduleCreateDTO;
+import com.team_tree.urmole.interfaces.dto.request.match.ScheduleSearchDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageResponseDTO;
 

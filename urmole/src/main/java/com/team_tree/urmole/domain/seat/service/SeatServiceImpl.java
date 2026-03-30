@@ -12,10 +12,8 @@ import com.team_tree.urmole.infrastructure.persistence.entity.StadiumEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.SeatRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.SeatSectionRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.StadiumRepository;
-import com.team_tree.urmole.interfaces.dto.request.seat.SeatCreateRequestDTO;
 import com.team_tree.urmole.interfaces.dto.request.seat.SeatDTO;
 import com.team_tree.urmole.interfaces.dto.request.seat.SeatLayoutRequestDTO;
-import com.team_tree.urmole.interfaces.dto.request.seat.SeatLayoutUpdateDTO;
 
 import lombok.RequiredArgsConstructor;
 import java.util.ArrayList;
@@ -30,86 +28,6 @@ public class SeatServiceImpl implements SeatService {
     private final SeatRepository seatRepository;
     private final SeatSectionRepository seatSectionRepository;
     private final StadiumRepository stadiumRepository;
-
-    // @Transactional
-    // public List<Seat> createSeatsByRow(SeatCreateRequestDTO request) {
-
-    // SeatSectionEntity section =
-    // seatSectionRepository.findById(request.getSectionId())
-    // .orElseThrow(() -> new RuntimeException("해당 구역을 찾을 수 없습니다."));
-
-    // int rowYValue = (int) request.getRowName().toUpperCase().charAt(0);
-
-    // List<SeatEntity> seatList = new ArrayList<>();
-
-    // for (int i = 1; i <= request.getSeatCount(); i++) {
-
-    // SeatEntity seat = SeatEntity.builder()
-    // .section(section)
-    // .rowName(request.getRowName())
-    // .rowY(rowYValue)
-    // .colX(i)
-    // .build();
-
-    // seatList.add(seat);
-    // }
-
-    // int actualNumber = 1;
-
-    // for (SeatEntity seat : seatList) {
-    // if (request.getAislePositions() != null &&
-    // request.getAislePositions().contains(seat.getColX())) {
-
-    // seat.setSeatType(SeatType.aisle);
-    // seat.setSeatNumber(null);
-    // } else {
-    // seat.setSeatType(SeatType.regular);
-    // seat.setSeatNumber(actualNumber++);
-    // }
-    // }
-
-    // List<SeatEntity> saved = seatRepository.saveAll(seatList);
-
-    // updateStadiumCapacity(request.getSectionId());
-
-    // return saved.stream()
-    // .map(Seat::fromEntity)
-    // .toList();
-
-    // }
-
-    // @Transactional
-    // public List<Seat> updateLayout(SeatLayoutUpdateDTO request) {
-
-    // for (SeatLayoutUpdateDTO.SeatUnitInfo unit : request.getSeats()) {
-    // SeatEntity seat = seatRepository.findById(unit.getSeatId())
-    // .orElseThrow(() -> new RuntimeException("좌석 없음: " + unit.getSeatId()));
-    // seat.setSeatType(unit.getSeatType());
-    // }
-
-    // List<SeatEntity> allInSection =
-    // seatRepository.findBySectionIdOrderByRowYAscColXAsc(request.getSectionId());
-
-    // List<SeatEntity> rowSeats = allInSection.stream()
-    // .filter(s -> s.getRowName().equals(request.getRowName()))
-    // .toList();
-
-    // int currentNum = 1;
-    // for (SeatEntity seat : rowSeats) {
-    // if (seat.getSeatType() == SeatType.regular) {
-    // seat.setSeatNumber(currentNum++);
-    // } else {
-    // seat.setSeatNumber(null);
-    // }
-    // }
-
-    // updateStadiumCapacity(request.getSectionId());
-
-    // return rowSeats.stream()
-    // .map(Seat::fromEntity)
-    // .toList();
-
-    // }
 
     public List<Seat> findBySectionIdOrderByRowYAscColXAsc(Long sectionId) {
 
