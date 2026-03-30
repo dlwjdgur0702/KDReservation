@@ -1,5 +1,6 @@
 package com.team_tree.urmole.domain.stadium.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -14,6 +15,8 @@ import com.team_tree.urmole.infrastructure.persistence.entity.TeamEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.SeatRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.StadiumRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.TeamRepository;
+import com.team_tree.urmole.interfaces.dto.request.stadium.StadiumCreateRequestDTO;
+import com.team_tree.urmole.interfaces.dto.response.stadium.StadiumResponseDTO;
 
 import lombok.RequiredArgsConstructor;
 
@@ -28,26 +31,16 @@ public class StadiumServiceImpl implements StadiumService {
 
     @Override
     @Transactional
-    public Long registerStadium(Stadium stadium) {
-        StadiumEntity entity = stadium.toEntity();
+    public Long registerStadium(StadiumCreateRequestDTO dto) {
+        StadiumEntity entity = StadiumEntity.builder()
+                .name(dto.getName())
+                .address(dto.getAddress())
+                .totalSeats(dto.getTotalSeats())
+                .createdAt(LocalDateTime.now())
+                .updatedAt(LocalDateTime.now())
+                .build();
+        
         StadiumEntity savedStadium = stadiumRepository.save(entity);
-
-        // 수정 필요
-        if (stadium.isHome()) {
-            TeamEntity myTeam = teamRepository.findByIsMyTeamTrue()
-                    .orElseThrow(() -> new IllegalArgumentException("마이팀이 설정되어 있지 않습니다."));
-
-            StadiumTeamEntity stadiumTeam = StadiumTeamEntity.builder()
-                    .team(myTeam)
-                    .stadium(savedStadium)
-                    .isHome(true)
-                    .priority(1) // 제 1구장 (우선순위 1)
-                    .build();
-
-            myTeam.addStadiumTeam(stadiumTeam);
-            teamRepository.save(myTeam); // 연결 관계 저장
-        }
-
         return savedStadium.getId();
     }
 
@@ -126,7 +119,7 @@ public Stadium getStadiumById(Long id) {
     }
 
     @Override
-    public Stadium getMyTeamDefaultStadium() {
+    public StadiumResponseDTO getMyTeamDefaultStadium() {
         TeamEntity myTeam = teamRepository.findByIsMyTeamTrue()
                 .orElseThrow(() -> new IllegalArgumentException("마이팀이 설정되어 있지 않습니다."));
 
@@ -134,22 +127,14 @@ public Stadium getStadiumById(Long id) {
                 .filter(st -> st.getPriority() != null && st.getPriority() == 1)
                 .map(st -> {
                     Stadium stadium = Stadium.fromEntity(st.getStadium());
-                    return Stadium.builder()
-                            .id(stadium.getId())
-                            .name(stadium.getName())
-                            .address(stadium.getAddress())
-                            .totalSeats(stadium.getTotalSeats())
-                            .priority(st.getPriority()) // 우선순위 추가
-                            .createdAt(stadium.getCreatedAt())
-                            .updatedAt(stadium.getUpdatedAt())
-                            .isDeleted(stadium.isDeleted())
-                            .build();
+                    return StadiumResponseDTO.fromDomain(stadium, st.getPriority());
                 })
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("마이팀의 제 1구장(우선순위 1)이 설정되어 있지 않습니다."));
     }
 
-    public List<Stadium> getMyTeamAllStadiums() {
+    @Override
+    public List<StadiumResponseDTO> getMyTeamAllStadiums() {
         
         TeamEntity myTeam = teamRepository.findByIsMyTeamTrue()
                 .orElseThrow(() -> new IllegalArgumentException("마이팀이 설정되어 있지 않습니다."));
@@ -158,16 +143,7 @@ public Stadium getStadiumById(Long id) {
         return myTeam.getStadiumTeams().stream()
                 .map(st -> {
                     Stadium stadium = Stadium.fromEntity(st.getStadium());
-                    return Stadium.builder()
-                            .id(stadium.getId())
-                            .name(stadium.getName())
-                            .address(stadium.getAddress())
-                            .totalSeats(stadium.getTotalSeats())
-                            .priority(st.getPriority()) // 해당 구장의 우선순위 포함
-                            .createdAt(stadium.getCreatedAt())
-                            .updatedAt(stadium.getUpdatedAt())
-                            .isDeleted(stadium.isDeleted())
-                            .build();
+                    return StadiumResponseDTO.fromDomain(stadium, st.getPriority());
                 })
                 .collect(Collectors.toList()); // 모든 결과를 리스트로 반환
     }

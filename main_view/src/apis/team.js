@@ -34,9 +34,8 @@ export const deleteTeam = async (teamId) => {
 };
 
 // 경기장 등록
-export const registerStadiumToTeam = async (teamId, stadiumId, isHome, priority) => {
+export const registerStadiumToTeam = async (teamId, stadiumId, priority) => {
     const response = await api.post(`/teams/${teamId}/stadiums/${stadiumId}`, {
-        isHome,
         priority
     });
     return response.data;

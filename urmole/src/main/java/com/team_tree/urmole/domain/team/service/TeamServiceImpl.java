@@ -141,7 +141,6 @@ public class TeamServiceImpl implements TeamService {
         StadiumTeamEntity stadiumTeamEntity = StadiumTeamEntity.builder()
                 .team(teamEntity)
                 .stadium(stadiumEntity)
-                .isHome(reqDto.getIsHome())
                 .priority(reqDto.getPriority())
                 .build();
 

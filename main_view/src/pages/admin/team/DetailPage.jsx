@@ -36,7 +36,7 @@ const DetailPage = () => {
 
     const homeStadiumTeam = useMemo(() => {
         if (!team?.stadiumTeams || team.stadiumTeams.length === 0) return null;
-        return team.stadiumTeams.find((st) => st.isHome) || team.stadiumTeams[0];
+        return team.stadiumTeams.find((st) => st.priority === 1) || team.stadiumTeams[0];
     }, [team?.stadiumTeams]);
 
     useEffect(() => {
@@ -79,9 +79,9 @@ const DetailPage = () => {
         }
     };
 
-    const handleAddStadium = async (stadiumId, isHome, priority) => {
+    const handleAddStadium = async (stadiumId, priority) => {
         try {
-            await teamActions.registerStadium(teamId, stadiumId, isHome, priority);
+            await teamActions.registerStadium(teamId, stadiumId, priority);
             await teamActions.fetchTeamById(teamId);
         } catch (err) {
             console.error("경기장 등록 실패:", err);
@@ -168,7 +168,7 @@ const DetailPage = () => {
                             { icon: "stadium", label: "경기장 이름", value: homeStadiumTeam.stadium?.name || "-", color: "primary" },
                             { icon: "mapPin", label: "경기장 주소", value: homeStadiumTeam.stadium?.address || "-", color: "purple" },
                             { icon: "users", label: "수용 인원", value: `${formatNumber(totalCalculatedSeats)}석`, color: "cyan" },
-                            { icon: "#", label: "우선순위", value: homeStadiumTeam.priority ?? "-", color: "rose", badge: homeStadiumTeam.isHome ? { text: "HOME", variant: "primary" } : undefined },
+                            { icon: "#", label: "우선순위", value: homeStadiumTeam.priority ?? "-", color: "rose" },
                         ] : []
                     }
                     emptyState={!homeStadiumTeam && (

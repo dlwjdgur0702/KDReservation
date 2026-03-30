@@ -75,6 +75,7 @@ public class TeamEntity {
 
     public void addStadiumTeam(StadiumTeamEntity stadiumTeam) {
         stadiumTeams.add(stadiumTeam);
+        stadiumTeam.setTeam(this);
     }
 
     public void removeStadiumTeam(StadiumTeamEntity stadiumTeam) {

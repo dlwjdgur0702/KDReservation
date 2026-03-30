@@ -1,32 +1,26 @@
 // src/components/admins/stadium/StadiumSectionList.jsx
-import React, { useState, useEffect } from 'react';
+import React, { useMemo } from 'react'; // 💡 useMemo를 추가하고 사용하지 않는 useState, useEffect는 제거합니다.
 import { useNavigate } from 'react-router-dom';
 
 const StadiumSectionItem = ({ section }) => {
   const navigate = useNavigate();
-  const [seatCount, setSeatCount] = useState(0);
 
-  useEffect(() => {
-    try {
-      const storedData = localStorage.getItem(`seats_${section.id}`);
-      if (storedData) {
-        const rows = JSON.parse(storedData);
-        let count = 0;
-        Object.values(rows).forEach(row => {
-          if (Array.isArray(row)) {
-            count += row.filter(seat => seat.active).length;
-          }
-        });
-        setSeatCount(count);
-      } else {
-        // 저장된 데이터가 없으면 기본값 (API에서 온 값이 있다면 그것을 사용, 없으면 0)
-        setSeatCount(section.stadium?.totalSeats || 0);
-      }
-    } catch (e) {
-      console.error("좌석 데이터 파싱 오류", e);
-      setSeatCount(section.stadium?.totalSeats || 0);
+  console.log(`${section.name} 데이터 확인:`, {
+    seatsLength: section.seats?.length,
+    firstSeatActive: section.seats?.[0]?.active,
+    capacity: section.capacity
+  });
+
+  // 💡 active가 true인 좌석만 필터링하여 실시간 개수를 계산합니다.
+  const displaySeatCount = useMemo(() => {
+    if (section.seats && Array.isArray(section.seats) && section.seats.length > 0) {
+      // API 응답에 따라 'true' 문자열이 올 수도 있으므로 두 경우 모두 체크합니다.
+      return section.seats.filter(seat => seat.active === true || seat.active === "true").length;
     }
-  }, [section.id, section.stadium?.totalSeats]);
+
+    // 상세 좌석 데이터가 없을 경우 백엔드에서 준 기본 capacity를 사용합니다.
+    return section.capacity || 0;
+  }, [section]);
 
   return (
     <div
@@ -46,11 +40,12 @@ const StadiumSectionItem = ({ section }) => {
           </div>
           <div className="space-y-1">
             <p className="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Capacity</p>
-            <p className="text-xl font-black text-white">{seatCount}석</p>
+            {/* 💡 계산된 실시간 좌석수가 적용됩니다. (이제 60석이 아닌 54석!) */}
+            <p className="text-xl font-black text-white">{displaySeatCount}석</p>
           </div>
           <div className="space-y-1">
             <p className="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Price</p>
-            <p className="text-xl font-black text-primary italic">₩{section.price.toLocaleString()}</p>
+            <p className="text-xl font-black text-primary italic">₩{section.price?.toLocaleString()}</p>
           </div>
           <div className="space-y-1">
             <p className="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Status</p>

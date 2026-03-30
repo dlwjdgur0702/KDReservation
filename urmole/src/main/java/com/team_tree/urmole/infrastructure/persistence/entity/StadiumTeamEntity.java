@@ -34,7 +34,6 @@ public class StadiumTeamEntity {
     @JoinColumn(name = "stadium_id", nullable = false)
     private StadiumEntity stadium;
 
-    private boolean isHome;
     private Integer priority;
 
     public void setTeam(TeamEntity team) {
@@ -43,10 +42,6 @@ public class StadiumTeamEntity {
 
     public void setStadium(StadiumEntity stadium) {
         this.stadium = stadium;
-    }
-
-    public void setHome(boolean isHome) {
-        this.isHome = isHome;
     }
 
     public void setPriority(Integer priority) {

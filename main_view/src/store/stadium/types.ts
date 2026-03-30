@@ -7,6 +7,7 @@ export interface Stadium {
     name: string;
     address: string;
     totalSeats: number;
+    priority?: number;
     createdAt: string;
     updatedAt: string;
 }
@@ -15,7 +16,6 @@ export interface StadiumTeam {
     id: number;
     team: Team;
     stadium: Stadium;
-    isHome: boolean;
     priority: number;
 }
 

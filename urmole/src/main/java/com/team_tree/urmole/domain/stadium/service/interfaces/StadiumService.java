@@ -3,10 +3,12 @@ package com.team_tree.urmole.domain.stadium.service.interfaces;
 import java.util.List;
 
 import com.team_tree.urmole.domain.stadium.model.Stadium;
+import com.team_tree.urmole.interfaces.dto.request.stadium.StadiumCreateRequestDTO;
+import com.team_tree.urmole.interfaces.dto.response.stadium.StadiumResponseDTO;
 
 public interface StadiumService {
 
-    Long registerStadium(Stadium stadium); // 구장 등록
+    Long registerStadium(StadiumCreateRequestDTO dto); // 구장 등록
 
     List<Stadium> getAllStadiums(); // 전체 조회
 
@@ -18,8 +20,8 @@ public interface StadiumService {
 
     void refreshTotalSeats(Long stadiumId);
 
-    Stadium getMyTeamDefaultStadium(); // 마이팀의 우선순위 0번 구장 조회
+    StadiumResponseDTO getMyTeamDefaultStadium(); // 마이팀의 우선순위 1번 구장 조회
 
-    List<Stadium> getMyTeamAllStadiums();
+    List<StadiumResponseDTO> getMyTeamAllStadiums();
 
 }

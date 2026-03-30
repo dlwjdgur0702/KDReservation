@@ -111,14 +111,13 @@ export const teamActions = {
     registerStadium: async (
         teamId: number,
         stadiumId: number,
-        isHome: boolean,
         priority: number,
     ) => {
         const { setError } = useTeamStore.getState();
 
         try {
             setError(null);
-            await registerStadiumToTeam(teamId, stadiumId, isHome, priority);
+            await registerStadiumToTeam(teamId, stadiumId, priority);
         } catch (err) {
             const message =
                 err instanceof Error

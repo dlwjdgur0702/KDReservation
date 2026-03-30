@@ -19,7 +19,6 @@ public class StadiumTeam {
 
     private Stadium stadium;
 
-    private boolean isHome;
     private Integer priority;
 
     public void setTeam(Team value) {
@@ -30,10 +29,6 @@ public class StadiumTeam {
         this.stadium = value;
     }
 
-    public void setIsHome(boolean value) {
-        this.isHome = value;
-    }
-
     public void setPriority(Integer value) {
         this.priority = value < 0 ? 0 : value;
     }
@@ -41,7 +36,6 @@ public class StadiumTeam {
     public StadiumTeamEntity toEntityWithStadium() {
         return StadiumTeamEntity.builder()
                 .id(id)
-                .isHome(isHome)
                 .priority(priority)
                 .stadium(stadium != null ? stadium.toEntity() : null)
                 .build();
@@ -50,7 +44,6 @@ public class StadiumTeam {
     public StadiumTeamEntity toEntityWithTeam() {
         return StadiumTeamEntity.builder()
                 .id(id)
-                .isHome(isHome)
                 .priority(priority)
                 .team(team != null ? team.toEntity() : null)
                 .build();
@@ -61,7 +54,6 @@ public class StadiumTeam {
             return null;
         return StadiumTeam.builder()
                 .id(entity.getId())
-                .isHome(entity.isHome())
                 .priority(entity.getPriority())
                 .team(Team.fromEntity(entity.getTeam()))
                 .build();
@@ -72,7 +64,6 @@ public class StadiumTeam {
             return null;
         return StadiumTeam.builder()
                 .id(entity.getId())
-                .isHome(entity.isHome())
                 .priority(entity.getPriority())
                 .stadium(Stadium.fromEntity(entity.getStadium()))
                 .build();
