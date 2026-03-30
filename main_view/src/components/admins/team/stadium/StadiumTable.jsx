@@ -33,11 +33,6 @@ const StadiumTable = ({
                             <h4 className="text-base font-semibold text-white truncate">
                                 {st.stadium?.name || "-"}
                             </h4>
-                            {st.isHome && (
-                                <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-primary/20 text-primary border border-primary/30">
-                                    HOME
-                                </span>
-                            )}
                         </div>
                         <p className="text-sm text-gray-400 truncate mt-0.5 flex items-center gap-1">
                             <Icons.mapPin className="w-3.5 h-3.5 flex-shrink-0" />

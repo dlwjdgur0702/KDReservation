@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.team_tree.urmole.domain.stadium.model.Stadium;
 import com.team_tree.urmole.domain.stadium.service.interfaces.StadiumService;
+import com.team_tree.urmole.interfaces.dto.request.stadium.StadiumCreateRequestDTO;
+import com.team_tree.urmole.interfaces.dto.response.stadium.StadiumResponseDTO;
 
 import lombok.RequiredArgsConstructor;
 
@@ -28,7 +30,7 @@ public class StadiumController {
     // 1. 구장 등록
     @PostMapping
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public ResponseEntity<Long> create(@RequestBody Stadium stadium) {
+    public ResponseEntity<Long> create(@RequestBody StadiumCreateRequestDTO stadium) {
         return ResponseEntity.ok(stadiumService.registerStadium(stadium));
     }
 
@@ -58,5 +60,16 @@ public class StadiumController {
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         stadiumService.deleteStadium(id);
         return ResponseEntity.ok().build();
+    }
+
+    // 5-1. 마이팀의 기본 구장 조회 (우선순위 0번)
+    @GetMapping("/my-team/default")
+    public ResponseEntity<StadiumResponseDTO> getMyTeamDefaultStadium() {
+        return ResponseEntity.ok(stadiumService.getMyTeamDefaultStadium());
+    }
+
+    @GetMapping("/my-team/list")
+    public ResponseEntity<List<StadiumResponseDTO>> getMyTeamStadiums() {
+        return ResponseEntity.ok(stadiumService.getMyTeamAllStadiums());
     }
 }

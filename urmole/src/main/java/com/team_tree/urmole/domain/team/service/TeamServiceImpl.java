@@ -38,9 +38,15 @@ public class TeamServiceImpl implements TeamService {
     @Override
     @Transactional
     public Team create(TeamRequestDTO dto) {
+        // 만약 새로운 팀이 마이팀으로 설정되었다면 기존 마이팀 해제
+        if (Boolean.TRUE.equals(dto.getIsMyTeam())) {
+            resetPreviousMyTeam();
+        }
+
         TeamEntity entity = TeamEntity.builder()
                 .name(dto.getName())
                 .foundationDate(dto.getFoundationDate())
+                .isMyTeam(Boolean.TRUE.equals(dto.getIsMyTeam()))
                 .createdAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
                 .build();
@@ -71,10 +77,18 @@ public class TeamServiceImpl implements TeamService {
             throw GlobalRuntimeException.NO_ID();
         }
 
-        // 1. 실제 Team 엔티티 조회 (DTO가 아니라)
+        // 1. 실제 Team 엔티티 조회
         TeamEntity entity = getTeam(id);
 
-        // 2. 기본 필드 업데이트 (값이 null이 아니고 다를 때만)
+        // 2. 마이팀 설정 처리 (기존 마이팀 해제 로직 포함)
+        if (Boolean.TRUE.equals(dto.getIsMyTeam()) && !entity.isMyTeam()) {
+            resetPreviousMyTeam();
+            entity.setIsMyTeam(true);
+        } else if (Boolean.FALSE.equals(dto.getIsMyTeam())) {
+            entity.setIsMyTeam(false);
+        }
+
+        // 3. 기본 필드 업데이트
         if (dto.getName() != null && !dto.getName().equals(entity.getName())) {
             entity.setName(dto.getName());
         }
@@ -85,6 +99,13 @@ public class TeamServiceImpl implements TeamService {
 
         teamRepository.save(entity);
         return Team.fromEntity(entity);
+    }
+
+    private void resetPreviousMyTeam() {
+        teamRepository.findByIsMyTeamTrue().ifPresent(previousMyTeam -> {
+            previousMyTeam.setIsMyTeam(false);
+            teamRepository.save(previousMyTeam);
+        });
     }
 
     @Override
@@ -120,7 +141,6 @@ public class TeamServiceImpl implements TeamService {
         StadiumTeamEntity stadiumTeamEntity = StadiumTeamEntity.builder()
                 .team(teamEntity)
                 .stadium(stadiumEntity)
-                .isHome(reqDto.getIsHome())
                 .priority(reqDto.getPriority())
                 .build();
 

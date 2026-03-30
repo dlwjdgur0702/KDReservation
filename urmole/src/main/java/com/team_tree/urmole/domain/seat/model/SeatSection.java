@@ -27,11 +27,13 @@ public class SeatSection {
 
     private Integer price;
 
+    private Integer capacity;
+
     private SeatSectionStatus status;
 
     private String color;
 
-    // TODO: add Section vector locations
+    private String seatLayout;
 
     @Builder.Default
     private LocalDateTime createdAt = LocalDateTime.now();
@@ -49,6 +51,7 @@ public class SeatSection {
                 .priceMultiplier(entity.getPriceMultiplier())
                 .price(entity.getPrice())
                 .color(entity.getColor())
+                .seatLayout(entity.getSeatLayout())
                 .status(entity.getStatus())
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())

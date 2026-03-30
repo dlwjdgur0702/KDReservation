@@ -46,6 +46,7 @@ public class StadiumEntity {
     @Column(nullable = false)
     private String address;
 
+    @Column(nullable = false)
     private int totalSeats;
 
     @OneToMany(mappedBy = "stadium", cascade = CascadeType.ALL)

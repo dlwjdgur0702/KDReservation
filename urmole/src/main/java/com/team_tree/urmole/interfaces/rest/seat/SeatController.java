@@ -27,18 +27,18 @@ public class SeatController {
     private final SeatService seatService;
 
     // 1. 좌석 행 생성 (관리자용)
-    @PostMapping("/row")
-    public ResponseEntity<List<Seat>> createSeatsByRow(@RequestBody SeatCreateRequestDTO request) {
-        List<Seat> createdSeats = seatService.createSeatsByRow(request);
-        return ResponseEntity.ok(createdSeats);
-    }
+    // @PostMapping("/row")
+    // public ResponseEntity<List<Seat>> createSeatsByRow(@RequestBody SeatCreateRequestDTO request) {
+    //     List<Seat> createdSeats = seatService.createSeatsByRow(request);
+    //     return ResponseEntity.ok(createdSeats);
+    // }
 
-    // 2. 구역 레이아웃 편집 (통로/기둥 설정 및 번호 재부여)
-    @PatchMapping("/layout")
-    public ResponseEntity<List<Seat>> updateLayout(@RequestBody SeatLayoutUpdateDTO request) {
-        List<Seat> updatedLayout = seatService.updateLayout(request);
-        return ResponseEntity.ok(updatedLayout);
-    }
+    // // 2. 구역 레이아웃 편집 (통로/기둥 설정 및 번호 재부여)
+    // @PatchMapping("/layout")
+    // public ResponseEntity<List<Seat>> updateLayout(@RequestBody SeatLayoutUpdateDTO request) {
+    //     List<Seat> updatedLayout = seatService.updateLayout(request);
+    //     return ResponseEntity.ok(updatedLayout);
+    // }
 
     // 3. 특정 구역 좌석 전체 조회 (그리드/배치도 출력용)
     @GetMapping("/section/{sectionId}")
@@ -55,9 +55,9 @@ public class SeatController {
     }
 
     // 5. 열 단위 삭제 (관리자용)
-    @DeleteMapping("/section/{sectionId}/row/{rowName}")
-    public ResponseEntity<Void> deleteRowSeats(@PathVariable("sectionId") Long sectionId, @PathVariable("rowName") String rowName) {
-        seatService.deleteRowSeats(rowName, sectionId);
-        return ResponseEntity.ok().build();
-    }
+    // @DeleteMapping("/section/{sectionId}/row/{rowName}")
+    // public ResponseEntity<Void> deleteRowSeats(@PathVariable("sectionId") Long sectionId, @PathVariable("rowName") String rowName) {
+    //     seatService.deleteRowSeats(rowName, sectionId);
+    //     return ResponseEntity.ok().build();
+    // }
 }

@@ -56,6 +56,9 @@ public class TeamEntity {
     private ImageEntity logo;
 
     @Builder.Default
+    private boolean isMyTeam = false;
+
+    @Builder.Default
     private boolean isDeleted = false;
 
     public void setName(String name) {
@@ -66,8 +69,13 @@ public class TeamEntity {
         this.foundationDate = foundationDate;
     }
 
+    public void setIsMyTeam(boolean isMyTeam) {
+        this.isMyTeam = isMyTeam;
+    }
+
     public void addStadiumTeam(StadiumTeamEntity stadiumTeam) {
         stadiumTeams.add(stadiumTeam);
+        stadiumTeam.setTeam(this);
     }
 
     public void removeStadiumTeam(StadiumTeamEntity stadiumTeam) {

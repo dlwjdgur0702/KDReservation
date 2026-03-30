@@ -65,4 +65,11 @@ public class SeatSectionEntity {
 
     @ManyToOne
     private StadiumEntity stadium;
+
+    @Column(name = "seat_layout", columnDefinition = "LONGTEXT")
+    private String seatLayout;
+
+    public void updateSeatLayout(String seatLayout) {
+        this.seatLayout = seatLayout;
+    }
 }

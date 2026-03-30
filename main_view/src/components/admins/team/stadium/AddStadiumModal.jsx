@@ -58,7 +58,7 @@ const AddStadiumModal = ({
 
         setAdding(true);
         try {
-            await onAdd(Number(selectedStadiumId), false, priority);
+            await onAdd(Number(selectedStadiumId), priority);
             setSelectedStadiumId("");
             setPriority(1);
             onClose();
