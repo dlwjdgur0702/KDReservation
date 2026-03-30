@@ -4,7 +4,7 @@ import type { StadiumTeam } from "./Stadium";
 export interface Team {
     id: number;
     name: string;
-    description?: string;
+    isMyTeam: boolean;
     foundationDate: string;
     stadiumTeams?: StadiumTeam[];
     logo?: Image;

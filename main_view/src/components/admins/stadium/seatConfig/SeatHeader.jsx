@@ -1,9 +1,9 @@
 // src/components/admins/stadium/SeatHeader.jsx
 import React from 'react';
-import { useSeatStore } from '../../../store/stadium/seatStore';
+import { useSeatManagerStore } from '@/store';
 
 const SeatHeader = ({ id }) => {
-  const { adminMode, setAdminMode } = useSeatStore();
+  const { adminMode, setAdminMode } = useSeatManagerStore();
 
   return (
     <div className="flex justify-between items-start mb-12">

@@ -12,11 +12,9 @@ export const seatManagerActions = {
         try {
             setLoading(true);
             setError(null);
-            const response = await saveSeatsToSection(sectionId, layoutData);
-            if (response.status === 200 || response.status === 201) {
-                return true;
-            }
-            return false;
+            // saveSeatsToSection은 res.data를 직접 반환하므로, 성공하면 데이터가 있음
+            const result = await saveSeatsToSection(sectionId, layoutData);
+            return result !== undefined && result !== null;
         } catch (err) {
             const message =
                 err instanceof Error ? err.message : "저장 중 오류 발생";
@@ -32,15 +30,8 @@ export const seatManagerActions = {
         try {
             setLoading(true);
             setError(null);
-            const response = await getSeatsBySection(sectionId);
-            // 💡 반드시 transformSeatListToRows를 거쳐서 active 필드를 생성해야 함
-            const transformedData = transformSeatListToRows(response.data);
-
-            console.log(
-                "🔥 최종 변환된 데이터(active 필드 확인):",
-                transformedData,
-            );
-
+            const seatData = await getSeatsBySection(sectionId);
+            const transformedData = transformSeatListToRows(seatData);
             setRows(transformedData);
         } catch (err) {
             const message =
@@ -56,23 +47,19 @@ export const seatManagerActions = {
 const transformSeatListToRows = (seatList: any[]) => {
     if (!Array.isArray(seatList)) return {};
     const rows: SeatRows = {};
-    
+
     seatList.forEach((seat) => {
         const rowName = seat.rowName || 'A';
         if (!rows[rowName]) rows[rowName] = [];
-        
-        // 💡 디버깅용: 5, 6번 자리 데이터가 어떻게 들어오는지 직접 확인해보세요.
-        console.log(`행: ${rowName}, 번호: ${seat.seatNumber}, 타입: ${typeof seat.seatNumber}`);
 
-        // 💡 판별 조건 보강: seatNumber가 null, undefined, 빈 문자열("")이 아닐 때만 true
-        const isActualSeat = 
-            seat.seatNumber !== null && 
-            seat.seatNumber !== undefined && 
+        const isActualSeat =
+            seat.seatNumber !== null &&
+            seat.seatNumber !== undefined &&
             String(seat.seatNumber).trim() !== "";
-        
+
         rows[rowName].push({
             ...seat,
-            active: isActualSeat 
+            active: isActualSeat
         });
     });
     return rows;

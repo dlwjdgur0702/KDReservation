@@ -33,10 +33,6 @@ const stadiumRouter = [
         element: <Suspense fallback={<LoadingFallback />}><StadiumSectionModifyPage /></Suspense>
     },
     {
-        path: ":stadiumId",
-        element: <Suspense fallback={<LoadingFallback />}><StadiumDetailPage /></Suspense>
-    },
-    {
         path: "",
         element: <Suspense fallback={<LoadingFallback />}><StadiumDetailPage /></Suspense>
     }

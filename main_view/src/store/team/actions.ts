@@ -54,15 +54,22 @@ export const teamActions = {
         }
     },
 
-    fetchTeamById: async (teamId: number) => {
+    fetchTeamById: async (teamId: string | number) => {
         const { setTeams, teams } = useTeamStore.getState();
 
         await teamTryActionController(async () => {
-            const team = await getTeam(teamId);
-            const result = teams.map((t) =>
-                t.id === team.id ? team : t
-            );
-            setTeams(result);
+            const team = await getTeam(Number(teamId));
+            const existingIndex = teams.findIndex((t) => t.id === team.id);
+
+            if (existingIndex >= 0) {
+                // 기존 팀이 있으면 업데이트
+                const result = [...teams];
+                result[existingIndex] = team;
+                setTeams(result);
+            } else {
+                // 기존 팀이 없으면 추가
+                setTeams([...teams, team]);
+            }
         });
     },
 

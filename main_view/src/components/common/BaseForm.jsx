@@ -1,6 +1,7 @@
 // main_view/src/components/common/BaseForm.jsx
 
 import { useForm } from "react-hook-form";
+import { useEffect } from "react";
 import LabelTextInput from "@/components/common/input/LabelTextInput";
 import OutlineButton from "./button/OutlineButton";
 import { Icons } from "../common";
@@ -10,11 +11,12 @@ import { Icons } from "../common";
  * {
  *   name: 'title',
  *   label: '제목',
- *   type: 'text',      // text | number | email | tel | date | file
+ *   type: 'text',      // text | number | email | tel | date | file | select | checkbox
  *   required: true,
  *   placeholder: '입력하세요',
  *   validation: { required: '필수 항목입니다' },
- *   accept: 'image/*'   // type이 file일 때만 사용
+ *   accept: 'image/*',   // type이 file일 때만 사용
+ *   options: [{ value: 'v1', label: '옵션1' }]  // type이 select일 때만 사용
  * }
  */
 
@@ -29,12 +31,21 @@ const BaseForm = ({
     externalMethods
 }) => {
 
-    const internalMethods = useForm();
+    const internalMethods = useForm({
+        defaultValues: initialData || {},
+    });
 
     // 2. 외부에서 넘겨준 methods가 있으면 그걸 최우선으로 사용
     const methods = externalMethods || internalMethods;
 
-    // 3. 필드 등록 및 에러 처리에 필요한 함수들 추출
+    // 3. initialData가 변경되면 폼 리셋
+    useEffect(() => {
+        if (initialData) {
+            methods.reset(initialData);
+        }
+    }, [initialData, methods]);
+
+    // 4. 필드 등록 및 에러 처리에 필요한 함수들 추출
     const {
         register,
         handleSubmit,
@@ -109,6 +120,44 @@ const BaseForm = ({
                         }}
                         className="w-6 h-6 rounded bg-slate-800 border-slate-700 text-green-500 focus:ring-green-500 disabled:opacity-50 disabled:cursor-not-allowed"
                     />
+                </div>
+            );
+        }
+
+        if (type === "select") {
+            return (
+                <div key={name}>
+                    {field.label != null && (
+                        <label className="text-sm font-medium text-gray-300 mb-2 flex items-center gap-2">
+                            {field.label}
+                            {field.required && (
+                                <span className="text-primary">*</span>
+                            )}
+                        </label>
+                    )}
+                    <div className="relative">
+                        <select
+                            id={name}
+                            disabled={field.disabled}
+                            {...register(name, field.validation)}
+                            className={`w-full bg-dark-bg/50 border rounded-xl px-4 py-3 text-white focus:ring-2 outline-none transition-all appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${errors[name]
+                                ? "border-red-500/50 focus:border-red-500 focus:ring-red-500/20"
+                                : "border-dark-border focus:border-primary focus:ring-primary/20"
+                            }`}
+                        >
+                            {field.options?.map((option) => (
+                                <option key={option.value} value={option.value}>
+                                    {option.label}
+                                </option>
+                            ))}
+                        </select>
+                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none">▼</span>
+                    </div>
+                    {errors[name] && (
+                        <p className="mt-1 text-sm text-red-400">
+                            {errors[name].message}
+                        </p>
+                    )}
                 </div>
             );
         }

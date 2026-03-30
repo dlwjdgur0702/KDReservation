@@ -26,8 +26,8 @@ export interface SeatManagerActions {
     updateRowCount: (rowName: string, newCount: number) => void;
     addRow: () => void;
     deleteRow: (rowName: string) => void;
-    saveLayout: (sectionId: string, layoutData: SeatRows) => Promise<boolean>;
-    fetchSeatsForSection: (sectionId: string) => Promise<void>;
+    saveLayout: (sectionId: number, layoutData: SeatRows) => Promise<boolean>;
+    fetchSeatsForSection: (sectionId: number) => Promise<void>;
     setLoading: (loading: boolean) => void;
     setError: (error: string | null) => void;
     reset: () => void;

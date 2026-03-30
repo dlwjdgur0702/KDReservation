@@ -10,7 +10,7 @@ const TeamForm = ({
     isLoading = false,
 }) => {
     const isCreateMode = mode === "create";
-
+    console.log(initialData)
     const fields = [
         {
             name: "name",
@@ -46,7 +46,7 @@ const TeamForm = ({
             },
         },
         {
-            name: "isMyTeam",
+            name: "myTeam",
             label: "마이팀으로 설정",
             type: "checkbox",
             description: "이 시스템을 사용하는 구단(우리 팀)으로 지정합니다.",

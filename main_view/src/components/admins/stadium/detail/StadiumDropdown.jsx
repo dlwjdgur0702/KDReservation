@@ -1,25 +1,14 @@
 // src/components/admins/stadium/StadiumDropdown.jsx
-import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useRef } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { seatSectionActions, useStadiumStore } from '../../../../store';
 
 const StadiumDropdown = ({ currentStadium, stadiums, stadiumId }) => {
-  const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
 
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
   return (
-    <div className="relative ml-5" ref={dropdownRef}>
+    <div className="relative" ref={dropdownRef}>
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="
@@ -46,7 +35,9 @@ const StadiumDropdown = ({ currentStadium, stadiums, stadiumId }) => {
               <button
                 key={s.id}
                 onClick={() => {
-                  navigate(`/admin/stadiums/${s.id}`);
+                  useStadiumStore.getState().setCurrentStadium(s)
+                  seatSectionActions.fetchByStadium(s.id)
+                  // navigate(`/admin/stadiums/${s.id}`);
                   setIsOpen(false);
                 }}
                 className={`

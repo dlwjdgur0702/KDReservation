@@ -8,7 +8,7 @@ import {
     updateSection,
     deleteSection
 // @ts-expect-error - .js file import
-} from "@/apis"
+} from "@/apis/section"
 import type { SeatSection } from "../dto/SeatSection";
 import { useSeatSectionStore } from "./index";
 
@@ -43,7 +43,6 @@ export const seatSectionActions = {
             setError(null);
             const data = await getSectionsByStadium(stadiumId);
             setSections(data);
-            return data;
         } catch (err) {
             const message =
                 err instanceof Error
@@ -61,13 +60,12 @@ export const seatSectionActions = {
      * 좌석 섹션 상세 조회
      */
     fetchById: async (sectionId: number) => {
-        const { setLoading, setError, sections, setSections } = useSeatSectionStore.getState();
+        const { setLoading, setError, setSection } = useSeatSectionStore.getState();
         try {
             setLoading(true);
             setError(null);
             const data = await getSectionDetail(sectionId);
-            const result = sections.map((s) => s.id === data.id ? data : s)
-            setSections(result)
+            setSection(data)
             return data
         } catch (err) {
             const message =

@@ -1,10 +1,11 @@
 // src/components/admins/stadium/SeatControlPanel.jsx
 import React from 'react';
-import { useSeatStore } from '../../../store/stadium/seatStore';
+import { useSeatManagerStore } from '@/store';
 import SeatRowSetting from './SeatRowSetting';
 
 const SeatControlPanel = () => {
-  const { rows, updateRowCount, deleteRow, addRow } = useSeatStore();
+  const { rows, updateRowCount, deleteRow, addRow } = useSeatManagerStore();
+  
 
   return (
     <div className="xl:col-span-3">

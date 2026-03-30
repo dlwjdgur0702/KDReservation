@@ -22,6 +22,8 @@ const DetailPage = () => {
     const error = teamSelectors.useError();
     const loading = teamSelectors.useLoading();
     const navigate = useNavigate();
+    const [sections, setSections] = useState([]);
+
     // const [error, setError] = useState(null);
     
     

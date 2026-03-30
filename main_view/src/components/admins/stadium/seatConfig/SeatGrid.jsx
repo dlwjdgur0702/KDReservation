@@ -1,18 +1,16 @@
-import React, { useState } from 'react'; // 💡 useState 추가
-import { useSeatStore } from '../../../store/stadium/seatStore';
-import { useSeatAdmin } from '../../../hooks/admin/useSeatAdmin';
-import { useStadiumStore } from '../../../store/stadium';
+import React, { useState } from 'react';
+import { useSeatManagerSelectors, seatManagerActions } from '@/store';
 import { useNavigate } from 'react-router-dom';
-import Modal from '../../common/Modal'; // 💡 경로 확인 필요
-import { CheckCircle2 } from 'lucide-react'; // 아이콘 추가 (선택사항)
+import Modal from '../../../common/Modal';
+import { CheckCircle2 } from 'lucide-react';
 
 const SeatGrid = ({ id, onSeatClick }) => {
   const navigate = useNavigate();
-  const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false); // 💡 모달 상태 추가
+  const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
 
-  const fetchStadiumDetail = useStadiumStore(state => state.fetchStadiumDetail);
-  const { rows, adminMode } = useSeatStore();
-  const { handleSaveLayout } = useSeatAdmin();
+  const rows = useSeatManagerSelectors.useRows();
+  const adminMode = useSeatManagerSelectors.useAdminMode();
+  const loading = useSeatManagerSelectors.useLoading();
 
   // 데이터 로딩 중 처리
   if (!rows || Object.keys(rows).length === 0) {
@@ -23,25 +21,21 @@ const SeatGrid = ({ id, onSeatClick }) => {
     );
   }
 
-  // [중요] 저장 로직
+  // 저장 로직
   const onSave = async () => {
-    console.log("저장 버튼 클릭됨!"); // 터미널(F12)에 이게 찍히는지 확인
-    const isSuccess = await handleSaveLayout(id);
+    const isSuccess = await seatManagerActions.saveLayout(Number(id), rows);
 
     if (isSuccess) {
-      setIsSuccessModalOpen(true); // 이제 alert 대신 이 상태만 바뀝니다.
+      setIsSuccessModalOpen(true);
     } else {
       console.error("저장 실패");
     }
   };
 
-  // 💡 모달 확인 버튼 클릭 시 실행
+  // 모달 확인 버튼 클릭 시 실행
   const handleModalConfirm = async () => {
-    if (fetchStadiumDetail) {
-      await fetchStadiumDetail(id); 
-    }
-    setIsSuccessModalOpen(false); 
-    navigate('/admin/stadiums'); 
+    setIsSuccessModalOpen(false);
+    navigate(-1);
   };
 
   const currentMax = Math.max(...Object.values(rows).map(seats => Array.isArray(seats) ? seats.length : 0), 1);

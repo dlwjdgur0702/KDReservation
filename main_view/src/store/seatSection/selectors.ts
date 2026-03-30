@@ -19,13 +19,8 @@ export const seatSectionSelectors = {
      */
     useError: () => useSeatSectionStore((state) => state.error),
 
-    /**
-     * ID로 특정 섹션 조회
-     */
-    useSectionById: (id: number) =>
-        useSeatSectionStore((state) =>
-            state.sections.find((section: SeatSection) => section.id === id)
-        ),
+    
+    useSection: () => useSeatSectionStore((state) => state.section),
 
     /**
      * 활성화된 섹션만 필터링

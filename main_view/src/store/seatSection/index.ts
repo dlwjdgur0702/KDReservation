@@ -6,6 +6,7 @@ import type { SeatSection } from "../dto/SeatSection";
 
 interface SeatSectionStateWithActions extends SeatSectionState {
     setSections: (sections: SeatSection[]) => void;
+    setSection: (section: SeatSection | null) => void;
     setLoading: (loading: boolean) => void;
     setError: (error: string | null) => void;
     reset: () => void;
@@ -13,6 +14,7 @@ interface SeatSectionStateWithActions extends SeatSectionState {
 
 const initialState: SeatSectionState = {
     sections: [],
+    section: null,
     loading: false,
     error: null,
 };
@@ -22,6 +24,7 @@ export const useSeatSectionStore = create<SeatSectionStateWithActions>()(
         (set) => ({
             ...initialState,
             setSections: (sections) => set({ sections }),
+            setSection: (section) => set({ section }),
             setLoading: (loading) => set({ loading }),
             setError: (error) => set({ error }),
             reset: () => set(initialState),

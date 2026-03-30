@@ -1,26 +1,26 @@
 // src/components/admins/stadium/StadiumSectionList.jsx
-import React, { useMemo } from 'react'; // 💡 useMemo를 추가하고 사용하지 않는 useState, useEffect는 제거합니다.
+
 import { useNavigate } from 'react-router-dom';
 
 const StadiumSectionItem = ({ section }) => {
   const navigate = useNavigate();
 
-  console.log(`${section.name} 데이터 확인:`, {
-    seatsLength: section.seats?.length,
-    firstSeatActive: section.seats?.[0]?.active,
-    capacity: section.capacity
-  });
+  // console.log(`${section.name} 데이터 확인:`, {
+  //   seatsLength: section.seats?.length,
+  //   firstSeatActive: section.seats?.[0]?.active,
+  //   capacity: section.capacity
+  // });
 
   // 💡 active가 true인 좌석만 필터링하여 실시간 개수를 계산합니다.
-  const displaySeatCount = useMemo(() => {
-    if (section.seats && Array.isArray(section.seats) && section.seats.length > 0) {
-      // API 응답에 따라 'true' 문자열이 올 수도 있으므로 두 경우 모두 체크합니다.
-      return section.seats.filter(seat => seat.active === true || seat.active === "true").length;
-    }
+  // const displaySeatCount = useMemo(() => {
+  //   if (section.seats && Array.isArray(section.seats) && section.seats.length > 0) {
+  //     // API 응답에 따라 'true' 문자열이 올 수도 있으므로 두 경우 모두 체크합니다.
+  //     return section.seats.filter(seat => seat.active === true || seat.active === "true").length;
+  //   }
 
-    // 상세 좌석 데이터가 없을 경우 백엔드에서 준 기본 capacity를 사용합니다.
-    return section.capacity || 0;
-  }, [section]);
+  //   // 상세 좌석 데이터가 없을 경우 백엔드에서 준 기본 capacity를 사용합니다.
+  //   return section.capacity || 0;
+  // }, [section]);
 
   return (
     <div
@@ -41,7 +41,7 @@ const StadiumSectionItem = ({ section }) => {
           <div className="space-y-1">
             <p className="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Capacity</p>
             {/* 💡 계산된 실시간 좌석수가 적용됩니다. (이제 60석이 아닌 54석!) */}
-            <p className="text-xl font-black text-white">{displaySeatCount}석</p>
+            <p className="text-xl font-black text-white">{section.capacity}석</p>
           </div>
           <div className="space-y-1">
             <p className="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Price</p>
