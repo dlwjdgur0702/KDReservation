@@ -1,30 +1,38 @@
 // src/hooks/admin/useSectionForm.js
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useSectionStore } from '../../store/stadium/sectionStore';
-import { useStadiumStore } from '../../store/stadium';
+
+import { seatSectionActions, useSeatSectionStore } from '@/store';
+
 
 export const useSectionForm = (stadiumIdFromParams, sectionId = null) => {
   const navigate = useNavigate();
-  const { addSection, updateSection, currentSection, fetchSectionDetail, reset } = useSectionStore();
-  const { currentStadium } = useStadiumStore();
+  const { reset } = useSeatSectionStore();
+  const currentSection = null
   
   // URL 파라미터에 ID가 없으면 현재 스토어에 저장된 구장 ID 사용
-  const stadiumId = stadiumIdFromParams || currentStadium?.id;
+  const stadiumId = stadiumIdFromParams
 
   const [formData, setFormData] = useState({
     name: '',
     floor: '',
-    price: '',
-    status: 'available' // available, construction
+    properName: '',
+    price: 0,
+    priceMultiplier: '',
+    capacity: 0,
+    status: 'available',
+    color: '',
+    stadium: {
+      id: stadiumId
+    }
   });
 
   useEffect(() => {
     if (sectionId) {
-      fetchSectionDetail(sectionId);
+      currentSection = seatSectionActions.fetchById(sectionId);
     }
     return () => reset();
-  }, [sectionId, fetchSectionDetail, reset]);
+  }, [sectionId, reset]);
 
   useEffect(() => {
     if (sectionId && currentSection) {
@@ -37,10 +45,10 @@ export const useSectionForm = (stadiumIdFromParams, sectionId = null) => {
     }
   }, [sectionId, currentSection]);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-  };
+  // const handleChange = (e) => {
+    // const { name, value } = e.target;
+    // setFormData(prev => ({ ...prev, [name]: value }));
+  // };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -52,9 +60,9 @@ export const useSectionForm = (stadiumIdFromParams, sectionId = null) => {
     
     try {
       if (sectionId) {
-        await updateSection(sectionId, formData);
+        await seatSectionActions.updateSection(sectionId, formData);
       } else {
-        await addSection(stadiumId, formData);
+        await seatSectionActions.createSection(formData);
       }
       navigate(-1);
     } catch (error) {
@@ -65,7 +73,7 @@ export const useSectionForm = (stadiumIdFromParams, sectionId = null) => {
 
   return {
     formData,
-    handleChange,
+    // handleChange,
     handleSubmit,
     handleCancel: () => navigate(-1)
   };

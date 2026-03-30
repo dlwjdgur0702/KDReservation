@@ -10,7 +10,6 @@ import {
     // @ts-expect-error - .js file import
 } from "../../apis/stadium.js";
 import { useStadiumStore } from "./index";
-import { useSectionStore } from "./sectionStore";
 
 export const stadiumActions = {
     fetchStadiums: async () => {
@@ -34,34 +33,34 @@ export const stadiumActions = {
         }
     },
     // 구장 정보와 구역 목록을 한 번에(순차적으로) 로드하는 액션 추가
-    fetchStadiumDetailWithSections: async (stadiumId?: number | string) => {
-        // stadiums를 추가로 꺼내와야 아래 .find 로직에서 사용할 수 있습니다.
-        const { setLoading, setError, setCurrentStadium, stadiums } = useStadiumStore.getState();
-        const { fetchSections } = useSectionStore.getState();
+    // fetchStadiumDetailWithSections: async (stadiumId?: number | string) => {
+    //     // stadiums를 추가로 꺼내와야 아래 .find 로직에서 사용할 수 있습니다.
+    //     const { setLoading, setError, setCurrentStadium, stadiums } = useStadiumStore.getState();
+    //     const { fetchSections } = useSectionStore.getState();
 
-        try {
-            setLoading(true);
-            setError(null);
+    //     try {
+    //         setLoading(true);
+    //         setError(null);
 
-            let stadium;
-            if (!stadiumId) {
-                stadium = await getMyTeamDefaultStadium();
-            } else {
-                // 이제 위에서 stadiums를 꺼내왔으므로 에러가 나지 않습니다.
-                stadium = stadiums.find(s => String(s.id) === String(stadiumId));
-            }
+    //         let stadium;
+    //         if (!stadiumId) {
+    //             stadium = await getMyTeamDefaultStadium();
+    //         } else {
+    //             // 이제 위에서 stadiums를 꺼내왔으므로 에러가 나지 않습니다.
+    //             stadium = stadiums.find(s => String(s.id) === String(stadiumId));
+    //         }
 
-            if (stadium) {
-                setCurrentStadium(stadium);
-                await fetchSections(stadium.id);
-            }
-        } catch (err) {
-            const message = err instanceof Error ? err.message : "구장 상세 조회 실패";
-            setError(message);
-        } finally {
-            setLoading(false);
-        }
-    },
+    //         if (stadium) {
+    //             setCurrentStadium(stadium);
+    //             await fetchSections(stadium.id);
+    //         }
+    //     } catch (err) {
+    //         const message = err instanceof Error ? err.message : "구장 상세 조회 실패";
+    //         setError(message);
+    //     } finally {
+    //         setLoading(false);
+    //     }
+    // },
     create: async (stadiumData: unknown) => {
         const { setLoading, setError, setStadiums } =
             useStadiumStore.getState();

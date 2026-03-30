@@ -1,13 +1,13 @@
 // src/store/seatSection/selectors.ts
 
+import type { SeatSection } from "../dto/SeatSection";
 import { useSeatSectionStore } from "./index";
-import type { SeatSection } from "./types";
 
 export const seatSectionSelectors = {
     /**
      * 모든 좌석 섹션 목록
      */
-    useSections: () => useSeatSectionStore((state) => state.sections),
+    useSections: () => useSeatSectionStore((state) => state.sections),    
 
     /**
      * 로딩 상태

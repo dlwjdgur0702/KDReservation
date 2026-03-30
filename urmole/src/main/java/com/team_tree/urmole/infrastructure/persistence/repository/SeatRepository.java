@@ -1,7 +1,6 @@
 package com.team_tree.urmole.infrastructure.persistence.repository;
 
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -15,9 +14,6 @@ public interface SeatRepository extends JpaRepository<SeatEntity, Long> {
 
     @EntityGraph(attributePaths = { "section", "section.stadium" })
     List<SeatEntity> findBySectionIdOrderByRowYAscColXAsc(Long sectionId);
-
-    @EntityGraph(attributePaths = { "section", "section.stadium" })
-    Optional<SeatEntity> findBySectionIdAndRowNameAndSeatNumber(Long sectionId, String rowLabel, Integer seatNumber);
 
     @EntityGraph(attributePaths = { "section", "section.stadium" })
     List<SeatEntity> findAll();
@@ -34,7 +30,6 @@ public interface SeatRepository extends JpaRepository<SeatEntity, Long> {
 
     @Query("SELECT COUNT(s) FROM SeatEntity s WHERE s.section.stadium.id = :stadiumId AND s.seatType = :seatType")
     long countByStadiumIdAndSeatType(@Param("stadiumId") Long stadiumId, @Param("seatType") SeatType seatType); // 좌석 합산
-                                                                                                                // 메소드
 
     // @Query("SELECT COUNT(s) FROM SeatEntity s WHERE s.section.stadium.id = :stadiumId")
     // long countByStadiumId(@Param("stadiumId") Long stadiumId);

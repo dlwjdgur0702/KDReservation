@@ -39,16 +39,18 @@ public class SeatSectionServiceImpl implements SeatSectionService {
     @Transactional
     public SeatSection create(SeatSection seatSection) {
         StadiumEntity stadium = stadiumRepository.findById(seatSection.getStadium().getId())
-                .orElseThrow(() -> new RuntimeException("해당 경기장을 찾을 수 없습니다."));
+                .orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
 
         SeatSectionEntity section = SeatSectionEntity.builder()
                 .name(seatSection.getName())
-                .number(seatSection.getNumber())
+                .properName(seatSection.getProperName())
                 .floor(seatSection.getFloor())
                 .priceMultiplier(seatSection.getPriceMultiplier())
                 .price(seatSection.getPrice())
-                .color(seatSection.getColor())
+                .capacity(seatSection.getCapacity())
                 .status(seatSection.getStatus())
+                .color(seatSection.getColor())
+                .sectionLayout(seatSection.getSectionLayout())
                 .createdAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
                 .stadium(stadium)
@@ -103,25 +105,22 @@ public class SeatSectionServiceImpl implements SeatSectionService {
     @Override
     @Transactional
     public SeatSection update(Long id, SeatSection seatSection) {
-
-        StadiumEntity stadium = stadiumRepository.findById(seatSection.getStadium().getId())
-                .orElseThrow(() -> new RuntimeException("해당 경기장을 찾을 수 없습니다."));
-
         SeatSectionEntity entity = getSection(id);
 
         SeatSectionEntity section = SeatSectionEntity.builder()
                 .id(id)
                 .name(seatSection.getName())
-                .number(seatSection.getNumber())
+                .properName(seatSection.getProperName())
                 .floor(seatSection.getFloor())
                 .priceMultiplier(seatSection.getPriceMultiplier())
                 .price(seatSection.getPrice())
+                .capacity(seatSection.getCapacity())
                 .color(seatSection.getColor())
-                .seatLayout(seatSection.getSeatLayout())
+                .sectionLayout(seatSection.getSectionLayout())
                 .status(seatSection.getStatus())
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(LocalDateTime.now())
-                .stadium(stadium)
+                .stadium(entity.getStadium())
                 .build();
 
         SeatSectionEntity updateSeatSection = seatSectionRepository.save(section);
@@ -147,7 +146,7 @@ public class SeatSectionServiceImpl implements SeatSectionService {
         try {
             // 객체를 JSON 문자열로 변환하여 저장
             String jsonLayout = objectMapper.writeValueAsString(layoutData);
-            section.updateSeatLayout(jsonLayout);
+            section.updateSectionLayout(jsonLayout);
         } catch (JsonProcessingException e) {
             throw new RuntimeException("좌석 레이아웃 저장 중 오류 발생", e);
         }
@@ -159,10 +158,10 @@ public class SeatSectionServiceImpl implements SeatSectionService {
                 .orElseThrow(() -> new RuntimeException("구역을 찾을 수 없습니다."));
 
         try {
-            if (section.getSeatLayout() == null)
+            if (section.getSectionLayout() == null)
                 return null;
             // JSON 문자열을 다시 객체로 변환하여 반환
-            return objectMapper.readValue(section.getSeatLayout(), Object.class);
+            return objectMapper.readValue(section.getSectionLayout(), Object.class);
         } catch (JsonProcessingException e) {
             throw new RuntimeException("좌석 레이아웃 조회 중 오류 발생", e);
         }

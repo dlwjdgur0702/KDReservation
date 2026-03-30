@@ -1,6 +1,4 @@
 // src/store/calendar/types.ts
-import type { Schedule } from "../schedule/types";
-
 export interface CalendarSchedule {
     id: number;
     matchDate: string;        // ISO 8601 format

@@ -1,12 +1,10 @@
 // src/hooks/admin/useStadiumDetail.js
 import { useEffect } from 'react';
-import { useStadiumStore } from '../../store/stadium';
-import { stadiumActions } from '../../store/stadium/actions';
-import { useSectionStore } from '../../store/stadium/sectionStore';
+import { useSeatSectionStore, stadiumActions, useStadiumStore } from '@/store';
 
 export const useStadiumDetail = (id) => {
   const { currentStadium, loading: stadiumLoading } = useStadiumStore();
-  const { sections, loading: sectionLoading, reset: resetSections } = useSectionStore();
+  const { sections, loading: sectionLoading, reset: resetSections } = useSeatSectionStore();
 
   useEffect(() => {
     stadiumActions.fetchStadiumDetailWithSections(id);

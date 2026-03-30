@@ -2,7 +2,8 @@
 
 import { useSeatSelectionStore } from './index';
 import { useShallow } from 'zustand/shallow';
-import type { Seat, SeatStatus } from './types';
+import type { SeatStatus } from './types';
+import type { Seat } from '../dto/Seat';
 
 /**
  * 좌석 선택 Store 선택자 (Selectors)

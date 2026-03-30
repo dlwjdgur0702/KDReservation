@@ -1,15 +1,12 @@
 // src/store/seatSelection/actions.ts
 
-// @ts-expect-error - .js file import
-import api from "../../apis/axios";
 import {
   getSeatsBySection,
+  getSeat
   // @ts-expect-error - .js file import
 } from "../../apis/seat.js"
 import { useSeatSelectionStore } from "./index";
 
-
-const API_BASE = "/seats";
 
 export const seatSelectionActions = {
   /**
@@ -45,7 +42,7 @@ export const seatSelectionActions = {
    */
   fetchById: async (seatId: number) => {
     try {
-      const response = await api.get(`${API_BASE}/${seatId}`);
+      const response = await getSeat(seatId);
       return response.data;
     } catch (err) {
       const message =

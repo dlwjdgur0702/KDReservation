@@ -1,6 +1,8 @@
 package com.team_tree.urmole.domain.seat.model;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 import com.team_tree.urmole.domain.stadium.model.Stadium;
 import com.team_tree.urmole.infrastructure.persistence.entity.SeatSectionEntity;
@@ -19,7 +21,7 @@ public class SeatSection {
 
     private String name;
 
-    private Integer number;
+    private String properName;
 
     private String floor;
 
@@ -33,7 +35,10 @@ public class SeatSection {
 
     private String color;
 
-    private String seatLayout;
+    private String sectionLayout;
+
+    @Builder.Default
+    private List<Seat> seats = new ArrayList<>();
 
     @Builder.Default
     private LocalDateTime createdAt = LocalDateTime.now();
@@ -42,16 +47,20 @@ public class SeatSection {
 
     private Stadium stadium;
 
+    /*
+     * 좌석들은 등록되지 않음.
+    */
     public static SeatSection fromEntity(SeatSectionEntity entity) {
         return SeatSection.builder()
                 .id(entity.getId())
                 .name(entity.getName())
-                .number(entity.getNumber())
+                .properName(entity.getProperName())
                 .floor(entity.getFloor())
                 .priceMultiplier(entity.getPriceMultiplier())
                 .price(entity.getPrice())
+                .capacity(entity.getCapacity())
                 .color(entity.getColor())
-                .seatLayout(entity.getSeatLayout())
+                .sectionLayout(entity.getSectionLayout())
                 .status(entity.getStatus())
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())

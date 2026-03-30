@@ -1,29 +1,14 @@
 // src/store/seatSelection/types.ts
 
 // 기존 타입 재사용
-import type { SeatSection } from '@/store/seatSection/types';
-import type { Schedule } from '@/store/schedule/types';
+import type { Schedule } from '../dto/Schedule';
+import type { Seat } from '../dto/Seat';
+import type { SeatSection } from '../dto/SeatSection';
 
 /**
  * 좌석 선택 상태 관리를 위한 타입 정의
  */
 
-// 좌석 타입 (백엔드 SeatType enum 기준)
-export type SeatType = 'regular' | 'aisle' | 'pillar' | 'entrance';
-
-// 좌석 엔티티 (백엔드 Seat 기준)
-export interface Seat {
-  id: number;
-  rowName: string;
-  seatNumber: number;
-  colX: number;
-  rowY: number;
-  hasViewpoint: boolean;
-  seatType: SeatType;
-  section: SeatSection;
-  createdAt?: string;
-  updatedAt?: string;
-}
 
 // WebSocket 메시지 (백엔드 ScheduleSeatMessage 기준)
 export interface ScheduleSeatMessage {
