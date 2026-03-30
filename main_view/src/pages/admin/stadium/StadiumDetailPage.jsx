@@ -4,10 +4,10 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useStadiumDetail } from '../../../hooks/admin/useStadiumDetail';
 import { useStadiumStore } from '../../../store/stadium';
 import { stadiumActions } from '../../../store/stadium/actions';
-import StadiumInfoGrid from '../../../components/admins/stadium/StadiumInfoGrid';
-import StadiumSectionList from '../../../components/admins/stadium/StadiumSectionList';
-import StadiumDropdown from '../../../components/admins/stadium/StadiumDropdown';
-import StadiumAdminHeader from '../../../components/admins/stadium/StadiumAdminHeader';
+import StadiumInfoGrid from '../../../components/admins/stadium/detail/StadiumInfoGrid';
+import StadiumSectionList from '../../../components/admins/stadium/detail/StadiumSectionList';
+import StadiumDropdown from '../../../components/admins/stadium/detail/StadiumDropdown';
+import StadiumAdminHeader from '../../../components/admins/stadium/shared/StadiumAdminHeader';
 import { getActiveSeatsFromStorage } from '../../../utils/seatUtil';
 
 const StadiumDetailPage = () => {

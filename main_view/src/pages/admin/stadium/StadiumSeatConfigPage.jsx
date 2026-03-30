@@ -2,9 +2,9 @@
 import React from 'react';
 import { useParams } from 'react-router-dom';
 import { useSeatAdmin } from '../../../hooks/admin/useSeatAdmin';
-import SeatHeader from '../../../components/admins/stadium/SeatHeader';
-import SeatControlPanel from '../../../components/admins/stadium/SeatControlPanel';
-import SeatGrid from '../../../components/admins/stadium/SeatGrid';
+import SeatHeader from '../../../components/admins/stadium/seatConfig/SeatHeader';
+import SeatControlPanel from '../../../components/admins/stadium/seatConfig/SeatControlPanel';
+import SeatGrid from '../../../components/admins/stadium/seatConfig/SeatGrid';
 
 const SeatAdminView = () => {
   const { sectionId } = useParams();

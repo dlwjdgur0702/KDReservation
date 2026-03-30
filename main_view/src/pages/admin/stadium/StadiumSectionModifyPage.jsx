@@ -2,7 +2,7 @@
 import React from 'react';
 import { useParams } from 'react-router-dom';
 import { useSectionForm } from '../../../hooks/admin/useSectionForm';
-import SectionForm from '../../../components/admins/stadium/SectionForm';
+import SectionForm from '../../../components/admins/stadium/sectionAdd/SectionForm';
 
 const StadiumSectionModifyPage = () => {
   const { id, sectionId } = useParams();

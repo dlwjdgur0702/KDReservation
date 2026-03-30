@@ -2,11 +2,11 @@
 import React, { useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useSectionDetail } from '../../../hooks/admin/useSectionDetail';
-import SectionInfoCard from '../../../components/admins/stadium/SectionInfoCard';
-import SeatStatusGrid from '../../../components/admins/stadium/SeatStatusGrid';
-import ViewImageModal from '../../../components/admins/stadium/ViewImageModal';
-import StadiumAdminHeader from '../../../components/admins/stadium/StadiumAdminHeader';
-import EmptySeatState from '../../../components/admins/stadium/EmptySeatState';
+import SectionInfoCard from '../../../components/admins/stadium/sectionDetail/SectionInfoCard';
+import SeatStatusGrid from '../../../components/admins/stadium/seatConfig/SeatStatusGrid';
+import ViewImageModal from '../../../components/admins/stadium/seatConfig/ViewImageModal';
+import StadiumAdminHeader from '../../../components/admins/stadium/shared/StadiumAdminHeader';
+import EmptySeatState from '../../../components/admins/stadium/seatConfig/EmptySeatState';
 import { calculateActiveSeats } from '../../../utils/seatUtil';
 
 const StadiumSectionDetailPage = () => {
