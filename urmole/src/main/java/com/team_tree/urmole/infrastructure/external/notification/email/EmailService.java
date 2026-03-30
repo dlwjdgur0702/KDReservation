@@ -1,4 +1,4 @@
-package com.team_tree.urmole.application.service.auth;
+package com.team_tree.urmole.infrastructure.external.notification.email;
 
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;

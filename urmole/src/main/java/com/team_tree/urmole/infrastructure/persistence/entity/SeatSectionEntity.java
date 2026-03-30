@@ -46,7 +46,7 @@ public class SeatSectionEntity {
 
     private Double priceMultiplier;
 
-    private int price;
+    private Integer price;
 
     @Enumerated(EnumType.STRING)
     private SeatSectionStatus status;

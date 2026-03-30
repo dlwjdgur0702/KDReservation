@@ -25,7 +25,7 @@ public class SeatSection {
 
     private Double priceMultiplier;
 
-    private int price;
+    private Integer price;
 
     private SeatSectionStatus status;
 

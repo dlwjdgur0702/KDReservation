@@ -1,5 +1,6 @@
 package com.team_tree.urmole.infrastructure.messaging.consumer;
 
+import com.team_tree.urmole.global.error.exception.KafkaRuntimeException;
 import com.team_tree.urmole.infrastructure.messaging.message.SeatLockEventMessage;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -26,14 +27,14 @@ public class SeatLockEventConsumer {
             // Null safety check
             if (event == null) {
                 log.error("[Kafka] Received null event from partition={}, offset={}", partition, offset);
-                return;
+                throw KafkaRuntimeException.KAFKA_RECEIVE_ERROR();
             }
 
             // Event type validation
             if (!isValidEventType(event.getEventType())) {
                 log.warn("[Kafka] Invalid event type: {} from partition={}, offset={}",
                     event.getEventType(), partition, offset);
-                return;
+                throw KafkaRuntimeException.KAFKA_RECEIVE_ERROR();
             }
 
             // Log the valid event
@@ -45,6 +46,7 @@ public class SeatLockEventConsumer {
         } catch (Exception e) {
             log.error("[Kafka] Error processing seat lock event from partition={}, offset={}",
                 partition, offset, e);
+            throw KafkaRuntimeException.KAFKA_RECEIVE_ERROR();
         }
     }
 

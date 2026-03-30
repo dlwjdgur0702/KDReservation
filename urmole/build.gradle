@@ -42,6 +42,15 @@ dependencies {
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 	testRuntimeOnly 'com.h2database:h2'
 
+	// WebSocket & STOMP Testing
+	testImplementation 'org.springframework.boot:spring-boot-starter-websocket'
+
+	// Kafka Testing
+	testImplementation 'org.springframework.kafka:spring-kafka-test'
+
+	// Awaitility for async testing
+	testImplementation 'org.awaitility:awaitility:4.2.0'
+
 	implementation 'org.springframework.boot:spring-boot-starter-websocket'
 	implementation 'org.springframework.boot:spring-boot-starter-data-redis'
 	implementation 'org.springframework.boot:spring-boot-starter-mail'

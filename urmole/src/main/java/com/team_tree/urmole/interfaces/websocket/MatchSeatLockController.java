@@ -45,6 +45,7 @@ public class MatchSeatLockController {
         } catch (Exception e) {
             log.error("[Kafka] Failed to send seat lock event for userId={}, scheduleId={}, seatId={}",
                     userId, scheduleId, seatId, e);
+            
         }
     }
 

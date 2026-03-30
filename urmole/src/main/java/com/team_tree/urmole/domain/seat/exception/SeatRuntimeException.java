@@ -18,5 +18,7 @@ public class SeatRuntimeException extends RuntimeException {
         return new SeatRuntimeException(SeatErrorCode.STATUS_INCORRECT);
     }
 
-    // TODO: ErrorCode 추가하기!!
+    public static SeatRuntimeException SEAT_ALREADY_LOCKED() {
+        return new SeatRuntimeException(SeatErrorCode.SEAT_ALREADY_LOCKED);
+    }
 }

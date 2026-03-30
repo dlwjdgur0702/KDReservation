@@ -15,5 +15,4 @@ public class SeatCreateRequestDTO {
     private String rowName;   // 'K' 같은 열 이름
     private Integer seatCount; // 생성할 좌석 개수
     private List<Integer> aislePositions; // 예: [5, 6] (통로로 설정할 칸의 순번)
-    
 }

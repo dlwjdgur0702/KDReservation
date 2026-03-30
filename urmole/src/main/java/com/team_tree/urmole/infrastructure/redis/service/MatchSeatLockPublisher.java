@@ -5,7 +5,7 @@ import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.team_tree.urmole.application.service.seat.MatchSeatLockService;
-
+import com.team_tree.urmole.domain.seat.exception.SeatRuntimeException;
 import com.team_tree.urmole.global.error.exception.RedisRuntimeException;
 import com.team_tree.urmole.infrastructure.websocket.dto.ScheduleSeatMessage;
 
@@ -26,7 +26,7 @@ public class MatchSeatLockPublisher {
         String channel = "channel:" + "stadium/" + message.getScheduleId() + "/section/" + message.getSectionId();
 
         try {
-            if (!matchSeatLockService.acquireLock(message)) { throw RedisRuntimeException.REDIS_PUBLISH_ERROR(); }
+            if (!matchSeatLockService.acquireLock(message)) { throw SeatRuntimeException.SEAT_ALREADY_LOCKED(); }
             String jsonMessage = objectMapper.writeValueAsString(message);
             log.info("Redis로 전송: {}", jsonMessage);
             redisTemplate.convertAndSend(channel, jsonMessage);

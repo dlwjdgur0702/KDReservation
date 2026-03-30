@@ -89,7 +89,7 @@ public class SeatSectionServiceImpl implements SeatSectionService {
         StadiumEntity stadium = stadiumRepository.findById(seatSection.getStadium().getId())
                 .orElseThrow(() -> new RuntimeException("해당 경기장을 찾을 수 없습니다."));
 
-        SeatSectionEntity sections = getSection(id);
+        SeatSectionEntity entity = getSection(id);
 
         SeatSectionEntity section = SeatSectionEntity.builder()
                 .id(id)
@@ -100,7 +100,7 @@ public class SeatSectionServiceImpl implements SeatSectionService {
                 .price(seatSection.getPrice())
                 .color(seatSection.getColor())
                 .status(seatSection.getStatus())
-                .createdAt(sections.getCreatedAt())
+                .createdAt(entity.getCreatedAt())
                 .updatedAt(LocalDateTime.now())
                 .stadium(stadium)
                 .build();
