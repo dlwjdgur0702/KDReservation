@@ -11,6 +11,8 @@ const Register = lazy(() => import("../../pages/user/RegisterPage"))
 
 const KakaoRedirect = lazy(() => import("../../pages/user/KakaoRedirectPage"))
 
+const GoogleRedirect = lazy(() => import("../../pages/user/GoogleRedirectPage"))
+
 
 const userPublicRouter = [
     {
@@ -46,6 +48,14 @@ const userPublicRouter = [
                 element: (
                     <Suspense fallback={<LoadingFallback />}>
                         <KakaoRedirect />
+                    </Suspense>
+                )
+            },
+            {
+                path:"user/google",
+                element : (
+                    <Suspense fallback={<LoadingFallback/>}>
+                        <GoogleRedirect />
                     </Suspense>
                 )
             },

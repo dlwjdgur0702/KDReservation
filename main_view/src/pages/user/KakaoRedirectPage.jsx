@@ -20,6 +20,7 @@ const KakaoRedirectPage = () => {
     return(
         <div>
            카카오 로그인 처리중...
+           <p>잠시만 기다려 주세요. 야구장으로 모십니다! ⚾</p>
         </div>
     )
 }

@@ -9,12 +9,18 @@ import {
 
 import {
     getKakaoLoginLink,
-    kakaoLogin
+    kakaoLogin,
     // @ts-expect-error - .js file import
  } from "../../apis/oauthApi.js";
 
 import { useLoginStore } from "./index";
 import type { LoginParams } from "./types";
+
+import {
+    getGoogleLoginLink,
+    googleLogin,
+    // @ts-expect-error - .js file import
+} from "../../apis/oauthApi.js";
 
 
 export const loginActions = {
@@ -164,5 +170,50 @@ export const loginActions = {
         } finally {
             setSigning(false);
 }
+    },
+    //구글 로그인 추가
+     googleAuthorize: () => {
+        const { setSigning, setError } = useLoginStore.getState();
+        try {
+            setSigning(true);
+            setError(null);
+            const googleURL = getGoogleLoginLink();
+            window.location.href = googleURL;
+            //백엔드에 코드 전달
+            
+        } catch (error) {
+            const message = error instanceof Error
+                ? error.message
+                : "로그인 중 오류가 발생했습니다";
+            setError(message);
+            setSigning(false);
+            console.error("구글 로그인 실패", error);
+        }
+    },
+
+    googleLogin: async(code : string) => {
+        const {setSigning, setUser, setAuthentication, setPhoneVerified, setIsAdmin, setError} = useLoginStore.getState();
+        try {
+            setSigning(true);
+            setError(null);
+
+            const user = await googleLogin(code);
+            if(!user) throw new Error("서버로부터 유저 정보를 가져오지 못했습니다.");
+
+            setUser(user);
+            setAuthentication(true);
+            setPhoneVerified(user.phoneVerified);
+            setIsAdmin(false);
+            return true;
+        } catch (error) {
+            const message = error instanceof Error
+                ? error.message
+                : "로그인 중 오류가 발생했습니다";
+            setError(message);
+            console.error("구글 로그인 실패", error);
+        } finally {
+            setSigning(false);
+        }
+
     }
 }
