@@ -17,6 +17,7 @@ import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;
 import com.team_tree.urmole.infrastructure.persistence.entity.UsersEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.UsersRepository;
+import com.team_tree.urmole.interfaces.dto.request.auth.GoogleUserInfo;
 import com.team_tree.urmole.interfaces.dto.request.auth.KakaoUserInfo;
 import com.team_tree.urmole.interfaces.dto.request.user.UsersRegisterDTO;
 
@@ -136,4 +137,35 @@ public class UsersServiceImpl implements UsersService {
             return savedUser;
         }
     }
-}
+
+    @Transactional
+    public Users googleRegister(GoogleUserInfo userInfo) {
+        String email = userInfo.getEmail();
+        String name = userInfo.getName();
+        String providerId = userInfo.getSub(); //구글의 고유 ID
+        LocalDateTime now = LocalDateTime.now();
+
+        Optional<UsersEntity> entity = usersRepository.findByEmail(email);
+
+        if (entity.isPresent()) {
+            Users user = Users.fromEntity(entity.get());
+            return user;
+        } else {
+            UsersEntity entityBuilder = UsersEntity.builder()
+                    .email(email)
+                    .password(UUID.randomUUID().toString())
+                    .phone(null)
+                    .phoneVerified(false)
+                    .createdAt(now)
+                    .updatedAt(now)
+                    .name(name)
+                    .provider("GOOGLE")
+                    .providerId(providerId)
+                    .roles(List.of(Role.USER)) //기본 권한
+                    .build();
+            Users savedUser = Users.fromEntity(usersRepository.save(entityBuilder));
+            return savedUser;
+        }
+
+    }
+}   
