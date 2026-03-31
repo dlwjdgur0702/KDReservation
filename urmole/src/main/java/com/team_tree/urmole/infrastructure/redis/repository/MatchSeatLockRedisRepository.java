@@ -108,20 +108,6 @@ public class MatchSeatLockRedisRepository implements ZSetRedisRepository {
         "\n" +
         "return 0  -- 락 안 됨\n";
 
-    // Lua 스크립트: 락 수 조회 (원자적)
-    // Keys: [key]
-    // Args: [now]
-    // 반환: 유효한 락 수
-    private static final String GET_LOCK_COUNT_SCRIPT =
-        "local key = KEYS[1]\n" +
-        "local now = tonumber(ARGV[1])\n" +
-        "\n" +
-        "-- 만료된 락 정리\n" +
-        "redis.call('ZREMRANGEBYSCORE', key, 0, now)\n" +
-        "\n" +
-        "-- 전체 락 수 반환\n" +
-        "return redis.call('ZCARD', key)\n";
-
     // ==================== Helper Methods ====================
 
     private String getLockKey(Long matchId, Long sectionId) {
@@ -241,23 +227,6 @@ public class MatchSeatLockRedisRepository implements ZSetRedisRepository {
         boolean locked = result != null && result == 1L;
         log.info("[IS_LOCKED_BY_ANY] key:{}, seatPrefix:{}, locked:{}", key, seatPrefix, locked);
         return locked;
-    }
-
-    @Override
-    public long getLockCount(Long matchId) {
-        String key = getLockKey(matchId);
-        long now = System.currentTimeMillis();
-
-        // Lua 스크립트로 원자적 락 수 조회 (만료 정리 + 카운트)
-        Long result = (Long) redisRepository.executeLuaScript(
-            GET_LOCK_COUNT_SCRIPT,
-            java.util.Collections.singletonList(key),
-            java.util.Collections.singletonList(String.valueOf(now))
-        );
-
-        long count = result != null ? result : 0;
-        log.info("[LOCK_COUNT] key:{}, count:{}", key, count);
-        return count;
     }
 
     @Override
