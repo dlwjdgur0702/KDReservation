@@ -1,8 +1,9 @@
 
-
+export type SeatType = 'regular' | 'aisle' | 'pillar' | 'entrance';
 
 export interface SeatManagerModel {
     id: number;
+    seatType : SeatType;
     active: boolean;
     viewImage: string | null;
 }
@@ -12,6 +13,7 @@ export type SeatRows = Record<string, SeatManagerModel[]>;
 export interface SeatManagerState {
     rows: SeatRows;
     adminMode: 'layout' | 'view';
+    currentType: SeatType;
     selectedSeat: { rowName: string; index: number } | null;
     loading: boolean;
     error: string | null;

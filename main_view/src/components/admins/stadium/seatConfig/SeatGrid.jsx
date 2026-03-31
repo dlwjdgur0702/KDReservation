@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useSeatManagerSelectors, seatManagerActions } from '@/store';
+import React, { use, useState } from 'react';
+import { useSeatManagerSelectors, seatManagerActions, useSeatManagerStore } from '@/store';
 import { useNavigate } from 'react-router-dom';
 import Modal from '../../../common/Modal';
 import { CheckCircle2 } from 'lucide-react';
@@ -11,6 +11,8 @@ const SeatGrid = ({ id, onSeatClick }) => {
   const rows = useSeatManagerSelectors.useRows();
   const adminMode = useSeatManagerSelectors.useAdminMode();
   const loading = useSeatManagerSelectors.useLoading();
+
+  const currentType = useSeatManagerSelectors.useCurrentType();
 
   // 데이터 로딩 중 처리
   if (!rows || Object.keys(rows).length === 0) {
@@ -38,11 +40,43 @@ const SeatGrid = ({ id, onSeatClick }) => {
     navigate(-1);
   };
 
+  const SeatTypePalette = () => {
+    const currentType = useSeatManagerSelectors.useCurrentType();
+    const setCurrentType = useSeatManagerStore(state => state.setCurrentType);
+
+    const typeConfig = [
+      { id: 'regular', label: '좌석', color: 'bg-[#82b44a]', icon: '💺' },
+      { id: 'aisle', label: '통로', color: 'bg-slate-700', icon: '🧹' },
+      { id: 'pillar', label: '기둥', color: 'bg-orange-600', icon: '🏗️' },
+      { id: 'entrance', label: '출입구', color: 'bg-red-600', icon: '🚪' },
+    ];
+
+    return (
+        <div className="flex gap-2 mb-4 p-3 bg-slate-800 rounded-2xl border border-slate-700">
+            {typeConfig.map((t) => (
+                <button
+                    key={t.id}
+                    onClick={() => setCurrentType(t.id)}
+                    className={`px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 ${
+                        currentType === t.id 
+                        ? `${t.color} text-white shadow-lg scale-105` 
+                        : 'bg-slate-900 text-slate-500 hover:bg-slate-700'
+                    }`}
+                >
+                    <span>{t.icon}</span> {t.label}
+                </button>
+            ))}
+        </div>
+    );
+  }
+
   const currentMax = Math.max(...Object.values(rows).map(seats => Array.isArray(seats) ? seats.length : 0), 1);
 
   return (
     <div className="xl:col-span-9">
       <div className="bg-slate-800/40 backdrop-blur-md p-10 rounded-3xl border border-slate-700/50 shadow-2xl min-h-[600px] flex flex-col">
+        {adminMode === 'layout' && <SeatTypePalette />}
+        
         {/* 헤더 섹션 */}
         <div className="mb-10 border-b border-slate-700/50 pb-6">
           <h3 className="text-xl font-bold text-white mb-2">
@@ -66,26 +100,40 @@ const SeatGrid = ({ id, onSeatClick }) => {
                   </div>
 
                   {Array.isArray(seats) && seats.map((seat, i) => {
-                    if (seat.active) displayNum++;
-                    const currentSeatNumber = seat.active ? displayNum : null;
+                    if (seat.seatType === 'regular') displayNum++;
+                    const currentSeatNumber = seat.seatType === 'regular'? displayNum : null;
 
                     const baseClasses = "w-10 h-10 rounded-xl flex items-center justify-center text-xs font-bold border transition-all duration-300 relative ";
-                    const stateClasses = adminMode === 'layout'
-                      ? (seat.active
-                        ? 'bg-[#82b44a] text-white border-[#82b44a]/50 shadow-[0_0_15px_rgba(130,180,74,0.3)] cursor-pointer hover:scale-110'
-                        // 💡 비활성화 좌석도 클릭 가능하도록 cursor-pointer 추가
-                        : 'bg-slate-900/60 text-slate-700 border-slate-800 opacity-40 cursor-pointer hover:bg-slate-800')
-                      : (seat.active
-                        ? 'bg-blue-600 text-white border-blue-400 shadow-[0_0_20px_rgba(37,99,235,0.4)] cursor-pointer hover:scale-110 z-10'
-                        : 'bg-slate-900/60 text-slate-700 border-slate-800 opacity-40 cursor-not-allowed');
-
+                    let stateClasses = "";
+                    if(adminMode === 'layout'){
+                      switch (seat.seatType) {
+                       case 'regular':
+                          stateClasses = "bg-[#82b44a] text-white border-[#82b44a]/50 shadow-[0_0_15px_rgba(130,180,74,0.2)] cursor-pointer hover:scale-110";
+                          break;
+                        case 'pillar':
+                          stateClasses = "bg-orange-600 text-white border-orange-400 cursor-pointer hover:scale-110";
+                          break;
+                        case 'entrance':
+                          stateClasses = "bg-red-600 text-white border-red-400 cursor-pointer hover:scale-110";
+                          break;
+                        default: // aisle (통로)
+                          stateClasses = "bg-slate-900/60 text-slate-700 border-slate-800 opacity-40 cursor-pointer hover:bg-slate-800";
+                      }
+                    } else{
+                      stateClasses = seat.seatType ==='regular'
+                      ? 'bg-blue-600 text-white border-blue-400 shadow-[0_0_20px_rgba(37,99,235,0.4)] cursor-pointer hover:scale-110 z-10'
+                        : 'bg-slate-900/60 text-slate-700 border-slate-800 opacity-40 cursor-not-allowed';
+                    }
+                   
                     return (
                       <div
                         key={i}
                         onClick={() => onSeatClick(rowName, i)} // 💡 조건 없이 클릭 가능하게 수정함
                         className={`${baseClasses} ${stateClasses}`}
                       >
-                        {seat.active ? currentSeatNumber : ""}
+                        {seat.seatType === 'regular' ? currentSeatNumber : 
+                         seat.seatType === 'pillar' ? 'P' :
+                         seat.seatType === 'entrance' ? 'E' : ''}
                         {(seat.hasViewpoint || seat.viewImage) && adminMode === 'view' && (
                           <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-white rounded-full flex items-center justify-center text-[10px] text-blue-600 shadow-lg animate-bounce z-20">📸</span>
                         )}

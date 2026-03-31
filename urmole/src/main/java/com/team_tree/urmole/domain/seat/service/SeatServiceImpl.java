@@ -86,11 +86,11 @@ public class SeatServiceImpl implements SeatService {
                             .rowName(rowName)
                             .rowY(rowYValue)
                             .colX(i + 1)
-                            .seatType(dto.isActive() ? SeatType.regular : SeatType.aisle)
+                            .seatType(dto.getSeatType())
                             .hasViewpoint(dto.getViewImage() != null)
                             .build();
 
-                    if (dto.isActive()) {
+                    if (dto.getSeatType() == SeatType.regular) {
                         seat.setSeatNumber(actualSeatNumber++);
                     } else {
                         seat.setSeatNumber(null);

@@ -1,6 +1,7 @@
 import { create } from "zustand";
-import type { SeatManagerActions, SeatManagerModel, SeatManagerState } from "./types";
+import type { SeatManagerActions, SeatManagerModel, SeatManagerState, SeatType } from "./types";
 import { devtools } from "zustand/middleware";
+
 
 export type SeatManagerStore = SeatManagerState & SeatManagerActions;
 
@@ -8,6 +9,7 @@ export type SeatManagerStore = SeatManagerState & SeatManagerActions;
 const initialState: SeatManagerState = {
     rows: {},
     adminMode: 'layout',
+    currentType: 'regular',
     selectedSeat: null,
     loading: false,
     error: null,
@@ -17,15 +19,23 @@ export const useSeatManagerStore = create<SeatManagerStore>()(
     devtools(
         (set, get) => ({
             ...initialState,
+            setCurrentType: (type : SeatType) => set({ currentType: type }),
             setAdminMode: (adminMode) => set({ adminMode }),
             setSelectedSeat: (selectedSeat) => set({ selectedSeat }),
             setRows: (rows) => set({ rows }),
 
             toggleSeatActive: (rowName, index) => {
-                const { rows } = get();
+                const { rows, currentType } = get();
                 if (rows[rowName] && rows[rowName][index]) {
                     const newRow = [...rows[rowName]];
-                    newRow[index] = { ...newRow[index], active: !newRow[index].active };
+                    const targetSeat = newRow[index];
+                    const nextType = targetSeat.seatType === currentType ? 'aisle' : currentType;
+                    
+                    newRow[index] = { 
+                        ...targetSeat, 
+                        seatType: nextType,
+                        active: nextType === 'regular' 
+                    };
                     set({ rows: { ...rows, [rowName]: newRow } });
                 }
             },
@@ -50,6 +60,7 @@ export const useSeatManagerStore = create<SeatManagerStore>()(
                         ...currentSeats,
                         ...Array.from({ length: newCount - currentSeats.length }, (_, i) => ({
                             id: Date.now() + i, // 고유 ID 생성
+                            seatType: 'regular' as const,
                             active: true,
                             viewImage: null
                         }))
@@ -64,7 +75,7 @@ export const useSeatManagerStore = create<SeatManagerStore>()(
                 const { rows } = get();
                 const rowNames = Object.keys(rows);
                 const nextRowName = String.fromCharCode((rowNames[rowNames.length - 1] || '@').charCodeAt(0) + 1);
-                const newRow = Array.from({ length: 10 }, (_, i) => ({ id: Date.now() + i, active: true, viewImage: null }));
+                const newRow = Array.from({ length: 10 }, (_, i) => ({ id: Date.now() + i, seatType: 'regular' as const, active: true, viewImage: null }));
                 set({ rows: { ...rows, [nextRowName]: newRow } });
             },
 
