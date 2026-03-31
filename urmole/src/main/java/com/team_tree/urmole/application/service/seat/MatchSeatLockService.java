@@ -143,19 +143,6 @@ public class MatchSeatLockService {
     }
 
     /**
-     * 매치의 전체 좌석 락 수 조회
-     *
-     * @param scheduleId 매치 스케줄 ID
-     * @return 락 수
-     */
-    public long getLockCount(Long scheduleId) {
-        if (scheduleId == null) {
-            throw new IllegalArgumentException("Schedule ID cannot be null");
-        }
-        return seatLockRepository.getLockCount(scheduleId);
-    }
-
-    /**
      * 만료된 락 정리 (스케줄러 등에서 주기적 실행용)
      *
      * @param scheduleId 매치 스케줄 ID
