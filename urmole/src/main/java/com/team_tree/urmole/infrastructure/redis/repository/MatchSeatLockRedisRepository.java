@@ -220,6 +220,29 @@ public class MatchSeatLockRedisRepository implements ZSetRedisRepository {
         return locked;
     }
 
+    /**
+     * 해당 좌석이 누구에게든 락되어 있는지 확인
+     */
+    public boolean isSeatLockedByAny(Long matchId, Long sectionId, Long seatId) {
+        String key = getLockKey(matchId, sectionId);
+        String seatPrefix = getSeatPrefix(seatId);
+        long now = System.currentTimeMillis();
+
+        // Lua 스크립트로 원자적 락 확인 (만료 정리 + prefix 검색)
+        Long result = (Long) redisRepository.executeLuaScript(
+            IS_SEAT_LOCKED_BY_ANY_SCRIPT,
+            java.util.Collections.singletonList(key),
+            java.util.Arrays.asList(
+                seatPrefix,
+                String.valueOf(now)
+            )
+        );
+
+        boolean locked = result != null && result == 1L;
+        log.info("[IS_LOCKED_BY_ANY] key:{}, seatPrefix:{}, locked:{}", key, seatPrefix, locked);
+        return locked;
+    }
+
     @Override
     public long getLockCount(Long matchId) {
         String key = getLockKey(matchId);
