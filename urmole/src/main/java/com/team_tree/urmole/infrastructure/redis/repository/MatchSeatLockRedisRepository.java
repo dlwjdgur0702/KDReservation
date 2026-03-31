@@ -168,8 +168,8 @@ public class MatchSeatLockRedisRepository implements ZSetRedisRepository {
     }
 
     @Override
-    public long cleanupExpiredLocks(Long matchId) {
-        String key = getLockKey(matchId);
+    public long cleanupExpiredLocks(Long matchId, Long sectionId) {
+        String key = getLockKey(matchId, sectionId);
         long now = System.currentTimeMillis();
 
         // Lua 스크립트로 원자적 만료 락 정리
@@ -186,11 +186,11 @@ public class MatchSeatLockRedisRepository implements ZSetRedisRepository {
 
     @Override
     public Long getLockExpiration(Long matchId, Long sectionId, Long seatId, Long userId) {
-        String key = getLockKey(matchId);
+        String key = getLockKey(matchId, sectionId);
         String member = getMember(sectionId, seatId, userId);
 
         // 만료된 락 정리 후 조회
-        cleanupExpiredLocks(matchId);
+        cleanupExpiredLocks(matchId, sectionId);
 
         Double score = redisRepository.zScore(key, member);
         return score != null ? score.longValue() : null;
@@ -239,10 +239,10 @@ public class MatchSeatLockRedisRepository implements ZSetRedisRepository {
 
     @Override
     public List<SeatLockDTO> getLocksBySection(Long matchId, Long sectionId) {
-        String key = getLockKey(matchId);
+        String key = getLockKey(matchId, sectionId);
 
         // 만료된 락 정리
-        cleanupExpiredLocks(matchId);
+        cleanupExpiredLocks(matchId, sectionId);
 
         // 전체 락 조회
         Set<String> allMembers = redisRepository.zRange(key, 0, -1);
