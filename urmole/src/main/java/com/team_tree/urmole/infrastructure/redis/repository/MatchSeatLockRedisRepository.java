@@ -201,8 +201,8 @@ public class MatchSeatLockRedisRepository implements ZSetRedisRepository {
      */
     @Override
     public boolean isSeatLocked(Long matchId, Long sectionId, Long seatId, Long userId) {
-        String key = getLockKey(matchId);
-        String member = getMember(sectionId, seatId, userId);
+        String key = getLockKey(matchId, sectionId);
+        String member = getMember(seatId, userId);
         long now = System.currentTimeMillis();
 
         // Lua 스크립트로 원자적 락 확인 (만료 정리 + 확인)
