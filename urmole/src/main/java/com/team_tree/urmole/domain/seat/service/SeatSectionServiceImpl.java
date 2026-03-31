@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.team_tree.urmole.domain.seat.model.SeatSection;
+import com.team_tree.urmole.domain.seat.model.SeatType;
 import com.team_tree.urmole.domain.seat.service.interfaces.SeatSectionService;
 import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;
 import com.team_tree.urmole.infrastructure.persistence.entity.StadiumEntity;
@@ -47,7 +48,7 @@ public class SeatSectionServiceImpl implements SeatSectionService {
                 .floor(seatSection.getFloor())
                 .priceMultiplier(seatSection.getPriceMultiplier())
                 .price(seatSection.getPrice())
-                .capacity(seatSection.getCapacity())
+                // .capacity(seatSection.getCapacity())
                 .status(seatSection.getStatus())
                 .color(seatSection.getColor())
                 .sectionLayout(seatSection.getSectionLayout())
@@ -69,7 +70,7 @@ public class SeatSectionServiceImpl implements SeatSectionService {
 
         SeatSection domain = SeatSection.fromEntity(entity);
         // 단일 조회 시에도 좌석 수 세팅
-        domain.setCapacity((int) seatRepository.countBySectionId(id));
+        domain.setCapacity((int) seatRepository.countBySectionId(id, SeatType.regular));
 
         return domain;
     }
@@ -82,7 +83,7 @@ public class SeatSectionServiceImpl implements SeatSectionService {
                 .map(entity -> {
                     SeatSection domain = SeatSection.fromEntity(entity);
                     // 구역 목록 조회 시 좌석 수 세팅 (작성하신 코드 확인됨)
-                    domain.setCapacity((int) seatRepository.countBySectionId(entity.getId()));
+                    domain.setCapacity((int) seatRepository.countBySectionId(entity.getId(), SeatType.regular));
                     return domain;
                 })
                 .collect(Collectors.toList());
@@ -96,7 +97,7 @@ public class SeatSectionServiceImpl implements SeatSectionService {
                 .map(entity -> {
                     SeatSection domain = SeatSection.fromEntity(entity);
                     // 전체 조회 시에도 좌석 수 세팅
-                    domain.setCapacity((int) seatRepository.countBySectionId(entity.getId()));
+                    domain.setCapacity((int) seatRepository.countBySectionId(entity.getId(), SeatType.regular));
                     return domain;
                 })
                 .toList();
@@ -114,7 +115,7 @@ public class SeatSectionServiceImpl implements SeatSectionService {
                 .floor(seatSection.getFloor())
                 .priceMultiplier(seatSection.getPriceMultiplier())
                 .price(seatSection.getPrice())
-                .capacity(seatSection.getCapacity())
+                // .capacity(seatSection.getCapacity())
                 .color(seatSection.getColor())
                 .sectionLayout(seatSection.getSectionLayout())
                 .status(seatSection.getStatus())
