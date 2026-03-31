@@ -2,10 +2,12 @@ package com.team_tree.urmole.domain.user.service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.team_tree.urmole.domain.user.exception.UsersRuntimeException;
 import com.team_tree.urmole.domain.user.model.Role;
 import com.team_tree.urmole.domain.user.model.Users;
+import com.team_tree.urmole.global.common.util.JWTUtil;
 import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;
 import com.team_tree.urmole.infrastructure.persistence.entity.UsersEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.UsersRepository;
@@ -103,6 +106,14 @@ public class UsersServiceImpl implements UsersService {
 
         entity.addRole(result);
         usersRepository.save(entity);
+    }
 
+    @Override
+    @Transactional
+    public ResponseEntity<Users> verifyUserInfoByToken(String token) {
+        Map<String, Object> claims = JWTUtil.validateToken(token);
+        String email = (String) claims.get("email");
+        UsersEntity entity = usersRepository.findByEmail(email).orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
+        return ResponseEntity.ok(Users.fromEntity(entity));
     }
 }

@@ -5,7 +5,7 @@ package com.team_tree.urmole.infrastructure.redis.repository.interfaces;
  * 시간 기반(score) 정렬을 활용하여 만료된 락을 효율적으로 관리
  *
  * Key 구조: match:{matchId}:seat:locks
- * Member: seat:{seatId}:user:{userId}
+ * Member: seaction:{sectionId}seat:{seatId} (좌석 단위)
  * Score: 만료 시간 timestamp (epoch millis)
  */
 public interface ZSetRedisRepository {

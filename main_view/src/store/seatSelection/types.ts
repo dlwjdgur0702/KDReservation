@@ -1,9 +1,7 @@
 // src/store/seatSelection/types.ts
 
 // 기존 타입 재사용
-import type { Schedule } from '../dto/Schedule';
 import type { Seat } from '../dto/Seat';
-import type { SeatSection } from '../dto/SeatSection';
 
 /**
  * 좌석 선택 상태 관리를 위한 타입 정의
@@ -29,12 +27,8 @@ export interface SeatWithStatus extends Seat {
 // 좌석 선택 Store 상태
 export interface SeatSelectionState {
   // Schedule Info
-  scheduleId: number | null;
-  schedule: Schedule | null;
 
   // Section & Seat Data
-  sections: SeatSection[];
-  selectedSectionId: number | null;
   seats: Seat[];
   lockedSeats: Set<number>;  // locked seat IDs
   selectedSeats: Seat[];
@@ -57,14 +51,6 @@ export interface SeatSelectionState {
 
 // 좌석 선택 Store 액션
 export interface SeatSelectionActions {
-  // Schedule
-  setScheduleId: (id: number) => void;
-  setSchedule: (schedule: Schedule) => void;
-
-  // Section
-  setSections: (sections: SeatSection[]) => void;
-  setSelectedSectionId: (id: number | null) => void;
-
   // Seat
   setSeats: (seats: Seat[]) => void;
   addSelectedSeat: (seat: Seat) => void;

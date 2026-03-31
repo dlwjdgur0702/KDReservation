@@ -19,12 +19,12 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+// @Transactional(readOnly = true)
 public class MatchSeatLockService {
 
     private final ZSetRedisRepository seatLockRepository;
 
-    @Value("${com.team_tree.match.seat.lock.timeout.seconds:1800}")
+    @Value("${com.team_tree.match.seat.lock.timeout.seconds:60}")
     private long lockTimeoutSeconds;
 
     /**
@@ -37,31 +37,22 @@ public class MatchSeatLockService {
      * @throws IllegalArgumentException 필수 파라미터가 null인 경우
      * @throws IllegalStateException 이미 다른 사용자가 락을 보유한 경우
      */
-    @Transactional
+    // @Transactional  // 트랜잭션 제외하여 Redis 문제 해결
     public boolean acquireLock(Long scheduleId, Long sectionId, Long seatId, Long userId) {
-        validateParameters(scheduleId, seatId, userId);
 
-        // 만료된 락 정리
-        long cleanedUp = seatLockRepository.cleanupExpiredLocks(scheduleId);
-        if (cleanedUp > 0) {
-            log.info("Cleaned up {} expired locks for schedule:{}", cleanedUp, scheduleId);
-        }
-
-        // 이미 락이 걸려있는지 확인
-        if (seatLockRepository.isSeatLocked(scheduleId, sectionId, seatId, userId)) {
-            log.warn("Seat already locked - scheduleId:{}, seatId:{}", scheduleId, seatId);
-            return false;
-        }
+        log.info("acquireLock - scheduleId:{}, sectionId:{}, seatId:{}, userId:{}", scheduleId, sectionId, seatId, userId);
 
         // 락 만료 시간 계산
         long expiresAt = System.currentTimeMillis() + (lockTimeoutSeconds * 1000);
 
-        // 락 획득 시도
+        // 좌석 락 획득
         boolean acquired = seatLockRepository.lockSeat(scheduleId, sectionId, seatId, userId, expiresAt);
 
         if (acquired) {
             log.info("Seat lock acquired - scheduleId:{}, seatId:{}, userId:{}, expiresAt:{}",
                     scheduleId, seatId, userId, expiresAt);
+        } else {
+            log.warn("Seat already locked - scheduleId:{}, seatId:{}", scheduleId, seatId);
         }
 
         return acquired;

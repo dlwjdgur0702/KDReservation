@@ -11,10 +11,6 @@ export type SeatSelectionStore = SeatSelectionState & SeatSelectionActions;
 export type { SeatStatus, SeatWithStatus, ScheduleSeatMessage };
 
 const initialState: SeatSelectionState = {
-    scheduleId: null,
-    schedule: null,
-    sections: [],
-    selectedSectionId: null,
     seats: [],
     lockedSeats: new Set<number>(),
     selectedSeats: [],
@@ -38,27 +34,6 @@ export const useSeatSelectionStore = create<SeatSelectionStore>()(
             // Initial State
             // ============================================
             ...initialState,
-
-            // ============================================
-            // Schedule Actions
-            // ============================================
-            setScheduleId: (id) => set({ scheduleId: id }),
-            setSchedule: (schedule) => set({ schedule }),
-
-            // ============================================
-            // Section Actions
-            // ============================================
-            setSections: (sections) => set({ sections }),
-
-            setSelectedSectionId: (id) => {
-                set(() => ({
-                    selectedSectionId: id,
-                    viewState: id ? "split" : "initial",
-                    // 섹션 변경 시 선택 좌석 초기화
-                    selectedSeats: [],
-                    seats: [],
-                }));
-            },
 
             // ============================================
             // Seat Actions
@@ -142,10 +117,6 @@ export const useSeatSelectionStore = create<SeatSelectionStore>()(
             // ============================================
             reset: () =>
                 set({
-                    scheduleId: null,
-                    schedule: null,
-                    sections: [],
-                    selectedSectionId: null,
                     seats: [],
                     lockedSeats: new Set<number>(),
                     selectedSeats: [],

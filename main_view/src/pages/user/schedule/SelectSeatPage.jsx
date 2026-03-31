@@ -9,6 +9,7 @@ import SeatGridPanel from '@/components/users/seat-selection/SeatGridPanel';
 import SelectedSeatsBar from '@/components/users/seat-selection/SelectedSeatsBar';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import { ErrorState } from '@/components/common/ErrorState';
+import { loginSelectors, scheduleActions, scheduleSelectors, seatSectionActions, seatSectionSelectors, seatSelectionActions, useSeatSectionStore } from '../../../store';
 
 /**
  * 좌석 선택 페이지
@@ -22,22 +23,23 @@ const SelectSeatPage = () => {
   const { scheduleId } = useParams();
   const navigate = useNavigate();
 
-  // Store state - use shallow comparison for schedule store
-  const schedule = useScheduleStore((state) => state.currentSchedule);
-  const scheduleLoading = useScheduleStore((state) => state.detailLoading);
-  const scheduleError = useScheduleStore((state) => state.detailError);
-  const fetchSchedule = useScheduleStore((state) => state.fetchSchedule);
+  // Schedule
+  const schedule = scheduleSelectors.useCurrentSchedule()
+  const scheduleLoading = scheduleSelectors.useLoading()
+  const scheduleError = scheduleSelectors.useError()
 
-  const user = useLoginStore((state) => state.user);
+  // User
+  const user = loginSelectors.useUser()
 
+  // Section - 훅으로 구독하여 상태 변경 시 재렌더링
+  const section = useSeatSectionStore((state) => state.section)
+  
+  // Seat
   // Subscribe only to the specific state we need from seatSelection store
-  const setScheduleId = useSeatSelectionStore((state) => state.setScheduleId);
-  const setSchedule = useSeatSelectionStore((state) => state.setSchedule);
-  const setSelectedSectionId = useSeatSelectionStore((state) => state.setSelectedSectionId);
-  const toggleSeat = useSeatSelectionStore((state) => state.toggleSeat);
+  const { toggleSeat } = useSeatSelectionStore.getState()
   const reset = useSeatSelectionStore((state) => state.reset);
-  const selectedSectionId = useSeatSelectionStore((state) => state.selectedSectionId);
-  const viewState = useSeatSelectionStore((state) => state.viewState);
+  const viewState = useSeatSelectionStore((state) => state.viewState)
+  const setViewState = useSeatSelectionStore((state) => state.setViewState)
 
   const canCheckout = seatSelectionSelectors.useCanCheckout();
 
@@ -56,7 +58,7 @@ const SelectSeatPage = () => {
       // 스케줄 데이터 로드
       if (!schedule || schedule.id !== id) {
         console.log('[SelectSeatPage] Fetching schedule:', scheduleId);
-        fetchSchedule(scheduleId);
+        scheduleActions.fetchSchedule(scheduleId);
       }
 
       // WebSocket 연결
@@ -73,20 +75,21 @@ const SelectSeatPage = () => {
   }, [scheduleId]);
 
   // SeatSelection store 초기화 (scheduleId가 변경될 때만)
-  useEffect(() => {
-    if (scheduleId) {
-      console.log('[SelectSeatPage] Setting scheduleId in seatSelection store:', Number(scheduleId));
-      setScheduleId(Number(scheduleId));
-    }
-  }, [scheduleId]);
+  // useEffect(() => {
+  //   if (scheduleId) {
+  //     console.log('[SelectSeatPage] Setting scheduleId in seatSelection store:', Number(scheduleId));
+  //     setScheduleId(Number(scheduleId));
+  //   }
+  // }, [scheduleId]);
 
   // 스케줄이 로드된 후 store 업데이트 (같은 ID면 다시 설정하지 않음)
   useEffect(() => {
     if (schedule && schedule.id === Number(scheduleId)) {
       // 같은 schedule ID면 다시 설정하지 않음 (무한 루프 방지)
       if (lastScheduleIdRef.current !== schedule.id) {
-        setSchedule(schedule);
-        lastScheduleIdRef.current = schedule.id;
+        scheduleActions.fetchSchedule(scheduleId).then(() => {
+          lastScheduleIdRef.current = schedule.id;
+        }) 
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -94,7 +97,9 @@ const SelectSeatPage = () => {
 
   // 섹션 선택 핸들러
   const handleSectionSelect = useCallback((section) => {
-    setSelectedSectionId(section.id);
+    console.info(section)
+    seatSectionActions.fetchById(section.id)
+    setViewState('split');
     // 해당 섹션에 대한 WebSocket 구독
     seatLockService.subscribeSection(section.id);
   }, []);
@@ -117,19 +122,19 @@ const SelectSeatPage = () => {
         toggleSeat(seat);
       } else {
         // 선택 (락 요청)
-        if (!selectedSectionId) {
+        if (!section) {
           console.error('섹션을 먼저 선택해주세요.');
           return;
         }
         try {
-          await seatLockService.lockSeat(Number(scheduleId), selectedSectionId, seat.id, currentUserId);
+          await seatLockService.lockSeat(Number(scheduleId), section.id, seat.id, currentUserId);
           toggleSeat(seat);
         } catch (error) {
           console.error('좌석 락 실패:', error);
         }
       }
     },
-    [user, scheduleId, toggleSeat]
+    [user, scheduleId, toggleSeat, section]
   );
 
   // 결제 핸들러

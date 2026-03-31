@@ -21,17 +21,18 @@ public class MatchSeatLockSubscriber implements MessageListener {
 
     @Override
     public void onMessage(Message message, byte[] pattern) {
-        // message를 object로 변환
         try {
-            ScheduleSeatMessage matchSeat = objectMapper.convertValue(message.getBody(), ScheduleSeatMessage.class);
-            log.debug("오브젝트 변환: " + matchSeat);
-
+            // byte[]를 먼저 String으로 변환한 후 JSON 파싱
             String jsonMessage = new String(message.getBody());
-            log.debug("Redis에서 받은 메시지: " + jsonMessage);
+            ScheduleSeatMessage matchSeat = objectMapper.readValue(jsonMessage, ScheduleSeatMessage.class);
+            log.debug("오브젝트 변환: {}", matchSeat);
+            log.info("Redis에서 받은 메시지, WebSocket으로 전송: {}", jsonMessage);
 
-            messagingTemplate.convertAndSend("channel:" + "stadium/" + matchSeat.getScheduleId() + "/section/" + matchSeat.getSectionId(), jsonMessage);
+            // 프론트엔드와 일치하는 채널명으로 전송
+            String websocketChannel = "/topic/stadium/" + matchSeat.getScheduleId() + "/section/" + matchSeat.getSectionId();
+            messagingTemplate.convertAndSend(websocketChannel, jsonMessage);
         } catch (Exception e) {
-            log.error("onMessage of Subscriber: " + e.getMessage());
+            log.error("onMessage of Subscriber: {}", e.getMessage(), e);
         }
     }
 }

@@ -138,20 +138,33 @@ export class SeatLockService {
   private handleSeatUpdate(message: Message) {
     try {
       const data = JSON.parse(message.body);
-      const { seatId, userId } = data;
+      const { seatId, userId, locked } = data;
 
       console.log('[SeatLockService] Received seat update:', data);
 
-      // 현재 사용자가 락한 것이 아니면 lockedSeats에 추가
       const currentUser = useLoginStore.getState();
       const currentUserId = currentUser.user?.id;
 
-      if (userId !== currentUserId) {
+      // 본인의 요청에 대한 응답인 경우
+      if (userId === currentUserId) {
+        if (locked) {
+          // 락 성공 - 좌석 선택 상태로 변경
+          console.log('[SeatLockService] Lock acquired for seat:', seatId);
+        } else {
+          // 락 실패 - 다른 사용자가 이미 락
+          console.log('[SeatLockService] Lock failed for seat:', seatId, '- already locked by another user');
+          // TODO: 사용자에게 알림 표시
+        }
+        return;
+      }
+
+      // 다른 사용자의 락인 경우
+      if (locked) {
         useSeatSelectionStore.getState().addLockedSeat(seatId);
 
         // 선택된 좌석이 다른 사용자에 의해 락된 경우 제거
         const selectedSeats = useSeatSelectionStore.getState().selectedSeats;
-        const lockedSeat = selectedSeats.find((s: import('@/store/seatSelection/types').Seat) => s.id === seatId);
+        const lockedSeat = selectedSeats.find((s: import('@/store/dto/Seat').Seat) => s.id === seatId);
         if (lockedSeat) {
           console.log('[SeatLockService] Selected seat locked by another user:', seatId);
           useSeatSelectionStore.getState().removeSelectedSeat(seatId);
