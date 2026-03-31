@@ -29,3 +29,9 @@ export const deleteSection = async (sectionId) => {
     const response = await api.delete(`/seatsections/${sectionId}`);
     return response.data;
 };
+
+// 구역에 좌석 관리
+export const saveSeatsToSection = async (sectionId, rows) => {
+    const res = await api.post(`/seatsections/${sectionId}/seats`, { rows })
+    return res.data
+}

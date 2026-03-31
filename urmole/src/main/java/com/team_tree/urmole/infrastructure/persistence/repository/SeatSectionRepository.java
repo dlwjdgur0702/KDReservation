@@ -12,10 +12,10 @@ import com.team_tree.urmole.infrastructure.persistence.entity.SeatSectionEntity;
 
 public interface SeatSectionRepository extends JpaRepository<SeatSectionEntity, Long> {
 
-    @EntityGraph(attributePaths = { "stadium", "seats" })
+    @EntityGraph(attributePaths = { "stadium" })
     List<SeatSectionEntity> findByStadiumId(Long stadiumId);
 
-    @EntityGraph(attributePaths = { "stadium", "seats" })
+    @EntityGraph(attributePaths = { "stadium" })
     @Query("select ss from SeatSectionEntity ss join fetch ss.stadium s")
     List<SeatSectionEntity> findAllWithStadium();
 

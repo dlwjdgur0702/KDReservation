@@ -1,7 +1,8 @@
 // src/store/stadium/index.ts
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
-import type { Stadium, StadiumState } from "./types";
+import type { StadiumState } from "./types";
+import type { Stadium } from "../dto/Stadium";
 
 interface StadiumStateWithActions extends StadiumState {
     setStadiums: (stadiums: Stadium[]) => void;

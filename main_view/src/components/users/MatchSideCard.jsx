@@ -1,8 +1,9 @@
 import React from "react";
+import { UserDefaultCard } from "@/components";
 
 const MatchSideCard = ({ date, team1, team2, logo1, logo2, role1, role2, venue }) => (
-        <div className="md:col-span-4 bg-[#f5f1ea] rounded-xl p-6 flex flex-col justify-between border border-stone-200">
-
+        <UserDefaultCard>
+            {/* <div className="md:col-span-4 bg-white rounded-xl p-6 flex flex-col justify-between border border-stone-200 shadow-md"> */}
             {/* 상단: 날짜 */}
             <div className="mb-6 text-center">
                 <span className="text-xs font-bold text-stone-500 uppercase tracking-wider bg-white/60 px-3 py-1 rounded-full">
@@ -53,7 +54,7 @@ const MatchSideCard = ({ date, team1, team2, logo1, logo2, role1, role2, venue }
                     예매하기
                 </button>
             </div>
-        </div>
+        </UserDefaultCard>
     );
 
 export default MatchSideCard;

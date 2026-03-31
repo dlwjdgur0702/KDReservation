@@ -15,6 +15,7 @@ import com.team_tree.urmole.global.error.exception.BusinessException;
 import com.team_tree.urmole.global.error.exception.CustomCookieException;
 import com.team_tree.urmole.global.error.exception.CustomJWTException;
 import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;
+import com.team_tree.urmole.global.error.exception.KafkaRuntimeException;
 import com.team_tree.urmole.global.error.exception.RedisRuntimeException;
 
 @RestControllerAdvice
@@ -71,6 +72,16 @@ public class GlobalControllerAdvice {
 
     @ExceptionHandler(RedisRuntimeException.class)
     public ResponseEntity<ErrorResponseDTO> handleRedisException(RedisRuntimeException e) {
+        ErrorResponseDTO response = ErrorResponseDTO.builder()
+                .status(e.getErrorCode().getStatus().value())
+                .message(e.getErrorCode().getMessage())
+                .timestamp(java.time.LocalDateTime.now())
+                .build();
+        return ResponseEntity.status(e.getErrorCode().getStatus()).body(response);
+    }
+
+    @ExceptionHandler(KafkaRuntimeException.class)
+    public ResponseEntity<ErrorResponseDTO> handleKafkaException(KafkaRuntimeException e) {
         ErrorResponseDTO response = ErrorResponseDTO.builder()
                 .status(e.getErrorCode().getStatus().value())
                 .message(e.getErrorCode().getMessage())

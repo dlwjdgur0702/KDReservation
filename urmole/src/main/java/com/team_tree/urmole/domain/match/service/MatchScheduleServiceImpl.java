@@ -21,9 +21,9 @@ import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;
 import com.team_tree.urmole.infrastructure.persistence.entity.MatchEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.MatchScheduleEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.MatchScheduleRepository;
-import com.team_tree.urmole.interfaces.dto.request.match_schedule.MatchScheduleUpdateDTO;
-import com.team_tree.urmole.interfaces.dto.request.match_schedule.ScheduleCreateDTO;
-import com.team_tree.urmole.interfaces.dto.request.match_schedule.ScheduleSearchDTO;
+import com.team_tree.urmole.interfaces.dto.request.match.MatchScheduleUpdateDTO;
+import com.team_tree.urmole.interfaces.dto.request.match.ScheduleCreateDTO;
+import com.team_tree.urmole.interfaces.dto.request.match.ScheduleSearchDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageResponseDTO;
 
@@ -216,5 +216,39 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
         }
         return matchScheduleRepository.findById(id)
                 .orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
+    }
+
+    @Override
+    public List<MatchSchedule> findUpcomingDays(int days) {
+        // days 파라미터 검증
+        if (days < 1 || days > 30) {
+            throw MatchScheduleRuntimeException.INVALID_DAYS_PARAM();
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime endDateTime = now.plusDays(days);
+
+        List<MatchScheduleEntity> entities = matchScheduleRepository.findByMatchDateBetween(now, endDateTime);
+
+        return entities.stream()
+                .map(MatchSchedule::fromEntity)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<MatchSchedule> findByMonth(int year, int month) {
+        // year, month 파라미터 검증
+        if (year < 2020 || year > 2100) {
+            throw MatchScheduleRuntimeException.INVALID_YEAR_PARAM();
+        }
+        if (month < 1 || month > 12) {
+            throw MatchScheduleRuntimeException.INVALID_MONTH_PARAM();
+        }
+
+        List<MatchScheduleEntity> entities = matchScheduleRepository.findByMonth(year, month);
+
+        return entities.stream()
+                .map(MatchSchedule::fromEntity)
+                .collect(Collectors.toList());
     }
 }

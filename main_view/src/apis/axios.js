@@ -19,10 +19,10 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
-
+    
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
-
+      
       // 스토어 상태 확인
       const isRefreshing = useLoginStore.getState().isRefreshingToken;
 
@@ -44,7 +44,7 @@ api.interceptors.response.use(
           // 리프레시 실패: 큐 정리 및 로그인 페이지로 리다이렉트
           useLoginStore.getState().clearPendingRequests();
           useLoginStore.getState().setRefreshingToken(false);
-          window.location.href = '/admin/login';
+          // window.location.href = '/login';
           return Promise.reject(refreshError);
         }
       } else {

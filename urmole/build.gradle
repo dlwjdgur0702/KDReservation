@@ -1,6 +1,6 @@
 plugins {
 	id 'java'
-	id 'org.springframework.boot' version '3.5.12'
+	id 'org.springframework.boot' version '3.5.13'
 	id 'io.spring.dependency-management' version '1.1.7'
 }
 
@@ -42,9 +42,19 @@ dependencies {
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 	testRuntimeOnly 'com.h2database:h2'
 
+	// WebSocket & STOMP Testing
+	testImplementation 'org.springframework.boot:spring-boot-starter-websocket'
+
+	// Kafka Testing
+	testImplementation 'org.springframework.kafka:spring-kafka-test'
+
+	// Awaitility for async testing
+	testImplementation 'org.awaitility:awaitility:4.2.0'
+
 	implementation 'org.springframework.boot:spring-boot-starter-websocket'
 	implementation 'org.springframework.boot:spring-boot-starter-data-redis'
 	implementation 'org.springframework.boot:spring-boot-starter-mail'
+	implementation 'org.springframework.kafka:spring-kafka'
 
 	// 모델 Mapper
 	implementation 'org.modelmapper:modelmapper:3.1.0'

@@ -1,8 +1,8 @@
 // main_view/src/pages/admin/team/AddPage.jsx
 
 import { useNavigate } from "react-router-dom";
-import { TeamForm } from "../../../components/team/form";
-import { teamActions } from "../../../store";
+import { TeamForm } from "@/components";
+import { teamActions } from "@/store";
 
 const AddPage = () => {
     const navigate = useNavigate();

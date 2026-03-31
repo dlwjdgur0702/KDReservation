@@ -24,7 +24,7 @@ public class CookieUtil {
                 }
             }
         }
-        log.warn("쿠키에서 {}를 찾을 수 없음", name);
+        log.warn("CookieUtil.getCookie() : 쿠키에서 {}를 찾을 수 없음", name);
         return null;   
     }
 }

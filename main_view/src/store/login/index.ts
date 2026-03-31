@@ -11,6 +11,7 @@ interface LoginStateWithActions extends LoginState {
     setSendedEmail: (sendedEmail: boolean) => void;
     setError: (error: string | null) => void;
     setInitialized: (initialized: boolean) => void;
+    setIsAdmin: (isAdmin: boolean) => void;
     /**
      * 대기 요청 큐에 콜백 추가
      * 리프레시 진행 중 추가 401 에러가 발생한 요청을 큐에 등록
@@ -36,6 +37,7 @@ const initialState: LoginState = {
     isRefreshingToken: false,
     phoneVerified: false,
     signing: false,
+    isAdmin: false,
     sendedEmail: false,
     error: null,
     isInitialized: false,
@@ -55,6 +57,10 @@ export const useLoginStore = create<LoginStateWithActions>()(
             setSendedEmail: (sendedEmail) => set({sendedEmail}),
             setError: (error) => set({ error }),
             setInitialized: (initialized) => set({ isInitialized: initialized }),
+            setIsAdmin: (isAdmin) => {
+                const value = get().isAdmin;
+                if (value == null) { set({isAdmin})}
+            },
             addPendingRequest: (callback) => {
                 const currentQueue = get().pendingRequests;
                 set({ pendingRequests: [...currentQueue, callback] });

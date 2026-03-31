@@ -10,7 +10,6 @@ import org.springframework.transaction.annotation.Transactional;
 import com.team_tree.urmole.domain.stadium.model.Stadium;
 import com.team_tree.urmole.domain.stadium.service.interfaces.StadiumService;
 import com.team_tree.urmole.infrastructure.persistence.entity.StadiumEntity;
-import com.team_tree.urmole.infrastructure.persistence.entity.StadiumTeamEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.TeamEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.SeatRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.StadiumRepository;
@@ -39,21 +38,21 @@ public class StadiumServiceImpl implements StadiumService {
                 .createdAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
                 .build();
-        
+
         StadiumEntity savedStadium = stadiumRepository.save(entity);
         return savedStadium.getId();
     }
 
     @Override
-public List<Stadium> getAllStadiums() {
-    return stadiumRepository.findAllByIsDeletedFalse().stream()
+    public List<Stadium> getAllStadiums() {
+        return stadiumRepository.findAllByIsDeletedFalse().stream()
             .map(entity -> {
                 // 1. 먼저 엔티티로부터 기본 정보를 가져옵니다.
                 Stadium stadium = Stadium.fromEntity(entity);
-                
+
                 // 2. 해당 구장의 실제 좌석 수를 DB에서 직접 셉니다.
                 int actualSeatCount = (int) seatRepository.countByStadiumId(entity.getId());
-                
+
                 // 3. 기존 정보 + 실제 좌석 수로 새로운 Stadium 객체를 빌드해서 반환합니다.
                 // (기존 필드값이 누락되지 않도록 모두 넣어줍니다)
                 return Stadium.builder()
@@ -67,27 +66,27 @@ public List<Stadium> getAllStadiums() {
                         .build();
             })
             .collect(Collectors.toList());
-}
+    }
 
     @Override
-public Stadium getStadiumById(Long id) {
-    StadiumEntity entity = stadiumRepository.findByIdAndIsDeletedFalse(id)
-            .orElseThrow(() -> new IllegalArgumentException("해당 구장을 찾을 수 없습니다."));
-    
-    Stadium domain = Stadium.fromEntity(entity);
-    int realCount = (int) seatRepository.countByStadiumId(id);
-    
-    // totalSeats를 실시간 값으로 교체해서 반환
-    return Stadium.builder()
-            .id(domain.getId())
-            .name(domain.getName())
-            .address(domain.getAddress())
-            .totalSeats(realCount)
-            .createdAt(domain.getCreatedAt())
-            .updatedAt(domain.getUpdatedAt())
-            .isDeleted(domain.isDeleted())
-            .build();
-}
+    public Stadium getStadiumById(Long id) {
+        StadiumEntity entity = stadiumRepository.findByIdAndIsDeletedFalse(id)
+                .orElseThrow(() -> new IllegalArgumentException("해당 구장을 찾을 수 없습니다."));
+
+        Stadium domain = Stadium.fromEntity(entity);
+        int realCount = (int) seatRepository.countByStadiumId(id);
+
+        // totalSeats를 실시간 값으로 교체해서 반환
+        return Stadium.builder()
+                .id(domain.getId())
+                .name(domain.getName())
+                .address(domain.getAddress())
+                .totalSeats(realCount)
+                .createdAt(domain.getCreatedAt())
+                .updatedAt(domain.getUpdatedAt())
+                .isDeleted(domain.isDeleted())
+                .build();
+    }
 
     @Override
     @Transactional
@@ -114,7 +113,7 @@ public Stadium getStadiumById(Long id) {
                 .orElseThrow(() -> new IllegalArgumentException("구장을 찾을 수 없습니다."));
 
         // 🚨 실제 좌석 테이블에서 해당 구장의 좌석 수를 카운트해서 업데이트
-        int seatCount = (int)seatRepository.countByStadiumId(stadiumId);
+        int seatCount = (int) seatRepository.countByStadiumId(stadiumId);
         stadium.updateTotalSeats(seatCount);
     }
 
@@ -135,7 +134,7 @@ public Stadium getStadiumById(Long id) {
 
     @Override
     public List<StadiumResponseDTO> getMyTeamAllStadiums() {
-        
+
         TeamEntity myTeam = teamRepository.findByIsMyTeamTrue()
                 .orElseThrow(() -> new IllegalArgumentException("마이팀이 설정되어 있지 않습니다."));
 

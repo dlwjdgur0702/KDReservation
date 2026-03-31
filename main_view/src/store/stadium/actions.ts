@@ -9,8 +9,8 @@ import {
     getMyTeamAllStadiums,
     // @ts-expect-error - .js file import
 } from "../../apis/stadium.js";
+import { seatSectionActions } from "../seatSection/actions.js";
 import { useStadiumStore } from "./index";
-import { useSectionStore } from "./sectionStore";
 
 export const stadiumActions = {
     fetchStadiums: async () => {
@@ -37,7 +37,6 @@ export const stadiumActions = {
     fetchStadiumDetailWithSections: async (stadiumId?: number | string) => {
         // stadiums를 추가로 꺼내와야 아래 .find 로직에서 사용할 수 있습니다.
         const { setLoading, setError, setCurrentStadium, stadiums } = useStadiumStore.getState();
-        const { fetchSections } = useSectionStore.getState();
 
         try {
             setLoading(true);
@@ -53,7 +52,7 @@ export const stadiumActions = {
 
             if (stadium) {
                 setCurrentStadium(stadium);
-                await fetchSections(stadium.id);
+                await seatSectionActions.fetchById(stadium.id)
             }
         } catch (err) {
             const message = err instanceof Error ? err.message : "구장 상세 조회 실패";
@@ -134,6 +133,7 @@ export const stadiumActions = {
             setError(null);
             const data = await getMyTeamDefaultStadium();
             setCurrentStadium(data);
+            return data
         } catch (err) {
             const message =
                 err instanceof Error

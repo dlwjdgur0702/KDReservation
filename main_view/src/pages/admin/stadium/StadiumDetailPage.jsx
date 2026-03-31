@@ -1,80 +1,87 @@
 // src/pages/admin/stadium/StadiumDetailPage.jsx
-import React, { useMemo, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { useStadiumDetail } from '../../../hooks/admin/useStadiumDetail';
-import { useStadiumStore } from '../../../store/stadium';
-import { stadiumActions } from '../../../store/stadium/actions';
-import StadiumInfoGrid from '../../../components/admins/stadium/StadiumInfoGrid';
-import StadiumSectionList from '../../../components/admins/stadium/StadiumSectionList';
-import StadiumDropdown from '../../../components/admins/stadium/StadiumDropdown';
-import StadiumAdminHeader from '../../../components/admins/stadium/StadiumAdminHeader';
-import { getActiveSeatsFromStorage } from '../../../utils/seatUtil';
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { stadiumActions } from "../../../store/stadium/actions";
+import StadiumInfoGrid from "../../../components/admins/stadium/detail/StadiumInfoGrid";
+import StadiumSectionList from "../../../components/admins/stadium/detail/StadiumSectionList";
+import StadiumDropdown from "../../../components/admins/stadium/detail/StadiumDropdown";
+import { AdminContentHeader } from "../../../components/common/header";
+import {
+    seatSectionActions,
+    seatSectionSelectors,
+    stadiumSelectors,
+} from "../../../store";
 
 const StadiumDetailPage = () => {
-  const { stadiumId } = useParams();
-  const navigate = useNavigate();
-  const { stadium, sections, loading } = useStadiumDetail(stadiumId);
-  const { stadiums } = useStadiumStore();
+    const navigate = useNavigate();
 
-  useEffect(() => {
-    if (!stadiums || stadiums.length === 0) {
-      stadiumActions.fetchMyTeamStadiums();
-    }
-  }, []);
+    // stadium
+    const currentStadium = stadiumSelectors.useCurrentStadium();
+    const stadiumLoading = stadiumSelectors.useLoading();
+    const stadiumError = stadiumSelectors.useError();
+    const stadiums = stadiumSelectors.useStadiums();
 
-  useEffect(() => {
-    if (!stadiumId && stadiums && stadiums.length > 0) {
-      const topStadium = [...stadiums].sort((a, b) => a.priority - b.priority)[0];
-      navigate(`/admin/stadiums/${topStadium.id}`, { replace: true });
-    }
-  }, [stadiumId, stadiums, navigate]);
+    // section
+    const sections = seatSectionSelectors.useSections();
+    const sectionLoading = seatSectionSelectors.useLoading();
+    const sectionError = seatSectionSelectors.useError();
 
-  const displayStadium = useMemo(() => {
-  if (!stadium) return null;
-  
-  console.log("실제 stadium 데이터:", stadium);
+    // 공통 에러처리
+    const loading = stadiumLoading || sectionLoading;
+    const error = stadiumError || sectionError;
 
-  // 서버에서 온 totalSeats가 있으면 그걸 쓰고, 없으면 0으로 표시합니다.
-  return { 
-    ...stadium, 
-    totalSeats: stadium.totalSeats || 0 
-  };
-}, [stadium]);
+    // stadiumId가 있을 때 데이터 로드
+    useEffect(() => {
+        stadiumActions.fetchMyTeamStadiums().then(() => {
+            stadiumActions.fetchMyTeamDefaultStadium().then((data) => {
+                if (data.id != null || sections.length == 0) {
+                    seatSectionActions.fetchByStadium(data.id)
+                }
+            })
+        });
+    }, []);
 
-  if (loading && !stadium) return <div className="p-8 text-center text-gray-400">로딩 중...</div>;
-  if (!stadium) return <div className="p-8 text-center text-red-400">등록된 홈구장 정보가 없습니다.</div>;
+    if (loading && !currentStadium)
+        return <div className="p-8 text-center text-gray-400">로딩 중...</div>;
 
-  const handleAddSection = () => {
-    const currentId = stadiumId || (stadiums && stadiums.length > 0 ? stadiums[0].id : null);
-    if (!currentId) {
-      alert("구장 정보를 불러오는 중입니다. 잠시만 기다려주세요.");
-      return;
-    }
-    navigate(`/admin/stadiums/${currentId}/section/add`);
-  };
+    if (!currentStadium)
+        return (
+            <div className="p-8 text-center text-red-400">
+                등록된 홈구장 정보가 없습니다.
+            </div>
+        );
 
-  return (
-    <div className="p-8 min-h-screen text-white">
-      <StadiumAdminHeader 
-        title={<>구장 <span className="text-primary">관리</span></>}
-        subtitle="구장의 상세 정보와 구역별 설정을 관리합니다."
-        actions={[
-          { label: "+ 구역 추가", onClick: handleAddSection, variant: 'primary' }
-        ]}
-      />
-      
-      <StadiumDropdown 
-        currentStadium={stadium} 
-        stadiums={stadiums} 
-        stadiumId={stadiumId} 
-      />
+    const handleAddSection = () => {
+        const currentId = currentStadium?.id;
+        if (!currentId) {
+            alert("구장 정보를 불러오는 중입니다. 잠시만 기다려주세요.");
+            return;
+        }
+        navigate(`/admin/stadiums/${currentId}/section/add`);
+    };
 
-      <div className="mt-10">
-        <StadiumInfoGrid stadium={displayStadium} />
-        <StadiumSectionList sections={sections} />
-      </div>
-    </div>
-  );
+    return (
+        <div className="p-8 min-h-screen text-white">
+            <AdminContentHeader
+                title="구장"
+                summery="구장의 상세 정보와 구역별 설정을 관리합니다."
+                buttonName="구역 추가"
+                onClick={handleAddSection}
+                dropdownComponent={
+                    <StadiumDropdown
+                        currentStadium={currentStadium}
+                        stadiums={stadiums}
+                        stadiumId={currentStadium.id}
+                    />
+                }
+            />
+
+            <div className="mt-10">
+                <StadiumInfoGrid stadium={currentStadium} />
+                <StadiumSectionList sections={sections} />
+            </div>
+        </div>
+    );
 };
 
 export default StadiumDetailPage;

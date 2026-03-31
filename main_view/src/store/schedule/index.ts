@@ -2,7 +2,8 @@
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
 import { scheduleActions } from "./actions";
-import type { Schedule, ScheduleState, ScheduleSearchParams } from "./types";
+import type { ScheduleState, ScheduleSearchParams } from "./types";
+import type { Schedule } from "../dto/Schedule";
 
 interface ScheduleStateWithActions extends ScheduleState {
     // 데이터 액션

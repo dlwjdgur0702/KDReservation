@@ -49,6 +49,4 @@ public class UsersController {
     public ResponseEntity<Users> findById(@PathVariable("id") Long id) {
         return ResponseEntity.ok(usersService.findById(id));
     }
-    
-
 }

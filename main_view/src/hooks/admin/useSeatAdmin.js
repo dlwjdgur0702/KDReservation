@@ -1,8 +1,8 @@
 // src/hooks/admin/useSeatAdmin.js
 import { useRef, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom'; // useParams import
-import { useSeatStore } from '../../store/stadium/seatStore';
 import axios from 'axios';
+import { useSeatManagerStore, seatManagerActions } from '@/store';
 
 export const useSeatAdmin = () => {
   const navigate = useNavigate();
@@ -16,18 +16,22 @@ export const useSeatAdmin = () => {
     setSelectedSeat, 
     toggleSeatActive, 
     updateViewImage,
-    saveLayout,
-    fetchSeatsForSection, // 좌석 조회 액션 가져오기
+    loading,
+    error,
     reset 
-  } = useSeatStore();
+  } = useSeatManagerStore();
+
+  // seat selectors
+  
 
   // 컴포넌트 마운트 시 좌석 데이터 불러오기 및 언마운트 시 초기화
   useEffect(() => {
     if (sectionId) {
-      fetchSeatsForSection(sectionId);
+      seatManagerActions.fetchSeatsForSection(sectionId)
+      // fetchSeatsForSection(sectionId);
     }
     return () => reset();
-  }, [sectionId, fetchSeatsForSection, reset]);
+  }, [sectionId, reset]);
 
   const handleSeatClick = (rowName, index) => {
     const targetSeat = rows[rowName]?.[index];
@@ -72,6 +76,8 @@ export const useSeatAdmin = () => {
 };
 
   return {
+    loading,
+    error,
     fileInputRef,
     handleSeatClick,
     handleImageUpload,

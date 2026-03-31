@@ -20,8 +20,10 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.stereotype.Component;
 
 @Log4j2
+@Component
 public class JWTCheckFilter extends OncePerRequestFilter {
     
     @Override
@@ -39,11 +41,16 @@ public class JWTCheckFilter extends OncePerRequestFilter {
             return true;
         }
 
+        if (path.startsWith("/api/matches/schedules/") || path.startsWith("/api/seatsections/stadium/")) {
+            return true;
+        }
+
         if (path.startsWith("/api/admin/auth")) {
             return true;
         }
 
         return false;
+        // return true;
     } // 경로 나중에 더 추가할 것
 
     @Override

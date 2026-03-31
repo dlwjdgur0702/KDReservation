@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import { scheduleActions, scheduleSelectors } from "../../store";
 import React from "react";
 import MatchSideCard from "../../components/users/MatchSideCard";
+import { UserDefaultCard } from "../../components/common/card";
 
 const MainPage = () => {
     const navigate = useNavigate();
@@ -43,7 +44,9 @@ const MainPage = () => {
 
     
     const MyTicketCard = () => (
-        <div className="md:col-span-4 bg-[#4a7c59] text-white rounded-xl p-8 flex flex-col justify-between relative overflow-hidden group shadow-lg">
+        
+        // <div className="md:col-span-4 bg-[#4a7c59] text-white rounded-xl p-8 flex flex-col justify-between relative overflow-hidden group shadow-lg">
+        <UserDefaultCard bgColor="bg-[#4a7c59]" textColor="text-white" borderColor="">
             {/* 장식용 원형 패턴 */}
             <div className="absolute -right-10 -top-10 w-32 h-32 bg-white/10 rounded-full blur-2xl"></div>
             {isLoggedIn ? (
@@ -83,41 +86,15 @@ const MainPage = () => {
                     </button>
                 </div>
             )}
-        </div>
+            </UserDefaultCard>
+
     );
 
 
 
     return (
-        <div className="bg-background text-on-surface font-body selection:text-on-primary-container min-h-screen">
-            <header className="bg-[#faf6f0] border-b border-stone-200 shadow-sm sticky top-0 z-50">
-                <div className="flex justify-between items-center w-full px-6 max-w-7xl mx-auto">
-                    <div className="flex items-center gap-3 cursor-pointer group" onClick={() => navigate("/")}>
-                        <img src={logo} alt="HIT3 Logo" className="w-20 h-20 object-contain group-hover:scale-105 transition-transform" />
-                        <div className="text-2xl font-bold font-headline uppercase tracking-tight text-[#4a7c59] group-hover:text-[#3a6346] transition-colors">
-                            HIT3
-                        </div>
-                    </div>
-
-                    <nav className="md:flex items-center space-x-8">
-                        <NavLink label="Schedule" />
-                        <NavLink label="Tickets" active />
-                        <NavLink label="Venues" />
-                    </nav>
-
-                    <div className="flex items-center gap-4">
-                        <button onClick={() => navigate("/my")}
-                            className="hidden lg:flex items-center text-stone-600 font-medium hover:text-primary transition-colors">
-                            마이페이지
-                        </button>
-                        <button onClick={() => navigate("/login")}
-                            className="bg-[#4a7c59] text-white px-6 py-2.5 rounded-lg font-bold hover:opacity-80 transition-opacity uppercase tracking-wide text-sm">
-                            로그인
-                        </button>
-                    </div>
-                </div>
-            </header>
-
+        <div>
+            
             <main>
                 {/* Hero Section */}
                 <section className="relative min-h-[600px] flex items-center overflow-hidden">
@@ -140,20 +117,7 @@ const MainPage = () => {
                                 HIT3에서 야구장의 재미와 즐거움을 경험해보세요.
                             </p>
 
-                            <div className="bg-white p-2 rounded-xl shadow-2xl flex flex-col md:flex-row items-stretch gap-2 max-w-2xl">
-                                <div className="flex-1 flex items-center px-4 py-3 gap-3 bg-stone-100 rounded-lg border border-outline-variant/30">
-                                    <span className="material-symbols-outlined text-stone-400">search</span>
-                                    {/* 🌟 수정 포인트: input 태그 셀프 클로징 방식으로 변경 */}
-                                    <input
-                                        className="bg-transparent border-none focus:ring-0 w-full text-on-surface"
-                                        placeholder="팀, 날짜, 경기장 등..."
-                                        type="text"
-                                    />
-                                </div>
-                                <button className="bg-[#4a7c59] text-white px-8 py-3 rounded-lg font-bold hover:opacity-90 transition-all uppercase tracking-wide">
-                                    Find Tickets
-                                </button>
-                            </div>
+                    
                         </div>
                     </div>
                 </section>
@@ -213,15 +177,8 @@ const MainPage = () => {
 
             <div className="flex justify-center mt-12 mb-8 font-bold w-full">Paging 넣을 자리</div>
 
-            <footer className="bg-slate-100 px-8 py-6 text-sm flex flex-col md:flex-row justify-between items-center">
-                <div className="mb-4 md:mb-0">
-                    <a href="#" className="hover:text-gray-700">[회사소개]</a>
-                    <a href="#" className="hover:text-gray-700">[이용약관]</a>
-                    <a href="#" className="hover:text-gray-700">[개인정보 처리방침]</a>
-                    <a href="#" className="hover:text-gray-700">[고객센터]</a>
-                </div>
-                <p className="text-slate-500">Copyright ©2026 KD Reservation All rights reserved.</p>
-            </footer>
+            
+           
         </div>
     );
 };

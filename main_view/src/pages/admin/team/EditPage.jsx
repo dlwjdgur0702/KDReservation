@@ -2,7 +2,7 @@
 
 import { useNavigate, useParams } from "react-router-dom";
 import { updateTeam } from "../../../apis/team";
-import { TeamForm } from "../../../components/team/form";
+import { TeamForm } from "@/components";
 import { teamActions, teamSelectors } from "../../../store";
 import { useEffect } from "react";
 
@@ -11,19 +11,13 @@ const EditPage = () => {
     const navigate = useNavigate();
     const loading = teamSelectors.useLoading();
     const team = teamSelectors.useTeamById(teamId);
-    const teams = teamSelectors.useTeams();
 
     useEffect(() => {
-        if (teams == null || teams.length === 0) {
-            teamActions.fetchTeams();
-        }
+        console.log("EditPage fetchTeamById called with teamId:", teamId, "type:", typeof teamId);
+        teamActions.fetchTeamById(teamId);
+    }, [teamId]);
 
-        const interval = setInterval(() => {
-            teamActions.fetchTeams();
-        }, 30000);
-
-        return () => clearInterval(interval);
-    }, [teamId, teams]);
+    console.log("EditPage render - teamId:", teamId, "team:", team, "loading:", loading);
 
     const handleSubmit = async (data) => {
         await updateTeam(teamId, data);
