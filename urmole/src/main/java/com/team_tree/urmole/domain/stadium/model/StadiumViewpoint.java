@@ -3,6 +3,7 @@ package com.team_tree.urmole.domain.stadium.model;
 import java.time.LocalDateTime;
 
 import com.team_tree.urmole.infrastructure.persistence.entity.SeatEntity;
+import com.team_tree.urmole.infrastructure.persistence.entity.StadiumViewpointEntity;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -33,7 +34,20 @@ public class StadiumViewpoint {
     @ManyToOne
     private SeatEntity seat;
 
-    private LocalDateTime created_at;
+    @Builder.Default
+    private LocalDateTime createdAt = LocalDateTime.now();
+    @Builder.Default
+    private LocalDateTime updatedAt = LocalDateTime.now();
 
-    private LocalDateTime updated_at;
+    public static StadiumViewpoint fromEntity(StadiumViewpointEntity entity) {
+        return StadiumViewpoint.builder()
+                .id(entity.getId())
+                .image_url(entity.getImage_url())
+                .interruptedSight(entity.isInterruptedSight())
+                .seat(entity.getSeat())
+                .createdAt(entity.getCreated_at())
+                .updatedAt(entity.getUpdated_at())
+                .build();
+    }
+
 }

@@ -8,10 +8,11 @@ import org.springframework.transaction.annotation.Transactional;
 import com.team_tree.urmole.domain.stadium.model.StadiumViewpoint;
 import com.team_tree.urmole.domain.stadium.service.interfaces.StadiumViewpointService;
 import com.team_tree.urmole.infrastructure.persistence.entity.SeatEntity;
+import com.team_tree.urmole.infrastructure.persistence.entity.StadiumEntity;
+import com.team_tree.urmole.infrastructure.persistence.entity.StadiumViewpointEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.SeatRepository;
+import com.team_tree.urmole.infrastructure.persistence.repository.StadiumRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.StadiumViewpointRepository;
-import com.team_tree.urmole.interfaces.dto.request.stadium.StadiumViewpointRequestDTO;
-import com.team_tree.urmole.interfaces.dto.response.stadium.StadiumViewpointResponseDTO;
 
 import lombok.RequiredArgsConstructor;
 
@@ -20,63 +21,77 @@ import lombok.RequiredArgsConstructor;
 @Transactional(readOnly = true)
 public class StadiumViewpointServiceImpl implements StadiumViewpointService {
 
-    private final StadiumViewpointRepository stadiumViewpointRepository;
-    private final ModelMapper modelMapper;
-    private final SeatRepository seatRepository;
+        private final StadiumViewpointRepository stadiumViewpointRepository;
+        private final SeatRepository seatRepository;
 
-    @Transactional
-    public StadiumViewpointResponseDTO create(StadiumViewpointRequestDTO dto) {
+        @Override
+        @Transactional
+        public StadiumViewpoint create(StadiumViewpoint stadiumViewpoint) {
 
-        SeatEntity seat = seatRepository.findById(dto.getSeatId())
-                .orElseThrow(() -> new IllegalArgumentException("해당 좌석이 존재하지 않습니다."));
+                SeatEntity seat = seatRepository.findById(stadiumViewpoint.getSeat().getId())
+                                .orElseThrow(() -> new IllegalArgumentException("해당 좌석을 찾을 수 없습니다."));
 
-        StadiumViewpoint stadiumViewpoint = StadiumViewpoint.builder()
-                .image_url(dto.getImage_url())
-                .interruptedSight(dto.isInterruptedSight())
-                .seat(seat)
-                .created_at(LocalDateTime.now())
-                .updated_at(LocalDateTime.now())
-                .build();
+                seat.setHasViewpoint(true);
 
-        StadiumViewpoint stadiumViewpointSaved = stadiumViewpointRepository.save(stadiumViewpoint);
+                StadiumViewpointEntity entity = StadiumViewpointEntity.builder()
+                                .image_url(stadiumViewpoint.getImage_url())
+                                .interruptedSight(stadiumViewpoint.isInterruptedSight())
+                                .seat(seat)
+                                .created_at(LocalDateTime.now())
+                                .updated_at(LocalDateTime.now())
+                                .build();
 
-        return modelMapper.map(stadiumViewpointSaved, StadiumViewpointResponseDTO.class);
-    }
+                StadiumViewpointEntity savedStadiumViewpoint = stadiumViewpointRepository.save(entity);
+                return StadiumViewpoint.fromEntity(savedStadiumViewpoint);
+        }
 
-    public StadiumViewpointResponseDTO findById(Long id) {
+        public StadiumViewpoint findById(Long id) {
 
-        StadiumViewpoint stadiumViewpoint = stadiumViewpointRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("해당 좌석뷰를 찾을 수 없습니다."));
+                StadiumViewpointEntity entity = stadiumViewpointRepository.findById(id)
+                                .orElseThrow(() -> new IllegalArgumentException("해당 뷰포인트를 찾을 수 없습니다."));
+                return StadiumViewpoint.fromEntity(entity);
 
-        return modelMapper.map(stadiumViewpoint, StadiumViewpointResponseDTO.class);
+        }
 
-    }
+        @Override
+        @Transactional
+        public StadiumViewpoint update(Long id, StadiumViewpoint stadiumViewpoint) {
 
-    @Transactional
-    public StadiumViewpointResponseDTO update(Long id, StadiumViewpointRequestDTO dto) {
+                StadiumViewpointEntity existingEntity = stadiumViewpointRepository.findById(id)
+                                .orElseThrow(() -> new IllegalArgumentException("수정할 뷰포인트를 찾을 수 없습니다."));
 
-        StadiumViewpoint stadiumViewpoint = stadiumViewpointRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("수정할 좌석뷰가 없습니다."));
+                SeatEntity seat = seatRepository.findById(stadiumViewpoint.getSeat().getId())
+                                .orElseThrow(() -> new IllegalArgumentException("해당 좌석을 찾을 수 없습니다."));
 
-        SeatEntity seat = seatRepository.findById(dto.getSeatId())
-                .orElseThrow(() -> new IllegalArgumentException("해당 좌석이 존재하지 않습니다."));
+                StadiumViewpointEntity entity = StadiumViewpointEntity.builder()
+                                .id(id)
+                                .image_url(stadiumViewpoint.getImage_url())
+                                .interruptedSight(stadiumViewpoint.isInterruptedSight())
+                                .seat(seat)
+                                .created_at(existingEntity.getCreated_at())
+                                .updated_at(LocalDateTime.now())
+                                .build();
 
-        stadiumViewpoint = StadiumViewpoint.builder()
-                .id(id)
-                .image_url(dto.getImage_url())
-                .interruptedSight(dto.isInterruptedSight())
-                .seat(seat)
-                .created_at(stadiumViewpoint.getCreated_at())
-                .updated_at(LocalDateTime.now())
-                .build();
+                StadiumViewpointEntity savedStadiumViewpoint = stadiumViewpointRepository.save(entity);
+                return StadiumViewpoint.fromEntity(savedStadiumViewpoint);
 
-        StadiumViewpoint updateViewpoint = stadiumViewpointRepository.save(stadiumViewpoint);
-        return modelMapper.map(updateViewpoint, StadiumViewpointResponseDTO.class);
-    }
+        }
 
-    @Transactional
-    public void delete(Long id) {
+        @Override
+        @Transactional
+        public void delete(Long id) {
 
-        stadiumViewpointRepository.deleteById(id);
-    }
+                StadiumViewpointEntity viewpointEntity = stadiumViewpointRepository.findById(id)
+                                .orElseThrow(() -> new IllegalArgumentException("해당 뷰포인트를 찾을 수 없습니다."));
+
+                SeatEntity seat = viewpointEntity.getSeat();
+
+                stadiumViewpointRepository.delete(viewpointEntity);
+
+                boolean hasOtherViewpoints = stadiumViewpointRepository.existsBySeatId(seat.getId());
+                if (!hasOtherViewpoints) {
+                        seat.setHasViewpoint(false);
+                }
+
+        }
 }

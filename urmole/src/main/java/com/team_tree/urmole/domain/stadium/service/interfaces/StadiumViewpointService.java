@@ -1,16 +1,15 @@
 package com.team_tree.urmole.domain.stadium.service.interfaces;
 
-import com.team_tree.urmole.interfaces.dto.request.stadium.StadiumViewpointRequestDTO;
-import com.team_tree.urmole.interfaces.dto.response.stadium.StadiumViewpointResponseDTO;
+import com.team_tree.urmole.domain.stadium.model.StadiumViewpoint;
 
 public interface StadiumViewpointService {
     
-    public StadiumViewpointResponseDTO create(StadiumViewpointRequestDTO dto); //좌석 뷰 생성
+    StadiumViewpoint create(StadiumViewpoint stadiumViewpoint); //좌석 뷰 생성
 
-    public StadiumViewpointResponseDTO findById(Long id);
+    StadiumViewpoint findById(Long id);
 
-    public StadiumViewpointResponseDTO update(Long id, StadiumViewpointRequestDTO dto);
+    StadiumViewpoint update(Long id, StadiumViewpoint stadiumViewpoint);
 
-    public void delete(Long id);
+    void delete(Long id);
 
 }

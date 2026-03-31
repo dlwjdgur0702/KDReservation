@@ -11,47 +11,41 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.team_tree.urmole.domain.stadium.model.StadiumViewpoint;
 import com.team_tree.urmole.domain.stadium.service.interfaces.StadiumViewpointService;
-import com.team_tree.urmole.interfaces.dto.request.stadium.StadiumViewpointRequestDTO;
-import com.team_tree.urmole.interfaces.dto.response.stadium.StadiumViewpointResponseDTO;
 
 import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/stadium-viewpoints") // 컨벤션에 맞춰 케밥 케이스로 살짝 조정했습니다.
+@RequestMapping("/api/stadium-viewpoints")
 public class StadiumViewpointController {
     
     private final StadiumViewpointService stadiumViewpointService;
 
-    // 1. 시야 정보 등록
     @PostMapping
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public ResponseEntity<StadiumViewpointResponseDTO> create(@RequestBody StadiumViewpointRequestDTO dto) {
-        StadiumViewpointResponseDTO response = stadiumViewpointService.create(dto);
-        return ResponseEntity.ok(response);
+    public ResponseEntity<StadiumViewpoint> create(@RequestBody StadiumViewpoint stadiumViewpoint) {
+        return ResponseEntity.ok(stadiumViewpointService.create(stadiumViewpoint));
     }
 
-    // 2. 시야 정보 수정
-    @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public ResponseEntity<StadiumViewpointResponseDTO> update(@PathVariable Long id, @RequestBody StadiumViewpointRequestDTO dto) {
-        StadiumViewpointResponseDTO response = stadiumViewpointService.update(id, dto);
-        return ResponseEntity.ok(response);
-    }
 
-    // 3. 시야 정보 상세 조회
     @GetMapping("/{id}")
-    public ResponseEntity<StadiumViewpointResponseDTO> findById(@PathVariable Long id) {
-        StadiumViewpointResponseDTO response = stadiumViewpointService.findById(id);
-        return ResponseEntity.ok(response);
+    public ResponseEntity<StadiumViewpoint> findById(@PathVariable Long id) {
+        return ResponseEntity.ok(stadiumViewpointService.findById(id));
     }
 
-    // 4. 시야 정보 삭제
+
+    @PutMapping("/{id}")
+    public ResponseEntity<StadiumViewpoint> update(
+            @PathVariable Long id, 
+            @RequestBody StadiumViewpoint stadiumViewpoint) {
+        return ResponseEntity.ok(stadiumViewpointService.update(id, stadiumViewpoint));
+    }
+
+
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         stadiumViewpointService.delete(id);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
     }
 }
