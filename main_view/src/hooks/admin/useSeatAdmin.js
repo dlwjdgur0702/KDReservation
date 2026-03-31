@@ -18,6 +18,8 @@ export const useSeatAdmin = () => {
     updateViewImage,
     loading,
     error,
+    isObstructedMode,
+    toggleObstructedStatus,
     reset 
   } = useSeatManagerStore();
 
@@ -38,11 +40,21 @@ export const useSeatAdmin = () => {
     if (!targetSeat) return;
 
     if (adminMode === 'layout') {
+      // 레이아웃 모드: 좌석 활성화/비활성화
       toggleSeatActive(rowName, index);
-    } else if (targetSeat.active) {
+    } else if (adminMode === 'view') {
+    // 시야 모드: 일반 좌석(regular)일 때만 작동
+    if (targetSeat.seatType !== 'regular') return;
+
+    if (isObstructedMode) {
+      // 💡 [토글 ON] 시야 방해석 지정 액션 실행
+      seatManagerActions.toggleObstructedStatus(rowName, index);
+    } else {
+      // 💡 [토글 OFF] 이미지 등록 (기존 로직)
       setSelectedSeat({ rowName, index });
       fileInputRef.current?.click();
     }
+  }
   };
 
   const handleImageUpload = (e) => {

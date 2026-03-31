@@ -2,7 +2,7 @@ import React, { use, useState } from 'react';
 import { useSeatManagerSelectors, seatManagerActions, useSeatManagerStore } from '@/store';
 import { useNavigate } from 'react-router-dom';
 import Modal from '../../../common/Modal';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, ImageIcon, EyeOff } from 'lucide-react';
 
 const SeatGrid = ({ id, onSeatClick }) => {
   const navigate = useNavigate();
@@ -13,6 +13,10 @@ const SeatGrid = ({ id, onSeatClick }) => {
   const loading = useSeatManagerSelectors.useLoading();
 
   const currentType = useSeatManagerSelectors.useCurrentType();
+
+  const isObstructedMode = useSeatManagerStore(state => state.isObstructedMode);
+  const setObstructedMode = useSeatManagerStore(state => state.setObstructedMode);
+  const toggleObstructedStatus = useSeatManagerStore(state => state.toggleObstructedStatus);
 
   // 데이터 로딩 중 처리
   if (!rows || Object.keys(rows).length === 0) {
@@ -40,6 +44,25 @@ const SeatGrid = ({ id, onSeatClick }) => {
     navigate(-1);
   };
 
+  const ViewModePalette = () => (
+    <div className="flex gap-2 mb-4 p-2 bg-slate-900/50 rounded-2xl border border-slate-700 w-fit">
+      <button
+        onClick={() => setObstructedMode(false)}
+        className={`px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 ${!isObstructedMode ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-500 hover:bg-slate-800'
+          }`}
+      >
+        <ImageIcon size={16} /> 이미지 등록
+      </button>
+      <button
+        onClick={() => setObstructedMode(true)}
+        className={`px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 ${isObstructedMode ? 'bg-orange-600 text-white shadow-lg' : 'text-slate-500 hover:bg-slate-800'
+          }`}
+      >
+        <EyeOff size={16} /> 시야 방해석 지정
+      </button>
+    </div>
+  );
+
   const SeatTypePalette = () => {
     const currentType = useSeatManagerSelectors.useCurrentType();
     const setCurrentType = useSeatManagerStore(state => state.setCurrentType);
@@ -52,21 +75,20 @@ const SeatGrid = ({ id, onSeatClick }) => {
     ];
 
     return (
-        <div className="flex gap-2 mb-4 p-3 bg-slate-800 rounded-2xl border border-slate-700">
-            {typeConfig.map((t) => (
-                <button
-                    key={t.id}
-                    onClick={() => setCurrentType(t.id)}
-                    className={`px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 ${
-                        currentType === t.id 
-                        ? `${t.color} text-white shadow-lg scale-105` 
-                        : 'bg-slate-900 text-slate-500 hover:bg-slate-700'
-                    }`}
-                >
-                    <span>{t.icon}</span> {t.label}
-                </button>
-            ))}
-        </div>
+      <div className="flex gap-2 mb-4 p-3 bg-slate-800 rounded-2xl border border-slate-700">
+        {typeConfig.map((t) => (
+          <button
+            key={t.id}
+            onClick={() => setCurrentType(t.id)}
+            className={`px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 ${currentType === t.id
+                ? `${t.color} text-white shadow-lg scale-105`
+                : 'bg-slate-900 text-slate-500 hover:bg-slate-700'
+              }`}
+          >
+            <span>{t.icon}</span> {t.label}
+          </button>
+        ))}
+      </div>
     );
   }
 
@@ -75,8 +97,8 @@ const SeatGrid = ({ id, onSeatClick }) => {
   return (
     <div className="xl:col-span-9">
       <div className="bg-slate-800/40 backdrop-blur-md p-10 rounded-3xl border border-slate-700/50 shadow-2xl min-h-[600px] flex flex-col">
-        {adminMode === 'layout' && <SeatTypePalette />}
-        
+        {adminMode === 'layout' ? <SeatTypePalette /> : <ViewModePalette />}
+
         {/* 헤더 섹션 */}
         <div className="mb-10 border-b border-slate-700/50 pb-6">
           <h3 className="text-xl font-bold text-white mb-2">
@@ -101,13 +123,13 @@ const SeatGrid = ({ id, onSeatClick }) => {
 
                   {Array.isArray(seats) && seats.map((seat, i) => {
                     if (seat.seatType === 'regular') displayNum++;
-                    const currentSeatNumber = seat.seatType === 'regular'? displayNum : null;
+                    const currentSeatNumber = seat.seatType === 'regular' ? displayNum : null;
 
                     const baseClasses = "w-10 h-10 rounded-xl flex items-center justify-center text-xs font-bold border transition-all duration-300 relative ";
                     let stateClasses = "";
-                    if(adminMode === 'layout'){
+                    if (adminMode === 'layout') {
                       switch (seat.seatType) {
-                       case 'regular':
+                        case 'regular':
                           stateClasses = "bg-[#82b44a] text-white border-[#82b44a]/50 shadow-[0_0_15px_rgba(130,180,74,0.2)] cursor-pointer hover:scale-110";
                           break;
                         case 'pillar':
@@ -119,21 +141,42 @@ const SeatGrid = ({ id, onSeatClick }) => {
                         default: // aisle (통로)
                           stateClasses = "bg-slate-900/60 text-slate-700 border-slate-800 opacity-40 cursor-pointer hover:bg-slate-800";
                       }
-                    } else{
-                      stateClasses = seat.seatType ==='regular'
-                      ? 'bg-blue-600 text-white border-blue-400 shadow-[0_0_20px_rgba(37,99,235,0.4)] cursor-pointer hover:scale-110 z-10'
-                        : 'bg-slate-900/60 text-slate-700 border-slate-800 opacity-40 cursor-not-allowed';
+                    } else {
+                      if (seat.seatType === 'regular') {
+                        // 방해석일 경우 주황색, 아닐 경우 파란색
+                        stateClasses = seat.isObstructed
+                          ? "bg-orange-500 text-white border-orange-300 shadow-[0_0_15px_rgba(249,115,22,0.4)] cursor-pointer hover:scale-110 z-10"
+                          : "bg-blue-600 text-white border-blue-400 shadow-[0_0_20px_rgba(37,99,235,0.4)] cursor-pointer hover:scale-110 z-10";
+                      } else {
+                        stateClasses = "bg-slate-900/60 text-slate-700 border-slate-800 opacity-40 cursor-not-allowed";
+                      }
                     }
-                   
+
                     return (
                       <div
                         key={i}
-                        onClick={() => onSeatClick(rowName, i)} // 💡 조건 없이 클릭 가능하게 수정함
+                        onClick={() => {
+                          // 1. 시야 모드이고 방해석 지정 모드가 켜져 있을 때
+                          if (adminMode === 'view' && isObstructedMode) {
+                            if (seat.seatType === 'regular') {
+                              toggleObstructedStatus(rowName, i);
+                            }
+                          }
+                          // 2. 이미지 등록 모드일 때 (기존 로직)
+                          else {
+                            onSeatClick(rowName, i);
+                          }
+                        }}
                         className={`${baseClasses} ${stateClasses}`}
                       >
-                        {seat.seatType === 'regular' ? currentSeatNumber : 
-                         seat.seatType === 'pillar' ? 'P' :
-                         seat.seatType === 'entrance' ? 'E' : ''}
+                        {seat.seatType === 'regular' ? currentSeatNumber :
+                          seat.seatType === 'pillar' ? 'P' :
+                            seat.seatType === 'entrance' ? 'E' : ''}
+                        {seat.isObstructed && adminMode === 'view' && (
+                          <span className="absolute -top-1 -left-1 bg-white rounded-full p-0.5 text-orange-600 shadow-sm z-20">
+                            <EyeOff size={10} strokeWidth={3} />
+                          </span>
+                        )}
                         {(seat.hasViewpoint || seat.viewImage) && adminMode === 'view' && (
                           <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-white rounded-full flex items-center justify-center text-[10px] text-blue-600 shadow-lg animate-bounce z-20">📸</span>
                         )}

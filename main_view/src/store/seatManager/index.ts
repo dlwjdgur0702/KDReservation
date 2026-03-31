@@ -9,6 +9,7 @@ export type SeatManagerStore = SeatManagerState & SeatManagerActions;
 const initialState: SeatManagerState = {
     rows: {},
     adminMode: 'layout',
+    isObstructedMode: false,
     currentType: 'regular',
     selectedSeat: null,
     loading: false,
@@ -21,8 +22,23 @@ export const useSeatManagerStore = create<SeatManagerStore>()(
             ...initialState,
             setCurrentType: (type : SeatType) => set({ currentType: type }),
             setAdminMode: (adminMode) => set({ adminMode }),
+            setObstructedMode: (isObstructedMode) => set({ isObstructedMode }),
             setSelectedSeat: (selectedSeat) => set({ selectedSeat }),
             setRows: (rows) => set({ rows }),
+
+            toggleObstructedStatus: (rowName, index) => {
+                const { rows } = get();
+                if (rows[rowName] && rows[rowName][index]) {
+                    const newRow = [...rows[rowName]];
+                    const targetSeat = { ...newRow[index] };
+                    
+                    // 기존 값이 없으면 false로 간주하고 토글
+                    targetSeat.isObstructed = !targetSeat.isObstructed;
+                    
+                    newRow[index] = targetSeat;
+                    set({ rows: { ...rows, [rowName]: newRow } });
+                }
+            },
 
             toggleSeatActive: (rowName, index) => {
                 const { rows, currentType } = get();
@@ -62,7 +78,8 @@ export const useSeatManagerStore = create<SeatManagerStore>()(
                             id: Date.now() + i, // 고유 ID 생성
                             seatType: 'regular' as const,
                             active: true,
-                            viewImage: null
+                            viewImage: null,
+                            isObstructed: false
                         }))
                     ];
                 } else {

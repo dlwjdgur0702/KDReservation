@@ -42,6 +42,19 @@ export const seatManagerActions = {
             setLoading(false);
         }
     },
+    toggleObstructedStatus: (rowName: string, index: number) => {
+        const { rows, setRows } = useSeatManagerStore.getState();
+        const newRows = { ...rows };
+        const targetSeat = newRows[rowName][index];
+
+        if (targetSeat) {
+            newRows[rowName][index] = {
+                ...targetSeat,
+                isObstructed: !targetSeat.isObstructed // true <-> false 토글
+            };
+            setRows(newRows);
+        }
+    }
 };
 
 const transformSeatListToRows = (seatList: any[]) => {
@@ -59,7 +72,8 @@ const transformSeatListToRows = (seatList: any[]) => {
 
         rows[rowName].push({
             ...seat,
-            active: isActualSeat
+            active: isActualSeat,
+            isObstructed: seat.isObstructed || false
         });
     });
     return rows;

@@ -6,6 +6,7 @@ export interface SeatManagerModel {
     seatType : SeatType;
     active: boolean;
     viewImage: string | null;
+    isObstructed?: boolean;
 }
 
 export type SeatRows = Record<string, SeatManagerModel[]>;
@@ -13,6 +14,7 @@ export type SeatRows = Record<string, SeatManagerModel[]>;
 export interface SeatManagerState {
     rows: SeatRows;
     adminMode: 'layout' | 'view';
+    isObstructedMode: boolean;
     currentType: SeatType;
     selectedSeat: { rowName: string; index: number } | null;
     loading: boolean;
@@ -21,9 +23,11 @@ export interface SeatManagerState {
 
 export interface SeatManagerActions {
     setAdminMode: (mode: 'layout' | 'view') => void;
+    setObstructedMode: (isMode: boolean) => void;
     setSelectedSeat: (seat: { rowName: string; index: number } | null) => void;
     setRows: (rows: SeatRows) => void;
     toggleSeatActive: (rowName: string, index: number) => void;
+    toggleObstructedStatus: (rowName: string, index: number) => void;
     updateViewImage: (rowName: string, index: number, imageUrl: string) => void;
     updateRowCount: (rowName: string, newCount: number) => void;
     addRow: () => void;
@@ -33,4 +37,5 @@ export interface SeatManagerActions {
     setLoading: (loading: boolean) => void;
     setError: (error: string | null) => void;
     reset: () => void;
+    setCurrentType: (type: SeatType) => void;
 }
