@@ -236,35 +236,31 @@ public class MatchSeatLockRedisRepository implements ZSetRedisRepository {
         // 만료된 락 정리
         cleanupExpiredLocks(matchId, sectionId);
 
-        // 전체 락 조회
+        // 전체 락 조회 (해당 섹션 키만 조회하므로 필터링 불필요)
         Set<String> allMembers = redisRepository.zRange(key, 0, -1);
 
-        // 섹션 필터링을 위한 패턴: seaction:{sectionId}seat:{seatId}user:{userId}
-        String sectionPrefix = "seaction:" + sectionId + "seat:";
-        Pattern pattern = Pattern.compile("seaction:(\\d+)seat:(\\d+)user:(\\d+)");
+        // 멤버 파싱을 위한 패턴: seat:{seatId}:user:{userId}
+        Pattern pattern = Pattern.compile("seat:(\\d+):user:(\\d+)");
 
         List<SeatLockDTO> sectionLocks = new ArrayList<>();
 
         for (String member : allMembers) {
-            if (member.startsWith(sectionPrefix)) {
-                // seatId, userId 추출
-                Matcher matcher = pattern.matcher(member);
-                if (matcher.find()) {
-                    Long seatId = Long.parseLong(matcher.group(2));
-                    Long userId = Long.parseLong(matcher.group(3));
+            Matcher matcher = pattern.matcher(member);
+            if (matcher.find()) {
+                Long seatId = Long.parseLong(matcher.group(1));
+                Long userId = Long.parseLong(matcher.group(2));
 
-                    // 만료 시간 조회
-                    Double score = redisRepository.zScore(key, member);
-                    Long expiresAt = score != null ? score.longValue() : null;
+                // 만료 시간 조회
+                Double score = redisRepository.zScore(key, member);
+                Long expiresAt = score != null ? score.longValue() : null;
 
-                    sectionLocks.add(SeatLockDTO.builder()
-                        .scheduleId(matchId)
-                        .sectionId(sectionId)
-                        .seatId(seatId)
-                        .userId(userId)
-                        .expiresAt(expiresAt)
-                        .build());
-                }
+                sectionLocks.add(SeatLockDTO.builder()
+                    .scheduleId(matchId)
+                    .sectionId(sectionId)
+                    .seatId(seatId)
+                    .userId(userId)
+                    .expiresAt(expiresAt)
+                    .build());
             }
         }
 
