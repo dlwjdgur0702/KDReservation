@@ -187,7 +187,7 @@ public class MatchSeatLockRedisRepository implements ZSetRedisRepository {
     @Override
     public Long getLockExpiration(Long matchId, Long sectionId, Long seatId, Long userId) {
         String key = getLockKey(matchId, sectionId);
-        String member = getMember(sectionId, seatId, userId);
+        String member = getMember(seatId, userId);
 
         // 만료된 락 정리 후 조회
         cleanupExpiredLocks(matchId, sectionId);
