@@ -130,6 +130,27 @@ public class MatchSeatLockService {
     }
 
     /**
+     * 해당 좌석이 누구에게든 락되어 있는지 확인
+     *
+     * @param scheduleId 매치 스케줄 ID
+     * @param sectionId 섹션 ID
+     * @param seatId 좌석 ID
+     * @return 락이 존재하면 true
+     */
+    public boolean isLockedByAny(Long scheduleId, Long sectionId, Long seatId) {
+        if (scheduleId == null) {
+            throw new IllegalArgumentException("Schedule ID cannot be null");
+        }
+        if (sectionId == null) {
+            throw new IllegalArgumentException("Section ID cannot be null");
+        }
+        if (seatId == null) {
+            throw new IllegalArgumentException("Seat ID cannot be null");
+        }
+        return seatLockRepository.isSeatLockedByAny(scheduleId, sectionId, seatId);
+    }
+
+    /**
      * 좌석 락 만료 시간 조회
      *
      * @param scheduleId 매치 스케줄 ID
