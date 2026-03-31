@@ -2,9 +2,7 @@ import { create } from "zustand";
 import type { SeatManagerActions, SeatManagerModel, SeatManagerState, SeatType } from "./types";
 import { devtools } from "zustand/middleware";
 
-
 export type SeatManagerStore = SeatManagerState & SeatManagerActions;
-
 
 const initialState: SeatManagerState = {
     rows: {},
@@ -20,7 +18,7 @@ export const useSeatManagerStore = create<SeatManagerStore>()(
     devtools(
         (set, get) => ({
             ...initialState,
-            setCurrentType: (type : SeatType) => set({ currentType: type }),
+            setCurrentType: (type: SeatType) => set({ currentType: type }),
             setAdminMode: (adminMode) => set({ adminMode }),
             setObstructedMode: (isObstructedMode) => set({ isObstructedMode }),
             setSelectedSeat: (selectedSeat) => set({ selectedSeat }),
@@ -30,12 +28,10 @@ export const useSeatManagerStore = create<SeatManagerStore>()(
                 const { rows } = get();
                 if (rows[rowName] && rows[rowName][index]) {
                     const newRow = [...rows[rowName]];
-                    const targetSeat = { ...newRow[index] };
-                    
-                    // 기존 값이 없으면 false로 간주하고 토글
-                    targetSeat.isObstructed = !targetSeat.isObstructed;
-                    
-                    newRow[index] = targetSeat;
+                    newRow[index] = {
+                        ...newRow[index],
+                        isObstructed: !newRow[index].isObstructed
+                    };
                     set({ rows: { ...rows, [rowName]: newRow } });
                 }
             },
@@ -46,11 +42,11 @@ export const useSeatManagerStore = create<SeatManagerStore>()(
                     const newRow = [...rows[rowName]];
                     const targetSeat = newRow[index];
                     const nextType = targetSeat.seatType === currentType ? 'aisle' : currentType;
-                    
-                    newRow[index] = { 
-                        ...targetSeat, 
+
+                    newRow[index] = {
+                        ...targetSeat,
                         seatType: nextType,
-                        active: nextType === 'regular' 
+                        active: nextType === 'regular' // 💡 정의된 active 속성 사용
                     };
                     set({ rows: { ...rows, [rowName]: newRow } });
                 }
@@ -60,7 +56,11 @@ export const useSeatManagerStore = create<SeatManagerStore>()(
                 const { rows } = get();
                 if (rows[rowName] && rows[rowName][index]) {
                     const newRow = [...rows[rowName]];
-                    newRow[index] = { ...newRow[index], viewImage: imageUrl };
+                    newRow[index] = { 
+                        ...newRow[index], 
+                        viewImage: imageUrl,
+                        hasViewpoint: true // 💡 이미지가 추가되면 viewpoint도 true
+                    };
                     set({ rows: { ...rows, [rowName]: newRow } });
                 }
             },
@@ -74,12 +74,13 @@ export const useSeatManagerStore = create<SeatManagerStore>()(
                 if (newCount > currentSeats.length) {
                     newSeats = [
                         ...currentSeats,
-                        ...Array.from({ length: newCount - currentSeats.length }, (_, i) => ({
-                            id: Date.now() + i, // 고유 ID 생성
-                            seatType: 'regular' as const,
-                            active: true,
+                        ...Array.from({ length: newCount - currentSeats.length }, (_, i): SeatManagerModel => ({
+                            id: Date.now() + i,
+                            seatType: 'regular',
+                            active: true, // 💡 필수 속성 추가
                             viewImage: null,
-                            isObstructed: false
+                            isObstructed: false,
+                            hasViewpoint: false, // 💡 필수 속성 추가
                         }))
                     ];
                 } else {
@@ -91,8 +92,17 @@ export const useSeatManagerStore = create<SeatManagerStore>()(
             addRow: () => {
                 const { rows } = get();
                 const rowNames = Object.keys(rows);
-                const nextRowName = String.fromCharCode((rowNames[rowNames.length - 1] || '@').charCodeAt(0) + 1);
-                const newRow = Array.from({ length: 10 }, (_, i) => ({ id: Date.now() + i, seatType: 'regular' as const, active: true, viewImage: null }));
+                const lastRowName = rowNames[rowNames.length - 1] || '@';
+                const nextRowName = String.fromCharCode(lastRowName.charCodeAt(0) + 1);
+
+                const newRow: SeatManagerModel[] = Array.from({ length: 10 }, (_, i) => ({
+                    id: Date.now() + i,
+                    seatType: 'regular',
+                    active: true,
+                    viewImage: null,
+                    isObstructed: false,
+                    hasViewpoint: false,
+                }));
                 set({ rows: { ...rows, [nextRowName]: newRow } });
             },
 
@@ -101,6 +111,16 @@ export const useSeatManagerStore = create<SeatManagerStore>()(
                 const { [rowName]: _, ...rest } = rows;
                 set({ rows: rest });
             },
+            
+            // API 관련 액션들 (필요에 따라 fetch/axios 로직 추가)
+            saveLayout: async (sectionId, layoutData) => {
+                // 저장 로직 구현...
+                return true;
+            },
+            fetchSeatsForSection: async (sectionId) => {
+                // 페치 로직 구현...
+            },
+
             setLoading: (loading) => set({ loading }),
             setError: (error) => set({ error }),
             reset: () => set(initialState),

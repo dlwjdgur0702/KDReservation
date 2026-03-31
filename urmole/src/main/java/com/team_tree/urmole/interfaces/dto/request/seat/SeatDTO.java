@@ -16,4 +16,6 @@ public class SeatDTO {
     private SeatType seatType;
     
     private String viewImage;
+
+    private boolean isObstructed;
 }

@@ -12,11 +12,13 @@ import com.team_tree.urmole.infrastructure.persistence.entity.SeatEntity;
 
 public interface SeatRepository extends JpaRepository<SeatEntity, Long> {
 
-    @EntityGraph(attributePaths = { "section", "section.stadium" })
+    @EntityGraph(attributePaths = { "section", "section.stadium", "viewpoints" })
     List<SeatEntity> findBySectionIdOrderByRowYAscColXAsc(Long sectionId);
 
     @EntityGraph(attributePaths = { "section", "section.stadium" })
     List<SeatEntity> findAll();
+
+    List<SeatEntity> findBySectionId(Long sectionId);
 
     void deleteByRowNameAndSectionId(String rowName, Long id);
 

@@ -6,7 +6,8 @@ export interface SeatManagerModel {
     seatType : SeatType;
     active: boolean;
     viewImage: string | null;
-    isObstructed?: boolean;
+    isObstructed: boolean;
+    hasViewpoint: boolean;
 }
 
 export type SeatRows = Record<string, SeatManagerModel[]>;

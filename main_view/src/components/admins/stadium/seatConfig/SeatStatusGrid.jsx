@@ -60,7 +60,8 @@ const SeatStatusGrid = ({ rows, onSeatClick }) => {
                 </div>
                 
                 {seats.map((seat, i) => {
-                  const isPhotoAvailable = seat.viewImage;
+                  // 💡 핵심 수정 부분: hasViewpoint가 true이거나 viewImage가 있으면 파란색으로 처리!
+                  const isPhotoAvailable = seat.hasViewpoint === true || !!seat.viewImage;
                   if (seat.active) seatCounter++;
 
                   return (
@@ -97,7 +98,6 @@ const SeatStatusGrid = ({ rows, onSeatClick }) => {
         </div>
       </div>
 
-      {/* StadiumInfoGrid 광원 효과 추가 */}
       <div className="absolute -right-20 -bottom-20 w-80 h-80 bg-primary/5 rounded-full blur-[100px] group-hover:bg-primary/10 transition-colors pointer-events-none" />
     </div>
   );

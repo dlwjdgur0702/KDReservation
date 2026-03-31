@@ -41,6 +41,7 @@ export const useSectionDetail = (sectionId) => {
   }, [sectionId]);
 
   const handleSeatClick = (rowName, index, seat) => {
+    console.log("클릭한 좌석 데이터:", seat);
     if (seat?.viewImage) {
       setSelectedSeat({ row: rowName, index, viewImage: seat.viewImage });
       setIsModalOpen(true);
