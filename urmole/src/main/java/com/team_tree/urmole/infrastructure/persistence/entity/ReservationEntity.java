@@ -16,8 +16,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
@@ -61,6 +59,6 @@ public class ReservationEntity {
     @ManyToOne
     private UsersEntity user;
 
-    @OneToMany
+    @ManyToOne
     private ScheduleSeatEntity scheduleSeat;
 }
