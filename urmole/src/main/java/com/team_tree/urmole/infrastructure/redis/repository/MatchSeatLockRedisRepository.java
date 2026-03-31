@@ -17,8 +17,8 @@ import lombok.extern.log4j.Log4j2;
 /**
  * Redis Sorted Set을 활용한 좌석 락 관리 구현체
  *
- * Key 구조: match:{matchId}:seat:locks
- * Member: seaction:{sectionId}seat:{seatId}user:{userId} (좌석 단위, userId 포함)
+ * Key 구조: match:{matchId}:section:{sectionId}:seat:locks
+ * Member: seat:{seatId}:user:{userId}
  * Score: 만료 시간 timestamp (epoch millis)
  *
  * Lua 스크립트로 원자적 락 연산 보장
