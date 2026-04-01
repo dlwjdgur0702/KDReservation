@@ -13,12 +13,12 @@ import { getTokenFromCookie } from "../../utils/cookie";
 const AuthInitializer = () => {
     // const { setUser, setAuthentication, setPhoneVerified, setInitialized, setRefreshingToken, clearPendingRequests } = useLoginStore();
     // const isRefreshingToken = useLoginStore((state) => state.isRefreshingToken);
-    
+
     useEffect(() => {
-        const token = getTokenFromCookie();    
+        const token = getTokenFromCookie();
         if (token) {
             // access token이 존재하면 store 상태 복원
-            loginActions.requestUserInfoByToken(token)
+            loginActions.requestUserInfoByToken();
 
             // setUser(token);
             // setAuthentication(true);
@@ -27,9 +27,25 @@ const AuthInitializer = () => {
             console.debug("[AuthInitializer] 로그인 상태 복원 완료");
         } else {
             // access token이 없으면 refresh token으로 갱신 시도
-            console.log("[AuthInitializer] access token 인증 정보 없음, refresh token으로 갱신 시도");
-            
-            loginActions.refreshToken()
+            console.log(
+                "[AuthInitializer] access token 인증 정보 없음, refresh token으로 갱신 시도",
+            );
+
+            loginActions
+                .refreshToken()
+                .then((res) => {
+                    console.log(
+                        "[AuthInitializer] refresh token으로 로그인 상태 복원 완료",
+                    );
+
+                })
+                .catch((err) => {
+                    console.log(
+                        "[AuthInitializer] refresh token으로 로그인 상태 복원 실패",
+                        err,
+                    );
+                });
+
             // setRefreshingToken(true);
 
             // refreshAccessToken()

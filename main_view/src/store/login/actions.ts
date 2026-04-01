@@ -127,7 +127,7 @@ export const loginActions = {
             }
         }
     },
-    requestUserInfoByToken: async (token: string) => {
+    requestUserInfoByToken: async () => {
         const {
             setUser,
             setAuthentication,
@@ -138,7 +138,7 @@ export const loginActions = {
             signing,
             setInitialized
         } = useLoginStore.getState();
-        if (!token || signing) {
+        if (signing) {
             return;
         }
         try {
@@ -146,7 +146,7 @@ export const loginActions = {
             setError(null);
             setSigning(true);
             setPhoneVerified(false);
-            const value = await getUserInfo(token);
+            const value = await getUserInfo();
             setUser(value);
             setPhoneVerified(value.phoneVerified);
             const isAdmin = value.roles.includes("ADMIN");

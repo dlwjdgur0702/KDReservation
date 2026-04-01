@@ -3,6 +3,8 @@ package com.team_tree.urmole.interfaces.rest.users;
 import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -12,8 +14,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.team_tree.urmole.domain.auth.exception.AuthErrorCode;
 import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.domain.user.service.UsersService;
+import com.team_tree.urmole.global.error.exception.BusinessException;
 import com.team_tree.urmole.interfaces.dto.request.user.UsersRegisterDTO;
 
 import jakarta.validation.Valid;
@@ -51,7 +55,15 @@ public class UsersController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<Users> getUserInfo(@RequestParam String token) {
-        return usersService.verifyUserInfoByToken(token);
+    public ResponseEntity<Users> getUserInfo() {
+        // JWTCheckFilter가 이미 토큰을 검증하고 SecurityContextHolder에 설정함
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated()) {
+            throw new BusinessException(AuthErrorCode.AUTHENTICATION_FAILED);
+        }
+
+        Users user = (Users) authentication.getPrincipal();
+        return ResponseEntity.ok(user);
     }
 }

@@ -25,8 +25,8 @@ export const refreshAccessToken = async () => {
     return response.data
 }
 
-export const getUserInfo = async (token) => {
-    const response = await api.get(`/users/me?token=${token}`)
+export const getUserInfo = async () => {
+    const response = await api.get(`/users/me`)
     return response.data
 }
 
