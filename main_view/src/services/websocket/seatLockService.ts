@@ -225,13 +225,13 @@ export class SeatLockService {
                             resolve({ success: true, status: "LOCKED_BY_ME" });
                             break;
                         default:
-                            resolve({ success: false, status: "UNKNOWN" });
+                            reject(new Error(`Unknown lock status: ${data}`));
                             break;
                     }
                 })
                 .catch((error: unknown) => {
                     console.error("[SeatLockService] Lock API error:", error);
-                    resolve({ success: false, status: "ERROR" });
+                    reject(error);
                 });
         });
     }
