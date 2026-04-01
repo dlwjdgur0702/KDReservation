@@ -127,4 +127,4 @@ export const useSeatManagerStore = create<SeatManagerStore>()(
         }),
         { name: "SeatStore" },
     ),
-););
+);
