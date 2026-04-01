@@ -53,14 +53,17 @@ const transformSeatListToRows = (seatList: any[]) => {
         const rowName = seat.rowName || 'A';
         if (!rows[rowName]) rows[rowName] = [];
 
-        const isActualSeat =
-            seat.seatNumber !== null &&
-            seat.seatNumber !== undefined &&
-            String(seat.seatNumber).trim() !== "";
+        const isObstructedValue = seat.isObstructed === true || seat.obstructed === true;
+
+        // const isActualSeat =
+        //     seat.seatNumber !== null &&
+        //     seat.seatNumber !== undefined &&
+        //     String(seat.seatNumber).trim() !== "";
 
         rows[rowName].push({
             ...seat,
-            isObstructed: !!seat.isObstructed, 
+            isObstructed: isObstructedValue,
+            obstructed: isObstructedValue,
             active: seat.seatNumber !== null
         });
     });

@@ -125,6 +125,8 @@ const SeatGrid = ({ id, onSeatClick }) => {
                     if (seat.seatType === 'regular') displayNum++;
                     const currentSeatNumber = seat.seatType === 'regular' ? displayNum : null;
 
+                    const isObstructedSeat = seat.isObstructed === true || seat.obstructed === true;
+
                     const baseClasses = "w-10 h-10 rounded-xl flex items-center justify-center text-xs font-bold border transition-all duration-300 relative ";
                     let stateClasses = "";
                     if (adminMode === 'layout') {
@@ -144,7 +146,7 @@ const SeatGrid = ({ id, onSeatClick }) => {
                     } else {
                       if (seat.seatType === 'regular') {
                         // 방해석일 경우 주황색, 아닐 경우 파란색
-                        stateClasses = seat.isObstructed
+                        stateClasses = isObstructedSeat
                           ? "bg-orange-500 text-white border-orange-300 shadow-[0_0_15px_rgba(249,115,22,0.4)] cursor-pointer hover:scale-110 z-10"
                           : "bg-blue-600 text-white border-blue-400 shadow-[0_0_20px_rgba(37,99,235,0.4)] cursor-pointer hover:scale-110 z-10";
                       } else {
@@ -172,7 +174,8 @@ const SeatGrid = ({ id, onSeatClick }) => {
                         {seat.seatType === 'regular' ? currentSeatNumber :
                           seat.seatType === 'pillar' ? 'P' :
                             seat.seatType === 'entrance' ? 'E' : ''}
-                        {seat.isObstructed && adminMode === 'view' && (
+
+                        {isObstructedSeat && adminMode === 'view' && (
                           <span className="absolute -top-1 -left-1 bg-white rounded-full p-0.5 text-orange-600 shadow-sm z-20">
                             <EyeOff size={10} strokeWidth={3} />
                           </span>
