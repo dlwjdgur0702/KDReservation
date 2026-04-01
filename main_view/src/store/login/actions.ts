@@ -150,7 +150,6 @@ export const loginActions = {
             setUser(value);
             setPhoneVerified(value.phoneVerified);
             const isAdmin = value.roles.includes("ADMIN");
-            console.log(isAdmin)
             setIsAdmin(isAdmin);
             setAuthentication(true);
         } catch (err) {
