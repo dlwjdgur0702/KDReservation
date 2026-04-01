@@ -10,3 +10,8 @@ export const getSeat = async (seatId) => {
     return res.data
 }
 
+export const lockSeat = async ({scheduleId, sectionId, seatId, userId}) => {
+    const res = await api.post(`/seats/lock`, {scheduleId, sectionId, seatId, userId})
+    return res.data
+}
+

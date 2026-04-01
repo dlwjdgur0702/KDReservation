@@ -28,6 +28,7 @@ const SectionPanel = ({ onSectionSelect }) => {
   // 스케줄의 구장 ID로 섹션 목록 조회
   useEffect(() => {
     if (schedule?.match?.stadium?.id) {
+      console.log("tes")
       seatSectionActions.fetchByStadium(schedule.match.stadium.id);
     }
   }, [schedule?.match?.stadium?.id]);
