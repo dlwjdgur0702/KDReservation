@@ -1,5 +1,6 @@
 package com.team_tree.urmole.domain.match.repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,7 +19,7 @@ import com.team_tree.urmole.infrastructure.persistence.entity.QMatchEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.QMatchScheduleEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.QStadiumEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.QTeamEntity;
-import com.team_tree.urmole.interfaces.dto.request.match_schedule.ScheduleSearchDTO;
+import com.team_tree.urmole.interfaces.dto.request.match.ScheduleSearchDTO;
 
 import lombok.RequiredArgsConstructor;
 
@@ -161,6 +162,55 @@ public class MatchScheduleRepositoryImpl implements MatchScheduleCustomRepositor
             case "id" -> new OrderSpecifier<>(direction, schedule.id);
             default -> new OrderSpecifier<>(Order.DESC, schedule.createdAt);
         };
+    }
+
+    @Override
+    public List<MatchScheduleEntity> findByMatchDateBetween(LocalDateTime start, LocalDateTime end) {
+        QMatchScheduleEntity schedule = QMatchScheduleEntity.matchScheduleEntity;
+        QMatchEntity match = QMatchEntity.matchEntity;
+        QTeamEntity homeTeam = QTeamEntity.teamEntity;
+        QTeamEntity awayTeam = new QTeamEntity("awayTeam");
+        QStadiumEntity stadium = QStadiumEntity.stadiumEntity;
+
+        return queryFactory
+                .selectFrom(schedule)
+                .leftJoin(schedule.match, match).fetchJoin()
+                .leftJoin(match.homeTeam, homeTeam).fetchJoin()
+                .leftJoin(match.awayTeam, awayTeam).fetchJoin()
+                .leftJoin(match.stadium, stadium).fetchJoin()
+                .where(
+                        schedule.matchDate.goe(start),
+                        schedule.matchDate.lt(end),
+                        schedule.delFlag.eq(false)
+                )
+                .orderBy(schedule.matchDate.asc())
+                .fetch();
+    }
+
+    @Override
+    public List<MatchScheduleEntity> findByMonth(int year, int month) {
+        QMatchScheduleEntity schedule = QMatchScheduleEntity.matchScheduleEntity;
+        QMatchEntity match = QMatchEntity.matchEntity;
+        QTeamEntity homeTeam = QTeamEntity.teamEntity;
+        QTeamEntity awayTeam = new QTeamEntity("awayTeam");
+        QStadiumEntity stadium = QStadiumEntity.stadiumEntity;
+
+        LocalDateTime startOfMonth = LocalDateTime.of(year, month, 1, 0, 0);
+        LocalDateTime endOfMonth = startOfMonth.plusMonths(1);
+
+        return queryFactory
+                .selectFrom(schedule)
+                .leftJoin(schedule.match, match).fetchJoin()
+                .leftJoin(match.homeTeam, homeTeam).fetchJoin()
+                .leftJoin(match.awayTeam, awayTeam).fetchJoin()
+                .leftJoin(match.stadium, stadium).fetchJoin()
+                .where(
+                        schedule.matchDate.goe(startOfMonth),
+                        schedule.matchDate.lt(endOfMonth),
+                        schedule.delFlag.eq(false)
+                )
+                .orderBy(schedule.matchDate.asc())
+                .fetch();
     }
 
 }

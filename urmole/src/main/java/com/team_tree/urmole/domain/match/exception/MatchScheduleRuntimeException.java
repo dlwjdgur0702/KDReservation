@@ -21,4 +21,16 @@ public class MatchScheduleRuntimeException extends RuntimeException {
     public static MatchScheduleRuntimeException SAME_TEAM_NOT_ALLOWED() {
         return new MatchScheduleRuntimeException(MatchScheduleErrorCode.SAME_TEAM_NOT_ALLOWED);
     }
+
+    public static MatchScheduleRuntimeException INVALID_DAYS_PARAM() {
+        return new MatchScheduleRuntimeException(MatchScheduleErrorCode.INVALID_DAYS_PARAM);
+    }
+
+    public static MatchScheduleRuntimeException INVALID_YEAR_PARAM() {
+        return new MatchScheduleRuntimeException(MatchScheduleErrorCode.INVALID_YEAR_PARAM);
+    }
+
+    public static MatchScheduleRuntimeException INVALID_MONTH_PARAM() {
+        return new MatchScheduleRuntimeException(MatchScheduleErrorCode.INVALID_MONTH_PARAM);
+    }
 }

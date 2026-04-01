@@ -1,8 +1,8 @@
 // src/store/schedule/index.ts
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
-import { scheduleActions } from "./actions";
-import type { Schedule, ScheduleState, ScheduleSearchParams } from "./types";
+import type { ScheduleState, ScheduleSearchParams } from "./types";
+import type { Schedule } from "../dto/Schedule";
 
 interface ScheduleStateWithActions extends ScheduleState {
     // 데이터 액션
@@ -25,7 +25,6 @@ interface ScheduleStateWithActions extends ScheduleState {
     setCurrentSchedule: (schedule: Schedule | null) => void;
     resetCurrentSchedule: () => void;
     setIsEditing: (isEditing: boolean) => void;
-    fetchSchedule: (id: string) => Promise<void>;
 }
 
 const initialFilters: ScheduleSearchParams = {
@@ -96,18 +95,6 @@ export const useScheduleStore = create<ScheduleStateWithActions>()(
                 isEditing: false
             }),
             setIsEditing: (isEditing) => set({ isEditing }),
-            fetchSchedule: async (id) => {
-                try {
-                    set({ detailLoading: true, detailError: null });
-                    const data = await scheduleActions.fetchSchedule(Number(id));
-                    set({ currentSchedule: data, detailLoading: false });
-                } catch (error) {
-                    set({
-                        detailError: error instanceof Error ? error.message : '경기 일정을 불러오는데 실패했습니다.',
-                        detailLoading: false
-                    });
-                }
-            },
         }),
         { name: "ScheduleStore" },
     ),

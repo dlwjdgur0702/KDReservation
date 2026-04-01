@@ -35,11 +35,11 @@ public class Stadium {
                 .address(address)
                 .totalSeats(totalSeats)
                 .isDeleted(isDeleted)
-                // createdAt, updatedAt은 JPA Auditing이 처리하므로 제외
                 .build();
     }
 
     public static Stadium fromEntity(StadiumEntity entity) {
+        if (entity == null) return null;
         return Stadium.builder()
                 .id(entity.getId())
                 .name(entity.getName())

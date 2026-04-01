@@ -1,6 +1,7 @@
 package com.team_tree.urmole.interfaces.rest.stadium;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,6 +26,7 @@ public class StadiumViewpointController {
 
     // 1. 시야 정보 등록
     @PostMapping
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<StadiumViewpointResponseDTO> create(@RequestBody StadiumViewpointRequestDTO dto) {
         StadiumViewpointResponseDTO response = stadiumViewpointService.create(dto);
         return ResponseEntity.ok(response);
@@ -32,6 +34,7 @@ public class StadiumViewpointController {
 
     // 2. 시야 정보 수정
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<StadiumViewpointResponseDTO> update(@PathVariable Long id, @RequestBody StadiumViewpointRequestDTO dto) {
         StadiumViewpointResponseDTO response = stadiumViewpointService.update(id, dto);
         return ResponseEntity.ok(response);
@@ -46,6 +49,7 @@ public class StadiumViewpointController {
 
     // 4. 시야 정보 삭제
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         stadiumViewpointService.delete(id);
         return ResponseEntity.ok().build();

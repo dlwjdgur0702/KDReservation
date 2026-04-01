@@ -1,4 +1,4 @@
-import ScheduleDetailView from '../../../components/schedules/detail';
+import {ScheduleDetailView} from '@/components';
 
 const DetailPage = () => {
     return <ScheduleDetailView />;

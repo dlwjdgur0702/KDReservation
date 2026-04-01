@@ -1,6 +1,8 @@
 package com.team_tree.urmole.infrastructure.persistence.entity;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
@@ -17,6 +19,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -37,14 +40,23 @@ public class SeatSectionEntity {
 
     private String name;
 
+    /*
+     * 구역을 쉽게 알아보기 위한 번호.
+    */
+    private String properName;
+    
     private String floor;
 
     private Double priceMultiplier;
 
-    private int price;
+    private Integer price;
+
+    private Integer capacity;
 
     @Enumerated(EnumType.STRING)
     private SeatSectionStatus status;
+
+    private String color;
 
     @CreatedDate
     @Column(updatable = false)
@@ -55,4 +67,15 @@ public class SeatSectionEntity {
 
     @ManyToOne
     private StadiumEntity stadium;
+
+    @OneToMany(mappedBy = "section")
+    @Builder.Default
+    private List<SeatEntity> seats = new ArrayList<>();
+
+    @Column(name = "seat_layout", columnDefinition = "LONGTEXT")
+    private String sectionLayout;
+
+    public void updateSectionLayout(String sectionLayout) {
+        this.sectionLayout = sectionLayout;
+    }
 }

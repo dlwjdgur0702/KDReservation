@@ -32,12 +32,11 @@ public class JWTCheckFilter extends OncePerRequestFilter {
 
         log.debug("check uri : " + path);
 
-        // WebSocket 연결 경로는 JWT 필터 통과 제외
-        if (path.startsWith("/ws")) {
+        if (path.startsWith("/api/users/")) {
             return true;
         }
 
-        if (path.startsWith("/api/users/")) {
+        if (path.startsWith("/api/matches/schedules/") || path.startsWith("/api/seatsections/stadium/")) {
             return true;
         }
 
@@ -50,6 +49,7 @@ public class JWTCheckFilter extends OncePerRequestFilter {
         }
 
         return false;
+        // return true;
     } // 경로 나중에 더 추가할 것
 
     @Override

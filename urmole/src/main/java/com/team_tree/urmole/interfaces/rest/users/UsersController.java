@@ -49,6 +49,9 @@ public class UsersController {
     public ResponseEntity<Users> findById(@PathVariable("id") Long id) {
         return ResponseEntity.ok(usersService.findById(id));
     }
-    
 
+    @GetMapping("/me")
+    public ResponseEntity<Users> getUserInfo(@RequestParam String token) {
+        return usersService.verifyUserInfoByToken(token);
+    }
 }

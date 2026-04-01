@@ -116,4 +116,15 @@ public interface BasicRedisRepository {
      */
     public long zSize(String key);
 
+    // ==================== Lua Script Operations ====================
+
+    /**
+     * Lua 스크립트 실행
+     * @param script Lua 스크립트
+     * @param keys 키 목록
+     * @param args 인자 목록
+     * @return 실행 결과
+     */
+    public Object executeLuaScript(String script, java.util.List<String> keys, java.util.List<String> args);
+
 }

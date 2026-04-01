@@ -11,9 +11,16 @@ previewConfig.json
 node_modules/
 
 .images/
+docs/plans/
 
 
 # BKIT Component
 .bkit/
 docs/01-plan/
 docs/02-design/
+docs/03-analysis/
+docs/04-report
+docs/03-do
+
+# Plans
+docs/plans/

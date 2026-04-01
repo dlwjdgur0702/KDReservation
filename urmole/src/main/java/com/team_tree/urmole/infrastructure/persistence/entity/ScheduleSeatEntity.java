@@ -34,6 +34,9 @@ public class ScheduleSeatEntity {
     private UsersEntity users;
 
     @ManyToOne
+    private SeatSectionEntity seatSection;
+
+    @ManyToOne
     private SeatEntity seat;
 
     private boolean isLocked;

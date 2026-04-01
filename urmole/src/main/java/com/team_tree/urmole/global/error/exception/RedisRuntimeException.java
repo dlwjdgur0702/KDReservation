@@ -30,4 +30,8 @@ public class RedisRuntimeException extends RuntimeException {
     public static RedisRuntimeException REDIS_UNKNOWN_ERROR() {
         return new RedisRuntimeException(RedisErrorCode.REDIS_UNKNOWN_ERROR);
     }
+
+    public static RedisRuntimeException REDIS_SEAT_LOCK() {
+        return new RedisRuntimeException(RedisErrorCode.REDIS_SEAT_LOCK);
+    }
 }

@@ -15,9 +15,12 @@ public interface SeatSectionRepository extends JpaRepository<SeatSectionEntity, 
     @EntityGraph(attributePaths = { "stadium" })
     List<SeatSectionEntity> findByStadiumId(Long stadiumId);
 
+    @EntityGraph(attributePaths = { "stadium" })
     @Query("select ss from SeatSectionEntity ss join fetch ss.stadium s")
     List<SeatSectionEntity> findAllWithStadium();
 
+    @EntityGraph(attributePaths = { "stadium", "seats" })
     @Query("select ss from SeatSectionEntity ss join fetch ss.stadium s where ss.id = :id")
     Optional<SeatSectionEntity> findByIdWithStadium(@Param("id") Long id);
+    
 }

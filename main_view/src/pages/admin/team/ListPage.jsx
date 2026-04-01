@@ -6,7 +6,7 @@ import {
     TeamList,
     TeamEmptyState,
     TeamCountBadge,
-} from "../../../components/team/index";
+} from "@/components";
 import { LoadingSpinner, ErrorState } from "../../../components/common";
 
 const POLLING_INTERVAL = 30000; // 30초

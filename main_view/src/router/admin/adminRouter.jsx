@@ -1,23 +1,17 @@
 import { lazy, Suspense } from 'react';
-import teamRouter from './children/teamRouter';
-import scheduleRouter from './children/scheduleRouter';
 import stadiumRouter from './children/stadiumRouter';
+import teamRouter from './children/teamRouter';
+import scheduleRouter from './children/scheduleRouter'
 import { Navigate } from 'react-router-dom';
 
 const DashboardPage = lazy(() => import('../../pages/admin/DashboardPage'));
 const TeamIndex = lazy(() => import('../../pages/admin/team/TeamIndex'));
 const ScheduleIndex = lazy(() => import('../../pages/admin/schedules/ScheduleIndex'));
-const StadiumIndex = lazy(() => import('../../pages/admin/stadium/StadiumIndex'));
-const StadiumDetailPage = lazy(() => import('@/pages/admin/stadium/StadiumDetailPage'));
-const AddPage = lazy(() => import('@/pages/admin/stadium/AddPage'));
+const StadiumIndex = lazy(() => import('../../pages/admin/stadium/StadiumIndex')); // This might be redundant if StadiumDetail covers list
 
 const LoadingFallback = () => <div>Loading...</div>;
 
 export const adminRouter = [
-    // {
-    //     index: true,
-    //     element: <Suspense fallback={<LoadingFallback />}><DashboardPage /></Suspense>
-    // },
     {
         path: 'dash',
         element: <Suspense fallback={<LoadingFallback />}><DashboardPage /></Suspense>
@@ -38,7 +32,8 @@ export const adminRouter = [
     },
     {
         path: "stadiums",
-        element: <Suspense fallback={<LoadingFallback />}><StadiumIndex /></Suspense>,
+        // element: <Suspense fallback={<LoadingFallback />}><StadiumIndex /></Suspense>, // Removed redundant StadiumIndex
+        element: <Suspense fallback={<LoadingFallback />}><StadiumIndex /></Suspense>, // Use StadiumDetail for list view
         children: stadiumRouter
     }
 ]

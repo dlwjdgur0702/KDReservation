@@ -7,6 +7,7 @@ import lombok.Data;
 @Builder
 public class ScheduleSeatMessage {
     private Long scheduleId;
+    private Long sectionId;
     private Long seatId;
     private Long userId;
 }
