@@ -41,7 +41,7 @@ public class SeatLockController {
         }
     }
 
-    @GetMapping("/lock")
+    @GetMapping
     public ResponseEntity<List<SeatLockDTO>> getLockSeats(@RequestBody SeatLockDTO dto) {
         List<SeatLockDTO> locks = matchSeatLockService.getLocksBySection(dto.getScheduleId(), dto.getSectionId());
         return ResponseEntity.ok(locks);
