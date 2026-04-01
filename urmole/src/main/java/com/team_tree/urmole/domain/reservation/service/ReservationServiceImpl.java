@@ -6,11 +6,15 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.fasterxml.jackson.databind.deser.DataFormatReaders.Match;
+import com.team_tree.urmole.domain.match.model.MatchSchedule;
 import com.team_tree.urmole.domain.reservation.model.Reservation;
 import com.team_tree.urmole.domain.reservation.service.interfaces.ReservationService;
+import com.team_tree.urmole.infrastructure.persistence.entity.MatchScheduleEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.ReservationEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.ScheduleSeatEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.UsersEntity;
+import com.team_tree.urmole.infrastructure.persistence.repository.MatchScheduleRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.ReservationRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.ScheduleSeatRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.UsersRepository;
@@ -24,7 +28,7 @@ public class ReservationServiceImpl implements ReservationService {
 
     private final ReservationRepository reservationRepository;
     private final UsersRepository usersRepository;
-    private final ScheduleSeatRepository scheduleSeatRepository;
+    private final MatchScheduleRepository matchScheduleRepository;
 
     @Transactional
     public Reservation create(Reservation reservation) {
@@ -32,8 +36,8 @@ public class ReservationServiceImpl implements ReservationService {
         UsersEntity users = usersRepository.findById(reservation.getUser().getId())
                 .orElseThrow(() -> new RuntimeException("해당 유저를 찾을 수 없습니다."));
 
-        ScheduleSeatEntity scheduleSeats = scheduleSeatRepository.findById(reservation.getScheduleSeat().getId())
-                .orElseThrow(() -> new RuntimeException("해당 스케쥴을 찾을 수 없습니다."));
+        MatchScheduleEntity matchScheduleEntity = matchScheduleRepository.findById(reservation.getMatchSchedule().getId())
+                .orElseThrow(() -> new RuntimeException("해당 매치 스케쥴을 찾을 수 없습니다."));
 
         ReservationEntity reservations = ReservationEntity.builder()
                 .total_amount(reservation.getTotal_amount())
@@ -42,7 +46,7 @@ public class ReservationServiceImpl implements ReservationService {
                 .createdAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
                 .user(users)
-                .scheduleSeat(scheduleSeats)
+                .matchScheduleEntity(matchScheduleEntity)
                 .build();
 
         ReservationEntity saved = reservationRepository.save(reservations);
@@ -56,8 +60,8 @@ public class ReservationServiceImpl implements ReservationService {
         UsersEntity users = usersRepository.findById(reservation.getUser().getId())
                 .orElseThrow(() -> new RuntimeException("해당 유저를 찾을 수 없습니다."));
 
-        ScheduleSeatEntity scheduleSeats = scheduleSeatRepository.findById(reservation.getScheduleSeat().getId())
-                .orElseThrow(() -> new RuntimeException("해당 스케쥴을 찾을 수 없습니다."));
+        MatchScheduleEntity matchScheduleEntity = matchScheduleRepository.findById(reservation.getMatchSchedule().getId())
+                .orElseThrow(() -> new RuntimeException("해당 매치 스케쥴을 찾을 수 없습니다."));
 
         ReservationEntity reservations = ReservationEntity.builder()
                 .id(id)
@@ -66,7 +70,7 @@ public class ReservationServiceImpl implements ReservationService {
                 .reservation_code(reservation.getReservation_code())
                 .updatedAt(LocalDateTime.now())
                 .user(users)
-                .scheduleSeat(scheduleSeats)
+                .matchScheduleEntity(matchScheduleEntity)
                 .build();
 
         ReservationEntity updated = reservationRepository.save(reservations);

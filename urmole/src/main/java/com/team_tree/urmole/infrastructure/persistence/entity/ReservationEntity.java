@@ -6,8 +6,6 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import com.team_tree.urmole.domain.match.model.ScheduleSeat;
-import com.team_tree.urmole.domain.user.model.Users;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -60,5 +58,5 @@ public class ReservationEntity {
     private UsersEntity user;
 
     @ManyToOne
-    private ScheduleSeatEntity scheduleSeat;
+    private MatchScheduleEntity matchScheduleEntity;
 }

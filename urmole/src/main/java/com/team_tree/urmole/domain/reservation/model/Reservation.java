@@ -2,12 +2,10 @@ package com.team_tree.urmole.domain.reservation.model;
 
 import java.time.LocalDateTime;
 
-import com.team_tree.urmole.domain.match.model.ScheduleSeat;
-import com.team_tree.urmole.domain.seat.model.SeatSection;
+import com.team_tree.urmole.domain.match.model.MatchSchedule;
 import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.infrastructure.persistence.entity.ReservationEntity;
 
-import jakarta.persistence.OneToOne;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -25,7 +23,7 @@ public class Reservation {
     private LocalDateTime expiresAt;
     private String reservation_code;
     private Users user;
-    private ScheduleSeat scheduleSeat;
+    private MatchSchedule matchSchedule;
 
     @Builder.Default
     private LocalDateTime createdAt = LocalDateTime.now();
@@ -37,8 +35,8 @@ public class Reservation {
         return Reservation.builder()
                 .id(entity.getId())
                 .user(Users.fromEntity(entity.getUser()))
-                .scheduleSeat(ScheduleSeat.builder()
-                        .id(entity.getScheduleSeat().getId()).build())
+                .matchSchedule(MatchSchedule.builder()
+                        .id(entity.getMatchScheduleEntity().getMatch().getId()).build())
                 .total_amount(entity.getTotal_amount())
                 .expiresAt(entity.getExpiresAt())
                 .reservation_code(entity.getReservation_code())
