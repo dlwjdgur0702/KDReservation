@@ -53,7 +53,7 @@ const transformSeatListToRows = (seatList: any[]) => {
         const rowName = seat.rowName || 'A';
         if (!rows[rowName]) rows[rowName] = [];
 
-        const isObstructedValue = seat.isObstructed === true || seat.obstructed === true;
+        const obstructedValue = seat.obstructed === true;
 
         // const isActualSeat =
         //     seat.seatNumber !== null &&
@@ -62,8 +62,7 @@ const transformSeatListToRows = (seatList: any[]) => {
 
         rows[rowName].push({
             ...seat,
-            isObstructed: isObstructedValue,
-            obstructed: isObstructedValue,
+            obstructed: obstructedValue,
             active: seat.seatNumber !== null
         });
     });

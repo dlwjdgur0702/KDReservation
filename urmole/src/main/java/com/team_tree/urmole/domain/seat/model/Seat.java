@@ -2,6 +2,7 @@ package com.team_tree.urmole.domain.seat.model;
 
 import java.time.LocalDateTime;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.team_tree.urmole.infrastructure.persistence.entity.SeatEntity;
 import com.team_tree.urmole.interfaces.dto.request.seat.SeatDTO;
 
@@ -24,9 +25,11 @@ public class Seat {
 
     private Integer rowY;
 
+    @JsonProperty("hasViewpoint")
     private boolean hasViewpoint;
 
-    private boolean isObstructed;
+    @JsonProperty("obstructed")
+    private boolean obstructed;
 
     private String viewImage;
 
@@ -70,7 +73,7 @@ public class Seat {
                 .colX(entity.getColX())
                 .rowY(entity.getRowY())
                 .hasViewpoint(entity.isHasViewpoint())
-                .isObstructed(entity.isObstructed())
+                .obstructed(entity.isObstructed())
                 .viewImage(imageUrl)
                 .section(SeatSection.fromEntity(entity.getSection()))
                 .createdAt(entity.getCreatedAt() != null ? entity.getCreatedAt() : LocalDateTime.now())

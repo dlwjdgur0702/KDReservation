@@ -30,7 +30,7 @@ export const useSeatManagerStore = create<SeatManagerStore>()(
                     const newRow = [...rows[rowName]];
                     newRow[index] = {
                         ...newRow[index],
-                        isObstructed: !newRow[index].isObstructed
+                        obstructed: !newRow[index].obstructed
                     };
                     set({ rows: { ...rows, [rowName]: newRow } });
                 }
@@ -79,7 +79,7 @@ export const useSeatManagerStore = create<SeatManagerStore>()(
                             seatType: 'regular',
                             active: true, // 💡 필수 속성 추가
                             viewImage: null,
-                            isObstructed: false,
+                            obstructed: false,
                             hasViewpoint: false, // 💡 필수 속성 추가
                         }))
                     ];
@@ -100,7 +100,7 @@ export const useSeatManagerStore = create<SeatManagerStore>()(
                     seatType: 'regular',
                     active: true,
                     viewImage: null,
-                    isObstructed: false,
+                    obstructed: false,
                     hasViewpoint: false,
                 }));
                 set({ rows: { ...rows, [nextRowName]: newRow } });
@@ -127,4 +127,4 @@ export const useSeatManagerStore = create<SeatManagerStore>()(
         }),
         { name: "SeatStore" },
     ),
-);
+););

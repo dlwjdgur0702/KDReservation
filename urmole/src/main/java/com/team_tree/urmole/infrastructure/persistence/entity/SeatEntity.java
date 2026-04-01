@@ -63,7 +63,7 @@ public class SeatEntity {
 
     @Column(name = "is_obstructed", nullable = false)
     @Builder.Default
-    private boolean isObstructed = false;
+    private boolean obstructed = false;
 
     // 좌석을 좌표형식으로 나타내기 위한 필드명
     @Column(name = "col_x")

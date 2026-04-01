@@ -6,7 +6,7 @@ export interface SeatManagerModel {
     seatType : SeatType;
     active: boolean;
     viewImage: string | null;
-    isObstructed: boolean;
+    obstructed: boolean;
     hasViewpoint: boolean;
 }
 

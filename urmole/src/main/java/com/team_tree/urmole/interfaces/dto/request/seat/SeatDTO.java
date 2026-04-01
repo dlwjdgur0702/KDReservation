@@ -16,6 +16,7 @@ public class SeatDTO {
     private SeatType seatType;
     
     private String viewImage;
-    
-    private boolean isObstructed;
+
+    @JsonProperty("obstructed")
+    private boolean obstructed;
 }
