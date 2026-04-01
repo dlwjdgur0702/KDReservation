@@ -38,8 +38,7 @@ const SelectSeatPage = () => {
   const section = useSeatSectionStore((state) => state.section)
   
   // Seat
-  // Subscribe only to the specific state we need from seatSelection store
-  const toggleSeat = useSeatSelectionStore((state) => state.toggleSeat)
+  const { toggleSeat } = useSeatSelectionStore.getState();
   const reset = useSeatSelectionStore((state) => state.reset);
   const viewState = useSeatSelectionStore((state) => state.viewState)
   const setViewState = useSeatSelectionStore((state) => state.setViewState)
@@ -134,7 +133,6 @@ const SelectSeatPage = () => {
           if (result.success) {
             toggleSeat(seat);
           } else {
-
             console.error('좌석이 다른 사용자에 의해 잠겨 있습니다.');
             toast.error('이미 다른 사용자가 선택한 좌석입니다.');
           }
