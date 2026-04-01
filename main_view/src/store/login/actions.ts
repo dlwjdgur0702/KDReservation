@@ -150,9 +150,9 @@ export const loginActions = {
             setUser(value);
             setPhoneVerified(value.phoneVerified);
             const isAdmin = value.roles.includes("ADMIN");
+            console.log(isAdmin)
             setIsAdmin(isAdmin);
             setAuthentication(true);
-            setInitialized(true)
         } catch (err) {
             const message =
                 err instanceof Error
@@ -161,6 +161,7 @@ export const loginActions = {
             setError(message);
         } finally {
             setSigning(false);
+            setInitialized(true); // 무한 루프 방지
         }
     },
     refreshToken: async () => {

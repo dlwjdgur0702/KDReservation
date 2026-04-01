@@ -13,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,6 +26,7 @@ public class SeatLockController {
     private final MatchSeatLockService matchSeatLockService;
 
     @PostMapping
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<SeatLockStatus> lock(@RequestBody SeatLockDTO dto) {
         if (matchSeatLockService.isLocked(dto.getScheduleId(), dto.getSectionId(), dto.getSeatId(), dto.getUserId())) {
             return ResponseEntity.ok(SeatLockStatus.LOCKED_BY_ME);
@@ -43,6 +45,7 @@ public class SeatLockController {
     }
 
     @GetMapping("/{scheduleId}/{sectionId}")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<List<SeatLockDTO>> getLockSeats(@PathVariable("scheduleId") Long scheduleId, @PathVariable("sectionId") Long sectionId) {
         List<SeatLockDTO> locks = matchSeatLockService.getLocksBySection(scheduleId, sectionId);
         return ResponseEntity.ok(locks);

@@ -3,6 +3,7 @@ package com.team_tree.urmole.interfaces.rest.users;
 import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -43,6 +44,8 @@ public class UsersController {
     }
 
     @PutMapping("/{id}/roles")
+    // TODO: 실무에서는 아래 어노테이션 활성화 시켜주세요.
+    // @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<Boolean> addRole(@PathVariable("id") Long id, @RequestParam("role") String role) {
         log.info("Adding role '{}' to user with ID {}", role, id);
         usersService.addRole(id, role);
@@ -50,11 +53,13 @@ public class UsersController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<Users> findById(@PathVariable("id") Long id) {
         return ResponseEntity.ok(usersService.findById(id));
     }
 
     @GetMapping("/me")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<Users> getUserInfo() {
         // JWTCheckFilter가 이미 토큰을 검증하고 SecurityContextHolder에 설정함
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -64,6 +69,9 @@ public class UsersController {
         }
 
         Users user = (Users) authentication.getPrincipal();
+
+        user = usersService.findByEmail(user.getEmail());
+        log.info(user);
         return ResponseEntity.ok(user);
     }
 }

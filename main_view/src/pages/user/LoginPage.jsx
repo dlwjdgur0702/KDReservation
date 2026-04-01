@@ -22,8 +22,10 @@ const LoginPage = () => {
     })
 
     useEffect(() => {
-
-    }, [])
+        if (isAuthenticated) {
+            window.location.href = "/";
+        }
+    }, [isAuthenticated]);
     
     const navigate = useNavigate();
 

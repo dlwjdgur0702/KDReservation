@@ -7,13 +7,14 @@ const Login = lazy(() => import("../../pages/user/LoginPage"));
 const Main = lazy(() => import("../../pages/user/MainPage"));
 const Register = lazy(() => import("../../pages/user/RegisterPage"));
 // const My = lazy(() => import("../../pages/user/UserMyPage"))
-const ScheduleDetail = lazy(() => import("../../pages/user/schedule/ScheduleDetailPage"))
+const ScheduleDetail = lazy(
+    () => import("../../pages/user/schedule/ScheduleDetailPage"),
+);
 const KakaoRedirect = lazy(() => import("../../pages/user/KakaoRedirectPage"));
 
 const GoogleRedirect = lazy(
     () => import("../../pages/user/GoogleRedirectPage"),
 );
-
 
 const userPublicRouter = [
     {
@@ -49,14 +50,6 @@ const userPublicRouter = [
         ),
     },
     {
-        path: "detail/:scheduleId",
-        element: (
-            <Suspense fallback={<LoadingFallback />}>
-                <ScheduleDetail />
-            </Suspense>
-        ),
-    },
-    {
         path: "/",
         element: <UserLayout />, // 1. 여기서 전체 레이아웃을 감싼다.
         children: [
@@ -69,14 +62,13 @@ const userPublicRouter = [
                 ),
             },
             {
-                index: true,
+                path: "detail/:scheduleId",
                 element: (
                     <Suspense fallback={<LoadingFallback />}>
-                        
+                        <ScheduleDetail />
                     </Suspense>
                 ),
             },
-            
         ],
     },
 ];

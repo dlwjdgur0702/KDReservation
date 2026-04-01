@@ -16,7 +16,6 @@ const ScheduleDetailView = () => {
         detailLoading,
         detailError,
         isEditing,
-        fetchSchedule,
         resetCurrentSchedule,
         setIsEditing
     } = useScheduleStore();
@@ -33,7 +32,7 @@ const ScheduleDetailView = () => {
     // 데이터 로드
     useEffect(() => {
         if (scheduleId) {
-            fetchSchedule(scheduleId);
+            scheduleActions.fetchSchedule(scheduleId)
             teamActions.fetchTeams();
             stadiumActions.fetchStadiums();
         }

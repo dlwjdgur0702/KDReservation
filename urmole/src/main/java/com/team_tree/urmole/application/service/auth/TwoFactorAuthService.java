@@ -9,6 +9,7 @@ import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.team_tree.urmole.domain.auth.exception.AuthErrorCode;
@@ -214,6 +215,7 @@ public class TwoFactorAuthService {
      * @return 새로 발급된 Access Token 및 Refresh Token 정보가 담긴 ResponseEntity
      * @throws BusinessException Refresh Token이 유효하지 않거나 만료된 경우
      */
+    @Transactional
     public ResponseEntity<?> refreshAccessToken(String refreshTokenId) {
         // 1. Redis에서 Refresh Token 정보 조회
         String redisKey = refreshKey + refreshTokenId;

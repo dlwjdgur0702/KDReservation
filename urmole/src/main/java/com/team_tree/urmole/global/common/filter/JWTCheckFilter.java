@@ -53,7 +53,14 @@ public class JWTCheckFilter extends OncePerRequestFilter {
             return true;  // 나머지는 필터 건너뜀
         }
 
-        if (path.startsWith("/api/matches/schedules/") || path.startsWith("/api/seatsections/stadium/")) {
+        // /api/matches/schedules (exact path) requires ROLE_ADMIN - don't skip filter
+        // All other /api/matches/schedules/* paths are public - skip filter
+        if (path.startsWith("/api/matches/schedules/")) {
+            return true;
+        }
+
+        // Skip JWT filter for public seat section endpoints (read-only)
+        if (path.startsWith("/api/seatsections/stadium/")) {
             return true;
         }
 
@@ -91,12 +98,6 @@ public class JWTCheckFilter extends OncePerRequestFilter {
                 }
             }
 
-            if (accessToken == null) {
-                log.warn("토큰 없음, 401 반환");
-                response.sendError(401);
-                return;
-            }
-
             log.debug("추출된 토큰: [ {} ]", accessToken);
 
             // 3. Access Token 검증 시도
@@ -114,13 +115,7 @@ public class JWTCheckFilter extends OncePerRequestFilter {
                 // 만료된 토큰인 경우만 자동 갱신 시도
                 if (e.getErrorCode() == JwtErrorCode.EXPIRED_TOKEN) {
                     log.info("Access Token 만료, Refresh Token으로 갱신 시도");
-                } else {
-                    log.error("JWT 검증 에러: {}", e.getMessage());
-                    // 만료 이외의 에러는 쿠키 삭제 후 401 반환
-                    deleteAllAuthCookies(response);
-                    response.sendError(401);
-                    return;
-                }
+                } 
             }
 
             // 4. Refresh Token으로 갱신

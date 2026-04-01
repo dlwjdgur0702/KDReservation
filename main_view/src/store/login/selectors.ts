@@ -10,4 +10,5 @@ export const loginSelectors = {
     useSendedEmail: () => useLoginStore((state) => state.sendedEmail),
     useError: () => useLoginStore((state) => state.error),
     useIsInitialized: () => useLoginStore((state) => state.isInitialized),
+    useIsAdmin: () => useLoginStore((state) => state.isAdmin),
 };
