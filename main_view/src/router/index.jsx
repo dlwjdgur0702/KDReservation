@@ -16,9 +16,6 @@ import UserLayout from '../layouts/UserLayout';
 export const router = createBrowserRouter([
     {
         path: '/',
-        element: (
-            <Suspense fallback={<div>Loading...</div>}><UserLayout></UserLayout></Suspense>
-        ),
         children: userPublicRouter
     },
     {

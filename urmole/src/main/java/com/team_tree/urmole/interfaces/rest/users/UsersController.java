@@ -54,5 +54,4 @@ public class UsersController {
     public ResponseEntity<Users> getUserInfo(@RequestParam String token) {
         return usersService.verifyUserInfoByToken(token);
     }
-    
 }
