@@ -98,12 +98,31 @@ const SelectSeatPage = () => {
   }, [schedule?.id, scheduleId]);
 
   // 섹션 선택 핸들러
-  const handleSectionSelect = useCallback((section) => {
-    seatSectionActions.fetchById(section.id)
+  const handleSectionSelect = useCallback(async (section) => {
+    seatSectionActions.fetchById(section.id);
     setViewState('split');
     // 해당 섹션에 대한 WebSocket 구독
     seatLockService.subscribeSection(section.id);
-  }, []);
+
+    // 잠긴 좌석 정보 가져오기
+    try {
+      const { setLockedSeats } = useSeatSelectionStore.getState();
+      const locks = await getLockedSeats({
+        scheduleId: Number(scheduleId),
+        sectionId: section.id
+      });
+
+      // 다른 사용자가 잠근 좌석만 필터링
+      const otherUserLockIds = locks
+        .filter(lock => lock.userId !== user?.id)
+        .map(lock => lock.seatId);
+
+      setLockedSeats(otherUserLockIds);
+    } catch (error) {
+      console.error('Failed to fetch locked seats:', error);
+      toast.error('잠긴 좌석 정보를 불러오지 못했습니다.');
+    }
+  }, [scheduleId, user]);
 
   // 좌석 토글 핸들러
   const handleSeatToggle = useCallback(
