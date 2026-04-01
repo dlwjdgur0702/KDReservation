@@ -193,7 +193,6 @@ export class SeatLockService {
         seat: Seat,
         scheduleId: number,
         sectionId: number,
-        seatId: number,
         userId: number,
     ): Promise<{ success: boolean; status: string }> {
         return new Promise((resolve, reject) => {
@@ -206,14 +205,14 @@ export class SeatLockService {
             }
 
             console.log(
-                `[SeatLockService] Locking seat: scheduleId=${scheduleId}, sectionId=${sectionId}, seatId=${seatId}, userId=${userId}`,
+                `[SeatLockService] Locking seat: scheduleId=${scheduleId}, sectionId=${sectionId}, seatId=${seat.id}, userId=${userId}`,
             );
-            lock({ scheduleId, sectionId, seatId, userId })
+            lock({ scheduleId, sectionId, seatId: seat.id, userId })
                 .then((data: string) => {
                     switch (data) {
                         case "LOCK":
                             this.client?.publish({
-                                destination: `/app/${userId}/schedules/${scheduleId}/sections/${sectionId}/lock/${seatId}`,
+                                destination: `/app/${userId}/schedules/${scheduleId}/sections/${sectionId}/lock/${seat.id}`,
                             });
                             resolve({ success: true, status: "LOCK" });
                             break;
