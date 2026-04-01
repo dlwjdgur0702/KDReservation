@@ -18,6 +18,7 @@ import com.team_tree.urmole.global.error.exception.CustomCookieException;
 import com.team_tree.urmole.global.error.exception.CustomJWTException;
 import com.team_tree.urmole.global.error.code.impl.JwtErrorCode;
 
+import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 
@@ -27,15 +28,16 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.log4j.Log4j2;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 @Log4j2
 @Component
-@RequiredArgsConstructor
 public class JWTCheckFilter extends OncePerRequestFilter {
 
-    private final TwoFactorAuthService twoFactorAuthService;
+    @Autowired
+    @Lazy
+    private TwoFactorAuthService twoFactorAuthService;
     
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) throws ServletException {
