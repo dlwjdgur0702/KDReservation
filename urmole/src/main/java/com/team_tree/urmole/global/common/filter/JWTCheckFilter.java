@@ -44,7 +44,11 @@ public class JWTCheckFilter extends OncePerRequestFilter {
         log.debug("check uri : " + path);
 
         if (path.startsWith("/api/users/")) {
-            return true;
+            // /api/users/me는 인증 필요
+            if (path.equals("/api/users/me")) {
+                return false;  // 필터 적용
+            }
+            return true;  // 나머지는 필터 건너뜀
         }
 
         if (path.startsWith("/api/matches/schedules/") || path.startsWith("/api/seatsections/stadium/")) {
