@@ -19,7 +19,7 @@ public class Reservation {
 
     private Long id;
     private int total_amount;
-    // private ReservationStatus status;
+    private ReservationStatus status;
     private LocalDateTime expiresAt;
     private String reservation_code;
     private Users user;
@@ -35,6 +35,7 @@ public class Reservation {
         return Reservation.builder()
                 .id(entity.getId())
                 .user(Users.fromEntity(entity.getUser()))
+                .status(entity.getStatus())
                 .matchSchedule(MatchSchedule.builder()
                         .id(entity.getMatchScheduleEntity().getMatch().getId()).build())
                 .total_amount(entity.getTotal_amount())

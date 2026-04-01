@@ -6,6 +6,7 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import com.team_tree.urmole.domain.reservation.model.ReservationStatus;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -41,7 +42,7 @@ public class ReservationEntity {
     
     private int total_amount;
 
-    // private ReservationStatus status;
+    private ReservationStatus status;
 
     private LocalDateTime expiresAt;
 

@@ -1,5 +1,7 @@
 package com.team_tree.urmole.infrastructure.persistence.entity;
 
+import java.util.List;
+
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import jakarta.persistence.Entity;
@@ -8,6 +10,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -28,16 +31,14 @@ public class ScheduleSeatEntity {
     private Long id;
 
     @ManyToOne
-    private MatchScheduleEntity marchSchedule;
+    private MatchScheduleEntity matchSchedule;
 
     @ManyToOne
     private UsersEntity users;
 
     @ManyToOne
-    private SeatSectionEntity seatSection;
+    private List<SeatEntity> seat;
 
-    @ManyToOne
-    private SeatEntity seat;
-
-    private boolean isLocked;
+    @OneToOne
+    private ReservationEntity reservation;
 }
