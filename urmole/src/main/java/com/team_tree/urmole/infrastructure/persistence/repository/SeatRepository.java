@@ -18,6 +18,7 @@ public interface SeatRepository extends JpaRepository<SeatEntity, Long> {
     @EntityGraph(attributePaths = { "section", "section.stadium" })
     List<SeatEntity> findAll();
 
+    @EntityGraph(attributePaths = { "section", "viewpoints" })
     List<SeatEntity> findBySectionId(Long sectionId);
 
     void deleteByRowNameAndSectionId(String rowName, Long id);

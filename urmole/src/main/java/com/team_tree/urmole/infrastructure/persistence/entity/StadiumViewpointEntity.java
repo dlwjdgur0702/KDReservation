@@ -37,8 +37,6 @@ public class StadiumViewpointEntity {
 
     private String image_url;
 
-    private boolean interruptedSight;
-
     @ManyToOne
     @JoinColumn(name = "seat_id")
     private SeatEntity seat;

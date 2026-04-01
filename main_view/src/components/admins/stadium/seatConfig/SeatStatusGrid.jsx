@@ -28,6 +28,9 @@ const SeatStatusGrid = ({ rows, onSeatClick }) => {
           </h3>
           <div className="flex gap-5 text-xs text-gray-400 font-medium uppercase tracking-wider">
             <div className="flex items-center gap-2">
+              <div className="w-3.5 h-3.5 bg-orange-500 rounded-sm shadow-[0_0_10px_rgba(249,115,22,0.3)]" /> 시야 방해석
+            </div>
+            <div className="flex items-center gap-2">
               <div className="w-3.5 h-3.5 bg-blue-600 rounded-sm shadow-[0_0_10px_rgba(59,130,246,0.3)]" /> 사진 있음 (클릭)
             </div>
             <div className="flex items-center gap-2">
@@ -58,28 +61,30 @@ const SeatStatusGrid = ({ rows, onSeatClick }) => {
                 <div className="flex items-center justify-center font-black text-gray-500 text-xl">
                   {rowName}
                 </div>
-                
+
                 {seats.map((seat, i) => {
                   // 💡 핵심 수정 부분: hasViewpoint가 true이거나 viewImage가 있으면 파란색으로 처리!
                   const isPhotoAvailable = seat.hasViewpoint === true || !!seat.viewImage;
+                  const isObstructed = seat.isObstructed === true || seat.obstructed === true;
                   if (seat.active) seatCounter++;
 
                   return (
                     <div
                       key={i}
                       onClick={() => seat.active && onSeatClick(rowName, i, seat)}
-                      className={`w-[38px] h-[38px] rounded-lg border flex items-center justify-center text-[11px] font-black transition-all duration-300 relative ${
-                        !seat.active 
-                          ? 'bg-white/5 border-white/5 text-gray-700 opacity-10 pointer-events-none' 
+                      className={`w-[38px] h-[38px] rounded-lg border flex items-center justify-center text-[11px] font-black transition-all duration-300 relative ${!seat.active
+                          ? 'bg-white/5 border-white/5 text-gray-700 opacity-10 pointer-events-none'
                           : isPhotoAvailable
-                            ? 'bg-blue-600 border-blue-400 text-white cursor-pointer hover:scale-115 hover:shadow-[0_0_25px_rgba(59,130,246,0.5)] shadow-xl active:scale-95'
+                            ? isObstructed
+                              ? 'bg-orange-500 border-orange-300 text-white cursor-pointer hover:scale-115 hover:shadow-[0_0_25px_rgba(249,115,22,0.5)] shadow-xl active:scale-95' // ⚠️ 시야 방해석 (주황색)
+                              : 'bg-blue-600 border-blue-400 text-white cursor-pointer hover:scale-115 hover:shadow-[0_0_25px_rgba(59,130,246,0.5)] shadow-xl active:scale-95' // ✅ 일반 사진석 (파란색)
                             : 'bg-primary/10 border-primary/30 text-primary/70 opacity-60 pointer-events-none'
-                      }`}
-                      title={seat.active && isPhotoAvailable ? `${rowName}열 ${seatCounter}번 좌석 시야 보기` : ''}
+                        }`}
+                      title={seat.active && isPhotoAvailable ? `${rowName}열 ${seatCounter}번 좌석 시야 보기${isObstructed ? ' (시야 방해 있음)' : ''}` : ''}
                     >
                       {seat.active ? seatCounter : ""}
                       {isPhotoAvailable && (
-                        <div className="absolute top-1 right-1 w-2 h-2 bg-white rounded-full animate-pulse shadow-md" />
+                        <div className={`absolute top-1 right-1 w-2 h-2 rounded-full animate-pulse shadow-md ${isObstructed ? 'bg-red-500' : 'bg-white'}`} />
                       )}
                     </div>
                   );

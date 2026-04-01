@@ -29,8 +29,6 @@ public class StadiumViewpoint {
 
     private String image_url;
 
-    private boolean interruptedSight;
-
     @ManyToOne
     private SeatEntity seat;
 
@@ -43,7 +41,6 @@ public class StadiumViewpoint {
         return StadiumViewpoint.builder()
                 .id(entity.getId())
                 .image_url(entity.getImage_url())
-                .interruptedSight(entity.isInterruptedSight())
                 .seat(entity.getSeat())
                 .createdAt(entity.getCreated_at())
                 .updatedAt(entity.getUpdated_at())

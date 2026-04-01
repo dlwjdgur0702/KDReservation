@@ -35,7 +35,6 @@ public class StadiumViewpointServiceImpl implements StadiumViewpointService {
 
                 StadiumViewpointEntity entity = StadiumViewpointEntity.builder()
                                 .image_url(stadiumViewpoint.getImage_url())
-                                .interruptedSight(stadiumViewpoint.isInterruptedSight())
                                 .seat(seat)
                                 .created_at(LocalDateTime.now())
                                 .updated_at(LocalDateTime.now())
@@ -66,7 +65,6 @@ public class StadiumViewpointServiceImpl implements StadiumViewpointService {
                 StadiumViewpointEntity entity = StadiumViewpointEntity.builder()
                                 .id(id)
                                 .image_url(stadiumViewpoint.getImage_url())
-                                .interruptedSight(stadiumViewpoint.isInterruptedSight())
                                 .seat(seat)
                                 .created_at(existingEntity.getCreated_at())
                                 .updated_at(LocalDateTime.now())

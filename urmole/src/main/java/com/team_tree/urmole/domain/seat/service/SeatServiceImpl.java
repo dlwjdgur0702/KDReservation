@@ -120,7 +120,6 @@ public void saveSeats(Long sectionId, SeatLayoutRequestDTO request) {
                         viewpoint.setSeat(seat);
                     }
                     viewpoint.setImage_url(dto.getViewImage());
-                    viewpoint.setInterruptedSight(dto.isObstructed());
                     viewpointsToSave.add(viewpoint);
                 }
             }

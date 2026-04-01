@@ -15,6 +15,5 @@ public interface SeatService {
 
     List<Seat> findAll(); // 전체 좌석 찾기
 
-    // TODO: 이 로직에 Update도 속해 있음, 이 후 예약과 MatchSeat랑 연결되면 삭제 불가능해지고, 무시하고 seat만 삭제했을 때 예약 내용에 좌석이 사라짐. 그러므로 로직 수정은 필수.
     void saveSeats(Long sectionId, SeatLayoutRequestDTO request);
 }
