@@ -3,10 +3,11 @@ package com.team_tree.urmole.domain.reservation.service.interfaces;
 import java.util.List;
 
 import com.team_tree.urmole.domain.reservation.model.Reservation;
+import com.team_tree.urmole.interfaces.dto.request.reservation.ReservationRequestDTO;
 
 public interface ReservationService {
 
-    Reservation create(Reservation reservation);
+    Reservation create(ReservationRequestDTO request, Long userId);
 
     Reservation update(Long id, Reservation reservation);
 

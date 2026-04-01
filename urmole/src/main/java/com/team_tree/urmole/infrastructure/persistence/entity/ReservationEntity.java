@@ -1,6 +1,7 @@
 package com.team_tree.urmole.infrastructure.persistence.entity;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
@@ -15,6 +16,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
@@ -60,4 +62,7 @@ public class ReservationEntity {
 
     @ManyToOne
     private MatchScheduleEntity matchScheduleEntity;
+
+    @OneToMany(mappedBy = "reservation")
+    private List<ScheduleSeatEntity> scheduleSeats;
 }

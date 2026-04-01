@@ -1,7 +1,5 @@
 package com.team_tree.urmole.infrastructure.persistence.entity;
 
-import java.util.List;
-
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import jakarta.persistence.Entity;
@@ -37,8 +35,8 @@ public class ScheduleSeatEntity {
     private UsersEntity users;
 
     @ManyToOne
-    private List<SeatEntity> seat;
+    private SeatEntity seat;
 
-    @OneToOne
+    @ManyToOne
     private ReservationEntity reservation;
 }
