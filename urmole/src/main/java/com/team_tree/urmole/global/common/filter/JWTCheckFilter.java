@@ -13,7 +13,13 @@ import com.team_tree.urmole.domain.user.model.Role;
 import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.global.common.util.CookieUtil;
 import com.team_tree.urmole.global.common.util.JWTUtil;
+import com.team_tree.urmole.global.error.exception.BusinessException;
 import com.team_tree.urmole.global.error.exception.CustomCookieException;
+import com.team_tree.urmole.global.error.exception.CustomJWTException;
+import com.team_tree.urmole.global.error.code.impl.JwtErrorCode;
+
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -67,10 +73,10 @@ public class JWTCheckFilter extends OncePerRequestFilter {
         try {
             Cookie[] cookies = request.getCookies();
 
-            // 1. 쿠키 확인
+            // 1. Access Token 추출
             String accessToken = CookieUtil.getCookie("access_token", cookies);
 
-            // 2. 쿠키가 없으면 헤더 확인 (폴백)
+            // 2. 헤더에서도 확인 (폴백)
             if (accessToken == null) {
                 String authHeaderStr = request.getHeader("Authorization");
                 if (authHeaderStr != null && authHeaderStr.startsWith("Bearer ")) {
@@ -80,31 +86,77 @@ public class JWTCheckFilter extends OncePerRequestFilter {
             }
 
             if (accessToken == null) {
-                log.warn("토큰 없음, 인증 없이 진행");
-                throw new RuntimeException("No access token found");
+                log.warn("토큰 없음, 401 반환");
+                response.sendError(401);
+                return;
             }
 
-            log.debug("추출된 토큰 : [ " + accessToken + "]");
+            log.debug("추출된 토큰: [ {} ]", accessToken);
 
-            Map<String, Object> claims = JWTUtil.validateToken(accessToken);
+            // 3. Access Token 검증 시도
+            Map<String, Object> claims = null;
+            try {
+                claims = JWTUtil.validateToken(accessToken);
+                log.debug("JWT claims 내용: {}", claims);
 
-            log.debug("JWT claims 내용 : " + claims);
+                // 유효함: 인증 설정 후 계속
+                setAuthentication(claims);
+                filterChain.doFilter(request, response);
+                return;
 
-            setAuthentication(claims);
+            } catch (CustomJWTException e) {
+                // 만료된 토큰인 경우만 자동 갱신 시도
+                if (e.getErrorCode() == JwtErrorCode.EXPIRED_TOKEN) {
+                    log.info("Access Token 만료, Refresh Token으로 갱신 시도");
+                } else {
+                    log.error("JWT 검증 에러: {}", e.getMessage());
+                    // 만료 이외의 에러는 쿠키 삭제 후 401 반환
+                    deleteAccessTokenCookie(response);
+                    response.sendError(401);
+                    return;
+                }
+            }
 
-            filterChain.doFilter(request, response); // 성공했을 때 실행
-        } catch (CustomCookieException e) {
-            throw e;
+            // 4. Refresh Token으로 갱신
+            String refreshTokenId = CookieUtil.getCookie("refresh_token_id", cookies);
+
+            if (refreshTokenId == null) {
+                log.warn("refresh_token_id 없음, 401 반환");
+                deleteAccessTokenCookie(response);
+                response.sendError(401);
+                return;
+            }
+
+            // 5. 갱신 처리
+            ResponseEntity<?> refreshResponse = twoFactorAuthService.refreshAccessToken(refreshTokenId);
+
+            // 6. 새 토큰을 쿠키에 설정
+            HttpHeaders headers = refreshResponse.getHeaders();
+            if (headers != null && headers.containsKey("Set-Cookie")) {
+                headers.get("Set-Cookie").forEach(cookie -> {
+                    response.addHeader("Set-Cookie", cookie);
+                });
+                log.info("새 토큰을 쿠키에 설정");
+            }
+
+            // 7. 새 토큰으로 인증 설정
+            @SuppressWarnings("unchecked")
+            Map<String, Object> newClaims = (Map<String, Object>) refreshResponse.getBody();
+            if (newClaims != null) {
+                setAuthentication(newClaims);
+                log.info("새 토큰으로 인증 설정 완료");
+            }
+
+            // 8. 요청 계속 처리
+            filterChain.doFilter(request, response);
+
+        } catch (BusinessException e) {
+            log.error("Refresh Token 실패: {}", e.getMessage());
+            deleteAccessTokenCookie(response);
+            response.sendError(401);
         } catch (Exception e) {
-            log.error("JWT 검증 에러 원인 : " + e.getMessage());
-
-            // 쿠키 삭제 (HttpOnly 쿠키도 백엔드에서 삭제 가능)
-            Cookie cookie = new Cookie("access_token", null);
-            cookie.setPath("/");
-            cookie.setHttpOnly(true);
-            cookie.setSecure(true); // HTTPS 사용 시
-            cookie.setMaxAge(0);
-            response.addCookie(cookie);
+            log.error("JWT 필터 에러: {}", e.getMessage(), e);
+            deleteAccessTokenCookie(response);
             response.sendError(401);
         }
     }
@@ -129,6 +181,18 @@ public class JWTCheckFilter extends OncePerRequestFilter {
         } catch (Exception e) {
             throw e;
         }
+    }
+
+    /**
+     * Access Token 쿠키 삭제
+     */
+    private void deleteAccessTokenCookie(HttpServletResponse response) {
+        Cookie cookie = new Cookie("access_token", null);
+        cookie.setPath("/");
+        cookie.setHttpOnly(true);
+        cookie.setSecure(true);
+        cookie.setMaxAge(0);
+        response.addCookie(cookie);
     }
 }
 
