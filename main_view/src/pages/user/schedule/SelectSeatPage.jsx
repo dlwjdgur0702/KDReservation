@@ -9,7 +9,7 @@ import SeatGridPanel from '@/components/users/seat-selection/SeatGridPanel';
 import SelectedSeatsBar from '@/components/users/seat-selection/SelectedSeatsBar';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import { ErrorState } from '@/components/common/ErrorState';
-import { loginSelectors, scheduleActions, scheduleSelectors, seatSectionActions, seatSectionSelectors, seatSelectionActions, useSeatSectionStore } from '../../../store';
+import { loginSelectors, scheduleActions, scheduleSelectors, seatManagerActions, seatSectionActions, seatSectionSelectors, seatSelectionActions, useSeatManagerStore, useSeatSectionStore } from '../../../store';
 
 /**
  * 좌석 선택 페이지
@@ -97,7 +97,6 @@ const SelectSeatPage = () => {
 
   // 섹션 선택 핸들러
   const handleSectionSelect = useCallback((section) => {
-    console.info(section)
     seatSectionActions.fetchById(section.id)
     setViewState('split');
     // 해당 섹션에 대한 WebSocket 구독
@@ -127,10 +126,16 @@ const SelectSeatPage = () => {
           return;
         }
         try {
-          await seatLockService.lockSeat(Number(scheduleId), section.id, seat.id, currentUserId);
-          toggleSeat(seat);
+          const result = await seatLockService.lockSeat(seat, Number(scheduleId), section.id, currentUserId);
+          if (result.success) {
+            toggleSeat(seat);
+          } else {
+            console.log('좌석이 다른 사용자에 의해 잠겨 있습니다.');
+            // TODO: Show toast/notification to user
+          }
         } catch (error) {
           console.error('좌석 락 실패:', error);
+          // TODO: Show error toast to user
         }
       }
     },
