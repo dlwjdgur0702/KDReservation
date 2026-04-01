@@ -28,6 +28,7 @@
     "react-dropzone": "^14.3.5",
     "react-hook-form": "^7.71.2",
     "react-router-dom": "^7.13.1",
+    "react-toastify": "^11.0.5",
     "sockjs-client": "^1.6.1",
     "stompjs": "^2.3.3",
     "zustand": "^5.0.11"

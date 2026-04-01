@@ -2,6 +2,8 @@
 
 import { useEffect, useCallback, useState, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import { useSeatSelectionStore, useScheduleStore, useLoginStore, seatSelectionSelectors } from '@/store';
 import { seatLockService } from '@/services/websocket/seatLockService';
 import SectionPanel from '@/components/users/seat-selection/SectionPanel';
@@ -123,6 +125,7 @@ const SelectSeatPage = () => {
         // 선택 (락 요청)
         if (!section) {
           console.error('섹션을 먼저 선택해주세요.');
+          toast.error('섹션을 먼저 선택해주세요.');
           return;
         }
         try {
@@ -130,12 +133,12 @@ const SelectSeatPage = () => {
           if (result.success) {
             toggleSeat(seat);
           } else {
-            console.log('좌석이 다른 사용자에 의해 잠겨 있습니다.');
-            // TODO: Show toast/notification to user
+            console.error('좌석이 다른 사용자에 의해 잠겨 있습니다.');
+            toast.error('이미 다른 사용자가 선택한 좌석입니다.');
           }
         } catch (error) {
           console.error('좌석 락 실패:', error);
-          // TODO: Show error toast to user
+          toast.error('좌석 선택에 실패했습니다. 다시 시도해주세요.');
         }
       }
     },
