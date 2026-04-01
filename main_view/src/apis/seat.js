@@ -15,3 +15,11 @@ export const lockSeat = async ({scheduleId, sectionId, seatId, userId}) => {
     return res.data
 }
 
+export const getLockedSeats = async ({ scheduleId, sectionId }) => {
+    const res = await api.get('/seats/lock', {
+        data: { scheduleId, sectionId }
+    })
+    return res.data  // List<SeatLockDTO>
+}
+
+
