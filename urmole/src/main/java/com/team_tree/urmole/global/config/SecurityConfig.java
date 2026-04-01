@@ -27,7 +27,6 @@ import com.team_tree.urmole.global.handler.logout.LogoutSuccessCustomHandler;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
-
 @Configuration
 @Log4j2
 @RequiredArgsConstructor
@@ -44,12 +43,11 @@ public class SecurityConfig { // 260303
     protected SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         log.info("security config...");
 
-        http.cors(httpSecurityCorsConfigurer -> {
-            httpSecurityCorsConfigurer.configurationSource(corsConfigurationSource());
-        });
-
         return http
-                .cors(Customizer.withDefaults())
+                .cors(httpSecurityCorsConfigurer -> {
+                    httpSecurityCorsConfigurer.configurationSource(corsConfigurationSource());
+                })
+
                 .csrf((csrf) -> csrf.disable())
                 .sessionManagement(conf -> conf.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests((authorizeHttpRequests) -> authorizeHttpRequests
@@ -60,9 +58,8 @@ public class SecurityConfig { // 260303
                         .successHandler(loginSuccessHandler)
                         .failureHandler(loginFailHandler))
                 .logout(conf -> conf
-                    .logoutUrl("/api/users/logout")
-                    .logoutSuccessHandler(logoutSuccessCustomHandler)
-                )
+                        .logoutUrl("/api/users/logout")
+                        .logoutSuccessHandler(logoutSuccessCustomHandler))
                 .addFilterBefore(jwtCheckFilter, UsernamePasswordAuthenticationFilter.class)
                 // JWT 체크 필터
                 .build();

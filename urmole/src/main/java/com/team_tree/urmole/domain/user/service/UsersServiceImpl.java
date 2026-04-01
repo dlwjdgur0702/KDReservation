@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -19,6 +20,8 @@ import com.team_tree.urmole.global.common.util.JWTUtil;
 import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;
 import com.team_tree.urmole.infrastructure.persistence.entity.UsersEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.UsersRepository;
+import com.team_tree.urmole.interfaces.dto.request.auth.GoogleUserInfo;
+import com.team_tree.urmole.interfaces.dto.request.auth.KakaoUserInfo;
 import com.team_tree.urmole.interfaces.dto.request.user.UsersRegisterDTO;
 
 import lombok.RequiredArgsConstructor;
@@ -39,7 +42,7 @@ public class UsersServiceImpl implements UsersService {
     @Transactional
     public Users register(UsersRegisterDTO dto) { // Id 생성
 
-        if (usersRepository.findByEmail(dto.getEmail()).isPresent()) {
+        if (usersRepository.existsByEmail(dto.getEmail())) {
             throw UsersRuntimeException.USER_ALREADY_EXISTS();
             // 이메일 중복 검사
         }
@@ -108,6 +111,66 @@ public class UsersServiceImpl implements UsersService {
         usersRepository.save(entity);
     }
 
+    @Transactional
+    public Users kakaoRegister(KakaoUserInfo userInfo) {
+        String email = userInfo.getKakaoAccount().getEmail();
+        String name = userInfo.getKakaoAccount().getProfile().getNickname();
+        String providerId = userInfo.getId().toString();
+        LocalDateTime now = LocalDateTime.now();
+
+        Optional<UsersEntity> entity = usersRepository.findByEmail(email);
+        
+        if (entity.isPresent()) {
+            Users user = Users.fromEntity(entity.get());
+        return user;
+        } else {
+            UsersEntity entityBuilder = UsersEntity.builder()
+                    .email(email)
+                    .password(UUID.randomUUID().toString())
+                    .phone(null)
+                    .phoneVerified(false)
+                    .createdAt(now)
+                    .updatedAt(now)
+                    .name(name)
+                    .provider("KAKAO")
+                    .providerId(providerId)
+                    .roles(List.of(Role.USER))
+                    .build();
+            Users savedUser = Users.fromEntity(usersRepository.save(entityBuilder));
+            return savedUser;
+        }
+    }
+
+    @Transactional
+    public Users googleRegister(GoogleUserInfo userInfo) {
+        String email = userInfo.getEmail();
+        String name = userInfo.getName();
+        String providerId = userInfo.getSub(); //구글의 고유 ID
+        LocalDateTime now = LocalDateTime.now();
+
+        Optional<UsersEntity> entity = usersRepository.findByEmail(email);
+
+        if (entity.isPresent()) {
+            Users user = Users.fromEntity(entity.get());
+            return user;
+        } else {
+            UsersEntity entityBuilder = UsersEntity.builder()
+                    .email(email)
+                    .password(UUID.randomUUID().toString())
+                    .phone(null)
+                    .phoneVerified(false)
+                    .createdAt(now)
+                    .updatedAt(now)
+                    .name(name)
+                    .provider("GOOGLE")
+                    .providerId(providerId)
+                    .roles(List.of(Role.USER)) //기본 권한
+                    .build();
+            Users savedUser = Users.fromEntity(usersRepository.save(entityBuilder));
+            return savedUser;
+        }
+    }
+
     @Override
     @Transactional
     public ResponseEntity<Users> verifyUserInfoByToken(String token) {
@@ -116,4 +179,4 @@ public class UsersServiceImpl implements UsersService {
         UsersEntity entity = usersRepository.findByEmail(email).orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
         return ResponseEntity.ok(Users.fromEntity(entity));
     }
-}
+}   

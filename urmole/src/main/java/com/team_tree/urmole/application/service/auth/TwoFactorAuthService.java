@@ -55,6 +55,8 @@ public class TwoFactorAuthService {
     @Value("${app.cookie.secure:true}")
     private boolean cookieSecure;
 
+    @Value("${app.team_tree.time.token.refresh.rediskey}")
+    private String refreshKey;
     /**
      * Magic Link 발송
      * @param email 수신 이메일
@@ -125,14 +127,14 @@ public class TwoFactorAuthService {
         // Refresh Token 생성 및 Redis 저장 (Refresh Rotation)
         String refreshToken = JWTUtil.generateToken(claims, refreshTokenExpiresIn);
         String refreshTokenId = UUID.randomUUID().toString();
-        String refreshKey = "auth:refresh:" + refreshTokenId;
+        String redisKey = refreshKey + refreshTokenId;
 
         try {
             String refreshTokenInfo = objectMapper.writeValueAsString(
                 new RefreshTokenInfo(tokenInfo.email, refreshToken)
             );
             // Refresh Token을 Redis에 저장 (초 단위)
-            redisRepository.save(refreshKey, refreshTokenInfo, refreshTokenExpiresIn);
+            redisRepository.save(redisKey, refreshTokenInfo, refreshTokenExpiresIn);
             log.info("Refresh Token Redis 저장 완료: key={}", refreshKey);
         } catch (Exception e) {
             log.error("Refresh Token Redis 저장 실패", e);
@@ -214,8 +216,8 @@ public class TwoFactorAuthService {
      */
     public ResponseEntity<?> refreshAccessToken(String refreshTokenId) {
         // 1. Redis에서 Refresh Token 정보 조회
-        String refreshKey = "auth:refresh:" + refreshTokenId;
-        String json = redisRepository.find(refreshKey);
+        String redisKey = refreshKey + refreshTokenId;
+        String json = redisRepository.find(redisKey);
 
         if (json == null) {
             log.warn("[Refresh Token 실패] Redis에 토큰 없음: refreshTokenId={}", refreshTokenId);
@@ -237,7 +239,7 @@ public class TwoFactorAuthService {
             log.warn("[Refresh Token 실패] 토큰 검증 실패: refreshTokenId={}, error={}",
                     refreshTokenId, e.getErrorCode().getMessage());
             // 검증 실패 시 Redis에서 기존 토큰 삭제
-            redisRepository.delete(refreshKey);
+            redisRepository.delete(redisKey);
             throw new BusinessException(AuthErrorCode.INVALID_REFRESH_TOKEN);
         }
 
@@ -245,7 +247,7 @@ public class TwoFactorAuthService {
         UsersEntity entity = usersRepository.findByEmail(tokenInfo.email())
                 .orElseThrow(() -> {
                     log.warn("[Refresh Token 실패] 사용자 존재하지 않음: email={}", maskEmail(tokenInfo.email()));
-                    redisRepository.delete(refreshKey);
+                    redisRepository.delete(redisKey);
                     return new BusinessException(AuthErrorCode.USER_NOT_FOUND);
                 });
 
@@ -258,7 +260,7 @@ public class TwoFactorAuthService {
         // 5. 새로운 Refresh Token 생성 (Refresh Rotation)
         String newRefreshToken = JWTUtil.generateToken(newClaims, refreshTokenExpiresIn);
         String newRefreshTokenId = UUID.randomUUID().toString();
-        String newRefreshKey = "auth:refresh:" + newRefreshTokenId;
+        String newRefreshKey = refreshKey + newRefreshTokenId;
 
         try {
             String newRefreshTokenInfo = objectMapper.writeValueAsString(

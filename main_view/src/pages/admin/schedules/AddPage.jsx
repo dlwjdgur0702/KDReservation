@@ -6,10 +6,7 @@ import { scheduleActions } from '../../../store/schedule/actions';
 import { stadiumActions } from '../../../store/stadium/actions';
 import { useTeamStore } from '../../../store/team';
 import { useStadiumStore } from '../../../store/stadium';
-import {Icons, ScheduleForm, BackButton} from '@/components';
-import ErrorMessage from '../../../components/common/ErrorMessage';
-
-
+import {ScheduleForm, Icons, ErrorMessage, BackButton} from '@/components';
 
 const AddPage = () => {
     const navigate = useNavigate();

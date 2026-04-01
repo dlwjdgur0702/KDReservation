@@ -17,7 +17,7 @@ const api = axios.create({
 
 // 응답 인터셉터 - 에러 처리
 api.interceptors.response.use(
-  (response) => response,
+  (response) => response, //성공하면 그대로 반환
   async (error) => {
     const originalRequest = error.config;
     

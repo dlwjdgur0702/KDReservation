@@ -10,6 +10,7 @@ import com.team_tree.urmole.domain.user.model.Role;
 import com.team_tree.urmole.infrastructure.persistence.entity.UsersEntity;
 
 
+
 public interface UsersRepository extends JpaRepository<UsersEntity, Long> {
     Optional<UsersEntity> findByEmail(String email);
 

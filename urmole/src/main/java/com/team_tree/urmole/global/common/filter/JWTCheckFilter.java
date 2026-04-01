@@ -40,6 +40,10 @@ public class JWTCheckFilter extends OncePerRequestFilter {
             return true;
         }
 
+        if (path.startsWith("/api/oauth/")) {
+            return true;
+        }
+
         if (path.startsWith("/api/admin/auth")) {
             return true;
         }
@@ -71,6 +75,7 @@ public class JWTCheckFilter extends OncePerRequestFilter {
             }
 
             if (accessToken == null) {
+                log.warn("토큰 없음, 인증 없이 진행");
                 throw new RuntimeException("No access token found");
             }
 
