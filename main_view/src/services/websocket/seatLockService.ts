@@ -220,7 +220,6 @@ export class SeatLockService {
                             resolve({ success: false, status: "LOCKED_BY_ANY" });
                             break;
                         case "LOCKED_BY_ME":
-                            useSeatSelectionStore.getState().addSelectedSeat(seat);
                             resolve({ success: true, status: "LOCKED_BY_ME" });
                             break;
                         default:

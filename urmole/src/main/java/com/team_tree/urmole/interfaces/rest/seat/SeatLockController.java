@@ -16,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 
 @RestController
 @RequestMapping("/api/seats/lock")
@@ -41,9 +42,9 @@ public class SeatLockController {
         }
     }
 
-    @GetMapping
-    public ResponseEntity<List<SeatLockDTO>> getLockSeats(@RequestBody SeatLockDTO dto) {
-        List<SeatLockDTO> locks = matchSeatLockService.getLocksBySection(dto.getScheduleId(), dto.getSectionId());
+    @GetMapping("/{scheduleId}/{sectionId}")
+    public ResponseEntity<List<SeatLockDTO>> getLockSeats(@PathVariable("scheduleId") Long scheduleId, @PathVariable("sectionId") Long sectionId) {
+        List<SeatLockDTO> locks = matchSeatLockService.getLocksBySection(scheduleId, sectionId);
         return ResponseEntity.ok(locks);
     }
     
