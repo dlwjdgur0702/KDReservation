@@ -144,14 +144,14 @@ public class GoogleOauthService {
 
             // accessToken, refreshTokenId 생성
             ResponseCookie accessCookie = ResponseCookie.from("access_token", accessToken)
-                    .httpOnly(false)
+                    .httpOnly(true)
                     .secure(isSecure) //배포시 true
                     .maxAge(accessTokenExpiredDate)
                     .path("/")
                     .build();
 
             ResponseCookie refreshIdCookie = ResponseCookie.from("refresh_token_id", refreshTokenId)
-                    .httpOnly(false)
+                    .httpOnly(true)
                     .secure(isSecure)
                     .maxAge(refreshTokenExpiredDate)
                     .path("/")

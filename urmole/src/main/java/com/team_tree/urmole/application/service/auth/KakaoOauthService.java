@@ -142,7 +142,7 @@ public class KakaoOauthService {
             
             //accessToken, refreshTokenId 생성
             ResponseCookie accessCookie = ResponseCookie.from("access_token", accessToken)
-                    .httpOnly(false)
+                    .httpOnly(true)
                     .secure(isSecure) // Changed to false for localhost
                     .maxAge(accessTokenExpiredDate)
                     .path("/")
