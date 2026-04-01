@@ -111,7 +111,7 @@ public class JWTCheckFilter extends OncePerRequestFilter {
                 } else {
                     log.error("JWT 검증 에러: {}", e.getMessage());
                     // 만료 이외의 에러는 쿠키 삭제 후 401 반환
-                    deleteAccessTokenCookie(response);
+                    deleteAllAuthCookies(response);
                     response.sendError(401);
                     return;
                 }
@@ -122,7 +122,7 @@ public class JWTCheckFilter extends OncePerRequestFilter {
 
             if (refreshTokenId == null) {
                 log.warn("refresh_token_id 없음, 401 반환");
-                deleteAccessTokenCookie(response);
+                deleteAllAuthCookies(response);
                 response.sendError(401);
                 return;
             }
@@ -142,21 +142,25 @@ public class JWTCheckFilter extends OncePerRequestFilter {
             // 7. 새 토큰으로 인증 설정
             @SuppressWarnings("unchecked")
             Map<String, Object> newClaims = (Map<String, Object>) refreshResponse.getBody();
-            if (newClaims != null) {
-                setAuthentication(newClaims);
-                log.info("새 토큰으로 인증 설정 완료");
+            if (newClaims == null || !newClaims.containsKey("email") || !newClaims.containsKey("roles")) {
+                log.error("Refresh token response missing required claims");
+                deleteAllAuthCookies(response);
+                response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+                return;
             }
+            setAuthentication(newClaims);
+            log.info("새 토큰으로 인증 설정 완료");
 
             // 8. 요청 계속 처리
             filterChain.doFilter(request, response);
 
         } catch (BusinessException e) {
             log.error("Refresh Token 실패: {}", e.getMessage());
-            deleteAccessTokenCookie(response);
+            deleteAllAuthCookies(response);
             response.sendError(401);
         } catch (Exception e) {
             log.error("JWT 필터 에러: {}", e.getMessage(), e);
-            deleteAccessTokenCookie(response);
+            deleteAllAuthCookies(response);
             response.sendError(401);
         }
     }
@@ -184,15 +188,24 @@ public class JWTCheckFilter extends OncePerRequestFilter {
     }
 
     /**
-     * Access Token 쿠키 삭제
+     * 모든 인증 쿠키 삭제
      */
-    private void deleteAccessTokenCookie(HttpServletResponse response) {
-        Cookie cookie = new Cookie("access_token", null);
-        cookie.setPath("/");
-        cookie.setHttpOnly(true);
-        cookie.setSecure(true);
-        cookie.setMaxAge(0);
-        response.addCookie(cookie);
+    private void deleteAllAuthCookies(HttpServletResponse response) {
+        // access_token 삭제
+        Cookie accessCookie = new Cookie("access_token", null);
+        accessCookie.setPath("/");
+        accessCookie.setHttpOnly(true);
+        accessCookie.setSecure(true);
+        accessCookie.setMaxAge(0);
+        response.addCookie(accessCookie);
+
+        // refresh_token_id 삭제
+        Cookie refreshCookie = new Cookie("refresh_token_id", null);
+        refreshCookie.setPath("/");
+        refreshCookie.setHttpOnly(true);
+        refreshCookie.setSecure(true);
+        refreshCookie.setMaxAge(0);
+        response.addCookie(refreshCookie);
     }
 }
 
