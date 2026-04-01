@@ -63,7 +63,7 @@ public class LoginSuccessHandler implements AuthenticationSuccessHandler {
 
             // 쿠키 설정
             Cookie cookie = new Cookie("access_token", accessToken);
-            cookie.setHttpOnly(false);
+            cookie.setHttpOnly(true);
             cookie.setSecure(true);
             cookie.setPath("/");
             cookie.setMaxAge(accessTokenExpiration);

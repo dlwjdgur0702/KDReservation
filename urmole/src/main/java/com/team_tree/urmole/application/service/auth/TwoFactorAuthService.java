@@ -149,7 +149,7 @@ public class TwoFactorAuthService {
 
         // AccessToken 쿠키
         ResponseCookie accessCookie = ResponseCookie.from("access_token", accessToken)
-                .httpOnly(false)
+                .httpOnly(true)
                 .secure(cookieSecure)
                 .sameSite("Lax")
                 .path("/")
@@ -283,7 +283,7 @@ public class TwoFactorAuthService {
 
         // 새로운 Access Token 쿠키
         ResponseCookie accessCookie = ResponseCookie.from("access_token", newAccessToken)
-                .httpOnly(false)
+                .httpOnly(true)
                 .secure(cookieSecure)
                 .sameSite("Lax")
                 .path("/")
