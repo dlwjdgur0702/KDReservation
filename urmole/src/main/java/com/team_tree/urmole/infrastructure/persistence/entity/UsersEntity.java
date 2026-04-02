@@ -7,6 +7,7 @@ import java.util.List;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.team_tree.urmole.domain.user.model.Role;
 
 import jakarta.persistence.Column;
@@ -44,13 +45,12 @@ public class UsersEntity {
     private String phone;
 
     @Builder.Default
-    
     private boolean phoneVerified = false;
 
     private String provider; //oauth 구글, 카카오, 네이버
     private String providerId; //oauth 구글, 카카오, 네이버
 
-    @ElementCollection(fetch = FetchType.LAZY)
+    @ElementCollection
     @Enumerated(EnumType.STRING) //Enum을 문자열로 저장
     @Builder.Default
     private List<Role> roles = new ArrayList<>();
@@ -61,6 +61,8 @@ public class UsersEntity {
 
     @LastModifiedDate
     private LocalDateTime updatedAt;
+
+    private Boolean delFlag;
 
     public void addRole(Role role) {
         roles.add(role);
