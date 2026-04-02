@@ -25,10 +25,8 @@ public class Seat {
 
     private Integer rowY;
 
-    @JsonProperty("hasViewpoint")
     private boolean hasViewpoint;
 
-    @JsonProperty("obstructed")
     private boolean obstructed;
 
     private String viewImage;

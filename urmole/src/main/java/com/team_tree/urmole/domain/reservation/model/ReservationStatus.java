@@ -24,8 +24,8 @@ public enum ReservationStatus {
     }
 
     @JsonCreator
-    public static SeatStatus parsing(String inputValue) {
-        return Stream.of(SeatStatus.values())
+    public static ReservationStatus parsing(String inputValue) {
+        return Stream.of(ReservationStatus.values())
                 .filter(status -> status.name().equalsIgnoreCase(inputValue))
                 .findFirst()
                 .orElse(null); // 혹은 에러를 던지도록 설정 가능

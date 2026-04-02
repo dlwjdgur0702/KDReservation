@@ -5,6 +5,8 @@ import java.util.List;
 import com.team_tree.urmole.domain.reservation.model.Reservation;
 import com.team_tree.urmole.interfaces.dto.request.reservation.ReservationRequestDTO;
 
+import com.team_tree.urmole.domain.reservation.model.ReservationStatus;
+
 public interface ReservationService {
 
     Reservation create(ReservationRequestDTO request, Long userId);
@@ -16,5 +18,8 @@ public interface ReservationService {
     List<Reservation> findAll();
 
     void delete (Long id);
-    
+
+    Reservation confirmPayment(Long reservationId, Long userId);
+
+    List<Reservation> findByUserIdAndStatus(Long userId, ReservationStatus status);
 }
