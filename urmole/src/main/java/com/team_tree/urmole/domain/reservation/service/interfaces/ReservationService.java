@@ -21,5 +21,7 @@ public interface ReservationService {
 
     Reservation confirmPayment(Long reservationId, Long userId);
 
+    Reservation cancelReservation(Long reservationId, Long userId);
+
     List<Reservation> findByUserIdAndStatus(Long userId, ReservationStatus status);
 }

@@ -53,6 +53,14 @@ public class ReservationController {
         return ResponseEntity.ok(confirmed);
     }
 
+    @PostMapping("/{id}/cancel")
+    public ResponseEntity<Reservation> cancelReservation(
+            @AuthenticationPrincipal Users user,
+            @PathVariable("id") Long id) {
+        Reservation cancelled = reservationService.cancelReservation(id, user.getId());
+        return ResponseEntity.ok(cancelled);
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteReservation(@PathVariable("id") Long id) {
         reservationService.delete(id);

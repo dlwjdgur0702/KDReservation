@@ -8,7 +8,8 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.team_tree.urmole.application.service.seat.MatchSeatLockService;
+import com.team_tree.urmole.domain.match.model.MatchScheduleStatus;
+import com.team_tree.urmole.domain.reservation.exception.ReservationRuntimeException;
 import com.team_tree.urmole.domain.reservation.model.Reservation;
 import com.team_tree.urmole.domain.reservation.model.ReservationStatus;
 import com.team_tree.urmole.domain.reservation.service.interfaces.ReservationService;
@@ -23,7 +24,6 @@ import com.team_tree.urmole.infrastructure.persistence.repository.UsersRepositor
 import com.team_tree.urmole.interfaces.dto.request.reservation.ReservationRequestDTO;
 
 import lombok.RequiredArgsConstructor;
-
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -37,6 +37,8 @@ public class ReservationServiceImpl implements ReservationService {
     private final MatchScheduleRepository matchScheduleRepository;
     private final ScheduleSeatRepository scheduleSeatRepository;
 
+    private static final int MAX_TICKETS_PER_MATCH = 4; // 1인당 최대 4매 제한 *수정 가능*
+
     @Override
     @Transactional
     public Reservation create(ReservationRequestDTO request, Long userId) {
@@ -46,6 +48,17 @@ public class ReservationServiceImpl implements ReservationService {
 
         MatchScheduleEntity matchSchedule = matchScheduleRepository.findById(request.getScheduleId())
                 .orElseThrow(() -> new RuntimeException("해당 매치 스케쥴을 찾을 수 없습니다."));
+
+        // 경기 일정 상태 체크 (예매 가능 상태인지)
+        if (matchSchedule.getStatus() != MatchScheduleStatus.playBefore) {
+            throw ReservationRuntimeException.INVALID_MATCH_STATUS();
+        }
+
+        // 1인당 최대 예매 수량 체크
+        long existingCount = scheduleSeatRepository.countByMatchScheduleIdAndUsersId(request.getScheduleId(), userId);
+        if (existingCount + request.getSeatIds().size() > MAX_TICKETS_PER_MATCH) {
+            throw ReservationRuntimeException.EXCEEDED_MAX_TICKETS();
+        }
 
         // 2. 해당 좌석들이 존재하는지 및 이미 예약되었는지 DB 확인 (Double Check)
         List<ScheduleSeatEntity> scheduleSeats = scheduleSeatRepository.findByMatchScheduleIdAndSeatIdIn(request.getScheduleId(), request.getSeatIds());
@@ -57,7 +70,7 @@ public class ReservationServiceImpl implements ReservationService {
         int totalAmount = 0;
         for (ScheduleSeatEntity ss : scheduleSeats) {
             if (ss.getReservation() != null) {
-                throw new RuntimeException("좌석 " + ss.getSeat().getId() + "는 이미 다른 예약이 진행 중이거나 완료되었습니다.");
+                throw ReservationRuntimeException.ALREADY_RESERVED();
             }
             // 가격 합산 (구역별 가격)
             Integer seatPrice = ss.getSeat().getSection().getPrice();
@@ -75,7 +88,7 @@ public class ReservationServiceImpl implements ReservationService {
                 .matchScheduleEntity(matchSchedule)
                 .reservation_code(reservationCode)
                 .status(ReservationStatus.booked) // 초기 상태: 예약됨(결제대기)
-                .expiresAt(LocalDateTime.now().plusMinutes(10)) // 10분 내 미결제 시 만료   **시간은 추후 수정 가능 > 인터넷 검색 결과 카드 결제는 5~10분 이내로 결제해야 예매 유지 가능
+                .expiresAt(LocalDateTime.now().plusMinutes(10)) // 10분 내 미결제 시 만료
                 .total_amount(totalAmount) 
                 .build();
 
@@ -89,7 +102,7 @@ public class ReservationServiceImpl implements ReservationService {
         scheduleSeatRepository.saveAll(scheduleSeats);
 
         // 6. 알림 전송 (Placeholder)
-        notifyReservation(Reservation.fromEntity(savedReservation));    //수정 예정
+        notifyReservation(Reservation.fromEntity(savedReservation));
 
         return Reservation.fromEntity(savedReservation);
     }
@@ -98,7 +111,7 @@ public class ReservationServiceImpl implements ReservationService {
     @Transactional
     public Reservation confirmPayment(Long reservationId, Long userId) {
         ReservationEntity reservation = reservationRepository.findById(reservationId)
-                .orElseThrow(() -> new RuntimeException("해당 예약을 찾을 수 없습니다."));
+                .orElseThrow(ReservationRuntimeException::RESERVATION_NOT_FOUND);
 
         if (!reservation.getUser().getId().equals(userId)) {
             throw new RuntimeException("자신의 예약만 결제할 수 있습니다.");
@@ -120,6 +133,36 @@ public class ReservationServiceImpl implements ReservationService {
     }
 
     @Override
+    @Transactional
+    public Reservation cancelReservation(Long reservationId, Long userId) {
+        ReservationEntity reservation = reservationRepository.findById(reservationId)
+                .orElseThrow(ReservationRuntimeException::RESERVATION_NOT_FOUND);
+
+        if (!reservation.getUser().getId().equals(userId)) {
+            throw new RuntimeException("자신의 예약만 취소할 수 있습니다.");
+        }
+
+        // 취소 가능한 상태 체크 (이미 취소되었거나 환불된 경우 등 제외)
+        if (reservation.getStatus() != ReservationStatus.booked && reservation.getStatus() != ReservationStatus.paid) {
+            throw ReservationRuntimeException.CANNOT_CANCEL();
+        }
+
+        // 1. 예약 상태 변경
+        reservation.setStatus(ReservationStatus.cancelled);
+        reservation.setUpdatedAt(LocalDateTime.now());
+
+        // 2. 연결된 좌석 해제
+        List<ScheduleSeatEntity> linkedSeats = scheduleSeatRepository.findByReservation(reservation);
+        for (ScheduleSeatEntity ss : linkedSeats) {
+            ss.setReservation(null);
+            ss.setUsers(null);
+        }
+        scheduleSeatRepository.saveAll(linkedSeats);
+
+        return Reservation.fromEntity(reservationRepository.save(reservation));
+    }
+
+    @Override
     public List<Reservation> findByUserIdAndStatus(Long userId, ReservationStatus status) {
         return reservationRepository.findByUserIdAndStatus(userId, status).stream()
                 .map(Reservation::fromEntity)
@@ -135,9 +178,8 @@ public class ReservationServiceImpl implements ReservationService {
     @Override
     @Transactional
     public Reservation update(Long id, Reservation reservation) {
-        // ... 기존 로직과 동일하거나 유사하게 유지
         ReservationEntity existing = reservationRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("해당 예약을 찾을 수 없습니다."));
+                .orElseThrow(ReservationRuntimeException::RESERVATION_NOT_FOUND);
         
         existing.setStatus(reservation.getStatus());
         existing.setTotal_amount(reservation.getTotal_amount());
@@ -164,7 +206,7 @@ public class ReservationServiceImpl implements ReservationService {
     @Transactional
     public void delete(Long id) {
         ReservationEntity reservation = reservationRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("해당 예약을 찾을 수 없습니다."));
+                .orElseThrow(ReservationRuntimeException::RESERVATION_NOT_FOUND);
         reservationRepository.delete(reservation);
     }
 
