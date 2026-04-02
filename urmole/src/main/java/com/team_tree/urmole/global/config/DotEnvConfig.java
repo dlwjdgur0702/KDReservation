@@ -7,7 +7,9 @@ import io.github.cdimascio.dotenv.Dotenv;
 @Configuration
 public class DotEnvConfig {
     static {
+        // .env 파일 경로 명시적 지정 (urmole 모듈 루트)
         Dotenv dotenv = Dotenv.configure()
+                        .directory("./urmole")
                         .ignoreIfMissing()
                         .load();
 

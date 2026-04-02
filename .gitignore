@@ -11,8 +11,9 @@ previewConfig.json
 node_modules/
 
 images/
-docs/plans/
 
+### SuperPowers ###
+docs/superpowers/
 
 # BKIT Component
 .bkit/
