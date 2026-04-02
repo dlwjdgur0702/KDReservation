@@ -1,7 +1,5 @@
 package com.team_tree.urmole.interfaces.rest.users;
 
-import java.util.Map;
-
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;

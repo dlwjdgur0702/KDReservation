@@ -6,10 +6,10 @@ import { Suspense } from 'react';
 import IndexPage from '../pages/admin/IndexPage';
 import LoginPage from '../pages/admin/LoginPage';
 // @ts-expect-error - .jsx file import
-import { ProtectedRoute } from '@/components/auth';
+import { ProtectedRoute, UserProtectedRoute } from '@/components/auth';
 // @ts-expect-error - .jsx file import
 import MagicLinkPage from '../pages/auth/MagicLinkPage';
-import UserLayout from '../layouts/UserLayout';
+import UserIndexPage from '../pages/user/UserIndexPage';
 
 
 
@@ -20,6 +20,11 @@ export const router = createBrowserRouter([
     },
     {
         path: '/',
+        element: <Suspense fallback={<div>Loading...</div>}>
+                <UserProtectedRoute>
+                    <UserIndexPage />
+                </UserProtectedRoute>
+            </Suspense>,
         children: userRouter
     },
     {

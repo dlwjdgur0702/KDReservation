@@ -30,7 +30,6 @@ public class TeamController {
     private final TeamService teamService;
 
     @GetMapping
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public List<Team> findAll() {
         return teamService.findAll();
     }

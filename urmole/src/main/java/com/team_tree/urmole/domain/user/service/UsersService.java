@@ -19,6 +19,8 @@ public interface UsersService {
 
     public Users register(UsersRegisterDTO dto);
 
+    public Users findByEmail(String email);
+
     public void addRole(Long id, String role);
 
     public ResponseEntity<Users> verifyUserInfoByToken(String token);

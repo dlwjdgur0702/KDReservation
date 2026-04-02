@@ -2,6 +2,7 @@ package com.team_tree.urmole.interfaces.websocket;
 
 import org.springframework.messaging.handler.annotation.DestinationVariable;
 import org.springframework.messaging.handler.annotation.MessageMapping;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 
 import com.team_tree.urmole.infrastructure.messaging.message.SeatLockEventType;
@@ -20,7 +21,7 @@ public class MatchSeatLockController {
     private final SeatLockEventProducer seatLockEventProducer;
 
     //auth
-    // @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("isAuthenticated()")
     @MessageMapping("/{userId}/schedules/{scheduleId}/sections/{sectionId}/lock/{seatId}")
     public void sendMessageChat(@DestinationVariable Long userId, @DestinationVariable Long scheduleId, @DestinationVariable Long sectionId, @DestinationVariable Long seatId) {
         ScheduleSeatMessage ms = ScheduleSeatMessage.builder()

@@ -5,7 +5,7 @@ import 'react-toastify/dist/ReactToastify.css';
 // @ts-expect-error - .jsx file import
 import { router } from './router/index.jsx';
 // @ts-expect-error - .jsx file import
-import AuthInitializer from './components/auth/AuthInitializer.jsx';
+import AuthInitializer from './components/auth/AuthInitializer.jsx'
 
 function App() {
   return (

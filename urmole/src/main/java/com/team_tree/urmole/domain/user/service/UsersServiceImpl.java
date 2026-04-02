@@ -81,13 +81,19 @@ public class UsersServiceImpl implements UsersService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public Users findByEmail(String email) { // 이메일 찾기
+        UsersEntity entity = usersRepository.findByEmail(email).orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
+        return Users.fromEntity(entity);
+    }
+
+    @Override
     public Page<Users> findAll(Pageable pageable) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'findAll'");
     }
 
     private UsersEntity getOne(Long id) {
-        // TODO: 에러 처리
         return usersRepository.findById(id)
                 .orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
     }
