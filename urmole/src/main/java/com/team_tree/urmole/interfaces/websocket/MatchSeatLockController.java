@@ -23,7 +23,7 @@ public class MatchSeatLockController {
     //auth
     // @PreAuthorize("isAuthenticated()")
     @MessageMapping("/{userId}/schedules/{scheduleId}/sections/{sectionId}/lock/{seatId}")
-    public void sendMessageChat(@DestinationVariable Long userId, @DestinationVariable Long scheduleId, @DestinationVariable Long sectionId, @DestinationVariable Long seatId) {
+    public void sendMessageChat(@DestinationVariable("userId") Long userId, @DestinationVariable("scheduleId") Long scheduleId, @DestinationVariable("sectionId") Long sectionId, @DestinationVariable("seatId") Long seatId) {
         ScheduleSeatMessage ms = ScheduleSeatMessage.builder()
                 .scheduleId(scheduleId)
                 .sectionId(sectionId)
@@ -60,8 +60,8 @@ public class MatchSeatLockController {
     //  */
     // @SubscribeMapping("/stadium/{scheduleId}/section/{sectionId}")
     // public List<ScheduleSeatMessage> handleSubscription(
-    //         @DestinationVariable Long scheduleId,
-    //         @DestinationVariable Long sectionId) {
+    //         @DestinationVariable("scheduleId") Long scheduleId,
+    //         @DestinationVariable("sectionId") Long sectionId) {
 
     //     log.info("New subscription to scheduleId:{}, sectionId:{}", scheduleId, sectionId);
 

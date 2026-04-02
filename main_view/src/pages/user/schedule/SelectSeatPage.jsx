@@ -6,7 +6,7 @@ import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { useSeatSelectionStore, useScheduleStore, useLoginStore, seatSelectionSelectors } from '@/store';
 import { seatLockService } from '@/services/websocket/seatLockService';
-import { getLockedSeats } from '@/apis/seat';
+import { getLockedSeats, unlockSeat, unlockSeatsBatch } from '@/apis/seat';
 import SectionPanel from '@/components/users/seat-selection/SectionPanel';
 import SeatGridPanel from '@/components/users/seat-selection/SeatGridPanel';
 import SelectedSeatsBar from '@/components/users/seat-selection/SelectedSeatsBar';
@@ -35,7 +35,7 @@ const SelectSeatPage = () => {
   const user = loginSelectors.useUser()
 
   // Section - 훅으로 구독하여 상태 변경 시 재렌더링
-  const section = useSeatSectionStore((state) => state.section)
+  const section = seatSectionSelectors.useSection()
   
   // Seat
   const { toggleSeat } = useSeatSelectionStore.getState();
@@ -48,8 +48,42 @@ const SelectSeatPage = () => {
   // Payment modal state
   const [showPaymentModal, setShowPaymentModal] = useState(false);
 
+  // WebSocket 연결 상태
+  const [wsConnected, setWsConnected] = useState(false);
+
   // 이미 설정한 schedule ID 추적 (무한 루프 방지)
   const lastScheduleIdRef = useRef(null);
+
+  // 페이지 이탈 시 선택한 좌석 락 해제
+  useEffect(() => {
+    const handleBeforeUnload = async () => {
+      const currentState = useSeatSelectionStore.getState();
+      const selectedSeats = currentState.selectedSeats;
+
+      if (selectedSeats.length > 0 && user?.id && scheduleId && section) {
+        const locks = selectedSeats.map(seat => ({
+          scheduleId: Number(scheduleId),
+          sectionId: section.id,
+          seatId: seat.id,
+          userId: user.id
+        }));
+
+        try {
+          // 동기식으로 처리하기 위해 sendBeacon 사용 가능
+          // 하지만 DELETE 요청은 sendBeacon으로 처리 불가하므로 fetch with keepalive
+          await unlockSeatsBatch(locks);
+        } catch (error) {
+          console.error('페이지 이탈 시 좌석 락 해제 실패:', error);
+        }
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, [scheduleId, section, user]);
 
   // 초기 데이터 로딩
   useEffect(() => {
@@ -67,9 +101,18 @@ const SelectSeatPage = () => {
       seatLockService.connect(id);
     }
 
+    // WebSocket 연결 상태 리스너 등록
+    const unsubscribe = seatLockService.onConnectionStateChange((connected) => {
+      setWsConnected(connected);
+      if (!connected) {
+        toast.warning('실시간 연결이 끊어졌습니다. 좌석 정보가 최신이 아닐 수 있습니다.');
+      }
+    });
+
     // 컴포넌트 언마운트 시 정리
     return () => {
       console.log('[SelectSeatPage] Cleanup');
+      unsubscribe();
       seatLockService.disconnect();
       reset();
       lastScheduleIdRef.current = null;
@@ -98,19 +141,41 @@ const SelectSeatPage = () => {
   }, [schedule?.id, scheduleId]);
 
   // 섹션 선택 핸들러
-  const handleSectionSelect = useCallback(async (section) => {
-    seatSectionActions.fetchById(section.id);
+  const handleSectionSelect = useCallback(async (selectedSection) => {
+    // 이전 섹션의 선택한 좌석 락 해제
+    const currentState = useSeatSelectionStore.getState();
+    const selectedSeats = currentState.selectedSeats;
+    const previousSection = useSeatSectionStore.getState().section
+
+    if (selectedSeats.length > 0 && user?.id && scheduleId && previousSection) {
+      try {
+        const locks = selectedSeats.map(seat => ({
+          scheduleId: Number(scheduleId),
+          sectionId: previousSection.id,
+          seatId: seat.id,
+          userId: user.id
+        }));
+        await unlockSeatsBatch(locks);
+        // 선택한 좌석 초기화
+        currentState.clearSelectedSeats();
+      } catch (error) {
+        console.error('이전 섹션 좌석 락 해제 실패:', error);
+      }
+    }
+
+    seatSectionActions.fetchById(selectedSection.id);
     setViewState('split');
     // 해당 섹션에 대한 WebSocket 구독
-    seatLockService.subscribeSection(section.id);
+    seatLockService.subscribeSection(selectedSection.id);
 
     // 잠긴 좌석 정보 가져오기
     try {
       const { setLockedSeats } = useSeatSelectionStore.getState();
       const locks = await getLockedSeats({
         scheduleId: Number(scheduleId),
-        sectionId: section.id
+        sectionId: selectedSection.id
       });
+      console.log('잠긴 좌석 정보:', locks);
 
       // 다른 사용자가 잠근 좌석만 필터링
       const otherUserLockIds = locks
@@ -138,8 +203,19 @@ const SelectSeatPage = () => {
       const isCurrentlySelected = currentState.selectedSeats.find((s) => s.id === seat.id);
 
       if (isCurrentlySelected) {
-        // 선택 해제 (락 해제는 서버에서 자동 처리)
-        toggleSeat(seat);
+        // 선택 해제 - 락 해제 API 호출
+        try {
+          await unlockSeat({
+            scheduleId: Number(scheduleId),
+            sectionId: section.id,
+            seatId: seat.id,
+            userId: currentUserId
+          });
+          toggleSeat(seat);
+        } catch (error) {
+          console.error('좌석 락 해제 실패:', error);
+          toast.error('좌석 선택 해제에 실패했습니다. 다시 시도해주세요.');
+        }
       } else {
         // 선택 (락 요청)
         if (!section) {
@@ -212,6 +288,24 @@ const SelectSeatPage = () => {
 
   return (
     <div className="h-screen flex flex-col bg-stone-50 overflow-hidden">
+      {/* WebSocket 연결 상태 인디케이터 */}
+      <div className="fixed top-4 right-4 z-50">
+        <div
+          className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium shadow-lg ${
+            wsConnected
+              ? 'bg-emerald-500 text-white'
+              : 'bg-red-500 text-white animate-pulse'
+          }`}
+        >
+          <div
+            className={`w-2 h-2 rounded-full ${
+              wsConnected ? 'bg-white' : 'bg-white animate-ping'
+            }`}
+          />
+          <span>{wsConnected ? '실시간 연결됨' : '연결 끊깂'}</span>
+        </div>
+      </div>
+
       {/* 메인 컨텐츠 영역 */}
       <div className="flex-1 flex gap-4 p-4 pb-24">
         {viewState === 'initial' ? (

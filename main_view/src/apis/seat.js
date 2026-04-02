@@ -20,4 +20,13 @@ export const getLockedSeats = async ({ scheduleId, sectionId }) => {
     return res.data  // List<SeatLockDTO>
 }
 
+export const unlockSeat = async ({scheduleId, sectionId, seatId, userId}) => {
+    const res = await api.delete(`/seats/lock`, { data: {scheduleId, sectionId, seatId, userId} })
+    return res.data
+}
+
+export const unlockSeatsBatch = async (locks) => {
+    const res = await api.delete(`/seats/lock/batch`, { data: locks })
+    return res.data
+}
 

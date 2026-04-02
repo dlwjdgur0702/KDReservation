@@ -23,6 +23,7 @@ export class SeatLockService {
     private currentScheduleId: number | null = null;
     private currentSectionId: number | null = null;
     private subscriptions: StompSubscription[] = [];
+    private connectionStateListeners: ((connected: boolean) => void)[] = [];
 
     /**
      * WebSocket 연결
@@ -57,6 +58,7 @@ export class SeatLockService {
             console.log("[SeatLockService] Connected to WebSocket");
             this.connected = true;
             this.currentScheduleId = scheduleId;
+            this.notifyConnectionStateListeners(true);
         };
 
         this.client.onDisconnect = () => {
@@ -65,11 +67,13 @@ export class SeatLockService {
             this.currentScheduleId = null;
             this.currentSectionId = null;
             this.subscriptions = [];
+            this.notifyConnectionStateListeners(false);
         };
 
         this.client.onStompError = (frame) => {
             console.error("[SeatLockService] STOMP error:", frame);
             this.connected = false;
+            this.notifyConnectionStateListeners(false);
         };
 
         this.client.activate();
@@ -253,6 +257,33 @@ export class SeatLockService {
      */
     getCurrentSectionId(): number | null {
         return this.currentSectionId;
+    }
+
+    /**
+     * 연결 상태 리스너 등록
+     */
+    onConnectionStateChange(callback: (connected: boolean) => void): () => void {
+        this.connectionStateListeners.push(callback);
+        // 등록 해제 함수 반환
+        return () => {
+            const index = this.connectionStateListeners.indexOf(callback);
+            if (index > -1) {
+                this.connectionStateListeners.splice(index, 1);
+            }
+        };
+    }
+
+    /**
+     * 연결 상태 리스너들에게 알림
+     */
+    private notifyConnectionStateListeners(connected: boolean): void {
+        this.connectionStateListeners.forEach((listener) => {
+            try {
+                listener(connected);
+            } catch (error) {
+                console.error("[SeatLockService] Error in connection state listener:", error);
+            }
+        });
     }
 }
 

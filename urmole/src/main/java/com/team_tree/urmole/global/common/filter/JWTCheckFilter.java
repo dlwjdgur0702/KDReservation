@@ -4,8 +4,13 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.team_tree.urmole.application.service.auth.TwoFactorAuthService;
@@ -13,13 +18,9 @@ import com.team_tree.urmole.domain.user.model.Role;
 import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.global.common.util.CookieUtil;
 import com.team_tree.urmole.global.common.util.JWTUtil;
+import com.team_tree.urmole.global.error.code.impl.JwtErrorCode;
 import com.team_tree.urmole.global.error.exception.BusinessException;
 import com.team_tree.urmole.global.error.exception.CustomJWTException;
-import com.team_tree.urmole.global.error.code.impl.JwtErrorCode;
-
-import org.springframework.context.annotation.Lazy;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.ResponseEntity;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -27,8 +28,6 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
 
 @Log4j2
 @Component
@@ -56,12 +55,6 @@ public class JWTCheckFilter extends OncePerRequestFilter {
             return true;
         }
 
-        // /api/matches/schedules (exact path) requires ROLE_ADMIN - don't skip filter
-        // All other /api/matches/schedules/* paths are public - skip filter
-        if (path.startsWith("/api/matches/schedules/")) {
-            return true;
-        }
-
         // Skip JWT filter for public seat section endpoints (read-only)
         if (path.startsWith("/api/seatsections/stadium/")) {
             return true;
@@ -72,6 +65,10 @@ public class JWTCheckFilter extends OncePerRequestFilter {
         }
 
         if (path.startsWith("/api/admin/auth")) {
+            return true;
+        }
+
+        if (path.startsWith("/api/matches/schedules/by-month") || path.startsWith("/api/matches/schedules/upcoming")) {
             return true;
         }
 

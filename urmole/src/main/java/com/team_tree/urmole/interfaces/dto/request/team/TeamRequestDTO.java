@@ -18,5 +18,5 @@ public class TeamRequestDTO {
 
     private LocalDate foundationDate;
 
-    private Boolean isMyTeam;
+    private Boolean myTeam;
 }
