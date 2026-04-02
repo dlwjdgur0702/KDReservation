@@ -14,7 +14,6 @@ import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.global.common.util.CookieUtil;
 import com.team_tree.urmole.global.common.util.JWTUtil;
 import com.team_tree.urmole.global.error.exception.BusinessException;
-import com.team_tree.urmole.global.error.exception.CustomCookieException;
 import com.team_tree.urmole.global.error.exception.CustomJWTException;
 import com.team_tree.urmole.global.error.code.impl.JwtErrorCode;
 
@@ -51,6 +50,10 @@ public class JWTCheckFilter extends OncePerRequestFilter {
                 return false;  // 필터 적용
             }
             return true;  // 나머지는 필터 건너뜀
+        }
+
+        if (path.startsWith("/api/images/")) {
+            return true;
         }
 
         // /api/matches/schedules (exact path) requires ROLE_ADMIN - don't skip filter

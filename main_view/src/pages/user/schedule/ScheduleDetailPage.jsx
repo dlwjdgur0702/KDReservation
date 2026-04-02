@@ -84,7 +84,6 @@ const ScheduleDetailPage = () => {
     if (scheduleError) {
         return (
             <div className="bg-background text-on-surface font-body selection:text-on-primary-container min-h-screen">
-                
                 <div className="min-h-screen flex items-center justify-center p-6">
                     <ErrorState
                         error={scheduleError}
@@ -92,7 +91,6 @@ const ScheduleDetailPage = () => {
                         retryText="홈으로 이동"
                     />
                 </div>
-                
             </div>
         );
     }

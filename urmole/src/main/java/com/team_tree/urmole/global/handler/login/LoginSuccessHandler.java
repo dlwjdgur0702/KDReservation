@@ -35,6 +35,17 @@ public class LoginSuccessHandler implements AuthenticationSuccessHandler {
     @Value("${app.team_tree.time.token.refresh}")
     private int refreshTokenExpiration;
 
+    @Value("${app.team_tree.time.token.refresh.rediskey}")
+    private String redisKey;
+
+    @Value("${app.cookie.access.token.var}")
+    private String accessTokenKey;
+
+    @Value("${app.cookie.refresh.token.var}")
+    private String refreshTokenIdKey;
+
+    @Value("${app.cookie.secure}")
+    private boolean isSecure;
     
     private final RedisRepository redisRepository;
     
@@ -53,7 +64,7 @@ public class LoginSuccessHandler implements AuthenticationSuccessHandler {
 
         // redis 저장소에 토큰 저장
         String refreshTokenId = UUID.randomUUID().toString();
-        String refreshKey = "auth:refresh:" + refreshTokenId;
+        String refreshKey = redisKey + refreshTokenId;
 
         try {
             String refreshTokenValue = objectMapper.writeValueAsString(new RefreshTokenInfo(users.getEmail(), refreshToken));
@@ -62,16 +73,16 @@ public class LoginSuccessHandler implements AuthenticationSuccessHandler {
             String json = gson.toJson(claims);
 
             // 쿠키 설정
-            Cookie cookie = new Cookie("access_token", accessToken);
+            Cookie cookie = new Cookie(accessTokenKey, accessToken);
             cookie.setHttpOnly(true);
-            cookie.setSecure(true);
+            cookie.setSecure(isSecure);
             cookie.setPath("/");
             cookie.setMaxAge(accessTokenExpiration);
             response.addCookie(cookie);
 
-            Cookie cookie2 = new Cookie("refresh_token_id", refreshTokenId);
+            Cookie cookie2 = new Cookie(refreshTokenIdKey, refreshTokenId);
             cookie2.setHttpOnly(true);
-            cookie2.setSecure(true);
+            cookie2.setSecure(isSecure);
             cookie2.setPath("/");
             cookie2.setMaxAge(refreshTokenExpiration);
             response.addCookie(cookie2);

@@ -7,5 +7,5 @@ import com.team_tree.urmole.infrastructure.persistence.entity.TeamEntity;
 import java.util.Optional;
 
 public interface TeamRepository extends JpaRepository<TeamEntity, Long>, CustomTeamRepository {
-    Optional<TeamEntity> findByIsMyTeamTrue();
+    Optional<TeamEntity> findByMyTeamTrue();
 }

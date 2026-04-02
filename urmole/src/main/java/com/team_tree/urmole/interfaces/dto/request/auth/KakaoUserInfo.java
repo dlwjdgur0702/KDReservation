@@ -1,8 +1,5 @@
 package com.team_tree.urmole.interfaces.dto.request.auth;
 
-import java.time.LocalDateTime;
-
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.google.gson.annotations.SerializedName;
 
 import lombok.AllArgsConstructor;

@@ -2,12 +2,14 @@ import React, { useEffect, useState } from "react";
 import logo from "../../assets/Gemini_Generated_logo22.png";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import LogoBrand from "../../components/users/login/UserLogoBrand";
-import { loginActions } from "@/store";
+import { loginActions, loginSelectors } from "@/store";
 import { useForm } from "react-hook-form";
 
 
 const LoginPage = () => {
     const [showPassword, setShowPassword] = useState(false);
+    const isAuthenticated = loginSelectors.useIsAuthenticated();
+
     const {
         register,
         handleSubmit,

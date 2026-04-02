@@ -14,8 +14,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
-
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import com.team_tree.urmole.domain.user.model.Users;
@@ -41,11 +39,18 @@ public class GoogleOauthService {
     @Value("${app.team_tree.time.token.refresh.rediskey}")
     private String refreshKey;
 
+    @Value("${app.cookie.access.token.var}")
+    private String accessTokenKey;
+
+    @Value("${app.cookie.refresh.token.var}")
+    private String refreshTokenIdKey;
+
     @Value("${app.cookie.secure}")
     private boolean isSecure;
 
     private final RedisRepository redisRepository;
     private final UsersService usersService;
+    private final ObjectMapper objectMapper;
 
     private final RestTemplate restTemplate = new RestTemplate();
 
@@ -75,7 +80,7 @@ public class GoogleOauthService {
 
             log.info("Google Token Status: {}", response.getStatusCode());
 
-            String accessToken = parseAccessToken(response.getBody());
+            String accessToken = JWTUtil.parseAccessToken(response.getBody());
             //사용자 정보 조회
             GoogleUserInfo userInfo = getUserInfo(accessToken);
 
@@ -136,21 +141,25 @@ public class GoogleOauthService {
             String redisKey = refreshKey + refreshTokenId;
 
             try {
-                redisRepository.save(redisKey, refreshToken, refreshTokenExpiredDate);
+                String email = (String) claims.get("email");
+                String refreshTokenInfo = objectMapper.writeValueAsString(
+                    new RefreshTokenInfo(email, refreshToken)
+                );
+                redisRepository.save(redisKey, refreshTokenInfo, refreshTokenExpiredDate);
             } catch (Exception e) {
                 log.error("Redis save error : {}", e.getMessage());
                 throw new RuntimeException("Redis 저장 실패 : " + e.getMessage());
             }
 
             // accessToken, refreshTokenId 생성
-            ResponseCookie accessCookie = ResponseCookie.from("access_token", accessToken)
+            ResponseCookie accessCookie = ResponseCookie.from(accessTokenKey, accessToken)
                     .httpOnly(true)
                     .secure(isSecure) //배포시 true
                     .maxAge(accessTokenExpiredDate)
                     .path("/")
                     .build();
 
-            ResponseCookie refreshIdCookie = ResponseCookie.from("refresh_token_id", refreshTokenId)
+            ResponseCookie refreshIdCookie = ResponseCookie.from(refreshTokenIdKey, refreshTokenId)
                     .httpOnly(true)
                     .secure(isSecure)
                     .maxAge(refreshTokenExpiredDate)
@@ -169,13 +178,8 @@ public class GoogleOauthService {
         }
     }
 
-private String parseAccessToken(String body) {
-    try{
-        ObjectMapper objectMapper = new ObjectMapper();
-        JsonNode jsonNode = objectMapper.readTree(body);
-        return jsonNode.get("access_token").asText();
-    } catch(Exception e) {
-        throw new RuntimeException("AccessToken 파싱 실패");
-    }
-}
+    private record RefreshTokenInfo(
+        String email,
+        String refreshToken
+    ) {}
 }

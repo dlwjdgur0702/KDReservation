@@ -14,8 +14,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
-
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import com.team_tree.urmole.domain.user.model.Users;
@@ -45,9 +43,16 @@ public class KakaoOauthService {
     @Value("${app.cookie.secure}")
     private boolean isSecure;
 
+    @Value("${app.cookie.access.token.var}")
+    private String accessTokenKey;
+
+    @Value("${app.cookie.refresh.token.var}")
+    private String refreshTokenIdKey;
+
     private final RedisRepository redisRepository;
     private final UsersService usersService;
-    
+    private final ObjectMapper objectMapper;
+
     // 기본이 되는 RestTemplate 구성
     private final RestTemplate restTemplate = new RestTemplate();
 
@@ -73,7 +78,7 @@ public class KakaoOauthService {
 
             log.info("Kakao Token Status: {}", response.getStatusCode());
             
-            String accessToken = parseAccessToken(response.getBody());
+            String accessToken = JWTUtil.parseAccessToken(response.getBody());
             //사용자 정보 조회
             KakaoUserInfo userInfo = getUserInfo(accessToken);
             
@@ -129,9 +134,13 @@ public class KakaoOauthService {
             // 리프레쉬 토큰 아이디 생성하고, redis에 저장.
             String refreshTokenId = UUID.randomUUID().toString();
             String redisKey = refreshKey + refreshTokenId;
-            
+
             try {
-                redisRepository.save(redisKey, refreshToken, refreshTokenExpiredDate);
+                String email = (String) claims.get("email");
+                String refreshTokenInfo = objectMapper.writeValueAsString(
+                    new RefreshTokenInfo(email, refreshToken)
+                );
+                redisRepository.save(redisKey, refreshTokenInfo, refreshTokenExpiredDate);
             } catch (Exception e) {
                 log.error("Redis save error: {}", e.getMessage());
                 // Redis is optional for some flows but mandatory for refresh. 
@@ -141,14 +150,14 @@ public class KakaoOauthService {
             }
             
             //accessToken, refreshTokenId 생성
-            ResponseCookie accessCookie = ResponseCookie.from("access_token", accessToken)
+            ResponseCookie accessCookie = ResponseCookie.from(accessTokenKey, accessToken)
                     .httpOnly(true)
                     .secure(isSecure) // Changed to false for localhost
                     .maxAge(accessTokenExpiredDate)
                     .path("/")
                     .build();
 
-            ResponseCookie refreshIdCookie = ResponseCookie.from("refresh_token_id", refreshTokenId)
+            ResponseCookie refreshIdCookie = ResponseCookie.from(refreshTokenIdKey, refreshTokenId)
                     .httpOnly(true)
                     .secure(isSecure) // Changed to false for localhost
                     .maxAge(refreshTokenExpiredDate) // Fixed maxAge to refreshTokenExpiredDate
@@ -166,14 +175,9 @@ public class KakaoOauthService {
         }
     }
 
-    private String parseAccessToken(String body) {
-        try{
-            ObjectMapper objectMapper = new ObjectMapper();
-            JsonNode jsonNode = objectMapper.readTree(body);
-            return jsonNode.get("access_token").asText();
-        } catch (Exception e) {
-            throw new RuntimeException("AccessToken 파싱 실패");
-        }
-    }
+    private record RefreshTokenInfo(
+        String email,
+        String refreshToken
+    ) {}
 
 }

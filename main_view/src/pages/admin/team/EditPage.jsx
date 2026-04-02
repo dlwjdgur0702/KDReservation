@@ -13,11 +13,11 @@ const EditPage = () => {
     const team = teamSelectors.useTeamById(teamId);
 
     useEffect(() => {
-        console.log("EditPage fetchTeamById called with teamId:", teamId, "type:", typeof teamId);
+        // console.log("EditPage fetchTeamById called with teamId:", teamId, "type:", typeof teamId);
         teamActions.fetchTeamById(teamId);
     }, [teamId]);
 
-    console.log("EditPage render - teamId:", teamId, "team:", team, "loading:", loading);
+    // console.log("EditPage render - teamId:", teamId, "team:", team, "loading:", loading);
 
     const handleSubmit = async (data) => {
         await updateTeam(teamId, data);

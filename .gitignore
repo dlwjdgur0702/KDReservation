@@ -22,5 +22,13 @@ docs/03-analysis/
 docs/04-report
 docs/03-do
 
-# Plans
+### Plans ###
 docs/plans/
+
+### 환경변수 ###
+.env
+
+### React 패키지 파일 ###
+node_modules/
+package.json
+package-lock.json

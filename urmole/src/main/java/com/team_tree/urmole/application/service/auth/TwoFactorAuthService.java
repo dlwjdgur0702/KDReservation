@@ -53,6 +53,12 @@ public class TwoFactorAuthService {
     @Value("${app.auth.temp-token.ttl:300}")
     private long tempTokenTtlSeconds;
 
+    @Value("${app.cookie.access.token.var}")
+    private String accessTokenKey;
+
+    @Value("${app.cookie.refresh.token.var}")
+    private String refreshTokenIdKey;
+
     @Value("${app.cookie.secure:true}")
     private boolean cookieSecure;
 
@@ -149,7 +155,7 @@ public class TwoFactorAuthService {
         HttpHeaders headers = new HttpHeaders();
 
         // AccessToken 쿠키
-        ResponseCookie accessCookie = ResponseCookie.from("access_token", accessToken)
+        ResponseCookie accessCookie = ResponseCookie.from(accessTokenKey, accessToken)
                 .httpOnly(true)
                 .secure(cookieSecure)
                 .sameSite("Lax")
@@ -159,7 +165,7 @@ public class TwoFactorAuthService {
         headers.add(HttpHeaders.SET_COOKIE, accessCookie.toString());
 
         // RefreshTokenId 쿠키 (실제 토큰이 아닌 ID만 저장)
-        ResponseCookie refreshCookie = ResponseCookie.from("refresh_token_id", refreshTokenId)
+        ResponseCookie refreshCookie = ResponseCookie.from(refreshTokenIdKey, refreshTokenId)
                 .httpOnly(true)
                 .secure(cookieSecure)
                 .sameSite("Strict")
@@ -284,7 +290,7 @@ public class TwoFactorAuthService {
         HttpHeaders headers = new HttpHeaders();
 
         // 새로운 Access Token 쿠키
-        ResponseCookie accessCookie = ResponseCookie.from("access_token", newAccessToken)
+        ResponseCookie accessCookie = ResponseCookie.from(accessTokenKey, newAccessToken)
                 .httpOnly(true)
                 .secure(cookieSecure)
                 .sameSite("Lax")
@@ -294,7 +300,7 @@ public class TwoFactorAuthService {
         headers.add(HttpHeaders.SET_COOKIE, accessCookie.toString());
 
         // 새로운 RefreshTokenId 쿠키
-        ResponseCookie refreshCookie = ResponseCookie.from("refresh_token_id", newRefreshTokenId)
+        ResponseCookie refreshCookie = ResponseCookie.from(refreshTokenIdKey, newRefreshTokenId)
                 .httpOnly(true)
                 .secure(cookieSecure)
                 .sameSite("Strict")

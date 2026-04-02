@@ -46,7 +46,7 @@ public class TeamServiceImpl implements TeamService {
         TeamEntity entity = TeamEntity.builder()
                 .name(dto.getName())
                 .foundationDate(dto.getFoundationDate())
-                .isMyTeam(Boolean.TRUE.equals(dto.getIsMyTeam()))
+                .myTeam(Boolean.TRUE.equals(dto.getIsMyTeam()))
                 .createdAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
                 .build();
@@ -83,9 +83,9 @@ public class TeamServiceImpl implements TeamService {
         // 2. 마이팀 설정 처리 (기존 마이팀 해제 로직 포함)
         if (Boolean.TRUE.equals(dto.getIsMyTeam()) && !entity.isMyTeam()) {
             resetPreviousMyTeam();
-            entity.setIsMyTeam(true);
+            entity.setMyTeam(true);
         } else if (Boolean.FALSE.equals(dto.getIsMyTeam())) {
-            entity.setIsMyTeam(false);
+            entity.setMyTeam(false);
         }
 
         // 3. 기본 필드 업데이트
@@ -102,8 +102,8 @@ public class TeamServiceImpl implements TeamService {
     }
 
     private void resetPreviousMyTeam() {
-        teamRepository.findByIsMyTeamTrue().ifPresent(previousMyTeam -> {
-            previousMyTeam.setIsMyTeam(false);
+        teamRepository.findByMyTeamTrue().ifPresent(previousMyTeam -> {
+            previousMyTeam.setMyTeam(false);
             teamRepository.save(previousMyTeam);
         });
     }

@@ -25,9 +25,9 @@ public class Team {
 
     private Image logo;
 
-    private boolean isMyTeam;
+    private boolean myTeam;
 
-    private boolean isDeleted;
+    private boolean delFlag;
 
 
     public TeamEntity toEntity() {
@@ -40,7 +40,7 @@ public class Team {
                 .updatedAt(now)
                 .stadiumTeams(stadiumTeams.stream().map(st -> st.toEntityWithStadium()).toList())
                 .logo(logo != null ? logo.toEntity() : null)
-                .isMyTeam(isMyTeam)
+                .delFlag(delFlag)
                 .build();
     }
 
@@ -62,8 +62,8 @@ public class Team {
                 .updatedAt(entity.getUpdatedAt())
                 .stadiumTeams(stadiumTeams != null ? stadiumTeams : new ArrayList<>())
                 .logo(entity.getLogo() != null ? Image.fromEntity(entity.getLogo()) : null)
-                .isMyTeam(entity.isMyTeam())
-                .isDeleted(entity.isDeleted())
+                .myTeam(entity.isMyTeam())
+                .delFlag(entity.isDelFlag())
                 .build();
     }
 }

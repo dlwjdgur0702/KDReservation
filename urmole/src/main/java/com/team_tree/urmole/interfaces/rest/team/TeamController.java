@@ -22,10 +22,12 @@ import com.team_tree.urmole.interfaces.dto.request.team.TeamStadiumAddedReqDTO;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
 
 @RestController
 @RequestMapping("/api/teams")
 @RequiredArgsConstructor
+@Log4j2
 public class TeamController {
     private final TeamService teamService;
 

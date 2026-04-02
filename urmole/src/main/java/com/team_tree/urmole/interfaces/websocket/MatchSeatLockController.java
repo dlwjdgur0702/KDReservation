@@ -21,7 +21,7 @@ public class MatchSeatLockController {
     private final SeatLockEventProducer seatLockEventProducer;
 
     //auth
-    @PreAuthorize("isAuthenticated()")
+    // @PreAuthorize("isAuthenticated()")
     @MessageMapping("/{userId}/schedules/{scheduleId}/sections/{sectionId}/lock/{seatId}")
     public void sendMessageChat(@DestinationVariable Long userId, @DestinationVariable Long scheduleId, @DestinationVariable Long sectionId, @DestinationVariable Long seatId) {
         ScheduleSeatMessage ms = ScheduleSeatMessage.builder()
