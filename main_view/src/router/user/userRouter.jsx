@@ -11,12 +11,12 @@ const SelectSeat = lazy(() => import("../../pages/user/schedule/SelectSeatPage")
 const userRouter = [
     {
         path: "my",
-        element: <Suspense fallback={<LoadingFallback />}><My></My></Suspense>,
+        element: <Suspense fallback={<LoadingFallback />}><My /></Suspense>,
     },
     {
         path: "seat-selection/:scheduleId",
-        element: <Suspense fallback={<LoadingFallback />}><SelectSeat></SelectSeat></Suspense>,
+        element: <Suspense fallback={<LoadingFallback />}><SelectSeat /></Suspense>,
     },
 ];
 
-export default userRouter;
+export default userRouter;  

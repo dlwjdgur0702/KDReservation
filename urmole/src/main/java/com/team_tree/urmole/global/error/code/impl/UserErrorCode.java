@@ -11,7 +11,6 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum UserErrorCode implements ErrorCode {
-  
     USER_ROLE_INCORRECT(HttpStatus.BAD_REQUEST, "invalid user role"),
     USER_ROLE_EXSIST(HttpStatus.BAD_REQUEST, "user role already exists"),
     USER_ALREADY_EXISTS(HttpStatus.BAD_REQUEST, "user already exists"),
@@ -21,6 +20,4 @@ public enum UserErrorCode implements ErrorCode {
     
     private final HttpStatus status;
     private final String message;
-
-
 }
