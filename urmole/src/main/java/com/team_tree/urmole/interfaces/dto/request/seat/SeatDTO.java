@@ -1,5 +1,9 @@
 package com.team_tree.urmole.interfaces.dto.request.seat;
 
+import java.util.List;
+
+import org.springframework.web.multipart.MultipartFile;
+
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -14,5 +18,5 @@ public class SeatDTO {
     @JsonProperty("active")
     private boolean active;
     
-    private String viewImage;
+    private List<MultipartFile> file;
 }

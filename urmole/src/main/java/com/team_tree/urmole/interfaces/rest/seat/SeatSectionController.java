@@ -54,7 +54,7 @@ public class SeatSectionController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    // @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<SeatSection> create(@RequestBody SeatSection seatSection) {
         SeatSection createdSection = seatSectionService.create(seatSection);
         return ResponseEntity.ok(createdSection);

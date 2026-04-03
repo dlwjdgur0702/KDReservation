@@ -1,31 +1,32 @@
 package com.team_tree.urmole.infrastructure.persistence.entity;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
-import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import com.team_tree.urmole.domain.seat.model.SeatType;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EntityListeners;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Data
+@Getter
 @AllArgsConstructor
 @NoArgsConstructor
 @Table(name = "tbl_seat", uniqueConstraints = {
@@ -35,7 +36,6 @@ import lombok.NoArgsConstructor;
     )
 })
 @Builder
-@EntityListeners(AuditingEntityListener.class)
 public class SeatEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Id
@@ -44,14 +44,14 @@ public class SeatEntity {
 
     private Integer seatNumber;
 
-    private boolean hasViewpoint;
-
     // 좌석을 좌표형식으로 나타내기 위한 필드명
     @Column(name = "col_x")
     private Integer colX;
 
     @Column(name = "row_y")
     private Integer rowY;
+
+    private Boolean interruptedSight;
 
     @Enumerated(EnumType.STRING)
     private SeatType seatType;
@@ -66,4 +66,23 @@ public class SeatEntity {
     @LastModifiedDate
     private LocalDateTime updatedAt;
 
+    @Builder.Default
+    @OneToMany(mappedBy = "seat", orphanRemoval = true)
+    private List<SeatViewpointEntity> viewpoints = new ArrayList<>();
+
+    public void setSeatNumber(Integer seatNumber) {
+        this.seatNumber = seatNumber;
+    }
+
+    public void setSeatType(SeatType seatType) {
+        this.seatType = seatType;
+    }
+
+    public void addSeatViewpoints(List<SeatViewpointEntity> viewpoints) {
+        this.viewpoints.addAll(viewpoints);
+    }
+
+    public void removeViewpoints(List<SeatViewpointEntity> viewpoints) {
+        this.viewpoints.removeAll(viewpoints);
+    }
 }

@@ -2,35 +2,48 @@ package com.team_tree.urmole.domain.seat.service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import com.team_tree.urmole.application.service.image.ImageService;
+import com.team_tree.urmole.domain.seat.exception.SeatRuntimeException;
 import com.team_tree.urmole.domain.seat.model.Seat;
 import com.team_tree.urmole.domain.seat.model.SeatType;
 import com.team_tree.urmole.domain.seat.service.interfaces.SeatService;
+import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;
+import com.team_tree.urmole.infrastructure.persistence.entity.ImageEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.SeatEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.SeatSectionEntity;
+import com.team_tree.urmole.infrastructure.persistence.entity.SeatViewpointEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.StadiumEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.SeatRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.SeatSectionRepository;
+import com.team_tree.urmole.infrastructure.persistence.repository.SeatViewpointRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.StadiumRepository;
 import com.team_tree.urmole.interfaces.dto.request.seat.SeatDTO;
 import com.team_tree.urmole.interfaces.dto.request.seat.SeatLayoutRequestDTO;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+
+
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+@Log4j2
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
 public class SeatServiceImpl implements SeatService {
 
     private final SeatRepository seatRepository;
     private final SeatSectionRepository seatSectionRepository;
     private final StadiumRepository stadiumRepository;
+    private final SeatViewpointRepository seatViewpointRepository;
+    private final ImageService imageService;
 
+    @Transactional(readOnly = true)
     public List<Seat> findBySectionIdOrderByRowYAscColXAsc(Long sectionId) {
-
         return seatRepository.findBySectionIdOrderByRowYAscColXAsc(sectionId)
                 .stream()
                 .map(Seat::fromEntity)
@@ -40,11 +53,11 @@ public class SeatServiceImpl implements SeatService {
     public Seat findById(Long id) {
         SeatEntity seat = seatRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("해당 좌석을 찾을 수 없습니다."));
-        return Seat.fromEntity(seat);
+        return Seat.safeFromEntity(seat);
     }
 
     public List<Seat> findAll() {
-        return seatRepository.findAll().stream().map(Seat::fromEntity).toList();
+        return seatRepository.findAll().stream().map(Seat::safeFromEntity).toList();
     }
 
     @Override
@@ -52,7 +65,7 @@ public class SeatServiceImpl implements SeatService {
     public void saveSeats(Long sectionId, SeatLayoutRequestDTO request) {
         try {
             System.out.println(">>> [SeatService] 저장 시작! SectionId: " + sectionId);
-            
+
             if (request == null || request.getRows() == null) {
                 System.err.println(">>> [SeatService] 요청 데이터가 비어있습니다!");
                 throw new RuntimeException("요청 데이터가 유효하지 않습니다.");
@@ -65,6 +78,7 @@ public class SeatServiceImpl implements SeatService {
             // 2. 기존 좌석 삭제
             System.out.println(">>> [SeatService] 기존 좌석 삭제 중...");
             seatRepository.deleteBySectionId(sectionId);
+
             // 삭제 쿼리 즉시 실행 (Hibernate flush)
             seatRepository.flush();
 
@@ -86,8 +100,7 @@ public class SeatServiceImpl implements SeatService {
                             .rowName(rowName)
                             .rowY(rowYValue)
                             .colX(i + 1)
-                            .seatType(dto.isActive() ? SeatType.regular : SeatType.aisle)
-                            .hasViewpoint(dto.getViewImage() != null)
+                            .seatType(SeatType.regular)
                             .build();
 
                     if (dto.isActive()) {
@@ -112,6 +125,177 @@ public class SeatServiceImpl implements SeatService {
             e.printStackTrace(); // 콘솔에 상세한 에러 원인 출력
             throw e; // 트랜잭션 롤백을 위해 다시 던짐
         }
+    }
+
+    @Transactional
+    public void createSeatsInRow(Long sectionId, Integer seatCount) {
+        SeatSectionEntity section = seatSectionRepository.findById(sectionId)
+                .orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
+
+        List<SeatEntity> seats = seatRepository.findBySectionIdOrderByRowYAscColXAsc(sectionId);
+
+        // rowName이 가장 큰 문자열 찾기 (사전순)
+        String maxRowName = seats.stream()
+                .map(SeatEntity::getRowName)
+                .max(String::compareTo)
+                .orElse("A");
+
+        int rowYValue = (int) maxRowName.toUpperCase().charAt(0);
+
+        List<SeatEntity> willAddSeats = new ArrayList<>();
+        for (int i = 1; i <= seatCount; i++) {
+            SeatEntity seat = SeatEntity.builder()
+                    .section(section)
+                    .rowName(maxRowName)
+                    .colX(i)
+                    .seatNumber(Integer.valueOf(i))
+                    .rowY(rowYValue)
+                    .seatType(SeatType.regular)
+                    .build();
+
+            willAddSeats.add(seat);
+        }
+
+        seatRepository.saveAll(willAddSeats);
+    }
+
+    @Transactional
+    public void updateSeatsInRow(Long sectionId, String rowName, Integer seatCount) {
+        try {
+            SeatSectionEntity section = seatSectionRepository.findById(sectionId)
+                    .orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
+
+            List<SeatEntity> seats = seatRepository.findBySectionIdAndRowNameOrderByRowYAscColXAsc(sectionId, rowName);
+
+            if (seats.size() < seatCount) {
+                int rowYValue = (int) rowName.toUpperCase().charAt(0);
+                List<SeatEntity> willAddSeats = new ArrayList<>();
+                for (int i = seats.size() + 1; i <= seatCount; i++) {
+                    SeatEntity seat = SeatEntity.builder()
+                            .section(section)
+                            .rowName(rowName)
+                            .colX(i)
+                            .seatNumber(i)
+                            .rowY(rowYValue)
+                            .seatType(SeatType.regular)
+                            .build();
+
+                    willAddSeats.add(seat);
+                }
+                
+                seatRepository.saveAll(willAddSeats);
+                return;
+            } else if (seats.size() > seatCount) {
+                List<SeatEntity> willDeleteSeats = new ArrayList<>();
+                int seatTotalCount = seats.size();
+                for (int i = seatCount; i < seatTotalCount; i++) {
+                    willDeleteSeats.add(seats.removeLast());
+                }
+
+                seatRepository.deleteAllInBatch(willDeleteSeats);
+                return;
+            } else {
+                return;
+            }
+        } catch (Exception e) {
+            throw SeatRuntimeException.TRANSACTION_FAILED();
+        }
+    }
+
+    @Transactional
+    public void deleteSeatsInRow(Long sectionId, String rowName) {
+        try {
+            seatRepository.deleteBySectionIdAndRowName(sectionId, rowName);
+        } catch (Exception e) {
+            throw SeatRuntimeException.TRANSACTION_FAILED();
+        }
+    }
+
+    /**
+     * 
+     */
+    @Transactional
+    public void updateSeatType(Long seatId, SeatType type) {
+        SeatEntity seat = seatRepository.findById(seatId).orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
+        // 같은 타입일 때
+        if (seat.getSeatType() == type) {
+            return;
+        }
+
+        // 좌석 타입과 인 풋타입 regular에 속하지 않을 때
+        if (type != SeatType.regular && seat.getSeatType() != SeatType.regular) {
+            log.info("좌석 타입과 인풋 타입 regular가 아니라서 좌석 넘버를 수정하지 않습니다.");
+            seat.setSeatType(type);
+            seatRepository.save(seat);
+            return;
+        }
+
+        // 해당 행의 모든 좌석을 다시 조회하여 seatNumber 재계산
+        List<SeatEntity> seats = seatRepository.findBySectionIdAndRowNameOrderByRowYAscColXAsc(seat.getSection().getId(), seat.getRowName());
+
+        // 먼저 해당 행의 모든 좌석 번호를 null로 설정 후 flush (중복 방지)
+        for (SeatEntity s : seats) {
+            s.setSeatNumber(null);
+        }
+        seatRepository.flush();
+
+        // 타입 변경 적용 및 regular 타입 좌석의 seatNumber를 순차적으로 재계산
+        int seatNumber = 1;
+        for (SeatEntity s : seats) {
+            if (seat.equals(s)) {
+                s.setSeatType(type);
+            }
+
+            if (s.getSeatType() == SeatType.regular) {
+                s.setSeatNumber(seatNumber++);
+            }
+        }
+
+        // 모든 수정된 좌석 저장
+        seatRepository.saveAll(seats);
+    }
+
+    @Transactional
+    public void addSeatViewpoints(Long seatId, List<MultipartFile> files) {
+        SeatEntity seat = seatRepository.findByIdWithViewpoints(seatId).orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
+        if (files.isEmpty()) {
+            throw GlobalRuntimeException.NO_FILES();
+        }
+
+        if (seat.getSeatType() != SeatType.regular) {
+            throw SeatRuntimeException.NOT_REGULAR_SEAT();
+        }
+
+        List<ImageEntity> images = imageService.save(files);
+        LocalDateTime now = LocalDateTime.now();
+        List<SeatViewpointEntity> viewpoints = new ArrayList<>();
+        for (ImageEntity image : images) {
+            SeatViewpointEntity viewpoint = SeatViewpointEntity.builder()
+                    .image(image)
+                    .seat(seat)
+                    .createdAt(now)
+                    .updatedAt(now)
+                    .build();
+
+            viewpoints.add(viewpoint);
+        }
+
+        seatViewpointRepository.saveAll(viewpoints);
+    }
+
+    @Transactional(readOnly = true)
+    public Seat getSeatViewpoints(Long seatId) {
+        SeatEntity seat = seatRepository.findByIdWithViewpoints(seatId).orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
+        return Seat.fromEntity(seat);
+    }
+
+    @Transactional
+    public void removeSeatViewpoints(Long seatId, List<Long> viewpointIds) {
+        SeatEntity seat = seatRepository.findByIdWithViewpoints(seatId).orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
+        List<SeatViewpointEntity> viewpoints = seatViewpointRepository.findAllById(viewpointIds);
+        imageService.delete(viewpoints.stream().map(vp -> vp.getImage().getStoredName()).toList());
+        seat.removeViewpoints(viewpoints);
+        seatRepository.save(seat);
     }
 
     @Transactional

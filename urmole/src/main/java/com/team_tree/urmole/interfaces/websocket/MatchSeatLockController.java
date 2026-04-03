@@ -2,7 +2,6 @@ package com.team_tree.urmole.interfaces.websocket;
 
 import org.springframework.messaging.handler.annotation.DestinationVariable;
 import org.springframework.messaging.handler.annotation.MessageMapping;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 
 import com.team_tree.urmole.infrastructure.messaging.message.SeatLockEventType;

@@ -21,4 +21,12 @@ public class SeatRuntimeException extends RuntimeException {
     public static SeatRuntimeException SEAT_ALREADY_LOCKED() {
         return new SeatRuntimeException(SeatErrorCode.SEAT_ALREADY_LOCKED);
     }
+
+    public static SeatRuntimeException TRANSACTION_FAILED() {
+        return new SeatRuntimeException(SeatErrorCode.TRANSACTION_FAILED);
+    }
+
+    public static SeatRuntimeException NOT_REGULAR_SEAT() {
+        return new SeatRuntimeException(SeatErrorCode.NOT_REGULAR_SEAT);
+    }
 }

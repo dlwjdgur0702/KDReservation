@@ -1,6 +1,8 @@
 package com.team_tree.urmole.domain.seat.model;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 import com.team_tree.urmole.infrastructure.persistence.entity.SeatEntity;
 
@@ -15,15 +17,16 @@ import lombok.NoArgsConstructor;
 @Builder
 public class Seat {
     private Long id;
+
     private String rowName;
 
     private Integer seatNumber;
 
+    private Boolean interruptedSight;
+
     private Integer colX;
 
     private Integer rowY;
-
-    private boolean hasViewpoint;
 
     private SeatType seatType;
 
@@ -35,17 +38,34 @@ public class Seat {
     @Builder.Default
     private LocalDateTime updatedAt = LocalDateTime.now();
 
-    // 좌석 뷰 나중에 추가
+    @Builder.Default
+    private List<SeatViewpoint> viewpoints = new ArrayList<>();
 
     public static Seat fromEntity(SeatEntity entity) {
         return Seat.builder()
                 .id(entity.getId())
                 .rowName(entity.getRowName())
                 .seatNumber(entity.getSeatNumber())
+                .interruptedSight(entity.getInterruptedSight())
                 .seatType(entity.getSeatType())
                 .colX(entity.getColX())
                 .rowY(entity.getRowY())
                 .section(SeatSection.fromEntity(entity.getSection()))
+                .createdAt(entity.getCreatedAt() != null ? entity.getCreatedAt() : LocalDateTime.now())
+                .updatedAt(entity.getUpdatedAt() != null ? entity.getUpdatedAt() : LocalDateTime.now())
+                .viewpoints(entity.getViewpoints().stream().map(SeatViewpoint::fromEntity).toList())
+                .build();
+    }
+
+    public static Seat safeFromEntity(SeatEntity entity) {
+        return Seat.builder()
+                .id(entity.getId())
+                .rowName(entity.getRowName())
+                .seatNumber(entity.getSeatNumber())
+                .interruptedSight(entity.getInterruptedSight())
+                .seatType(entity.getSeatType())
+                .colX(entity.getColX())
+                .rowY(entity.getRowY())
                 .createdAt(entity.getCreatedAt() != null ? entity.getCreatedAt() : LocalDateTime.now())
                 .updatedAt(entity.getUpdatedAt() != null ? entity.getUpdatedAt() : LocalDateTime.now())
                 .build();

@@ -10,6 +10,8 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum SeatErrorCode implements ErrorCode {
+    NOT_REGULAR_SEAT(HttpStatus.BAD_REQUEST, "seat type is not regular"),
+    TRANSACTION_FAILED(HttpStatus.BAD_REQUEST, "transaction failed"),
     STATUS_INCORRECT(HttpStatus.BAD_REQUEST, "invalid seat status"),
     // 이미 선점된 좌석
     SEAT_ALREADY_LOCKED(HttpStatus.BAD_REQUEST, "seat already locked");
