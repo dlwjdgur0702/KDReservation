@@ -309,8 +309,8 @@ const SelectSeatPage = () => {
       {/* 메인 컨텐츠 영역 */}
       <div className="flex-1 flex gap-2 p-4">
         {viewState === 'initial' ? (
-          // 초기 상태: 섹션 패널 전체 화면
-          <div className="w-full h-full">
+          // 초기 상태: 섹션 패널 2/3 너비, 가운데 정렬
+          <div className="w-2/3 h-full mx-auto">
             <SectionPanel onSectionSelect={handleSectionSelect} />
           </div>
         ) : (

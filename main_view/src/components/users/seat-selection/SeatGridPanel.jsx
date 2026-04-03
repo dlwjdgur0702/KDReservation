@@ -37,13 +37,13 @@ const SeatGridPanel = ({ onSeatToggle }) => {
     onSeatToggle?.(seat);
   };
 
-  if (loading) {
-    return (
-      <div className="h-full flex items-center justify-center bg-white rounded-2xl shadow-lg">
-        <LoadingSpinner message="좌석을 불러오는 중..." />
-      </div>
-    );
-  }
+  // if (loading) {
+  //   return (
+  //     <div className="h-full flex items-center justify-center bg-white rounded-2xl shadow-lg">
+  //       <LoadingSpinner message="좌석을 불러오는 중..." />
+  //     </div>
+  //   );
+  // }
 
   if (error) {
     return (
