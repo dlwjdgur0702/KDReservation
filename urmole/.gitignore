@@ -44,3 +44,4 @@ out/
 .images/
 
 .env
+.env.local

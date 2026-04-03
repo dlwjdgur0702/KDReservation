@@ -230,4 +230,25 @@ public class ReservationServiceImpl implements ReservationService {
         reservationRepository.delete(reservation);
     }
 
+    @Transactional
+    public void cleanupExpiredReservations() {
+        LocalDateTime now = LocalDateTime.now();
+        List<ReservationEntity> expiredReservations = reservationRepository.findByStatusAndExpiresAtBefore(ReservationStatus.pending, now);
+
+        if(expiredReservations.isEmpty()) return;
+
+        for(ReservationEntity reservation : expiredReservations) {
+            
+            reservation.setStatus(ReservationStatus.expired);
+
+            List<ScheduleSeatEntity> seats = scheduleSeatRepository.findByReservation(reservation);
+            for(ScheduleSeatEntity seat : seats) {
+                seat.setReservation(null);
+                seat.setUsers(null);
+            }
+            
+            log.info("[Scheduler] 만료된 예약 취소 및 좌석 해제 : {}", reservation.getReservation_code());
+        }
+    }
+
 }

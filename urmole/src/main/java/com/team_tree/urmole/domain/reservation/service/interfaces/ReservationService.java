@@ -24,4 +24,6 @@ public interface ReservationService {
     Reservation cancelReservation(Long reservationId, Long userId);
 
     List<Reservation> findByUserIdAndStatus(Long userId, ReservationStatus status);
+
+    void cleanupExpiredReservations();
 }
