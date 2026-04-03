@@ -307,7 +307,7 @@ const SelectSeatPage = () => {
       </div>
 
       {/* 메인 컨텐츠 영역 */}
-      <div className="flex-1 flex gap-4 p-4 pb-24">
+      <div className="flex-1 flex gap-2 p-4">
         {viewState === 'initial' ? (
           // 초기 상태: 섹션 패널 전체 화면
           <div className="w-full h-full">
@@ -327,7 +327,8 @@ const SelectSeatPage = () => {
       </div>
 
       {/* 하단: 선택한 좌석 바 */}
-      <SelectedSeatsBar onPayment={handlePayment} />
+      {viewState === 'split' ? (<SelectedSeatsBar onPayment={handlePayment} />) : null}
+      
 
       {/* 결제 모달 (TODO: 추후 구현) */}
       {showPaymentModal && (

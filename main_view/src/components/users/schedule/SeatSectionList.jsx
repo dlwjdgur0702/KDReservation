@@ -13,14 +13,14 @@ const SeatSectionList = ({ onSectionSelect }) => {
     const isLoading = loading === true;
     const hasError = error != null;
 
-    if (isLoading) {
-        return (
-            <div className="bg-white rounded-2xl shadow-lg p-8 text-center">
-                <div className="w-12 h-12 border-4 border-[#4a7c59] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-                <p className="text-stone-500">좌석 정보를 불러오는 중...</p>
-            </div>
-        );
-    }
+    // if (isLoading) {
+    //     return (
+    //         <div className="bg-white rounded-2xl shadow-lg p-8 text-center">
+    //             <div className="w-12 h-12 border-4 border-[#4a7c59] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+    //             <p className="text-stone-500">좌석 정보를 불러오는 중...</p>
+    //         </div>
+    //     );
+    // }
 
     if (hasError) {
         return (
