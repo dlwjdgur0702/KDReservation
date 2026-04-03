@@ -9,15 +9,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.team_tree.urmole.domain.match.model.MatchScheduleStatus;
+import com.team_tree.urmole.domain.payment.model.PaymentStatus;
 import com.team_tree.urmole.domain.reservation.exception.ReservationRuntimeException;
 import com.team_tree.urmole.domain.reservation.model.Reservation;
 import com.team_tree.urmole.domain.reservation.model.ReservationStatus;
 import com.team_tree.urmole.domain.reservation.service.interfaces.ReservationService;
 import com.team_tree.urmole.infrastructure.persistence.entity.MatchScheduleEntity;
+import com.team_tree.urmole.infrastructure.persistence.entity.PaymentEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.ReservationEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.ScheduleSeatEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.UsersEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.MatchScheduleRepository;
+import com.team_tree.urmole.infrastructure.persistence.repository.PaymentRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.ReservationRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.ScheduleSeatRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.UsersRepository;
@@ -36,6 +39,7 @@ public class ReservationServiceImpl implements ReservationService {
     private final UsersRepository usersRepository;
     private final MatchScheduleRepository matchScheduleRepository;
     private final ScheduleSeatRepository scheduleSeatRepository;
+    private final PaymentRepository paymentRepository;
 
     private static final int MAX_TICKETS_PER_MATCH = 4; // 1인당 최대 4매 제한 *수정 가능*
 
@@ -87,7 +91,7 @@ public class ReservationServiceImpl implements ReservationService {
                 .user(user)
                 .matchScheduleEntity(matchSchedule)
                 .reservation_code(reservationCode)
-                .status(ReservationStatus.booked) // 초기 상태: 예약됨(결제대기)
+                .status(ReservationStatus.pending) // 초기 상태: 예약됨(결제대기)
                 .expiresAt(LocalDateTime.now().plusMinutes(10)) // 10분 내 미결제 시 만료
                 .total_amount(totalAmount) 
                 .build();
@@ -101,6 +105,16 @@ public class ReservationServiceImpl implements ReservationService {
         }
         scheduleSeatRepository.saveAll(scheduleSeats);
 
+        PaymentEntity paymentEntity = PaymentEntity.builder()
+        .paymentCode("PAY-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase())
+        .merchantUid(reservationCode) // 예약 코드와 동일하게 설정
+        .amount(totalAmount)
+        .status(PaymentStatus.ready) // 아까 만든 Enum 사용
+        .reservation(savedReservation)
+        .build();
+
+        paymentRepository.save(paymentEntity);
+
         // 6. 알림 전송 (Placeholder)
         notifyReservation(Reservation.fromEntity(savedReservation));
 
@@ -109,22 +123,28 @@ public class ReservationServiceImpl implements ReservationService {
 
     @Override
     @Transactional
-    public Reservation confirmPayment(Long reservationId, Long userId) {
+    public Reservation confirmPayment(Long reservationId, Long userId, String impUid, String payMethod) {
         ReservationEntity reservation = reservationRepository.findById(reservationId)
                 .orElseThrow(ReservationRuntimeException::RESERVATION_NOT_FOUND);
+
+        PaymentEntity payment = paymentRepository.findByReservation(reservation)
+            .orElseThrow(() -> new RuntimeException("결제 정보를 찾을 수 없습니다."));
 
         if (!reservation.getUser().getId().equals(userId)) {
             throw new RuntimeException("자신의 예약만 결제할 수 있습니다.");
         }
 
-        if (reservation.getStatus() != ReservationStatus.booked) {
+        if (reservation.getStatus() != ReservationStatus.pending) {
             throw new RuntimeException("결제 가능한 상태가 아닙니다. 현재 상태: " + reservation.getStatus());
         }
 
         if (reservation.getExpiresAt().isBefore(LocalDateTime.now())) {
             reservation.setStatus(ReservationStatus.expired);
+            payment.setStatus(PaymentStatus.failed);
             throw new RuntimeException("예약 결제 시간이 만료되었습니다.");
         }
+
+        payment.completePayment(impUid, payMethod, LocalDateTime.now());
 
         reservation.setStatus(ReservationStatus.paid);
         reservation.setUpdatedAt(LocalDateTime.now());
@@ -143,7 +163,7 @@ public class ReservationServiceImpl implements ReservationService {
         }
 
         // 취소 가능한 상태 체크 (이미 취소되었거나 환불된 경우 등 제외)
-        if (reservation.getStatus() != ReservationStatus.booked && reservation.getStatus() != ReservationStatus.paid) {
+        if (reservation.getStatus() != ReservationStatus.pending && reservation.getStatus() != ReservationStatus.paid) {
             throw ReservationRuntimeException.CANNOT_CANCEL();
         }
 

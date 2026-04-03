@@ -19,7 +19,7 @@ public interface ReservationService {
 
     void delete (Long id);
 
-    Reservation confirmPayment(Long reservationId, Long userId);
+    Reservation confirmPayment(Long reservationId, Long userId, String impUid, String payMethod);
 
     Reservation cancelReservation(Long reservationId, Long userId);
 

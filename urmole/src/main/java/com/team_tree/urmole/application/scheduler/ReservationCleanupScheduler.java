@@ -33,7 +33,7 @@ public class ReservationCleanupScheduler {
         log.info("[Scheduler] 만료된 예약 정리를 시작합니다...");
         
         List<ReservationEntity> expiredReservations = reservationRepository.findByStatusAndExpiresAtBefore(
-                ReservationStatus.booked, LocalDateTime.now());
+                ReservationStatus.pending, LocalDateTime.now());
 
         if (expiredReservations.isEmpty()) {
             log.info("[Scheduler] 정리할 만료된 예약이 없습니다.");

@@ -14,10 +14,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.team_tree.urmole.domain.payment.model.Payment;
 import com.team_tree.urmole.domain.reservation.model.Reservation;
 import com.team_tree.urmole.domain.reservation.model.ReservationStatus;
 import com.team_tree.urmole.domain.reservation.service.interfaces.ReservationService;
 import com.team_tree.urmole.domain.user.model.Users;
+import com.team_tree.urmole.interfaces.dto.request.PaymentConfirmRequestDTO;
 import com.team_tree.urmole.interfaces.dto.request.reservation.ReservationRequestDTO;
 
 import lombok.RequiredArgsConstructor;
@@ -48,8 +50,9 @@ public class ReservationController {
     @PostMapping("/{id}/confirm")
     public ResponseEntity<Reservation> confirmPayment(
             @AuthenticationPrincipal Users user,
-            @PathVariable("id") Long id) {
-        Reservation confirmed = reservationService.confirmPayment(id, user.getId());
+            @PathVariable("id") Long id,
+            @RequestBody PaymentConfirmRequestDTO request) {
+        Reservation confirmed = reservationService.confirmPayment(id, user.getId(), request.getImpUid(), request.getPayMethod());
         return ResponseEntity.ok(confirmed);
     }
 

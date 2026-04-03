@@ -54,113 +54,112 @@ public class SeatServiceImpl implements SeatService {
     }
 
     @Override
-@Transactional
-public void saveSeats(Long sectionId, SeatLayoutRequestDTO request) {
-    try {
-        System.out.println(">>> [SeatService] 저장 시작! SectionId: " + sectionId);
+    @Transactional
+    public void saveSeats(Long sectionId, SeatLayoutRequestDTO request) {
+        try {
+            System.out.println(">>> [SeatService] 저장 시작! SectionId: " + sectionId);
 
-        if (request == null || request.getRows() == null) {
-            throw new RuntimeException("요청 데이터가 유효하지 않습니다.");
-        }
+            if (request == null || request.getRows() == null) {
+                throw new RuntimeException("요청 데이터가 유효하지 않습니다.");
+            }
 
-        // 1. 구역 정보 로드
-        SeatSectionEntity section = seatSectionRepository.findById(sectionId)
-                .orElseThrow(() -> new RuntimeException("해당 구역을 찾을 수 없습니다."));
+            // 1. 구역 정보 로드
+            SeatSectionEntity section = seatSectionRepository.findById(sectionId)
+                    .orElseThrow(() -> new RuntimeException("해당 구역을 찾을 수 없습니다."));
 
-        // 2. 기존 좌석 데이터를 Map으로 관리 (성능 및 비교를 위해 rowName_colX를 키로 사용)
-        List<SeatEntity> existingSeats = seatRepository.findBySectionId(sectionId);
-        Map<String, SeatEntity> seatMap = existingSeats.stream()
-                .collect(Collectors.toMap(
-                        s -> s.getRowName() + "_" + s.getColX(),
-                        s -> s
-                ));
+            // 2. 기존 좌석 데이터를 Map으로 관리 (성능 및 비교를 위해 rowName_colX를 키로 사용)
+            List<SeatEntity> existingSeats = seatRepository.findBySectionId(sectionId);
+            Map<String, SeatEntity> seatMap = existingSeats.stream()
+                    .collect(Collectors.toMap(
+                            s -> s.getRowName() + "_" + s.getColX(),
+                            s -> s));
 
-        List<SeatEntity> seatsToSave = new ArrayList<>();
-        List<StadiumViewpointEntity> viewpointsToSave = new ArrayList<>();
+            List<SeatEntity> seatsToSave = new ArrayList<>();
+            List<StadiumViewpointEntity> viewpointsToSave = new ArrayList<>();
 
-        // 3. 요청 데이터 순회 및 매핑
-        for (Map.Entry<String, List<SeatDTO>> entry : request.getRows().entrySet()) {
-            String rowName = entry.getKey();
-            List<SeatDTO> rowSeats = entry.getValue();
-            int rowYValue = (int) rowName.toUpperCase().charAt(0);
+            // 3. 요청 데이터 순회 및 매핑
+            for (Map.Entry<String, List<SeatDTO>> entry : request.getRows().entrySet()) {
+                String rowName = entry.getKey();
+                List<SeatDTO> rowSeats = entry.getValue();
+                int rowYValue = (int) rowName.toUpperCase().charAt(0);
 
-            int actualSeatNumber = 1;
-            for (int i = 0; i < rowSeats.size(); i++) {
-                SeatDTO dto = rowSeats.get(i);
-                int colX = i + 1;
-                String key = rowName + "_" + colX;
+                int actualSeatNumber = 1;
+                for (int i = 0; i < rowSeats.size(); i++) {
+                    SeatDTO dto = rowSeats.get(i);
+                    int colX = i + 1;
+                    String key = rowName + "_" + colX;
 
-                // [중요] 기존 좌석이 있으면 재사용, 없으면 새로 생성
-                SeatEntity seat = seatMap.getOrDefault(key, new SeatEntity());
+                    // [중요] 기존 좌석이 있으면 재사용, 없으면 새로 생성
+                    SeatEntity seat = seatMap.getOrDefault(key, new SeatEntity());
 
-                // 필드 업데이트 (Dirty Checking 활용)
-                seat.setSection(section);
-                seat.setRowName(rowName);
-                seat.setRowY(rowYValue);
-                seat.setColX(colX);
-                seat.setSeatType(dto.getSeatType());
-                seat.setHasViewpoint(dto.getViewImage() != null && !dto.getViewImage().isEmpty());
-                seat.setObstructed(dto.isObstructed());
+                    // 필드 업데이트 (Dirty Checking 활용)
+                    seat.setSection(section);
+                    seat.setRowName(rowName);
+                    seat.setRowY(rowYValue);
+                    seat.setColX(colX);
+                    seat.setSeatType(dto.getSeatType());
+                    seat.setHasViewpoint(dto.getViewImage() != null && !dto.getViewImage().isEmpty());
+                    seat.setObstructed(dto.isObstructed());
 
-                // 좌석 번호 부여 로직
-                if (dto.getSeatType() == SeatType.regular) {
-                    seat.setSeatNumber(actualSeatNumber++);
-                } else {
-                    seat.setSeatNumber(null);
-                }
-
-                seatsToSave.add(seat);
-
-                // 시야 사진 처리 (Viewpoint)
-                if (dto.getViewImage() != null && !dto.getViewImage().isEmpty()) {
-                    // 기존 시야 데이터가 있다면 업데이트, 없다면 생성 (간단하게 구현 시 매번 갱신)
-                    StadiumViewpointEntity viewpoint = seat.getViewpoint();
-                    if (viewpoint == null) {
-                        viewpoint = new StadiumViewpointEntity();
-                        viewpoint.setSeat(seat);
+                    // 좌석 번호 부여 로직
+                    if (dto.getSeatType() == SeatType.regular) {
+                        seat.setSeatNumber(actualSeatNumber++);
+                    } else {
+                        seat.setSeatNumber(null);
                     }
-                    viewpoint.setImage_url(dto.getViewImage());
-                    viewpointsToSave.add(viewpoint);
+
+                    seatsToSave.add(seat);
+
+                    // 시야 사진 처리 (Viewpoint)
+                    if (dto.getViewImage() != null && !dto.getViewImage().isEmpty()) {
+                        // 기존 시야 데이터가 있다면 업데이트, 없다면 생성 (간단하게 구현 시 매번 갱신)
+                        StadiumViewpointEntity viewpoint = seat.getViewpoint();
+                        if (viewpoint == null) {
+                            viewpoint = new StadiumViewpointEntity();
+                            viewpoint.setSeat(seat);
+                        }
+                        viewpoint.setImage_url(dto.getViewImage());
+                        viewpointsToSave.add(viewpoint);
+                    }
                 }
             }
-        }
 
-        // 4. 삭제 로직 처리 (선택 사항)
-        // 요청 데이터에 없는 기존 좌석이 DB에 남아있다면 삭제해야 하는 경우
-        Set<String> requestKeys = new HashSet<>();
-        for (String rowName : request.getRows().keySet()) {
-            for (int i = 1; i <= request.getRows().get(rowName).size(); i++) {
-                requestKeys.add(rowName + "_" + i);
+            // 4. 삭제 로직 처리 (선택 사항)
+            // 요청 데이터에 없는 기존 좌석이 DB에 남아있다면 삭제해야 하는 경우
+            Set<String> requestKeys = new HashSet<>();
+            for (String rowName : request.getRows().keySet()) {
+                for (int i = 1; i <= request.getRows().get(rowName).size(); i++) {
+                    requestKeys.add(rowName + "_" + i);
+                }
             }
+
+            List<SeatEntity> seatsToDelete = existingSeats.stream()
+                    .filter(s -> !requestKeys.contains(s.getRowName() + "_" + s.getColX()))
+                    .collect(Collectors.toList());
+
+            if (!seatsToDelete.isEmpty()) {
+                System.out.println(">>> [SeatService] 제외된 좌석 " + seatsToDelete.size() + "개 삭제 중...");
+                seatRepository.deleteAll(seatsToDelete);
+            }
+
+            // 5. 최종 저장 및 플러시
+            System.out.println(">>> [SeatService] " + seatsToSave.size() + "개 좌석 상태 업데이트/저장 시도...");
+            seatRepository.saveAll(seatsToSave);
+
+            if (!viewpointsToSave.isEmpty()) {
+                stadiumViewpointRepository.saveAll(viewpointsToSave);
+            }
+
+            // 6. 구장 수용 인원 업데이트
+            updateStadiumCapacity(sectionId);
+            System.out.println(">>> [SeatService] 모든 작업 완료!");
+
+        } catch (Exception e) {
+            System.err.println("!!! [SeatService] 저장 중 치명적 오류 발생 !!!");
+            e.printStackTrace();
+            throw e;
         }
-        
-        List<SeatEntity> seatsToDelete = existingSeats.stream()
-                .filter(s -> !requestKeys.contains(s.getRowName() + "_" + s.getColX()))
-                .collect(Collectors.toList());
-
-        if (!seatsToDelete.isEmpty()) {
-            System.out.println(">>> [SeatService] 제외된 좌석 " + seatsToDelete.size() + "개 삭제 중...");
-            seatRepository.deleteAll(seatsToDelete);
-        }
-
-        // 5. 최종 저장 및 플러시
-        System.out.println(">>> [SeatService] " + seatsToSave.size() + "개 좌석 상태 업데이트/저장 시도...");
-        seatRepository.saveAll(seatsToSave);
-
-        if (!viewpointsToSave.isEmpty()) {
-            stadiumViewpointRepository.saveAll(viewpointsToSave);
-        }
-
-        // 6. 구장 수용 인원 업데이트
-        updateStadiumCapacity(sectionId);
-        System.out.println(">>> [SeatService] 모든 작업 완료!");
-
-    } catch (Exception e) {
-        System.err.println("!!! [SeatService] 저장 중 치명적 오류 발생 !!!");
-        e.printStackTrace();
-        throw e; 
     }
-}
 
     @Transactional
     public void delete(Long id) {

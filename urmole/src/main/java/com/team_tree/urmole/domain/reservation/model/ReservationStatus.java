@@ -1,17 +1,18 @@
 package com.team_tree.urmole.domain.reservation.model;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
-import com.team_tree.urmole.domain.seat.model.SeatStatus;
 
 import java.util.stream.Stream;
 
 public enum ReservationStatus {
 
-    booked("Booked"),          //예약완료
-    paid("Paid"),              //결제완료
-    cancelled("Cancelled"),    //취소완료
-    expired("Expired"),        //예약만료
-    refunded("Refunded");      //환불완료 
+    pending("pending"),         //결제대기
+    paid("Paid"),               //결제완료
+    cancelled("Cancelled"),     //취소완료
+    expired("Expired"),         //결제기간만료
+    refunded("Refunded"),       //환불완료 
+    failed("Failed");           //결제실패
+
 
     private final String label;
 
