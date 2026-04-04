@@ -25,7 +25,7 @@ public interface SeatService {
     void saveSeats(Long sectionId, SeatLayoutRequestDTO request);
 
 
-    void createSeatsInRow(Long sectionId, Integer seatCount);
+    SeatGridDTO createSeatsInRow(Long sectionId, Integer seatCount);
     void updateSeatsInRow(Long sectionId, String rowName, Integer seatCount);
     void deleteSeatsInRow(Long sectionId, String rowName);
     void updateSeatType(Long seatId, SeatType type);

@@ -169,7 +169,7 @@ public class SeatServiceImpl implements SeatService {
     }
 
     @Transactional
-    public void createSeatsInRow(Long sectionId, Integer seatCount) {
+    public SeatGridDTO createSeatsInRow(Long sectionId, Integer seatCount) {
         SeatSectionEntity section = seatSectionRepository.findById(sectionId)
                 .orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
 
@@ -182,6 +182,7 @@ public class SeatServiceImpl implements SeatService {
                 .orElse("A");
 
         int rowYValue = (int) maxRowName.toUpperCase().charAt(0);
+        maxRowName = String.valueOf((char) (maxRowName.charAt(0) + 1));
 
         List<SeatEntity> willAddSeats = new ArrayList<>();
         for (int i = 1; i <= seatCount; i++) {
@@ -197,7 +198,12 @@ public class SeatServiceImpl implements SeatService {
             willAddSeats.add(seat);
         }
 
-        seatRepository.saveAll(willAddSeats);
+        List<SeatEntity> savedSeats = seatRepository.saveAll(willAddSeats);
+        List<Seat> result = savedSeats.stream().map(Seat::safeFromEntity).toList();
+        return SeatGridDTO.builder()
+                .rowName(maxRowName)
+                .seats(result)
+                .build();
     }
 
     @Transactional
