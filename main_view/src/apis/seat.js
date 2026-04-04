@@ -18,17 +18,22 @@ export const getSeat = async (seatId) => {
 ///////     좌석 타입 변경      ///////
 ////////////////////////////////////
 
-const createSeatsInRow = async (sectionId, seatCount) => {
+export const createSeatsInRow = async (sectionId, seatCount) => {
     const res = await api.post(`/seats/section/${sectionId}/count/${seatCount}`)
     return res.data
 }
 
-const updateSeatsInRow = async (sectionId, seatCount, rowName) => {
+export const updateSeatsInRow = async (sectionId, seatCount, rowName) => {
     const res = await api.put(`/seats/section/${sectionId}/count/${seatCount}`, { params: {rowName}})
     return res.data
 }
 
-const deleteSeatsInRow = async (sectionId, rowName) => {
+export const updateSeatType = async (seatId, seatType) => {
+    const res = await api.put(`/seats/${seatId}/type`, null, { params: { seatType }})
+    return res.data
+}
+
+export const deleteSeatsInRow = async (sectionId, rowName) => {
     const res = await api.delete(`/seats/section/${sectionId}`, { params: {rowName}})
     return res.data
 }

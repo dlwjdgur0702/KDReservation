@@ -1,3 +1,4 @@
+import type { Image } from "../image/types";
 import type { SeatSection } from "./SeatSection";
 
 
@@ -6,13 +7,21 @@ export interface Seat {
   id: number;
   rowName: string;
   seatNumber: number;
+  interruptedSight: boolean;
   colX: number;
   rowY: number;
-  hasViewpoint: boolean;
   seatType: SeatType;
   section: SeatSection;
   createdAt?: string;
   updatedAt?: string;
+  viewpoints?: SeatViewpoint[];
 }
 
 export type SeatType = 'regular' | 'aisle' | 'pillar' | 'entrance';
+
+export interface SeatViewpoint {
+    id: number;
+    image: Image;
+    createdAt: string;
+    updatedAt: string;
+}

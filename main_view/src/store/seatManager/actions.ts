@@ -3,8 +3,9 @@ import { useSeatManagerStore } from ".";
 // @ts-expect-error - .js file import
 import { saveSeatsToSection } from "../../apis/section";
 // @ts-expect-error - .js file import
-import { getSeatsBySection } from "../../apis/seat";
+import { getSeatsBySection, createSeatsInRow as createSeatsInRowApi, updateSeatsInRow as updateSeatsInRowApi, deleteSeatsInRow as deleteSeatsInRowApi, getSeatWithViewpoints, addSeatViewpoints, removeSeatViewpoints, updateSeatType as updateSeatTypeApi } from "../../apis/seat";
 import type { SeatRows } from "./types";
+import type { Seat } from "../dto/Seat";
 
 export const seatManagerActions = {
     saveLayout: async (sectionId: number, layoutData: SeatRows) => {
@@ -42,6 +43,96 @@ export const seatManagerActions = {
             setLoading(false);
         }
     },
+
+    ///////////// New Functions /////////////
+    createSeatsInRow: async (sectionId: number, seatCount: number) => {
+        await seatManagerTryActionController(async () => {
+            const result = await createSeatsInRowApi(sectionId, seatCount);
+            const { newRows, setNewRows } = useSeatManagerStore.getState();
+            // 기존 newRows에 새로운 결과를 append
+            setNewRows({ ...newRows, ...result });
+        });
+    },
+    updateSeatsInRow: async (sectionId: number, seatCount: number, rowName: string) => {
+        await seatManagerTryActionController(async () => {
+            const result = await updateSeatsInRowApi(sectionId, seatCount, rowName);
+            const { newRows, setNewRows } = useSeatManagerStore.getState();
+            // 특정 row만 업데이트
+            setNewRows({ ...newRows, [rowName]: result[rowName] || result });
+        });
+    },
+    deleteSeatsInRow: async (sectionId: number, rowName: string) => {
+        await seatManagerTryActionController(async () => {
+            await deleteSeatsInRowApi(sectionId, rowName);
+        });
+    },
+    getSeatAsGrid: async (sectionId: number) => {
+        await seatManagerTryActionController(async () => {
+            const seatData = await getSeatsBySection(sectionId);
+            const { setNewRows } = useSeatManagerStore.getState();
+            // 백엔드에서 이미 transform되어 오므로 그냥 newRows에 넣기
+            setNewRows(seatData);
+        });
+    },
+    getSeatsInRow: async (sectionId: number, rowName: string) => {
+        await seatManagerTryActionController(async () => {
+            const seatData = await getSeatsBySection(sectionId);
+            const filteredRow = seatData.filter((seat: Seat) => seat.rowName === rowName);
+            const { newRows, setNewRows } = useSeatManagerStore.getState();
+            // 특정 rows만 업데이트
+            setNewRows({ ...newRows, [rowName]: filteredRow });
+        });
+    },
+    updateSeatType: async (seatId: number, seatType: string) => {
+        await seatManagerTryActionController(async () => {
+            const updatedRow = await updateSeatTypeApi(seatId, seatType);
+            const { newRows, setNewRows } = useSeatManagerStore.getState();
+            setNewRows({ ...newRows, [updatedRow.rowName]: updatedRow })
+        });
+    },
+    addSeatViewpoints: async (seatId: number, files: File[]) => {
+        await seatManagerTryActionController(async () => {
+            const result = await addSeatViewpoints(seatId, files);
+            const { setCurrentViewpoints } = useSeatManagerStore.getState();
+            // 결과를 currentViewpoints에 설정
+            setCurrentViewpoints(result);
+        });
+    },
+    deleteSeatViewpoints: async (seatId: number, viewpointIds: number[]) => {
+        await seatManagerTryActionController(async () => {
+            await removeSeatViewpoints(seatId, viewpointIds);
+            const { currentViewpoints, setCurrentViewpoints } = useSeatManagerStore.getState();
+            // currentViewpoints에서 삭제된 viewpointIds 제거
+            const updated = currentViewpoints.filter(vp => !viewpointIds.includes(vp.id));
+            setCurrentViewpoints(updated);
+        });
+    },
+    getSeatViewpoints: async (seatId: number) => {
+        await seatManagerTryActionController(async () => {
+            const result = await getSeatWithViewpoints(seatId);
+            const { setCurrentViewpoints } = useSeatManagerStore.getState();
+            // 결과를 currentViewpoints에 설정
+            setCurrentViewpoints(result.viewpoints);
+        });
+    },
+};
+
+const seatManagerTryActionController = async (action: () => Promise<void>) => {
+    const { setLoading, setError } = useSeatManagerStore.getState();
+
+    try {
+        setLoading(true);
+        setError(null);
+        await action();
+    } catch (err) {
+        const message =
+            err instanceof Error
+                ? err.message
+                : "알 수 없는 오류가 발생했습니다";
+        setError(message);
+    } finally {
+        setLoading(false);
+    }
 };
 
 const transformSeatListToRows = (seatList: any[]) => {

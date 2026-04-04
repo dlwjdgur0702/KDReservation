@@ -11,6 +11,8 @@ const initialState: SeatManagerState = {
     selectedSeat: null,
     loading: false,
     error: null,
+    newRows: {},
+    currentViewpoints: [],
 };
 
 export const useSeatManagerStore = create<SeatManagerStore>()(
@@ -76,6 +78,10 @@ export const useSeatManagerStore = create<SeatManagerStore>()(
             setLoading: (loading) => set({ loading }),
             setError: (error) => set({ error }),
             reset: () => set(initialState),
+
+            ////////// New Functions //////////////
+            setNewRows: (newRows) => set({ newRows }),
+            setCurrentViewpoints: (currentViewpoints) => set({ currentViewpoints }),
         }),
         { name: "SeatStore" },
     ),
