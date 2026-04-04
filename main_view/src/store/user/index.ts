@@ -1,0 +1,78 @@
+import { create } from "zustand";
+import { devtools } from "zustand/middleware";
+import type { User } from "../login/types";
+import type { UserSearchParams, UserState } from "./types";
+
+// 1. 초기값 설정
+const initialFilters: UserSearchParams = {
+    keyword: '',
+    options: 'NAME',
+    provider: '',
+    delFlag: false,
+    page: 1,
+    size: 10
+};
+
+const initialState: UserState = {
+    users: [],
+    loading: false,
+    error: null,
+    currentPage: 1,
+    totalPages: 0,
+    totalElements: 0,
+    pageSize: 10,
+    filters: initialFilters,
+    isEditing: false
+};
+
+
+// 4. 액션 포함 전체 타입 정의
+interface UserStateWithActions extends UserState {
+    setUsers: (users: User[]) => void;
+    setLoading: (loading: boolean) => void;
+    setError: (error: string | null) => void;
+
+    //페이징 & 필터 액션
+    setCurrentPage: (page:number) => void;
+    setTotalPages: (totalPages:number) => void;
+    setTotalElements: (totalElements:number) => void; 
+    setFilters: (filters:Partial<UserSearchParams>) => void;
+    resetFilters : () => void;
+
+    //상세 정보 액션
+    setIsEditing : (isEditing : boolean) => void;
+    reset : () =>  void;
+}
+
+//5. 스토어 생성
+export const useUserStore = create<UserStateWithActions>()(
+    devtools(
+        (set) => ({
+            ...initialState,
+
+            //데이터 액션
+            setUsers: (users) => set({users}),
+            setLoading : (loading) =>set({loading}),
+            setError:(error) => set({error}),
+
+            //페이징 액션
+            setCurrentPage: (currentPage) => set({currentPage}),
+            setTotalPages: (totalPages) => set({totalPages}),
+            setTotalElements: (totalElements) => set({totalElements}),
+
+            //필터 액션
+            setFilters:(newFilters) => set((state) => ({
+                filters: {...state.filters, ...newFilters},
+                currentPage : 1
+            })),
+            resetFilters: () => set({filters:initialFilters, currentPage:1}),
+
+            //상세 & 초기화
+            setIsEditing:(isEditing) => set({ isEditing }),
+            reset: () => set(initialState),
+        
+        }),
+        {name:"UserStore"}
+    )
+);
+

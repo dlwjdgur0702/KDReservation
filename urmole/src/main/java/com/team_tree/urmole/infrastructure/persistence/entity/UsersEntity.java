@@ -7,7 +7,6 @@ import java.util.List;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.team_tree.urmole.domain.user.model.Role;
 
 import jakarta.persistence.Column;

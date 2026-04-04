@@ -57,4 +57,4 @@ public class PageResponseDTO<E> {
         // 현재 페이지.
         this.current = pageRequestDTO.getPage();
     }
-}
+};

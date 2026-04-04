@@ -7,6 +7,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -19,7 +20,10 @@ import com.team_tree.urmole.domain.auth.exception.AuthErrorCode;
 import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.domain.user.service.UsersService;
 import com.team_tree.urmole.global.error.exception.BusinessException;
+import com.team_tree.urmole.interfaces.dto.request.user.UserSearchDTO;
 import com.team_tree.urmole.interfaces.dto.request.user.UsersRegisterDTO;
+import com.team_tree.urmole.interfaces.dto.response.PageRequestDTO;
+import com.team_tree.urmole.interfaces.dto.response.PageResponseDTO;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -72,6 +76,28 @@ public class UsersController {
 
         user = usersService.findByEmail(user.getEmail());
         log.info(user);
+        return ResponseEntity.ok(user);
+    }
+
+    //관리자용 회원 목록 조회 (페이징+검색)
+    @GetMapping("/admin/list")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    public ResponseEntity<PageResponseDTO<Users>> getUserList(
+    @ModelAttribute UserSearchDTO searchDTO, @ModelAttribute PageRequestDTO pageDTO) {
+
+        log.info("전체 회원 정보를 조회합니다...");
+
+        PageResponseDTO<Users> userPage = usersService.getAllUsers(searchDTO, pageDTO);
+        return ResponseEntity.ok(userPage);
+    }
+
+    @GetMapping("/admin/{id}")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    public ResponseEntity<Users> getUserDetail(@PathVariable("id") Long id) {
+        log.info("회원 상세 정보를 조회합니다. ID : {}" , id);
+
+        Users user = usersService.getUserDetail(id);
+
         return ResponseEntity.ok(user);
     }
 }

@@ -7,6 +7,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.support.PageableExecutionUtils;
 import org.springframework.stereotype.Repository;
 
+import com.querydsl.core.types.dsl.BooleanExpression;
+import com.querydsl.jpa.impl.JPAQuery;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import com.team_tree.urmole.infrastructure.persistence.entity.QUsersEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.UsersEntity;
@@ -21,44 +23,62 @@ public class UsersRepositoryImpl implements UserCustomRepository {
 
     private final JPAQueryFactory queryFactory;
 
+
     @Override
     public Page<UsersEntity> search(UserSearchDTO dto, Pageable pageable) {
         QUsersEntity user = QUsersEntity.usersEntity;
-        String email = dto.getEmail();
-        String name = dto.getName();
-        String phone = dto.getPhone();
-        String provider = dto.getProvider();
-        Boolean isDeleted = dto.getIsDeleted();
 
+        // 1.실제 데이터 가져오기
         List<UsersEntity> content = queryFactory
-                    .selectFrom(user)
-                    .where(
-                        // TODO: user.delFlag.eq(false), 추후 추가
-                        
-                        name != null ? user.name.containsIgnoreCase(name) : null,
-                        email != null ? user.email.containsIgnoreCase(email) : null,
-                        phone != null ? user.phone.containsIgnoreCase(phone) : null,
-                        provider != null ? user.provider.containsIgnoreCase(provider) : null
-                    )
-                    .offset(pageable.getOffset())
-                    .limit(pageable.getPageSize())
-                    .orderBy(user.createdAt.desc())
-                    .fetch();
+                .selectFrom(user)
+                .where(
+                        searchCondition(user, dto), // 검색 조건 (email, name, phone)
+                        providerEq(user, dto.getProvider()), // 로그인 방식 필터 (구글, 카카오 등)
+                        delFlagEq(user, dto.getDelFlag()) // 삭제 여부 필터
+                )
+                .offset(pageable.getOffset())
+                .limit(pageable.getPageSize())
+                .orderBy(user.createdAt.desc()) // 가입일 최신순 정렬
+                .fetch();
 
-        Long total = queryFactory
-                    .select(user.count())
-                    .from(user)
-                    .where(
-                        // user.delFlag.eq(false), 추후 추가
+        // 2.전체 개수 쿼리 (count)
+        JPAQuery<Long> countQuery = queryFactory
+                .select(user.count())
+                .from(user)
+                .where(
+                        searchCondition(user, dto),
+                        providerEq(user, dto.getProvider()),
+                        delFlagEq(user, dto.getDelFlag()));
+        // pageableExeutionUtils를 사용 시 첫 페이지, 마지막 페이지일 때 count 쿼리를 생략
+        return PageableExecutionUtils.getPage(content, pageable, countQuery::fetchOne);
+    }
 
-                        name != null ? user.name.containsIgnoreCase(name) : null,
-                        email != null ? user.email.containsIgnoreCase(email) : null,
-                        phone != null ? user.phone.containsIgnoreCase(phone) : null,
-                        provider != null ? user.provider.containsIgnoreCase(provider) : null
-                    )            
-                    .fetchOne();
+    private BooleanExpression searchCondition(QUsersEntity user, UserSearchDTO dto) {
+        String keyword = dto.getKeyword();
+        if (keyword == null || keyword.isBlank() || dto.getOptions() == null) {
+            return null; // 검색 조건이 없다면 무시
+        }
+        // DTO에 정의된 enum에 따라 분기 처리
+        switch (dto.getOptions()) {
+            case EMAIL: return user.email.containsIgnoreCase(keyword);
+            case NAME: return user.name.containsIgnoreCase(keyword);
+            case PHONE: return user.phone.containsIgnoreCase(keyword);
+            default : return null;
+        }
+    }
 
-                    return PageableExecutionUtils.getPage(content, pageable, () -> total != null ? total : 0L);
-    }                       //페이징 처리
+    // [필터]로그인 방식 일치 여부 (일반, 카카오, 구글)
+    private BooleanExpression providerEq(QUsersEntity user, String provider) {
+        return (provider != null && !provider.isBlank()) ? user.provider.eq(provider) : null;
+    }
 
-}
+    // [필터]삭제/탈퇴 여부
+    private BooleanExpression delFlagEq(QUsersEntity user, Boolean delFlagEq) {
+        //true면 삭제된 회원, false면 정상 회원 조회, nul을 해야 전체 조회 가능
+        if(delFlagEq == null) {
+            return null;
+        }
+        return user.delFlag.eq(delFlagEq);
+    }
+
+};

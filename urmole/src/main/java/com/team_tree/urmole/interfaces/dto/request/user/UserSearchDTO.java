@@ -6,13 +6,15 @@ import lombok.Data;
 @Data
 @Builder
 public class UserSearchDTO {
-    private String email;
+    private String keyword;
+    
+    private MenuOptions options;
+    
+    private String provider; //일반, 구글, 카카오
 
-    private String name;
+    private Boolean delFlag; //상태
 
-    private String phone;
-
-    private String provider;
-
-    private Boolean isDeleted;
+    public enum MenuOptions {
+        EMAIL, NAME, PHONE
+    }
 }

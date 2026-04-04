@@ -5,24 +5,31 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.team_tree.urmole.domain.auth.exception.AuthErrorCode;
 import com.team_tree.urmole.domain.user.exception.UsersRuntimeException;
 import com.team_tree.urmole.domain.user.model.Role;
 import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.global.common.util.JWTUtil;
+import com.team_tree.urmole.global.error.exception.BusinessException;
 import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;
 import com.team_tree.urmole.infrastructure.persistence.entity.UsersEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.UsersRepository;
 import com.team_tree.urmole.interfaces.dto.request.auth.GoogleUserInfo;
 import com.team_tree.urmole.interfaces.dto.request.auth.KakaoUserInfo;
+import com.team_tree.urmole.interfaces.dto.request.user.UserSearchDTO;
 import com.team_tree.urmole.interfaces.dto.request.user.UsersRegisterDTO;
+import com.team_tree.urmole.interfaces.dto.response.PageRequestDTO;
+import com.team_tree.urmole.interfaces.dto.response.PageResponseDTO;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -83,7 +90,8 @@ public class UsersServiceImpl implements UsersService {
     @Override
     @Transactional(readOnly = true)
     public Users findByEmail(String email) { // 이메일 찾기
-        UsersEntity entity = usersRepository.findByEmail(email).orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
+        UsersEntity entity = usersRepository.findByEmail(email)
+                .orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
         return Users.fromEntity(entity);
     }
 
@@ -125,10 +133,10 @@ public class UsersServiceImpl implements UsersService {
         LocalDateTime now = LocalDateTime.now();
 
         Optional<UsersEntity> entity = usersRepository.findByEmail(email);
-        
+
         if (entity.isPresent()) {
             Users user = Users.fromEntity(entity.get());
-        return user;
+            return user;
         } else {
             UsersEntity entityBuilder = UsersEntity.builder()
                     .email(email)
@@ -151,7 +159,7 @@ public class UsersServiceImpl implements UsersService {
     public Users googleRegister(GoogleUserInfo userInfo) {
         String email = userInfo.getEmail();
         String name = userInfo.getName();
-        String providerId = userInfo.getSub(); //구글의 고유 ID
+        String providerId = userInfo.getSub(); // 구글의 고유 ID
         LocalDateTime now = LocalDateTime.now();
 
         Optional<UsersEntity> entity = usersRepository.findByEmail(email);
@@ -170,7 +178,7 @@ public class UsersServiceImpl implements UsersService {
                     .name(name)
                     .provider("GOOGLE")
                     .providerId(providerId)
-                    .roles(List.of(Role.USER)) //기본 권한
+                    .roles(List.of(Role.USER)) // 기본 권한
                     .build();
             Users savedUser = Users.fromEntity(usersRepository.save(entityBuilder));
             return savedUser;
@@ -182,7 +190,43 @@ public class UsersServiceImpl implements UsersService {
     public ResponseEntity<Users> verifyUserInfoByToken(String token) {
         Map<String, Object> claims = JWTUtil.validateToken(token);
         String email = (String) claims.get("email");
-        UsersEntity entity = usersRepository.findByEmail(email).orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
+        UsersEntity entity = usersRepository.findByEmail(email)
+                .orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
         return ResponseEntity.ok(Users.fromEntity(entity));
     }
-}   
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponseDTO<Users> getAllUsers(UserSearchDTO dto, PageRequestDTO requestDTO) {
+        log.info("모든 회원 목록을 조회합니다. 설정 : {}", requestDTO);
+
+        // 2. 페이징 설정 (프론트의 1페이지를 DB의 0페이지로 변환)
+        Pageable pageable = PageRequest.of(
+                requestDTO.getPage() - 1,
+                requestDTO.getSize());
+
+        // 3. 리포지토리 검색 호출 (UsersRepositoryImpl의 search 메서드)
+        Page<UsersEntity> page = usersRepository.search(dto, pageable);
+
+        // 4. 엔티티 리스트를 도메인(Users) 리스트로 변환
+        List<Users> result = page.getContent()
+                .stream()
+                .map(entity -> Users.fromEntity(entity)) // 이전에 만든 변환 로직 사용
+                .collect(Collectors.toList());
+
+        // 5. 만든 PageResponseDTO에 담아서 반환
+        log.info("회원 목록 조회 완료: 총 {}명", page.getTotalElements());
+
+        return new PageResponseDTO<>(result, requestDTO, page.getTotalElements());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Users getUserDetail(Long id) {
+        UsersEntity entity = usersRepository.findById(id)
+                .orElseThrow(() -> new BusinessException(AuthErrorCode.USER_NOT_FOUND));
+        // DTO로 변환
+        return Users.fromEntity(entity);
+    }
+
+}
