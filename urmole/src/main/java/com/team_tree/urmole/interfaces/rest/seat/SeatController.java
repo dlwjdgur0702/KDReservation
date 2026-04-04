@@ -15,6 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.team_tree.urmole.domain.seat.model.Seat;
 import com.team_tree.urmole.domain.seat.model.SeatType;
 import com.team_tree.urmole.domain.seat.service.interfaces.SeatService;
+import com.team_tree.urmole.interfaces.dto.response.seat.SeatGridDTO;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -45,6 +46,18 @@ public class SeatController {
         List<Seat> seats = seatService.findBySectionIdOrderByRowYAscColXAsc(sectionId);
         return ResponseEntity.ok(seats);
     }
+
+    @GetMapping("/section/{sectionId}/grid")
+    public ResponseEntity<List<SeatGridDTO>> getSeatAsGrid(@PathVariable("sectionId") Long sectionId) {
+        return ResponseEntity.ok(seatService.getSeatAsGrid(sectionId));
+    }
+    
+
+    @GetMapping("/section/{sectionId}/row/{rowName}")
+    public ResponseEntity<List<Seat>> findBySectionIdAndRowName(@PathVariable("sectionId") Long sectionId, @PathVariable("rowName") String rowName) {
+        return ResponseEntity.ok(seatService.findBySectionIdAndRowName(sectionId, rowName));
+    }
+    
 
     @DeleteMapping("/section/{sectionId}")
     public ResponseEntity<?> deleteSeatsInRow(@PathVariable("sectionId") Long sectionId, @RequestParam("rowName") String rowName) {
