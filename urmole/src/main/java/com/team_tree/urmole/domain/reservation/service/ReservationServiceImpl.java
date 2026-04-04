@@ -1,5 +1,6 @@
 package com.team_tree.urmole.domain.reservation.service;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -8,6 +9,9 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.siot.IamportRestClient.IamportClient;
+import com.siot.IamportRestClient.exception.IamportResponseException;
+import com.siot.IamportRestClient.response.IamportResponse;
 import com.team_tree.urmole.domain.match.model.MatchScheduleStatus;
 import com.team_tree.urmole.domain.payment.model.PaymentStatus;
 import com.team_tree.urmole.domain.reservation.exception.ReservationRuntimeException;
@@ -40,6 +44,8 @@ public class ReservationServiceImpl implements ReservationService {
     private final MatchScheduleRepository matchScheduleRepository;
     private final ScheduleSeatRepository scheduleSeatRepository;
     private final PaymentRepository paymentRepository;
+    private final IamportClient iamportClient;
+
 
     private static final int MAX_TICKETS_PER_MATCH = 4; // 1인당 최대 4매 제한 *수정 가능*
 
@@ -130,26 +136,21 @@ public class ReservationServiceImpl implements ReservationService {
         PaymentEntity payment = paymentRepository.findByReservation(reservation)
             .orElseThrow(() -> new RuntimeException("결제 정보를 찾을 수 없습니다."));
 
-        if (!reservation.getUser().getId().equals(userId)) {
-            throw new RuntimeException("자신의 예약만 결제할 수 있습니다.");
+        try {
+            IamportResponse<com.siot.IamportRestClient.response.Payment> paymentResponse = iamportClient.paymentByImpUid(impUid);
+            com.siot.IamportRestClient.response.Payment paymentInfo = paymentResponse.getResponse();
+            
+            if(paymentInfo.getAmount().intValue() != reservation.getTotal_amount()){
+                throw new RuntimeException("결제 금액이 일치하지 않습니다.");
+            }
+
+            payment.completePayment(impUid, payMethod, LocalDateTime.now());
+            reservation.setStatus(ReservationStatus.paid);
+
+            return Reservation.fromEntity(reservationRepository.save(reservation));
+        } catch (IamportResponseException | IOException e) {
+            throw new RuntimeException("포트원 서버 통신 실패: " + e.getMessage());
         }
-
-        if (reservation.getStatus() != ReservationStatus.pending) {
-            throw new RuntimeException("결제 가능한 상태가 아닙니다. 현재 상태: " + reservation.getStatus());
-        }
-
-        if (reservation.getExpiresAt().isBefore(LocalDateTime.now())) {
-            reservation.setStatus(ReservationStatus.expired);
-            payment.setStatus(PaymentStatus.failed);
-            throw new RuntimeException("예약 결제 시간이 만료되었습니다.");
-        }
-
-        payment.completePayment(impUid, payMethod, LocalDateTime.now());
-
-        reservation.setStatus(ReservationStatus.paid);
-        reservation.setUpdatedAt(LocalDateTime.now());
-        
-        return Reservation.fromEntity(reservationRepository.save(reservation));
     }
 
     @Override

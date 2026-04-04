@@ -52,7 +52,12 @@ public class ReservationController {
             @AuthenticationPrincipal Users user,
             @PathVariable("id") Long id,
             @RequestBody PaymentConfirmRequestDTO request) {
-        Reservation confirmed = reservationService.confirmPayment(id, user.getId(), request.getImpUid(), request.getPayMethod());
+        Reservation confirmed = reservationService.confirmPayment(
+            id,
+            user.getId(),
+            request.getImpUid(),
+            request.getPayMethod()
+        );
         return ResponseEntity.ok(confirmed);
     }
 
