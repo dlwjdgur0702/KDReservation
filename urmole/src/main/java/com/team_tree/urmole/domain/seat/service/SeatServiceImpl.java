@@ -291,11 +291,30 @@ public class SeatServiceImpl implements SeatService {
 
     @Transactional
     public void removeSeatViewpoints(Long seatId, List<Long> viewpointIds) {
-        SeatEntity seat = seatRepository.findByIdWithViewpoints(seatId).orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
-        List<SeatViewpointEntity> viewpoints = seatViewpointRepository.findAllById(viewpointIds);
-        imageService.delete(viewpoints.stream().map(vp -> vp.getImage().getStoredName()).toList());
-        seat.removeViewpoints(viewpoints);
-        seatRepository.save(seat);
+        SeatEntity seat = seatRepository
+                .findByIdWithViewpoints(seatId)
+                .orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
+
+        List<SeatViewpointEntity> vps = seat
+                .getViewpoints()
+                .stream()
+                .filter(vp -> viewpointIds.contains(vp.getId()))
+                .toList();
+        // List<SeatViewpointEntity> viewpoints = seatViewpointRepository.findAllById(viewpointIds);
+        if (vps.isEmpty()) { throw GlobalRuntimeException.EMPTY_LIST(); }
+        
+        try {
+            
+            imageService.delete(vps.stream().map(vp -> vp.getImage().getStoredName()).toList());
+            seatViewpointRepository.deleteAllInBatch(vps);
+            
+            // imageService.delete(viewpoints.stream().map(vp -> vp.getImage().getStoredName()).toList());
+            // seat.removeViewpoints(viewpoints);
+            // seatRepository.save(seat);
+        } catch (Exception e) {
+            throw SeatRuntimeException.TRANSACTION_FAILED();
+        }
+        
     }
 
     @Transactional
