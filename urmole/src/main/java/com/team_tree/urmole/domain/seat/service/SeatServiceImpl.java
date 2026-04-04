@@ -199,15 +199,11 @@ public class SeatServiceImpl implements SeatService {
         }
 
         List<SeatEntity> savedSeats = seatRepository.saveAll(willAddSeats);
-        List<Seat> result = savedSeats.stream().map(Seat::safeFromEntity).toList();
-        return SeatGridDTO.builder()
-                .rowName(maxRowName)
-                .seats(result)
-                .build();
+        return transformDto(savedSeats, maxRowName);
     }
 
     @Transactional
-    public void updateSeatsInRow(Long sectionId, String rowName, Integer seatCount) {
+    public SeatGridDTO updateSeatsInRow(Long sectionId, String rowName, Integer seatCount) {
         try {
             SeatSectionEntity section = seatSectionRepository.findById(sectionId)
                     .orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
@@ -230,19 +226,21 @@ public class SeatServiceImpl implements SeatService {
                     willAddSeats.add(seat);
                 }
                 
-                seatRepository.saveAll(willAddSeats);
-                return;
+                List<SeatEntity> entity = seatRepository.saveAll(willAddSeats);
+
+                return transformDto(entity, rowName);
             } else if (seats.size() > seatCount) {
                 List<SeatEntity> willDeleteSeats = new ArrayList<>();
                 int seatTotalCount = seats.size();
                 for (int i = seatCount; i < seatTotalCount; i++) {
                     willDeleteSeats.add(seats.removeLast());
                 }
-
+                
                 seatRepository.deleteAllInBatch(willDeleteSeats);
-                return;
+
+                return transformDto(seats, rowName);
             } else {
-                return;
+                return transformDto(seats, rowName);
             }
         } catch (Exception e) {
             throw SeatRuntimeException.TRANSACTION_FAILED();
@@ -262,23 +260,20 @@ public class SeatServiceImpl implements SeatService {
      * 
      */
     @Transactional
-    public void updateSeatType(Long seatId, SeatType type) {
+    public SeatGridDTO updateSeatType(Long seatId, SeatType type) {
         SeatEntity seat = seatRepository.findById(seatId).orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
+        List<SeatEntity> seats = seatRepository.findBySectionIdAndRowNameOrderByRowYAscColXAsc(seat.getSection().getId(), seat.getRowName());
         // 같은 타입일 때
         if (seat.getSeatType() == type) {
-            return;
+            throw SeatRuntimeException.TRANSACTION_FAILED();
         }
 
         // 좌석 타입과 인 풋타입 regular에 속하지 않을 때
-        if (type != SeatType.regular && seat.getSeatType() != SeatType.regular) {
-            log.info("좌석 타입과 인풋 타입 regular가 아니라서 좌석 넘버를 수정하지 않습니다.");
-            seat.setSeatType(type);
-            seatRepository.save(seat);
-            return;
-        }
-
-        // 해당 행의 모든 좌석을 다시 조회하여 seatNumber 재계산
-        List<SeatEntity> seats = seatRepository.findBySectionIdAndRowNameOrderByRowYAscColXAsc(seat.getSection().getId(), seat.getRowName());
+        // if (type != SeatType.regular && seat.getSeatType() != SeatType.regular) {
+        //     log.info("좌석 타입과 인풋 타입 regular가 아니라서 좌석 넘버를 수정하지 않습니다.");
+        //     seat.setSeatType(type);
+        //     seatRepository.save(seat);
+        // }
 
         // 먼저 해당 행의 모든 좌석 번호를 null로 설정 후 flush (중복 방지)
         for (SeatEntity s : seats) {
@@ -299,7 +294,8 @@ public class SeatServiceImpl implements SeatService {
         }
 
         // 모든 수정된 좌석 저장
-        seatRepository.saveAll(seats);
+        List<SeatEntity> savedSeats = seatRepository.saveAll(seats);
+        return transformDto(savedSeats, seat.getRowName());
     }
 
     @Transactional
@@ -400,6 +396,14 @@ public class SeatServiceImpl implements SeatService {
 
         // 명시적으로 save를 호출해줘도 좋고, Transactional 안이라서 자동으로 반영될 거야.
         stadiumRepository.save(stadium);
+    }
+
+    private SeatGridDTO transformDto(List<SeatEntity> seatEntities, String rowName) {
+        List<Seat> result = seatEntities.stream().map(Seat::safeFromEntity).toList();
+        return SeatGridDTO.builder()
+                .rowName(rowName)
+                .seats(result)
+                .build();
     }
 
 }
