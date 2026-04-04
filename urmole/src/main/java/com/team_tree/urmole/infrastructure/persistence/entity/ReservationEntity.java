@@ -72,4 +72,53 @@ public class ReservationEntity {
 
     @OneToOne(mappedBy = "reservation")
     private PaymentEntity payment;
+
+    // == 상태 변경 메서드 == //
+
+    /**
+     * 결제 완료 처리
+     */
+    public void completePayment() {
+        this.status = ReservationStatus.paid;
+    }
+
+    /**
+     * 예약 취소 처리 (결제 전 취소 등)
+     */
+    public void cancel() {
+        this.status = ReservationStatus.cancelled;
+    }
+
+    /**
+     * 환불 완료 처리
+     */
+    public void markAsRefunded() {
+        this.status = ReservationStatus.refunded;
+    }
+
+    /**
+     * 결제 기한 만료 처리
+     */
+    public void expire() {
+        this.status = ReservationStatus.expired;
+    }
+
+    /**
+     * 결제 실패 처리
+     */
+    public void fail() {
+        this.status = ReservationStatus.failed;
+    }
+
+    /**
+     * 예약 취소/환불 시 점유했던 좌석들을 해제
+     */
+    public void releaseSeats() {
+        if (this.scheduleSeats != null) {
+            // 각 좌석 엔티티에서 예약 참조 제거
+            this.scheduleSeats.forEach(seat -> seat.setReservation(null));
+            // 예약 엔티티 내의 리스트 비움
+            this.scheduleSeats.clear();
+        }
+    }
 }

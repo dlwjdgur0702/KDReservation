@@ -1,9 +1,12 @@
 package com.team_tree.urmole.infrastructure.persistence.entity;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 import com.team_tree.urmole.domain.payment.model.PaymentStatus;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -13,6 +16,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
@@ -60,6 +64,11 @@ public class PaymentEntity {
     @JoinColumn(name = "reservation_id")
     private ReservationEntity reservation;
 
+    // 환불 이력과의 1:N 관계 설정
+    @OneToMany(mappedBy = "payment", cascade = CascadeType.ALL)
+    @Builder.Default
+    private List<RefundEntity> refunds = new ArrayList<>();
+
     @Column(updatable = false)
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
@@ -81,6 +90,11 @@ public class PaymentEntity {
         this.payMethod = payMethod;
         this.status = PaymentStatus.paid;
         this.paidAt = paidAt;
+    }
+
+    // 환불 완료 시 상태 업데이트를 위한 메서드
+    public void markAsRefunded() {
+        this.status = PaymentStatus.refunded;
     }
     
 }
