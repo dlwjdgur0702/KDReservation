@@ -7,7 +7,8 @@ import { Navigate } from 'react-router-dom';
 const DashboardPage = lazy(() => import('../../pages/admin/DashboardPage'));
 const TeamIndex = lazy(() => import('../../pages/admin/team/TeamIndex'));
 const ScheduleIndex = lazy(() => import('../../pages/admin/schedules/ScheduleIndex'));
-const StadiumIndex = lazy(() => import('../../pages/admin/stadium/StadiumIndex')); // This might be redundant if StadiumDetail covers list
+const StadiumIndex = lazy(() => import('../../pages/admin/stadium/StadiumIndex')); 
+const ReservationIndex = lazy(() => import('../../pages/admin/reservations/ReservationIndex'));
 
 const LoadingFallback = () => <div>Loading...</div>;
 
@@ -19,6 +20,10 @@ export const adminRouter = [
     {
         path: '',
         element: <Navigate replace to='dash'></Navigate>
+    },
+    {
+        path: 'reservations',
+        element: <Suspense fallback={<LoadingFallback />}><ReservationIndex /></Suspense>
     },
     {
         path: 'teams',
