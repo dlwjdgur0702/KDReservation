@@ -18,11 +18,11 @@ export const useSectionDetail = (sectionId) => {
   // seat
   const seatLoading = useSeatManagerSelectors.useLoading();
   const seatError = useSeatManagerSelectors.useError();
-  const rows = useSeatManagerSelectors.useRows();
+  const rows = useSeatManagerSelectors.useNewRows();
+  const viewpoints = useSeatManagerSelectors.useCurrentViewpoints();
   const { reset: resetSeats } = useSeatManagerStore();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedSeat, setSelectedSeat] = useState(null);
 
   const loading = sectionLoading || seatLoading;
   const error = sectionError || seatError;
@@ -31,7 +31,7 @@ export const useSectionDetail = (sectionId) => {
     if (sectionId) {
       const numericSectionId = Number(sectionId);
       seatSectionActions.fetchById(numericSectionId);
-      seatManagerActions.fetchSeatsForSection(numericSectionId);
+      seatManagerActions.getSeatAsGrid(numericSectionId);
     }
 
     return () => {
@@ -41,15 +41,17 @@ export const useSectionDetail = (sectionId) => {
   }, [sectionId]);
 
   const handleSeatClick = (rowName, index, seat) => {
-    if (seat?.viewImage) {
-      setSelectedSeat({ row: rowName, index, viewImage: seat.viewImage });
-      setIsModalOpen(true);
+    // console.log(`Clicked seat at row ${rowName}, index ${index}:`, seat);
+    if (!seat || !seat.id) {
+      console.error("Invalid seat data");
+      return;
     }
+    setIsModalOpen(true);
+    seatManagerActions.getSeatViewpoints(seat.id);
   };
 
   const closeModal = () => {
     setIsModalOpen(false);
-    setSelectedSeat(null);
   };
 
   return {
@@ -58,8 +60,8 @@ export const useSectionDetail = (sectionId) => {
     loading,
     error,
     isModalOpen,
-    selectedSeat,
     handleSeatClick,
-    closeModal
+    closeModal,
+    viewpoints
   };
 };

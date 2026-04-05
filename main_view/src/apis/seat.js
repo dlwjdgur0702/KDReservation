@@ -19,7 +19,7 @@ export const createSeatsInRow = async (sectionId, seatCount) => {
 }
 
 export const updateSeatsInRow = async (sectionId, seatCount, rowName) => {
-    const res = await api.put(`/seats/section/${sectionId}/count/${seatCount}`, { params: {rowName}})
+    const res = await api.put(`/seats/section/${sectionId}/count/${seatCount}`, null, { params: {rowName}})
     return res.data
 }
 
@@ -28,11 +28,21 @@ export const deleteSeatsInRow = async (sectionId, rowName) => {
     return res.data
 }
 
+export const getSeatAsGrid = async (sectionId) => {
+    const res = await api.get(`/seats/section/${sectionId}/grid`)
+    return res.data
+}
+
+export const findBySectionIdAndRowName = async (sectionId, rowName) => {
+    const res = await api.get(`/seats/section/${sectionId}/row/${rowName}`)
+    return res.data
+}
+
 ////////////////////////////////////
 ///////     좌석 타입 변경      ///////
 ////////////////////////////////////
-export const updateSeatType = async (seatId, seatType) => {
-    const res = await api.put(`/seats/${seatId}/type`, null, { params: { seatType }})
+export const updateSeatType = async (seatId, type) => {
+    const res = await api.put(`/seats/${seatId}`, null, { params: { type }})
     return res.data
 }
 
@@ -56,10 +66,10 @@ export const addSeatViewpoints = async (seatId, files) => {
     files.forEach(element => {
         formData.append('files', element)
     });
-    // const headers = {'Content-Type': 'multipart/form-data'}
+    const headers = {'Content-Type': 'multipart/form-data'}
 
 
-    const res = await api.post(`/seats/${seatId}/viewpoints`, formData)
+    const res = await api.post(`/seats/${seatId}/viewpoints`, formData, { headers })
     return res.data
 }
 

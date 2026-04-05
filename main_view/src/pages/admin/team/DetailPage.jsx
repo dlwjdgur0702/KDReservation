@@ -33,7 +33,7 @@ const DetailPage = () => {
     const [deleteError, setDeleteError] = useState(null);
 
     useEffect(() => {
-       teamActions.fetchTeamById(teamId);
+        teamActions.fetchTeamById(teamId);
     }, [teamId]);
 
     const homeStadiumTeam = useMemo(() => {
