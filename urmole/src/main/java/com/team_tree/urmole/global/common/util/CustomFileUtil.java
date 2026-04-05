@@ -139,6 +139,26 @@ public class CustomFileUtil {
         return ResponseEntity.ok().headers(headers).body(resource);
     }
 
+    public ResponseEntity<Resource> getThumbnail(String fileName) {
+        Resource resource = new FileSystemResource(uploadPath + File.separator + "s_" + fileName);
+
+        if (!resource.isReadable()) {
+            log.warn("썸네일을 읽을 수 없습니다: {}", fileName);
+            return ResponseEntity.notFound().build();
+        }
+
+        HttpHeaders headers = new HttpHeaders();
+
+        try {
+            headers.add("Content-Type", Files.probeContentType(resource.getFile().toPath()));
+        } catch (Exception e) {
+            log.error("Content-Type 확인 중 에러 발생: {}", e.getMessage());
+            return ResponseEntity.internalServerError().build();
+        }
+
+        return ResponseEntity.ok().headers(headers).body(resource);
+    }
+
     public void deleteFiles(List<String> fileNames) {
         if (fileNames == null || fileNames.isEmpty()) {
             return;

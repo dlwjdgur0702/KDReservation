@@ -73,6 +73,10 @@ public class ImageService {
         return fileUtil.getFile(fileName);
     }
 
+    public ResponseEntity<Resource> getThumbnail(String fileName) {
+        return fileUtil.getThumbnail(fileName);
+    }
+
     @Transactional
     public void delete(List<String> fileNames) {
         // 먼저 파일 삭제 시도 (실패 시 DB 삭제도 안 일어남)

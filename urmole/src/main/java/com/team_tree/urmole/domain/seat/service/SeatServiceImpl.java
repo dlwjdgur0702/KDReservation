@@ -65,20 +65,20 @@ public class SeatServiceImpl implements SeatService {
             if (seatGrid.isPresent()) {
                 SeatGridDTO sg = seatGrid.get();
                 Seat seat = Seat.safeFromEntity(entity);
+                seat.setViewpoints(entity.getViewpoints().stream().map(SeatViewpoint::fromEntity).toList());
                 sg.addSeat(seat);
             } else {
-                log.info("4");
                 SeatGridDTO sg = new SeatGridDTO();
                 sg.setRowName(entity.getRowName());
 
                 Seat seat = Seat.safeFromEntity(entity);
+                seat.setViewpoints(entity.getViewpoints().stream().map(SeatViewpoint::fromEntity).toList());
                 List<Seat> seatList = new ArrayList<>();
                 seatList.add(seat);
                 sg.setSeats(seatList);
                 seatGrids.add(sg);
             }   
         }
-        log.info("5");
         return seatGrids;
     }
 
@@ -227,6 +227,7 @@ public class SeatServiceImpl implements SeatService {
 
             List<SeatEntity> seats = seatRepository.findBySectionIdAndRowNameOrderByRowYAscColXAsc(sectionId, rowName);
 
+            if (seats.size() == seatCount) { return transformDto(seats, rowName); }
             if (seats.size() < seatCount) {
                 int rowYValue = (int) rowName.toUpperCase().charAt(0);
                 List<SeatEntity> willAddSeats = new ArrayList<>();
