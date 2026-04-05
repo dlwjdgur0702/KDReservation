@@ -29,7 +29,8 @@ public interface SeatService {
     SeatGridDTO updateSeatsInRow(Long sectionId, String rowName, Integer seatCount);
     void deleteSeatsInRow(Long sectionId, String rowName);
     SeatGridDTO updateSeatType(Long seatId, SeatType type);
-    void addSeatViewpoints(Long seatId, List<MultipartFile> files);
+    SeatGridDTO updateSeatsTypes(Long sectionId, String rowName, List<SeatType> type);
+    Seat addSeatViewpoints(Long seatId, List<MultipartFile> files);
     Seat getSeatViewpoints(Long seatId);
     void removeSeatViewpoints(Long seatId, List<Long> viewpointIds);
 }

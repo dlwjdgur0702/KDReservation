@@ -7,6 +7,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -18,8 +20,6 @@ import com.team_tree.urmole.domain.seat.service.interfaces.SeatService;
 import com.team_tree.urmole.interfaces.dto.response.seat.SeatGridDTO;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 
 @RestController
 @RequiredArgsConstructor
@@ -29,15 +29,15 @@ public class SeatController {
     private final SeatService seatService;
 
     @PostMapping("/section/{sectionId}/count/{seatCount}")
-    public ResponseEntity<?> createSeatsInRow(@PathVariable("sectionId") Long sectionId, @PathVariable("seatCount") Integer seatCount){
-        seatService.createSeatsInRow(sectionId, seatCount);
-        return ResponseEntity.ok(Map.of("result", "success"));
+    public ResponseEntity<SeatGridDTO> createSeatsInRow(@PathVariable("sectionId") Long sectionId, @PathVariable("seatCount") Integer seatCount){
+        SeatGridDTO result = seatService.createSeatsInRow(sectionId, seatCount);
+        return ResponseEntity.ok(result);
     }
     
     @PutMapping("/section/{sectionId}/count/{seatCount}")
-    public ResponseEntity<?> updateSeatsInRow(@PathVariable("sectionId") Long sectionId, @PathVariable("seatCount") Integer seatCount, @RequestParam("rowName") String rowName) {
-        seatService.updateSeatsInRow(sectionId, rowName, seatCount);
-        return ResponseEntity.ok(Map.of("result", "success"));
+    public ResponseEntity<SeatGridDTO> updateSeatsInRow(@PathVariable("sectionId") Long sectionId, @PathVariable("seatCount") Integer seatCount, @RequestParam("rowName") String rowName) {
+        SeatGridDTO result = seatService.updateSeatsInRow(sectionId, rowName, seatCount);
+        return ResponseEntity.ok(result);
     }
 
     // 특정 구역 좌석 전체 조회 (그리드/배치도 출력용)
@@ -66,15 +66,21 @@ public class SeatController {
     }
 
     @PutMapping("/{seatId}")
-    public ResponseEntity<?> updateSeatType(@PathVariable("seatId") Long seatId, @RequestParam("type") SeatType type) {
-        seatService.updateSeatType(seatId, type);
-        return ResponseEntity.ok(Map.of("result", "success"));
+    public ResponseEntity<SeatGridDTO> updateSeatType(@PathVariable("seatId") Long seatId, @RequestParam("type") SeatType type) {
+        SeatGridDTO result = seatService.updateSeatType(seatId, type);
+        return ResponseEntity.ok(result);
+    }
+
+    @PutMapping("/section/{sectionId}/rows/{rowName}")
+    public ResponseEntity<SeatGridDTO> updateSeatsTypes(@PathVariable("sectionId") Long sectionId, @PathVariable("rowName") String rowName, @RequestParam("types") List<SeatType> types) {
+        SeatGridDTO result = seatService.updateSeatsTypes(sectionId, rowName, types);
+        return ResponseEntity.ok(result);
     }
     
     @PostMapping("/{seatId}/viewpoints")
     public ResponseEntity<?> addSeatViewpoints(@PathVariable("seatId") Long id, @RequestParam("files") List<MultipartFile> files) {
-        seatService.addSeatViewpoints(id, files);
-        return ResponseEntity.ok(Map.of("result", "success"));
+        Seat seat = seatService.addSeatViewpoints(id, files);
+        return ResponseEntity.ok(seat);
     }
 
     @GetMapping("/{seatId}/viewpoints")

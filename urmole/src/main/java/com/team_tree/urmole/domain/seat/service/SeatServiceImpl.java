@@ -14,6 +14,7 @@ import com.team_tree.urmole.application.service.image.ImageService;
 import com.team_tree.urmole.domain.seat.exception.SeatRuntimeException;
 import com.team_tree.urmole.domain.seat.model.Seat;
 import com.team_tree.urmole.domain.seat.model.SeatType;
+import com.team_tree.urmole.domain.seat.model.SeatViewpoint;
 import com.team_tree.urmole.domain.seat.service.interfaces.SeatService;
 import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;
 import com.team_tree.urmole.infrastructure.persistence.entity.ImageEntity;
@@ -182,7 +183,10 @@ public class SeatServiceImpl implements SeatService {
                 .max(String::compareTo);
         
         String maxRowName;
+
+        // 아스키코드를 활용하여 다음 rowName 계산 (A-Z)
         int rowYValue;
+        
         if (opMaxRowName.isEmpty()) {
             maxRowName = "A";
             rowYValue = (int) maxRowName.toUpperCase().charAt(0);
@@ -325,7 +329,38 @@ public class SeatServiceImpl implements SeatService {
 
     @Override
     @Transactional
-    public void addSeatViewpoints(Long seatId, List<MultipartFile> files) {
+    public SeatGridDTO updateSeatsTypes(Long sectionId, String rowName, List<SeatType> type) {
+        List<SeatEntity> seats = seatRepository.findBySectionIdAndRowNameOrderByRowYAscColXAsc(sectionId, rowName);
+
+        // 좌석 수와 타입 리스트 크기 불일치 시 예외 처리
+        if (seats.size() != type.size()) {
+            throw SeatRuntimeException.TRANSACTION_FAILED();
+        }
+
+        // 모든 좌석 번호를 null로 설정 후 flush (중복 방지)
+        for (SeatEntity s : seats) {
+            s.setSeatNumber(null);
+        }
+        seatRepository.flush();
+
+        // 타입 변경 적용 및 regular 타입 좌석의 seatNumber를 순차적으로 재계산
+        int seatNumber = 1;
+        for (int i = 0; i < seats.size(); i++) {
+            SeatEntity s = seats.get(i);
+            s.setSeatType(type.get(i));
+
+            if (s.getSeatType() == SeatType.regular) {
+                s.setSeatNumber(seatNumber++);
+            }
+        }
+
+        List<SeatEntity> savedSeats = seatRepository.saveAll(seats);
+        return transformDto(savedSeats, rowName);
+    }
+
+    @Override
+    @Transactional
+    public Seat addSeatViewpoints(Long seatId, List<MultipartFile> files) {
         SeatEntity seat = seatRepository.findByIdWithViewpoints(seatId).orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
         if (files.isEmpty()) {
             throw GlobalRuntimeException.NO_FILES();
@@ -350,6 +385,9 @@ public class SeatServiceImpl implements SeatService {
         }
 
         seatViewpointRepository.saveAll(viewpoints);
+        Seat result = Seat.fromEntity(seat);
+        result.setViewpoints(viewpoints.stream().map(SeatViewpoint::fromEntity).toList());
+        return result;
     }
 
     @Override
