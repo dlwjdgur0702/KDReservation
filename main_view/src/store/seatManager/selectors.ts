@@ -11,5 +11,9 @@ export const useSeatManagerSelectors = {
     //// new Functions
     useNewRows: () => useSeatManagerStore((state) => state.newRows),
     useCurrentViewpoints: () => useSeatManagerStore((state) => state.currentViewpoints),
-
+    useCurrentSeat: (seatId: number) => useSeatManagerStore((state) => {
+        const rows = state.newRows
+        const seat = Object.values(rows).flat().find((s) => s.id === seatId);
+        return seat || null;
+    }),
 }

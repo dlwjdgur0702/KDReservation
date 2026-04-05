@@ -3,9 +3,9 @@ import { useSeatManagerStore } from ".";
 // @ts-expect-error - .js file import
 import { saveSeatsToSection } from "../../apis/section";
 // @ts-expect-error - .js file import
-import { getSeatsBySection, createSeatsInRow as createSeatsInRowApi, updateSeatsInRow as updateSeatsInRowApi, deleteSeatsInRow as deleteSeatsInRowApi, getSeatWithViewpoints, addSeatViewpoints, removeSeatViewpoints, updateSeatType as updateSeatTypeApi } from "../../apis/seat";
+import { getSeatsBySection, createSeatsInRow as createSeatsInRowApi, updateSeatsInRow as updateSeatsInRowApi, deleteSeatsInRow as deleteSeatsInRowApi, getSeatWithViewpoints, addSeatViewpoints, removeSeatViewpoints, updateSeatType as updateSeatTypeApi, updateSeatsTypes } from "../../apis/seat";
 import type { SeatRows } from "./types";
-import type { Seat } from "../dto/Seat";
+import type { Seat, SeatType } from "../dto/Seat";
 
 export const seatManagerActions = {
     saveLayout: async (sectionId: number, layoutData: SeatRows) => {
@@ -83,19 +83,26 @@ export const seatManagerActions = {
             setNewRows({ ...newRows, [rowName]: filteredRow });
         });
     },
-    updateSeatType: async (seatId: number, seatType: string) => {
+    updateSeatType: async (seatId: number, seatType: SeatType) => {
         await seatManagerTryActionController(async () => {
             const updatedRow = await updateSeatTypeApi(seatId, seatType);
             const { newRows, setNewRows } = useSeatManagerStore.getState();
             setNewRows({ ...newRows, [updatedRow.rowName]: updatedRow })
         });
     },
+    updateSeatsTypes: async (sectionId: number, rowName: string, types: SeatType[]) => {
+        await seatManagerTryActionController(async () => {
+            const updatedRow = await updateSeatsTypes(sectionId, rowName, types);
+            const { newRows, setNewRows } = useSeatManagerStore.getState();
+            setNewRows({ ...newRows, [rowName]: updatedRow });
+        });
+    },
     addSeatViewpoints: async (seatId: number, files: File[]) => {
         await seatManagerTryActionController(async () => {
-            const result = await addSeatViewpoints(seatId, files);
+            const seat = await addSeatViewpoints(seatId, files);
             const { setCurrentViewpoints } = useSeatManagerStore.getState();
             // 결과를 currentViewpoints에 설정
-            setCurrentViewpoints(result);
+            setCurrentViewpoints(seat.viewpoints);
         });
     },
     deleteSeatViewpoints: async (seatId: number, viewpointIds: number[]) => {
@@ -109,10 +116,10 @@ export const seatManagerActions = {
     },
     getSeatViewpoints: async (seatId: number) => {
         await seatManagerTryActionController(async () => {
-            const result = await getSeatWithViewpoints(seatId);
+            const seat = await getSeatWithViewpoints(seatId);
             const { setCurrentViewpoints } = useSeatManagerStore.getState();
             // 결과를 currentViewpoints에 설정
-            setCurrentViewpoints(result.viewpoints);
+            setCurrentViewpoints(seat.viewpoints);
         });
     },
 };

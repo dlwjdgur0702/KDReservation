@@ -40,20 +40,5 @@ export interface SeatManagerActions {
 
     // new Functions
     setNewRows: (rows: NewSeatRows) => void;
-    addNewRow: (row: NewSeatRows) => void;
-    updateNewRow: (row: NewSeatRows) => void;
-    deleteNewRow: (row: NewSeatRows) => void;
-
-    // Seat CRUD
-    // createSeatsInRow: (sectionId: number, seatCount: number) => Promise<void>;
-    // updateSeatsInRow: (sectionId: number, seatCount: number, rowName: string) => Promise<void>;
-    // deleteSeatsInRow: (sectionId: number, rowName: string) => Promise<void>;
-    // getSeatAsGrid: (sectionId: number) => Promise<void>;
-    // getSeatsInRow: (sectionId: number, rowName: string) => Promise<void>;
-    // updateSeatType: (seatId: number, seatType: string) => Promise<void>;
-    // addSeatViewpoints: (seatId: number, files: File[]) => Promise<void>;
-    // deleteSeatViewpoints: (seatId: number, viewpointIds: number[]) => Promise<void>;
-    // getSeatViewpoints: (seatId: number) => Promise<void>;
-
     setCurrentViewpoints: (viewpoints: SeatViewpoint[]) => void;
 }

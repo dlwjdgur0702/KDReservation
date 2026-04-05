@@ -13,11 +13,6 @@ export const getSeat = async (seatId) => {
     return res.data
 }
 
-
-////////////////////////////////////
-///////     좌석 타입 변경      ///////
-////////////////////////////////////
-
 export const createSeatsInRow = async (sectionId, seatCount) => {
     const res = await api.post(`/seats/section/${sectionId}/count/${seatCount}`)
     return res.data
@@ -28,15 +23,24 @@ export const updateSeatsInRow = async (sectionId, seatCount, rowName) => {
     return res.data
 }
 
+export const deleteSeatsInRow = async (sectionId, rowName) => {
+    const res = await api.delete(`/seats/section/${sectionId}`, { params: {rowName}})
+    return res.data
+}
+
+////////////////////////////////////
+///////     좌석 타입 변경      ///////
+////////////////////////////////////
 export const updateSeatType = async (seatId, seatType) => {
     const res = await api.put(`/seats/${seatId}/type`, null, { params: { seatType }})
     return res.data
 }
 
-export const deleteSeatsInRow = async (sectionId, rowName) => {
-    const res = await api.delete(`/seats/section/${sectionId}`, { params: {rowName}})
+export const updateSeatsTypes = async (sectionId, rowName, types) => {
+    const res = await api.put(`/seats/section/${sectionId}/rows/${rowName}`, null, { params: { types }})
     return res.data
 }
+
 
 ////////////////////////////////////
 ///////       좌석 사진        ///////
