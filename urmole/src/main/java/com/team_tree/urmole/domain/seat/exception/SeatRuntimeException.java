@@ -29,4 +29,8 @@ public class SeatRuntimeException extends RuntimeException {
     public static SeatRuntimeException NOT_REGULAR_SEAT() {
         return new SeatRuntimeException(SeatErrorCode.NOT_REGULAR_SEAT);
     }
+
+    public static SeatRuntimeException INVALID_ROW_NAME() {
+        return new SeatRuntimeException(SeatErrorCode.INVALID_ROW_NAME);
+    }
 }

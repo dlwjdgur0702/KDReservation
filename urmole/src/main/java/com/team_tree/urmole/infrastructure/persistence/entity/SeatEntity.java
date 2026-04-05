@@ -68,7 +68,7 @@ public class SeatEntity {
 
     @Builder.Default
     @OneToMany(mappedBy = "seat", orphanRemoval = true)
-    private List<SeatViewpointEntity> viewpoints = new ArrayList<>();
+    private final List<SeatViewpointEntity> viewpoints = new ArrayList<>();
 
     public void setSeatNumber(Integer seatNumber) {
         this.seatNumber = seatNumber;
