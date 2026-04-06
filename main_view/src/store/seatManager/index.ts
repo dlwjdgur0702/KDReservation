@@ -83,6 +83,7 @@ export const useSeatManagerStore = create<SeatManagerStore>()(
             ////////// New Functions //////////////
             setNewRows: (newRows) => set({ newRows }),
             setCurrentViewpoints: (currentViewpoints) => set({ currentViewpoints }),
+            resetViewpoints: () => set({ currentViewpoints: [] }),
         }),
         { name: "SeatStore" },
     ),

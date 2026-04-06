@@ -11,7 +11,8 @@ const ScheduleDetail = lazy(
     () => import("../../pages/user/schedule/ScheduleDetailPage"),
 );
 const KakaoRedirect = lazy(() => import("../../pages/user/KakaoRedirectPage"));
-
+const StadiumSectionPage = lazy(() => import("../../pages/user/stadium/StadiumSectionPage"))
+const StadiumSeatViewpointPage = lazy(() => import("../../pages/user/stadium/StadiumSeatViewpointPage"))
 const GoogleRedirect = lazy(
     () => import("../../pages/user/GoogleRedirectPage"),
 );
@@ -73,10 +74,18 @@ const userPublicRouter = [
                 path: "stadium",
                 element: (
                     <Suspense fallback={<LoadingFallback />}>
-                        
+                        <StadiumSectionPage></StadiumSectionPage>
                     </Suspense>
                 ),
             },
+            {
+                path: "stadium/viewpoint/:sectionId",
+                element: (
+                    <Suspense fallback={<LoadingFallback />}>
+                        <StadiumSeatViewpointPage />
+                    </Suspense>
+                ),
+            }
         ],
     },
 ];

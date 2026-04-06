@@ -9,10 +9,10 @@ import com.team_tree.urmole.infrastructure.persistence.entity.StadiumTeamEntity;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Getter;
+import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@Getter
+@Data
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
@@ -23,7 +23,7 @@ public class Stadium {
     private int totalSeats;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
-    private boolean isDeleted;
+    private boolean delFlag;
 
     @Builder.Default
     private List<StadiumTeamEntity> stadiumTeams = new ArrayList<>();
@@ -34,7 +34,7 @@ public class Stadium {
                 .name(name)
                 .address(address)
                 .totalSeats(totalSeats)
-                .isDeleted(isDeleted)
+                .delFlag(delFlag)
                 .build();
     }
 
@@ -47,7 +47,7 @@ public class Stadium {
                 .totalSeats(entity.getTotalSeats())
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())
-                .isDeleted(entity.isDeleted())
+                .delFlag(entity.isDelFlag())
                 .build();
     }
 

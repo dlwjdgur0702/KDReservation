@@ -12,6 +12,8 @@ export const useSeatManagerSelectors = {
     //// new Functions
     useNewRows: () => useSeatManagerStore((state) => state.newRows),
     useCurrentViewpoints: () => useSeatManagerStore((state) => state.currentViewpoints),
+    useResetViewpoints: () => useSeatManagerStore((state) => state.resetViewpoints),
+
     useCurrentSeat: (seatId: number) => useSeatManagerStore((state) => {
         if (!state.newRows) return null;
         if (typeof seatId !== 'number') return null;

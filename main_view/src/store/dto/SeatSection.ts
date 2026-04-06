@@ -11,6 +11,9 @@ export interface SeatSection {
     capacity: number;
     status: string;
     color?: string;         // 섹션 색상
+    sectionLayout?: string;
+    createdAt: string;
+    updatedAt: string;
     stadium?: Stadium;
 }
 

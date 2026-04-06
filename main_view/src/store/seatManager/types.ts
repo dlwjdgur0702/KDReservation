@@ -47,4 +47,6 @@ export interface SeatManagerActions {
     // new Functions
     setNewRows: (rows: NewSeatRows) => void;
     setCurrentViewpoints: (viewpoints: SeatViewpoint[]) => void;
+    resetViewpoints: () => void;
+
 }

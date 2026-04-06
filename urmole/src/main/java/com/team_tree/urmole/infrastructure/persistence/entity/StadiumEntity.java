@@ -62,7 +62,7 @@ public class StadiumEntity {
     private LocalDateTime updatedAt;
 
     @Builder.Default
-    private boolean isDeleted = false;
+    private boolean delFlag = false;
 
     public void setName(String name) {
         this.name = name;
@@ -76,8 +76,8 @@ public class StadiumEntity {
         this.totalSeats = totalSeats;
     }
 
-    public void isDeleted(boolean isDeleted) {
-        this.isDeleted = isDeleted;
+    public void setDelFlag(boolean delFlag) {
+        this.delFlag = delFlag;
     }
 
     // public void addStadiumTeam(StadiumTeamEntity stadiumTeam) {
@@ -95,7 +95,7 @@ public class StadiumEntity {
     }
 
     public void markAsDeleted() {
-        this.isDeleted = true;
+        this.delFlag = true;
     }
 
     public void addStadiumTeam(StadiumTeamEntity stadiumTeam) {

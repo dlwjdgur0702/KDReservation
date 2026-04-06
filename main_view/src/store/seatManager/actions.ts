@@ -5,7 +5,7 @@ import { saveSeatsToSection } from "../../apis/section";
 // @ts-expect-error - .js file import
 import { getSeatsBySection, createSeatsInRow as createSeatsInRowApi, updateSeatsInRow as updateSeatsInRowApi, deleteSeatsInRow as deleteSeatsInRowApi, getSeatWithViewpoints, addSeatViewpoints, removeSeatViewpoints, updateSeatType as updateSeatTypeApi, updateSeatsTypes, getSeatAsGrid, findBySectionIdAndRowName } from "../../apis/seat";
 import type { SeatRows, NewSeatRows } from "./types";
-import type { Seat, SeatType } from "../dto/Seat";
+import type { SeatType } from "../dto/Seat";
 
 export const seatManagerActions = {
     saveLayout: async (sectionId: number, layoutData: SeatRows) => {
