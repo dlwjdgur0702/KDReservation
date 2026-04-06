@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { getAdminReservations } from '@/apis/reservation';
+import { reservationApi } from '@/apis/reservation';
 
 const ReservationIndex = () => {
     // 상태 관리
@@ -38,7 +38,7 @@ const ReservationIndex = () => {
                 date: filters.date
             };
             
-            const data = await getAdminReservations(params);
+            const data = await reservationApi.getAdminReservations(params);
             
             // 백엔드 Page 객체 구조에 맞춰 데이터 저장
             // 예: { content: [], totalPages: 0, totalElements: 0 }

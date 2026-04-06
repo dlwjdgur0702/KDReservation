@@ -139,7 +139,24 @@ export const scheduleActions = {
         try {
             setLoading(true);
             setError(null);
-            const data = await getSchedule(scheduleId);
+            // const data = await getSchedule(scheduleId);
+            
+            // --- 더미 데이터 추가 ---
+            const data = {
+                id: scheduleId,
+                matchDate: "2026-04-06T18:30:00",
+                match: {
+                    id: 1,
+                    homeTeam: { id: 1, name: "SSG 랜더스", logoUrl: "" },
+                    awayTeam: { id: 2, name: "한화 이글스", logoUrl: "" },
+                    stadium: {
+                        id: 1,
+                        stadiumName: "인천 SSG 랜더스필드",
+                        address: "인천광역시 미추홀구 매소홀로 618"
+                    }
+                }
+            };
+            
             setCurrentSchedule(data)
         } catch (err) {
             const message =

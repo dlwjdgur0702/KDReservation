@@ -41,7 +41,17 @@ export const seatSectionActions = {
         try {
             setLoading(true);
             setError(null);
-            const data = await getSectionsByStadium(stadiumId);
+            // const data = await getSectionsByStadium(stadiumId);
+            
+            // --- 더미 데이터 추가 ---
+            const data = [
+                { id: 1, name: "1층 테이블석", price: 40000, stadiumId },
+                { id: 2, name: "2층 내야석", price: 15000, stadiumId },
+                { id: 3, name: "외야석", price: 10000, stadiumId },
+                { id: 4, name: "그린존", price: 12000, stadiumId },
+                { id: 5, name: "홈런커플존", price: 25000, stadiumId }
+            ];
+            
             setSections(data);
         } catch (err) {
             const message =
@@ -64,7 +74,33 @@ export const seatSectionActions = {
         try {
             setLoading(true);
             setError(null);
-            const data = await getSectionDetail(sectionId);
+            // const data = await getSectionDetail(sectionId);
+            
+            // --- 더미 데이터 추가 ---
+            // 실제 데이터 구조에 맞게 seats 포함 (150개 정도)
+            const rows = ['A', 'B', 'C', 'D', 'E'];
+            const seatsPerRow = 20;
+            const dummySeats = [];
+            
+            rows.forEach((rowName) => {
+                for (let i = 1; i <= seatsPerRow; i++) {
+                    dummySeats.push({
+                        id: (sectionId * 1000) + (rowName.charCodeAt(0) * 100) + i,
+                        rowName: rowName,
+                        seatNumber: i,
+                        status: Math.random() > 0.15 ? 'available' : 'sold',
+                        price: 15000 // 기본 가격
+                    });
+                }
+            });
+
+            const data = {
+                id: sectionId,
+                name: sectionId === 1 ? "1층 테이블석" : "일반석",
+                stadiumId: 1,
+                seats: dummySeats
+            };
+
             setSection(data)
             return data
         } catch (err) {

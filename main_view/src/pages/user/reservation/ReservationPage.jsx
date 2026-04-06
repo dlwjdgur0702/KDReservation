@@ -24,11 +24,12 @@ const ReservationPage = () => {
     const initData = async () => {
       try {
         setLoading(true);
-        // 경기 상세 정보 가져오기
+        
+        // --- API 호출 주석 처리 ---
+        /*
         const detail = await matchScheduleApi.getScheduleDetail(scheduleId);
         setMatchDetail(detail);
 
-        // 홈구장 데이터가 있는지 확인 (사용자가 등록한 구장 정보는 Match -> Stadium에 있음)
         if (detail.match && detail.match.stadium) {
           const stadiumId = detail.match.stadium.id;
           const sectionList = await seatSectionApi.getSectionsByStadium(stadiumId);
@@ -37,6 +38,32 @@ const ReservationPage = () => {
           alert('해당 경기의 구장 정보가 등록되지 않았습니다.');
           navigate(-1);
         }
+        */
+
+        // --- 더미 데이터 추가 ---
+        const dummyMatchDetail = {
+          id: scheduleId,
+          match: {
+            stadium: {
+              id: 1,
+              stadiumName: "인천 SSG 랜더스필드"
+            },
+            homeTeam: { name: "SSG 랜더스" },
+            awayTeam: { name: "한화 이글스" }
+          },
+          matchDate: "2026-04-06T18:30:00"
+        };
+        setMatchDetail(dummyMatchDetail);
+
+        const dummySections = [
+          { id: 1, name: "1층 테이블석", price: 40000 },
+          { id: 2, name: "2층 내야석", price: 15000 },
+          { id: 3, name: "외야석", price: 10000 },
+          { id: 4, name: "그린존", price: 12000 },
+          { id: 5, name: "홈런커플존", price: 25000 }
+        ];
+        setSections(dummySections);
+
       } catch (error) {
         console.error('Error fetching match data:', error);
         alert('경기 정보를 불러오는 중 오류가 발생했습니다.');
@@ -54,8 +81,34 @@ const ReservationPage = () => {
       setSelectedSection(section);
       setSelectedSeats([]); 
       
-      // 실제 API 호출로 좌석 현황 가져오기
+      // --- API 호출 주석 처리 ---
+      /*
       const seats = await scheduleSeatApi.getSeatsStatus(scheduleId, section.id);
+      */
+
+      // --- 좌석 더미 데이터 생성 ---
+      const generateDummySeats = (sectionId) => {
+        const rows = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+        const seatsPerRow = 15;
+        const dummySeats = [];
+        
+        rows.forEach((rowName, rowIndex) => {
+          for (let i = 1; i <= seatsPerRow; i++) {
+            // ID를 숫자로 변경 (예: 섹션1, A열(0), 1번 -> 1001)
+            const numericId = (Number(sectionId) * 1000) + (rowIndex * 100) + i;
+            dummySeats.push({
+              id: numericId,
+              rowName: rowName,
+              seatNumber: i,
+              status: Math.random() > 0.2 ? 'available' : 'sold',
+              price: section.price
+            });
+          }
+        });
+        return dummySeats;
+      };
+
+      const seats = generateDummySeats(section.id);
       
       // 행별로 그룹화 (그리드 표시용)
       const groupedSeats = seats.reduce((acc, seat) => {

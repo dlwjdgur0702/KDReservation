@@ -42,5 +42,11 @@ export const reservationApi = {
     getReservationById: async (id) => {
         const response = await axios.get(`/reservations/${id}`);
         return response.data;
+    },
+
+    // 7. 관리자 전체 예약 조회 (추가된 부분)
+    getAdminReservations: async (params) => {
+        const response = await axios.get('/admin/reservations', { params });
+        return response.data;
     }
 };

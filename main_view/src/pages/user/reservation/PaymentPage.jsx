@@ -39,15 +39,19 @@ const PaymentPage = () => {
 
   const handlePayment = async () => {
     try {
-      // 1. 백엔드에 먼저 예약 생성 요청 (좌석 점유)
+      // 1. 백엔드 예약 생성을 주석 처리하여 500 에러 우회 (결제창 테스트를 위함)
+      /*
       const reservation = await reservationApi.createReservation({
         scheduleId: Number(scheduleId),
-        seatIds: selectedSeats.map(s => {
-            // 더미 데이터(home-A-1)에서 실제 ID 추출 로직 혹은 실제 ID 사용
-            // 현재는 dummySeats 생성 시 s.id를 부여했으므로 이를 활용
-            return s.id; 
-        })
+        seatIds: selectedSeats.map(s => s.id)
       });
+      */
+
+      // --- 테스트용 가상 예약 데이터 ---
+      const reservation = {
+        reservation_code: `REV-${Date.now()}`, // 주문번호 (중복되면 포트원에서 에러날 수 있음)
+        status: 'PENDING'
+      };
 
       // 정보 기억하기 로직
       if (rememberMe) {
@@ -58,40 +62,65 @@ const PaymentPage = () => {
 
       if (paymentMethod === 'toss') {
         // --- [토스 페이먼츠 직접 연동] ---
-        // 클라이언트 키는 환경변수 등으로 관리하는 것이 좋으나 일단 가이드대로 작성
-        const tossPayments = window.TossPayments("test_ck_D5ya Adv5gc1P4W9awXAY8zN3wEYM"); // 테스트 키
+        // 사용자 요청에 따라 토스 관련 코드는 주석 처리합니다.
+        /*
+        if (!window.TossPayments) {
+            alert('Toss SDK가 로드되지 않았습니다. 페이지를 새로고침 해주세요.');
+            return;
+        }
+        
+        // 토스 공식 문서 제공 최신 샌드박스 키 (test_ck_oaL9z0Pj8qrx7E25974rEqYv81dz)
+        const tossPayments = window.TossPayments("test_ck_oaL9z0Pj8qrx7E25974rEqYv81dz"); 
+        
         tossPayments.requestPayment('카드', { 
           amount: totalPrice + fee - discount,
           orderId: reservation.reservation_code,
-          orderName: `${selectedSection.name} 좌석 예매`,
+          orderName: `${selectedSection?.name || '야구'} 좌석 예매`,
           successUrl: `${window.location.origin}/tickets/success`,
           failUrl: `${window.location.origin}/tickets/fail`,
           customerEmail: userInfo.email,
           customerName: userInfo.name,
+        }).catch((err) => {
+          if (err.code === 'USER_CANCEL') {
+            console.log('사용자가 결제를 취소했습니다.');
+          } else {
+            console.error('토스 결제 오류:', err);
+            // --- 테스트용 우회 로직 ---
+            if (window.confirm(`토스 결제창 호출에 실패했습니다 (${err.message}). \n테스트를 위해 결제 성공 페이지로 강제 이동하시겠습니까?`)) {
+               navigate(`/tickets/success?merchant_uid=${reservation.reservation_code}&pay_method=toss_fail_bypass`);
+            }
+          }
         });
+        */
+        alert('토스페이먼츠 연동은 주석 처리되었습니다. 다른 결제 수단을 선택해주세요.');
+      } else if (paymentMethod === 'naver') {
+        alert('네이버페이 테스트는 별도의 가맹점 설정이 필요하여 공용 테스트 ID로는 지원되지 않습니다. 카카오페이 또는 신용카드를 이용해 주세요.');
       } else {
         // --- [포트원(아임포트) 연동] ---
         const { IMP } = window;
-        IMP.init("imp48111551"); // 테스트 상점 식별코드
+        if (!IMP) {
+          alert('포트원 SDK가 로드되지 않았습니다.');
+          return;
+        }
+
+        IMP.init("imp19424728"); 
         
         const pgMapping = {
-          card: 'html5_inicis', 
-          kakao: 'kakaopay.TC0ONETIME',
-          naver: 'naverpay'
+          card: 'html5_inicis', // 이니시스 테스트 (결제 후 자동 취소됨)
+          kakao: 'kakaopay.TC0ONETIME', // 카카오페이 테스트
         };
 
         IMP.request_pay({
           pg: pgMapping[paymentMethod],
           pay_method: "card",
           merchant_uid: reservation.reservation_code,
-          name: `${selectedSection.name} 좌석 예매`,
+          name: `${selectedSection?.name || '야구'} 좌석 예매`,
           amount: totalPrice + fee - discount,
           buyer_email: userInfo.email,
           buyer_name: userInfo.name,
           buyer_tel: userInfo.phone,
         }, async (rsp) => {
           if (rsp.success) {
-            // 결제 성공 시 성공 페이지로 이동 (쿼리 파라미터 전달)
             navigate(`/tickets/success?imp_uid=${rsp.imp_uid}&merchant_uid=${rsp.merchant_uid}&pay_method=${paymentMethod}`);
           } else {
             alert(`결제 실패: ${rsp.error_msg}`);
