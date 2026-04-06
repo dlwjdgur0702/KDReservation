@@ -22,7 +22,7 @@ export const useSeatManagerStore = create<SeatManagerStore>()(
             ...initialState,
             setCurrentType: (type: SeatType) => set({ currentType: type }),
             setAdminMode: (adminMode) => set({ adminMode }),
-            setObstructedMode: (isObstructedMode) => set({ isObstructedMode }),
+            setObstructedMode: (isObstructedMode: boolean) => set({ isObstructedMode }),
             setSelectedSeat: (selectedSeat) => set({ selectedSeat }),
             setRows: (rows) => set({ rows }),
 

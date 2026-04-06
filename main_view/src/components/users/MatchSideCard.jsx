@@ -1,7 +1,11 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import { UserDefaultCard } from "@/components";
 
-const MatchSideCard = ({ date, team1, team2, logo1, logo2, role1, role2, venue }) => (
+const MatchSideCard = ({ date, team1, team2, logo1, logo2, role1, role2, venue, scheduleId = "dummy-123" }) => {
+    const navigate = useNavigate();
+
+    return (
         <UserDefaultCard>
             {/* <div className="md:col-span-4 bg-white rounded-xl p-6 flex flex-col justify-between border border-stone-200 shadow-md"> */}
             {/* 상단: 날짜 */}
@@ -50,11 +54,15 @@ const MatchSideCard = ({ date, team1, team2, logo1, logo2, role1, role2, venue }
                 </div>
 
                 {/* 오른쪽: 예매하기 버튼 */}
-                <button className="bg-[#4a7c59] text-white px-6 py-2.5 rounded-lg font-bold shadow-md hover:translate-y-[-2px] transition-transform uppercase tracking-wide text-sm">
+                <button 
+                    onClick={() => navigate(`/tickets/reserve/${scheduleId}`)}
+                    className="bg-[#4a7c59] text-white px-6 py-2.5 rounded-lg font-bold shadow-md hover:translate-y-[-2px] transition-transform uppercase tracking-wide text-sm active:scale-95"
+                >
                     예매하기
                 </button>
             </div>
         </UserDefaultCard>
     );
+};
 
 export default MatchSideCard;

@@ -158,7 +158,10 @@ const MainPage = () => {
 
                             <div className="mt-12 flex justify-between items-center relative z-10">
                                 <p className="text-m text-stone-500 max-w-xs font-semibold">경기장 : 인천 SSG 랜더스필드</p>
-                                <button className="bg-[#4a7c59] text-white px-8 py-3 rounded-lg font-bold shadow-lg hover:translate-y-[-2px] transition-transform uppercase tracking-wide">
+                                <button 
+                                    onClick={() => navigate("/tickets/reserve/today-featured")}
+                                    className="bg-[#4a7c59] text-white px-8 py-3 rounded-lg font-bold shadow-lg hover:translate-y-[-2px] transition-transform uppercase tracking-wide active:scale-95"
+                                >
                                     예매하기
                                 </button>
                             </div>

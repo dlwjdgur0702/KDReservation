@@ -16,6 +16,8 @@ public interface ReservationRepository extends JpaRepository<ReservationEntity, 
 
     List<ReservationEntity> findByStatusAndExpiresAtBefore(ReservationStatus status, LocalDateTime now);
 
-    @Query("SELECT r FROM ReservationEntity r WHERE r.user.id = :userId AND (:status IS NULL OR r.status = :status) ORDER BY r.createdAt DESC")
     List<ReservationEntity> findByUserIdAndStatus(@Param("userId") Long userId, @Param("status") ReservationStatus status);
+
+    @Query("SELECT r FROM ReservationEntity r WHERE r.reservation_code = :reservationCode")
+    java.util.Optional<ReservationEntity> findByReservationCode(@Param("reservationCode") String reservationCode);
 }

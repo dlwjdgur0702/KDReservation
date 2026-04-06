@@ -8,6 +8,7 @@ import SeatGrid from '../../../components/admins/stadium/seatConfig/SeatGrid';
 
 const SeatAdminView = () => {
   const { sectionId } = useParams();
+  const navigate = useNavigate();
   const fileInputRef = useRef(null);
   const [currentSeatId, setCurrentSeatId] = useState(null);
 
@@ -77,6 +78,24 @@ const SeatAdminView = () => {
         </div>
       </div>
 
+      {/* 뒤로 가기 버튼 우측 하단으로 이동 */}
+      <div className="fixed bottom-10 right-10 z-50">
+        <button
+          onClick={() => navigate(`/admin/stadiums/section/${sectionId}`)}
+          className="flex items-center gap-2 px-6 py-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-full shadow-2xl transition-all text-slate-200 hover:text-white group"
+        >
+          <svg 
+            xmlns="http://www.w3.org/2000/svg" 
+            className="h-5 w-5 transition-transform group-hover:-translate-x-1" 
+            fill="none" 
+            viewBox="0 0 24 24" 
+            stroke="currentColor"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+          </svg>
+          <span className="font-medium">구역 상세로 돌아가기</span>
+        </button>
+      </div>
     </div>
   );
 };

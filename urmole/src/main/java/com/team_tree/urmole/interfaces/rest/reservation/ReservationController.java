@@ -61,6 +61,19 @@ public class ReservationController {
         return ResponseEntity.ok(confirmed);
     }
 
+    @PostMapping("/confirm-by-code")
+    public ResponseEntity<Reservation> confirmPaymentByCode(
+            @AuthenticationPrincipal Users user,
+            @RequestBody PaymentConfirmRequestDTO request) {
+        Reservation confirmed = reservationService.confirmPaymentByCode(
+            request.getMerchantUid(), // Reservation Code
+            user.getId(),
+            request.getImpUid(),
+            request.getPayMethod()
+        );
+        return ResponseEntity.ok(confirmed);
+    }
+
     @PostMapping("/{id}/cancel")
     public ResponseEntity<Reservation> cancelReservation(
             @AuthenticationPrincipal Users user,

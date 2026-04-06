@@ -1,28 +1,46 @@
-import axiosInstance from "./axios";
+import axios from './axios';
 
-/**
- * 관리자용 예약 목록 조회 (페이징/검색/필터)
- * @param {Object} params - page, size, category, term, team, stadium, date
- */
-export const getAdminReservations = async (params) => {
-    try {
-        const response = await axiosInstance.get('/api/v1/reservations/admin', { params });
+export const reservationApi = {
+    // 1. 내 예약 내역 조회
+    getMyReservations: async (status) => {
+        const response = await axios.get('/api/reservations', { params: { status } });
         return response.data;
-    } catch (error) {
-        console.error('Failed to fetch admin reservations:', error);
-        throw error;
-    }
-};
+    },
 
-/**
- * 특정 예약 상세 조회
- */
-export const getReservationDetail = async (id) => {
-    try {
-        const response = await axiosInstance.get(`/api/v1/reservations/${id}`);
+    // 2. 예약 생성 (좌석 점유)
+    createReservation: async (data) => {
+        const response = await axios.post('/api/reservations/create', data);
         return response.data;
-    } catch (error) {
-        console.error('Failed to fetch reservation detail:', error);
-        throw error;
+    },
+
+    // 3. 결제 확정 (ID 기준)
+    confirmPayment: async (id, impUid, payMethod) => {
+        const response = await axios.post(`/api/reservations/${id}/confirm`, {
+            impUid,
+            payMethod
+        });
+        return response.data;
+    },
+
+    // 4. 결제 확정 (예약 코드 기준 - 토스 등 리다이렉트용)
+    confirmPaymentByCode: async (reservationCode, impUid, payMethod) => {
+        const response = await axios.post(`/api/reservations/confirm-by-code`, {
+            merchantUid: reservationCode,
+            impUid,
+            payMethod
+        });
+        return response.data;
+    },
+
+    // 5. 예약 취소
+    cancelReservation: async (id) => {
+        const response = await axios.post(`/api/reservations/${id}/cancel`);
+        return response.data;
+    },
+
+    // 6. 예약 상세 조회
+    getReservationById: async (id) => {
+        const response = await axios.get(`/api/reservations/${id}`);
+        return response.data;
     }
 };

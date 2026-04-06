@@ -1,0 +1,310 @@
+import React, { useState, useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { UserDefaultCard } from "@/components/common/card";
+
+import { reservationApi } from '@/apis/reservation';
+
+const PaymentPage = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { selectedSeats, scheduleId, selectedSection } = location.state || { selectedSeats: [], scheduleId: '', selectedSection: {} };
+
+  // 예매자 정보 상태 및 정보 기억 체크박스 상태
+  const [userInfo, setUserInfo] = useState({
+    name: '',
+    phone: '',
+    email: ''
+  });
+  const [rememberMe, setRememberMe] = useState(false);
+
+  const [paymentMethod, setPaymentMethod] = useState('card');
+  const totalPrice = selectedSeats.length * 15000;
+  const fee = selectedSeats.length * 1000; 
+  const [discount, setDiscount] = useState(0);
+
+  // 컴포넌트 마운트 시 저장된 정보 불러오기
+  useEffect(() => {
+    const savedInfo = localStorage.getItem('kd_reservation_user_info');
+    if (savedInfo) {
+      const parsedInfo = JSON.parse(savedInfo);
+      setUserInfo(parsedInfo);
+      setRememberMe(true);
+    }
+  }, []);
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setUserInfo(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handlePayment = async () => {
+    try {
+      // 1. 백엔드에 먼저 예약 생성 요청 (좌석 점유)
+      const reservation = await reservationApi.createReservation({
+        scheduleId: Number(scheduleId),
+        seatIds: selectedSeats.map(s => {
+            // 더미 데이터(home-A-1)에서 실제 ID 추출 로직 혹은 실제 ID 사용
+            // 현재는 dummySeats 생성 시 s.id를 부여했으므로 이를 활용
+            return s.id; 
+        })
+      });
+
+      // 정보 기억하기 로직
+      if (rememberMe) {
+        localStorage.setItem('kd_reservation_user_info', JSON.stringify(userInfo));
+      } else {
+        localStorage.removeItem('kd_reservation_user_info');
+      }
+
+      if (paymentMethod === 'toss') {
+        // --- [토스 페이먼츠 직접 연동] ---
+        // 클라이언트 키는 환경변수 등으로 관리하는 것이 좋으나 일단 가이드대로 작성
+        const tossPayments = window.TossPayments("test_ck_D5ya Adv5gc1P4W9awXAY8zN3wEYM"); // 테스트 키
+        tossPayments.requestPayment('카드', { 
+          amount: totalPrice + fee - discount,
+          orderId: reservation.reservation_code,
+          orderName: `${selectedSection.name} 좌석 예매`,
+          successUrl: `${window.location.origin}/tickets/success`,
+          failUrl: `${window.location.origin}/tickets/fail`,
+          customerEmail: userInfo.email,
+          customerName: userInfo.name,
+        });
+      } else {
+        // --- [포트원(아임포트) 연동] ---
+        const { IMP } = window;
+        IMP.init("imp48111551"); // 테스트 상점 식별코드
+        
+        const pgMapping = {
+          card: 'html5_inicis', 
+          kakao: 'kakaopay.TC0ONETIME',
+          naver: 'naverpay'
+        };
+
+        IMP.request_pay({
+          pg: pgMapping[paymentMethod],
+          pay_method: "card",
+          merchant_uid: reservation.reservation_code,
+          name: `${selectedSection.name} 좌석 예매`,
+          amount: totalPrice + fee - discount,
+          buyer_email: userInfo.email,
+          buyer_name: userInfo.name,
+          buyer_tel: userInfo.phone,
+        }, async (rsp) => {
+          if (rsp.success) {
+            // 결제 성공 시 성공 페이지로 이동 (쿼리 파라미터 전달)
+            navigate(`/tickets/success?imp_uid=${rsp.imp_uid}&merchant_uid=${rsp.merchant_uid}&pay_method=${paymentMethod}`);
+          } else {
+            alert(`결제 실패: ${rsp.error_msg}`);
+          }
+        });
+      }
+    } catch (error) {
+      console.error(error);
+      alert('예약 처리 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#f8f6f2] text-stone-900 p-4 pt-24 pb-20 lg:p-10 lg:pt-32">
+      <div className="max-w-7xl mx-auto">
+        <div className="mb-10">
+          <h1 className="text-3xl font-black italic tracking-tighter text-stone-800 uppercase">
+            Payment <span className="text-[#4a7c59]">Checkout</span>
+          </h1>
+          <p className="text-stone-500 mt-2 font-medium">선택하신 좌석을 확인하고 결제를 진행해주세요.</p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          
+          {/* 좌측 메인 영역 (8컬럼) */}
+          <div className="lg:col-span-8 space-y-6">
+            
+            {/* 블록 1: 예매자 정보 */}
+            <UserDefaultCard>
+              <div className="p-2">
+                <div className="flex justify-between items-center mb-6">
+                  <h2 className="text-lg font-bold flex items-center gap-2">
+                    <span className="w-1.5 h-6 bg-[#4a7c59] rounded-full"></span>
+                    예매자 정보
+                  </h2>
+                  <label className="flex items-center gap-2 cursor-pointer group">
+                    <div className="relative">
+                      <input 
+                        type="checkbox" 
+                        className="sr-only" 
+                        checked={rememberMe}
+                        onChange={(e) => setRememberMe(e.target.checked)}
+                      />
+                      <div className={`w-10 h-5 rounded-full transition-colors ${rememberMe ? 'bg-[#4a7c59]' : 'bg-stone-300'}`}></div>
+                      <div className={`absolute top-1 left-1 w-3 h-3 bg-white rounded-full transition-transform ${rememberMe ? 'translate-x-5' : 'translate-x-0'}`}></div>
+                    </div>
+                    <span className="text-xs font-bold text-stone-500 group-hover:text-stone-700 transition-colors">다음에도 이 정보 사용</span>
+                  </label>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold text-stone-400 uppercase tracking-wider">이름</label>
+                    <input 
+                      type="text" 
+                      name="name"
+                      value={userInfo.name}
+                      onChange={handleInputChange}
+                      className="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#4a7c59]/20 transition-all" 
+                      placeholder="홍길동" 
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-xs font-bold text-stone-400 uppercase tracking-wider">휴대폰 번호</label>
+                    <input 
+                      type="text" 
+                      name="phone"
+                      value={userInfo.phone}
+                      onChange={handleInputChange}
+                      className="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#4a7c59]/20 transition-all" 
+                      placeholder="010-1234-5678" 
+                    />
+                  </div>
+                  <div className="md:col-span-2 space-y-2">
+                    <label className="text-xs font-bold text-stone-400 uppercase tracking-wider">이메일 주소</label>
+                    <input 
+                      type="email" 
+                      name="email"
+                      value={userInfo.email}
+                      onChange={handleInputChange}
+                      className="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#4a7c59]/20 transition-all" 
+                      placeholder="user@example.com" 
+                    />
+                  </div>
+                </div>
+              </div>
+            </UserDefaultCard>
+
+            {/* 블록 2: 할인 수단 선택 */}
+            <UserDefaultCard>
+              <div className="p-2">
+                <h2 className="text-lg font-bold mb-6 flex items-center gap-2">
+                  <span className="w-1.5 h-6 bg-[#4a7c59] rounded-full"></span>
+                  할인 수단 선택
+                </h2>
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center p-4 bg-stone-50 border border-stone-200 rounded-xl">
+                    <div className="flex flex-col">
+                      <span className="font-bold text-sm">쿠폰 사용</span>
+                      <span className="text-xs text-stone-400">보유 쿠폰 : 0장</span>
+                    </div>
+                    <button className="px-4 py-2 bg-stone-200 text-stone-500 rounded-lg text-xs font-bold disabled:opacity-50" disabled>쿠폰 조회</button>
+                  </div>
+                  <div className="flex flex-col p-4 bg-stone-50 border border-stone-200 rounded-xl gap-4">
+                    <div className="flex justify-between items-center">
+                      <div className="flex flex-col">
+                        <span className="font-bold text-sm">포인트 사용</span>
+                        <span className="text-xs text-stone-400">보유 포인트 : 2,400P</span>
+                      </div>
+                      <div className="flex gap-2">
+                        <input type="text" className="w-24 text-right bg-white border border-stone-200 rounded px-3 py-1 text-sm outline-none" placeholder="0" />
+                        <button className="px-4 py-1 bg-stone-800 text-white rounded text-xs font-bold">전액 사용</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </UserDefaultCard>
+
+            {/* 블록 3: 결제 수단 선택 */}
+            <UserDefaultCard>
+              <div className="p-2">
+                <h2 className="text-lg font-bold mb-6 flex items-center gap-2">
+                  <span className="w-1.5 h-6 bg-[#4a7c59] rounded-full"></span>
+                  결제 수단 선택
+                </h2>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  {[
+                    { id: 'card', name: '신용카드', icon: 'credit_card' },
+                    { id: 'kakao', name: '카카오페이', color: 'bg-[#FEE500]' },
+                    { id: 'naver', name: '네이버페이', color: 'bg-[#03C75A]' },
+                    { id: 'toss', name: '토스페이', color: 'bg-blue-600' }
+                  ].map((method) => (
+                    <button
+                      key={method.id}
+                      onClick={() => setPaymentMethod(method.id)}
+                      className={`flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-all gap-2
+                        ${paymentMethod === method.id 
+                          ? 'border-[#4a7c59] bg-[#4a7c59]/5' 
+                          : 'border-stone-100 bg-stone-50 hover:border-stone-200'}`}
+                    >
+                      {method.icon ? (
+                        <span className="material-symbols-outlined text-stone-400">{method.icon}</span>
+                      ) : (
+                        <div className={`w-6 h-6 rounded-md ${method.color}`}></div>
+                      )}
+                      <span className="text-xs font-bold tracking-tighter">{method.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </UserDefaultCard>
+          </div>
+
+          {/* 우측 사이드바: 최종 결제 정보 (4컬럼) */}
+          <div className="lg:col-span-4 sticky top-32">
+            <UserDefaultCard bgColor="bg-stone-900" textColor="text-white" borderColor="border-stone-800">
+              <div className="p-2 space-y-8">
+                <div>
+                  <h3 className="text-xs font-black text-stone-500 uppercase tracking-[0.2em] mb-4 italic">Ticket Information</h3>
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-start">
+                      <div className="flex flex-col">
+                        <span className="text-sm font-bold">{selectedSection?.name || '내야 응원석'}</span>
+                        <div className="flex flex-wrap gap-2 mt-2">
+                          {selectedSeats.map(s => (
+                            <span key={s.id} className="text-[10px] bg-stone-800 px-2 py-0.5 rounded border border-stone-700">
+                              {s.rowName}열 {s.seatNumber}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                      <span className="text-sm font-black italic">{selectedSeats.length}매</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-8 border-t border-stone-800 space-y-3">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-stone-500 font-bold">주문 금액</span>
+                    <span className="font-bold">{totalPrice.toLocaleString()}원</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-stone-500 font-bold">할인 금액</span>
+                    <span className="font-bold text-red-400">-{discount.toLocaleString()}원</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-stone-500 font-bold">수수료</span>
+                    <span className="font-bold">{fee.toLocaleString()}원</span>
+                  </div>
+                </div>
+
+                <div className="pt-8 border-t border-stone-800">
+                  <div className="flex justify-between items-end mb-8">
+                    <span className="text-xs font-black text-stone-500 uppercase italic tracking-widest">Total Pay</span>
+                    <span className="text-3xl font-black text-[#c8e8d0] italic tracking-tighter">
+                      {(totalPrice + fee - discount).toLocaleString()}<span className="text-sm ml-1 not-italic">원</span>
+                    </span>
+                  </div>
+                  <button 
+                    onClick={handlePayment}
+                    className="w-full py-5 bg-[#4a7c59] hover:bg-[#3d664a] text-white rounded-2xl font-black text-base tracking-widest uppercase italic shadow-2xl transition-all active:scale-95"
+                  >
+                    결제하기
+                  </button>
+                </div>
+              </div>
+            </UserDefaultCard>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default PaymentPage;

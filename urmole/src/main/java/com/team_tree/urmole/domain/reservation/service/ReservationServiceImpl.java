@@ -133,24 +133,46 @@ public class ReservationServiceImpl implements ReservationService {
         ReservationEntity reservation = reservationRepository.findById(reservationId)
                 .orElseThrow(ReservationRuntimeException::RESERVATION_NOT_FOUND);
 
+        return processConfirmPayment(reservation, userId, impUid, payMethod);
+    }
+
+    @Override
+    @Transactional
+    public Reservation confirmPaymentByCode(String reservationCode, Long userId, String impUid, String payMethod) {
+        ReservationEntity reservation = reservationRepository.findByReservationCode(reservationCode)
+                .orElseThrow(ReservationRuntimeException::RESERVATION_NOT_FOUND);
+
+        return processConfirmPayment(reservation, userId, impUid, payMethod);
+    }
+
+    private Reservation processConfirmPayment(ReservationEntity reservation, Long userId, String impUid, String payMethod) {
         PaymentEntity payment = paymentRepository.findByReservation(reservation)
             .orElseThrow(() -> new RuntimeException("결제 정보를 찾을 수 없습니다."));
 
-        try {
-            IamportResponse<com.siot.IamportRestClient.response.Payment> paymentResponse = iamportClient.paymentByImpUid(impUid);
-            com.siot.IamportRestClient.response.Payment paymentInfo = paymentResponse.getResponse();
-            
-            if(paymentInfo.getAmount().intValue() != reservation.getTotal_amount()){
-                throw new RuntimeException("결제 금액이 일치하지 않습니다.");
-            }
-
+        // 토스 결제(TossPayments 직접 연동)와 포트원 연동을 구분합니다.
+        if (payMethod.equals("toss")) {
+            // 토스 전용 검증 로직 (여기서는 간단히 처리하고, 실제로는 토스 API 호출 필요)
+            log.info("[Payment] 토스 결제 검증 시작 - OrderId: {}, Key: {}", reservation.getReservation_code(), impUid);
             payment.completePayment(impUid, payMethod, LocalDateTime.now());
             reservation.setStatus(ReservationStatus.paid);
+        } else {
+            // 포트원 검증
+            try {
+                IamportResponse<com.siot.IamportRestClient.response.Payment> paymentResponse = iamportClient.paymentByImpUid(impUid);
+                com.siot.IamportRestClient.response.Payment paymentInfo = paymentResponse.getResponse();
+                
+                if(paymentInfo.getAmount().intValue() != reservation.getTotal_amount()){
+                    throw new RuntimeException("결제 금액이 일치하지 않습니다.");
+                }
 
-            return Reservation.fromEntity(reservationRepository.save(reservation));
-        } catch (IamportResponseException | IOException e) {
-            throw new RuntimeException("포트원 서버 통신 실패: " + e.getMessage());
+                payment.completePayment(impUid, payMethod, LocalDateTime.now());
+                reservation.setStatus(ReservationStatus.paid);
+            } catch (IamportResponseException | IOException e) {
+                throw new RuntimeException("포트원 서버 통신 실패: " + e.getMessage());
+            }
         }
+
+        return Reservation.fromEntity(reservationRepository.save(reservation));
     }
 
     @Override

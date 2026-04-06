@@ -1,0 +1,121 @@
+import React, { useEffect, useState } from 'react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
+import { reservationApi } from '@/apis/reservation';
+import { UserDefaultCard } from "@/components/common/card";
+
+const PaymentSuccessPage = () => {
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(true);
+  const [reservationData, setReservationData] = useState(null);
+
+  // 토스(paymentKey, orderId)와 포트원(imp_uid, merchant_uid) 파라미터 대응
+  const paymentKey = searchParams.get('paymentKey') || searchParams.get('imp_uid');
+  const orderId = searchParams.get('orderId') || searchParams.get('merchant_uid');
+  const payMethod = searchParams.get('pay_method') || 'toss';
+
+  useEffect(() => {
+    const verifyAndFetch = async () => {
+      try {
+        // 1. 백엔드 결제 검증 및 확정 호출
+        const confirmed = await reservationApi.confirmPaymentByCode(orderId, paymentKey, payMethod);
+        setReservationData(confirmed);
+        setLoading(false);
+      } catch (error) {
+        console.error(error);
+        // 실패 시 상세 메시지와 함께 실패 페이지로 이동
+        navigate(`/tickets/fail?message=${encodeURIComponent('결제 검증에 실패하였습니다.')}&code=VERIFICATION_FAILED`);
+      }
+    };
+
+    if (paymentKey && orderId) {
+      verifyAndFetch();
+    } else {
+      // 파라미터가 없으면 메인으로
+      navigate('/');
+    }
+  }, [paymentKey, orderId, payMethod, navigate]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#f8f6f2] flex items-center justify-center font-body-kr">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-[#4a7c59] border-t-transparent rounded-full animate-spin mx-auto mb-6"></div>
+          <h2 className="text-xl font-bold text-stone-800 uppercase tracking-tighter italic">Verifying Payment...</h2>
+          <p className="text-stone-400 text-xs mt-2 uppercase tracking-widest font-bold">Please wait a moment</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#f8f6f2] p-4 pt-24 pb-20 lg:p-10 lg:pt-32 font-body-kr">
+      <div className="max-w-3xl mx-auto">
+        {/* 성공 축하 헤더 */}
+        <div className="text-center mb-10">
+          <div className="w-20 h-20 bg-[#4a7c59] rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg shadow-[#4a7c59]/20">
+            <span className="material-symbols-outlined text-4xl text-white">check</span>
+          </div>
+          <h1 className="text-4xl font-black italic tracking-tighter text-stone-800 uppercase">
+            Reservation <span className="text-[#4a7c59]">Confirmed!</span>
+          </h1>
+          <p className="text-stone-500 mt-2 font-medium italic uppercase tracking-widest text-[10px]">예매가 성공적으로 완료되었습니다</p>
+        </div>
+
+        {/* 상세 정보 카드 */}
+        <UserDefaultCard>
+          <div className="p-4 space-y-8">
+            {/* 경기 정보 */}
+            <div className="flex justify-between items-start pb-6 border-b border-stone-100">
+              <div className="space-y-1">
+                <span className="text-[10px] font-black text-stone-400 uppercase tracking-widest italic">Match Information</span>
+                <h3 className="text-xl font-bold text-stone-800 italic">SSG LANDERS <span className="text-stone-300 text-sm not-italic px-1">vs</span> HANHWA EAGLES</h3>
+                <p className="text-sm text-stone-500 font-medium tracking-tight uppercase">2026.04.06 MON 18:30 | Incheon SSG Landers Field</p>
+              </div>
+              <div className="text-right">
+                <span className="text-[10px] font-black text-stone-400 uppercase tracking-widest italic">Reservation Code</span>
+                <p className="text-sm font-mono font-bold text-[#4a7c59] tracking-tighter">{reservationData?.reservation_code}</p>
+              </div>
+            </div>
+
+            {/* 좌석 정보 (임시 텍스트 - 실제 데이터 연동 시 루프 돌려야 함) */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div className="space-y-1">
+                <span className="text-[10px] font-black text-stone-400 uppercase tracking-widest italic">Selected Section</span>
+                <p className="text-base font-bold text-stone-800 uppercase italic">Infield Home Area</p>
+              </div>
+              <div className="space-y-1">
+                <span className="text-[10px] font-black text-stone-400 uppercase tracking-widest italic">Total Amount Paid</span>
+                <p className="text-xl font-black text-[#4a7c59] italic tracking-tighter">
+                  {reservationData?.total_amount?.toLocaleString()}원
+                </p>
+              </div>
+            </div>
+
+            {/* 하단 버튼 */}
+            <div className="grid grid-cols-2 gap-4 pt-4">
+              <button 
+                onClick={() => navigate('/')}
+                className="py-4 bg-white border-2 border-stone-200 text-stone-600 rounded-2xl font-black text-xs tracking-widest uppercase italic hover:bg-stone-50 transition-all active:scale-95"
+              >
+                Go to Main Page
+              </button>
+              <button 
+                onClick={() => navigate('/my')}
+                className="py-4 bg-stone-900 text-white rounded-2xl font-black text-xs tracking-widest uppercase italic hover:bg-stone-800 transition-all shadow-xl active:scale-95"
+              >
+                Go to My Page
+              </button>
+            </div>
+          </div>
+        </UserDefaultCard>
+
+        <p className="text-center mt-10 text-[10px] text-stone-400 font-bold uppercase tracking-widest italic">
+          ※ Tickets can be managed in your profile settings.
+        </p>
+      </div>
+    </div>
+  );
+};
+
+export default PaymentSuccessPage;
