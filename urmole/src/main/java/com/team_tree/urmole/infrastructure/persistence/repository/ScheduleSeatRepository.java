@@ -14,6 +14,9 @@ public interface ScheduleSeatRepository extends JpaRepository<ScheduleSeatEntity
 
     List<ScheduleSeatEntity> findByReservation(ReservationEntity reservation);
 
+    @org.springframework.data.jpa.repository.Query("SELECT ss FROM ScheduleSeatEntity ss JOIN FETCH ss.seat s WHERE ss.matchSchedule.id = :scheduleId AND s.section.id = :sectionId")
+    List<ScheduleSeatEntity> findByMatchScheduleIdAndSectionId(@Param("scheduleId") Long scheduleId, @Param("sectionId") Long sectionId);
+
     @org.springframework.data.jpa.repository.Query("SELECT COUNT(ss) FROM ScheduleSeatEntity ss WHERE ss.matchSchedule.id = :scheduleId AND ss.users.id = :userId AND ss.reservation IS NOT NULL AND ss.reservation.status != com.team_tree.urmole.domain.reservation.model.ReservationStatus.cancelled")
     long countByMatchScheduleIdAndUsersId(@Param("scheduleId") Long scheduleId, @Param("userId") Long userId);
 }
