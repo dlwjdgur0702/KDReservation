@@ -1,7 +1,23 @@
 // src/components/admins/stadium/SeatRowSetting.jsx
-import React from 'react';
+import { useState } from 'react';
 
-const SeatRowSetting = ({ rowName, count, onUpdate, onDelete }) => {
+const SeatRowSetting = ({ rowName, count, onUpdate, onDelete, onNewUpdate }) => {
+  const [seatCount, setSeatCount] = useState(count);
+
+  const handleCountChange = (e) => {
+    const newCount = parseInt(e.target.value) || 0;
+    setSeatCount(newCount);
+  }
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter') {
+      onUpdate(rowName, seatCount);
+    }
+  }
+
+  const handleBlur = () => {
+    onUpdate(rowName, seatCount);
+  }
   return (
     <div className="flex items-center justify-between gap-2 p-2.5 bg-slate-800/50 rounded-xl border border-slate-700/50">
       <div className="flex items-center gap-3 flex-1">
@@ -9,8 +25,10 @@ const SeatRowSetting = ({ rowName, count, onUpdate, onDelete }) => {
         <div className="relative flex items-center">
           <input
             type="number"
-            value={count}
-            onChange={(e) => onUpdate(rowName, parseInt(e.target.value) || 0)}
+            value={seatCount}
+            onChange={handleCountChange}
+            onKeyDown={handleKeyDown}
+            onBlur={handleBlur}
             className="bg-slate-950/50 border border-slate-700 rounded-lg pl-3 pr-8 py-1 text-xs text-white w-20 focus:outline-none focus:border-[#82b44a] appearance-none"
           />
           <span className="absolute right-2 text-slate-500 text-[10px]">좌석</span>

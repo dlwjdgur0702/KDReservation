@@ -39,14 +39,14 @@ public class TeamServiceImpl implements TeamService {
     @Transactional
     public Team create(TeamRequestDTO dto) {
         // 만약 새로운 팀이 마이팀으로 설정되었다면 기존 마이팀 해제
-        if (Boolean.TRUE.equals(dto.getIsMyTeam())) {
+        if (Boolean.TRUE.equals(dto.getMyTeam())) {
             resetPreviousMyTeam();
         }
 
         TeamEntity entity = TeamEntity.builder()
                 .name(dto.getName())
                 .foundationDate(dto.getFoundationDate())
-                .isMyTeam(Boolean.TRUE.equals(dto.getIsMyTeam()))
+                .myTeam(Boolean.TRUE.equals(dto.getMyTeam()))
                 .createdAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
                 .build();
@@ -81,11 +81,11 @@ public class TeamServiceImpl implements TeamService {
         TeamEntity entity = getTeam(id);
 
         // 2. 마이팀 설정 처리 (기존 마이팀 해제 로직 포함)
-        if (Boolean.TRUE.equals(dto.getIsMyTeam()) && !entity.isMyTeam()) {
+        if (Boolean.TRUE.equals(dto.getMyTeam()) && !entity.isMyTeam()) {
             resetPreviousMyTeam();
-            entity.setIsMyTeam(true);
-        } else if (Boolean.FALSE.equals(dto.getIsMyTeam())) {
-            entity.setIsMyTeam(false);
+            entity.setMyTeam(true);
+        } else if (Boolean.FALSE.equals(dto.getMyTeam())) {
+            entity.setMyTeam(false);
         }
 
         // 3. 기본 필드 업데이트
@@ -102,8 +102,8 @@ public class TeamServiceImpl implements TeamService {
     }
 
     private void resetPreviousMyTeam() {
-        teamRepository.findByIsMyTeamTrue().ifPresent(previousMyTeam -> {
-            previousMyTeam.setIsMyTeam(false);
+        teamRepository.findByMyTeamTrue().ifPresent(previousMyTeam -> {
+            previousMyTeam.setMyTeam(false);
             teamRepository.save(previousMyTeam);
         });
     }

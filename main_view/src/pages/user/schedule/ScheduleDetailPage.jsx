@@ -12,7 +12,7 @@ import LoadingSpinner from "@/components/common/LoadingSpinner";
 import { ErrorState } from "@/components/common/ErrorState";
 import logo from "@/assets/headerlogo333.png";
 import Icons from "@/components/common/Icons";
-import { loginSelectors } from "../../../store";
+import { loginSelectors, scheduleActions } from "../../../store";
 
 
 const ScheduleDetailPage = () => {
@@ -31,7 +31,6 @@ const ScheduleDetailPage = () => {
         currentSchedule: schedule,
         detailLoading: scheduleLoading,
         detailError: scheduleError,
-        fetchSchedule,
     } = useScheduleStore();
 
     // Define tabs configuration
@@ -48,9 +47,10 @@ const ScheduleDetailPage = () => {
     // Schedule 데이터 조회
     useEffect(() => {
         if (scheduleId) {
-            fetchSchedule(scheduleId);
+            scheduleActions.fetchSchedule(scheduleId)
+            // fetchSchedule(scheduleId);
         }
-    }, [scheduleId, fetchSchedule]);
+    }, [scheduleId]);
 
     // Seat Section 데이터 조회
     useEffect(() => {
@@ -84,7 +84,6 @@ const ScheduleDetailPage = () => {
     if (scheduleError) {
         return (
             <div className="bg-background text-on-surface font-body selection:text-on-primary-container min-h-screen">
-                
                 <div className="min-h-screen flex items-center justify-center p-6">
                     <ErrorState
                         error={scheduleError}
@@ -92,7 +91,6 @@ const ScheduleDetailPage = () => {
                         retryText="홈으로 이동"
                     />
                 </div>
-                
             </div>
         );
     }

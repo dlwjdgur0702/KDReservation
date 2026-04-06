@@ -24,16 +24,16 @@ const DetailPage = () => {
     const navigate = useNavigate();
     const [sections, setSections] = useState([]);
 
-    // const [error, setError] = useState(null);
-    
-    
     const [showAddStadiumModal, setShowAddStadiumModal] = useState(false);
     const [showLogoModal, setShowLogoModal] = useState(false);
     const [logoFile, setLogoFile] = useState(null);
     const [updatingLogo, setUpdatingLogo] = useState(false);
+    const [showDeleteModal, setShowDeleteModal] = useState(false);
+    const [deleting, setDeleting] = useState(false);
+    const [deleteError, setDeleteError] = useState(null);
 
     useEffect(() => {
-       teamActions.fetchTeamById(teamId);
+        teamActions.fetchTeamById(teamId);
     }, [teamId]);
 
     const homeStadiumTeam = useMemo(() => {
@@ -75,7 +75,7 @@ const DetailPage = () => {
             await deleteTeam(teamId);
             navigate("/admin/teams");
         } catch (err) {
-            setError(err.message || "팀 삭제에 실패했습니다.");
+            setDeleteError(err.message || "팀 삭제에 실패했습니다.");
             setDeleting(false);
             setShowDeleteModal(false);
         }
@@ -91,7 +91,9 @@ const DetailPage = () => {
         }
     };
 
-    const handleLogoClick = () => { setShowLogoModal(true); };
+    const handleLogoClick = () => { 
+        setShowLogoModal(true); 
+    };
     const handleLogoChange = (file) => { setLogoFile(file); };
     
     const handleLogoRemove = async () => {
@@ -181,7 +183,48 @@ const DetailPage = () => {
 
             <StadiumManager stadiumTeams={team.stadiumTeams || []} onRefresh={() => teamActions.fetchTeamById(teamId)} onOpenAddModal={() => setShowAddStadiumModal(true)} teamId={teamId} />
             <AddStadiumModal isOpen={showAddStadiumModal} onClose={() => setShowAddStadiumModal(false)} onAdd={handleAddStadium} existingStadiumIds={existingStadiumIds} />
-            {/* Modal components ... (기존 모달 유지) */}
+
+            {/* 로고 업로드 모달 */}
+            <Modal isOpen={showLogoModal} onClose={() => !updatingLogo && setShowLogoModal(false)}>
+                <div className="p-6">
+                    <h2 className="text-xl font-bold text-white mb-4">팀 로고 변경</h2>
+
+                    <ImageUpload
+                        currentImage={getLogoPreview()}
+                        onImageChange={handleLogoChange}
+                        onImageRemove={handleLogoRemove}
+                        label="팀 로고"
+                        accept="image/*"
+                        maxSize={5 * 1024 * 1024}
+                    />
+
+                    <div className="flex gap-3 mt-6 justify-end">
+                        <button
+                            onClick={() => setShowLogoModal(false)}
+                            disabled={updatingLogo}
+                            className="px-4 py-2 text-sm font-medium text-gray-300 bg-slate-700 rounded-lg hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        >
+                            취소
+                        </button>
+                        <button
+                            onClick={handleLogoSave}
+                            disabled={!logoFile || updatingLogo}
+                            className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        >
+                            {updatingLogo ? "저장 중..." : "저장"}
+                        </button>
+                    </div>
+                </div>
+            </Modal>
+
+            <DeleteConfirmModal
+                isOpen={showDeleteModal}
+                onClose={() => setShowDeleteModal(false)}
+                onConfirm={handleDelete}
+                title="팀 삭제"
+                message={`정말로 "${team.name}" 팀을 삭제하시겠습니까?`}
+                isLoading={deleting}
+            />
         </div>
     );
 };

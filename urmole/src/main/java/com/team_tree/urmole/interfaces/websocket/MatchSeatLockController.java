@@ -1,9 +1,8 @@
 package com.team_tree.urmole.interfaces.websocket;
 
+import org.springframework.messaging.handler.annotation.DestinationVariable;
 import org.springframework.messaging.handler.annotation.MessageMapping;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.PathVariable;
 
 import com.team_tree.urmole.infrastructure.messaging.message.SeatLockEventType;
 import com.team_tree.urmole.infrastructure.messaging.producer.SeatLockEventProducer;
@@ -21,9 +20,9 @@ public class MatchSeatLockController {
     private final SeatLockEventProducer seatLockEventProducer;
 
     //auth
-    @PreAuthorize("isAuthenticated()")
+    // @PreAuthorize("isAuthenticated()")
     @MessageMapping("/{userId}/schedules/{scheduleId}/sections/{sectionId}/lock/{seatId}")
-    public void sendMessageChat(@PathVariable Long userId, @PathVariable Long scheduleId, @PathVariable Long sectionId, @PathVariable Long seatId) {
+    public void sendMessageChat(@DestinationVariable("userId") Long userId, @DestinationVariable("scheduleId") Long scheduleId, @DestinationVariable("sectionId") Long sectionId, @DestinationVariable("seatId") Long seatId) {
         ScheduleSeatMessage ms = ScheduleSeatMessage.builder()
                 .scheduleId(scheduleId)
                 .sectionId(sectionId)
@@ -48,7 +47,31 @@ public class MatchSeatLockController {
             
         }
     }
+    
 
+    // /**
+    //  * 클라이언트가 특정 섹션을 구독할 때 호출됨
+    //  * 해당 섹션의 현재 모든 락 상태를 반환
+    //  *
+    //  * @param scheduleId 스케줄 ID
+    //  * @param sectionId 섹션 ID
+    //  * @return 해당 섹션의 모든 락 목록
+    //  */
+    // @SubscribeMapping("/stadium/{scheduleId}/section/{sectionId}")
+    // public List<ScheduleSeatMessage> handleSubscription(
+    //         @DestinationVariable("scheduleId") Long scheduleId,
+    //         @DestinationVariable("sectionId") Long sectionId) {
+
+    //     log.info("New subscription to scheduleId:{}, sectionId:{}", scheduleId, sectionId);
+
+    //     // 해당 섹션의 전체 락 조회 및 반환
+    //     List<ScheduleSeatMessage> locks = matchSeatLockService.getLocksBySection(scheduleId, sectionId);
+
+    //     log.info("Sending {} locks to new subscriber", locks.size());
+
+    //     return locks;
+    // }
+    
     private String getClientIp() {
         // TODO: Extract actual client IP from WebSocket session
         return "unknown";

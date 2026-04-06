@@ -17,23 +17,23 @@ const StadiumSectionDetailPage = () => {
         loading,
         error,
         isModalOpen,
-        selectedSeat,
         handleSeatClick,
         closeModal,
+        viewpoints
     } = useSectionDetail(sectionId);
 
-    const totalCalculatedSeats = useMemo(() => {
-        if (!rows || Object.keys(rows).length === 0) {
-            return 0; // 데이터가 없으면 0개
-        }
-        return Object.values(rows).reduce((total, currentRow) => {
-            const activeInRow = currentRow.filter(
-                (seat) => seat !== null && seat.id,
-            ).length;
-            return total + activeInRow;
-        }, 0);
-    }, [rows]);
-
+    // const totalCalculatedSeats = useMemo(() => {
+    //     if (!rows || Object.keys(rows).length === 0) {
+    //         return 0; // 데이터가 없으면 0개
+    //     }
+    //     return Object.values(rows).reduce((total, currentRow) => {
+    //         const activeInRow = currentRow.filter(
+    //             (seat) => seat !== null && seat.id,
+    //         ).length;
+    //         return total + activeInRow;
+    //     }, 0);
+    // }, [rows]);
+    
     const hasSeats = useMemo(() => {
         return rows && Object.keys(rows).length > 0;
     }, [rows]);
@@ -85,20 +85,20 @@ const StadiumSectionDetailPage = () => {
                 sectionInfo={{
                     ...section,
                     price: section.price || 0,
-                    seats: totalCalculatedSeats,
+                    seats: section.stadium.totalSeats,
                 }}
             />
 
-            {hasSeats ? (
-                <SeatStatusGrid rows={rows} onSeatClick={handleSeatClick} />
-            ) : (
+            {rows == null || Object.keys(rows).length === 0 ? (
                 <EmptySeatState />
+            ) : (
+                <SeatStatusGrid rows={rows} onSeatClick={handleSeatClick} />
             )}
 
             <ViewImageModal
                 isOpen={isModalOpen}
                 onClose={closeModal}
-                seatInfo={selectedSeat}
+                viewpoints={viewpoints}
             />
         </div>
     );

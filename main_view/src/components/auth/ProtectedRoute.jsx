@@ -1,6 +1,7 @@
 // src/components/auth/ProtectedRoute.jsx
 import { Navigate, useLocation } from 'react-router-dom';
-import { loginSelectors } from '../../store';
+import { loginActions, loginSelectors } from '../../store';
+import { useEffect } from 'react';
 
 /**
  * 보호된 라우트 컴포넌트
@@ -8,17 +9,22 @@ import { loginSelectors } from '../../store';
  */
 const ProtectedRoute = ({ children }) => {
   const isAuthenticated = loginSelectors.useIsAuthenticated();
-  const isInitialized = loginSelectors.useIsInitialized();
+  const isAdmin = loginSelectors.useIsAdmin()
   const location = useLocation();
+  const error = loginSelectors.useError()
 
   // 초기화 전에는 로딩 표시
-  if (!isInitialized) {
-    return <div>Loading...</div>;
-  }
-
-  if (!isAuthenticated) {
-    // 현재 위치를 state에 저장하여 로그인 후 되돌아올 수 있도록 함
+  // if (!isInitialized) {
+  //   return <div>Loading...</div>;
+  // }
+  
+  if (error) {
+    console.log(error)
     return <Navigate to={"/admin/login"} state={{ from: location }} replace />;
+  } else if (!isAuthenticated) {
+    loginActions.requestUserInfoByToken()
+  } else if (!isAdmin) {
+    return <Navigate to={"/"} state={{ from: location }} replace />;
   }
 
   return children;

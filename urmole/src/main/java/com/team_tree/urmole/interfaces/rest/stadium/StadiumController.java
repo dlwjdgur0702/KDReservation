@@ -29,7 +29,7 @@ public class StadiumController {
 
     // 1. 구장 등록
     @PostMapping
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    // @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<Long> create(@RequestBody StadiumCreateRequestDTO stadium) {
         return ResponseEntity.ok(stadiumService.registerStadium(stadium));
     }

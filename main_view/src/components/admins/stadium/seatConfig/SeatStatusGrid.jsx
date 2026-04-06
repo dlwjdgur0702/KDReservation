@@ -17,7 +17,7 @@ const SeatStatusGrid = ({ rows, onSeatClick }) => {
       </div>
     );
   }
-
+  
   return (
     <div className={cardStyle}>
       <div className="relative z-10">
@@ -26,7 +26,7 @@ const SeatStatusGrid = ({ rows, onSeatClick }) => {
             <div className="w-1.5 h-8 bg-primary rounded-full shadow-[0_0_15px_rgba(34,197,94,0.4)]" />
             실시간 좌석 현황
           </h3>
-          <div className="flex gap-5 text-xs text-gray-400 font-medium uppercase tracking-wider">
+          <div className="flex gap-4 text-xs text-gray-400 font-medium uppercase tracking-wider flex-wrap">
             <div className="flex items-center gap-2">
               <div className="w-3.5 h-3.5 bg-orange-500 rounded-sm shadow-[0_0_10px_rgba(249,115,22,0.3)]" /> 시야 방해석
             </div>
@@ -35,6 +35,15 @@ const SeatStatusGrid = ({ rows, onSeatClick }) => {
             </div>
             <div className="flex items-center gap-2">
               <div className="w-3.5 h-3.5 bg-primary/20 border border-primary/40 rounded-sm" /> 일반 좌석
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-3.5 h-3.5 bg-gray-500/30 border border-gray-500/30 rounded-sm" /> 통로
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-3.5 h-3.5 bg-orange-500/40 border border-orange-500/40 rounded-sm" /> 기둥
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-3.5 h-3.5 bg-purple-500/40 border border-purple-500/40 rounded-sm" /> 출입구
             </div>
           </div>
         </div>
@@ -55,7 +64,6 @@ const SeatStatusGrid = ({ rows, onSeatClick }) => {
         >
           {Object.entries(rows).map(([rowName, seats]) => {
             let seatCounter = 0;
-
             return (
               <React.Fragment key={rowName}>
                 <div className="flex items-center justify-center font-black text-gray-500 text-xl">
@@ -63,28 +71,39 @@ const SeatStatusGrid = ({ rows, onSeatClick }) => {
                 </div>
 
                 {seats.map((seat, i) => {
-                  // 💡 핵심 수정 부분: hasViewpoint가 true이거나 viewImage가 있으면 파란색으로 처리!
-                  const isPhotoAvailable = seat.hasViewpoint === true || !!seat.viewImage;
-                  const obstructed = seat.obstructed === true;
-                  if (seat.active) seatCounter++;
+                  const isPhotoAvailable = seat.viewpoints && seat.viewpoints.length > 0;
+
+                  // seatType에 따른 스타일 결정
+                  const getSeatStyle = () => {
+                    switch (seat.seatType) {
+                      case 'regular':
+                        return isPhotoAvailable
+                          ? 'bg-blue-600 border-blue-400 text-white cursor-pointer hover:scale-115 hover:shadow-[0_0_25px_rgba(59,130,246,0.5)] shadow-xl active:scale-95'
+                          : 'bg-primary/20 border-primary/40 text-primary/80';
+                      case 'aisle':
+                        return 'bg-gray-500/20 border-gray-500/30 text-gray-500/50';
+                      case 'pillar':
+                        return 'bg-orange-500/25 border-orange-500/40 text-orange-400/60';
+                      case 'entrance':
+                        return 'bg-purple-500/25 border-purple-500/40 text-purple-400/60';
+                      default:
+                        return 'bg-white/5 border-white/5 text-gray-700/30';
+                    }
+                  };
+
+                  const isActiveSeat = seat.seatType === 'regular';
+                  if (isActiveSeat) seatCounter++;
 
                   return (
                     <div
                       key={i}
-                      onClick={() => seat.active && onSeatClick(rowName, i, seat)}
-                      className={`w-[38px] h-[38px] rounded-lg border flex items-center justify-center text-[11px] font-black transition-all duration-300 relative ${!seat.active
-                          ? 'bg-white/5 border-white/5 text-gray-700 opacity-10 pointer-events-none'
-                          : isPhotoAvailable
-                            ? obstructed
-                              ? 'bg-orange-500 border-orange-300 text-white cursor-pointer hover:scale-115 hover:shadow-[0_0_25px_rgba(249,115,22,0.5)] shadow-xl active:scale-95' // ⚠️ 시야 방해석 (주황색)
-                              : 'bg-blue-600 border-blue-400 text-white cursor-pointer hover:scale-115 hover:shadow-[0_0_25px_rgba(59,130,246,0.5)] shadow-xl active:scale-95' // ✅ 일반 사진석 (파란색)
-                            : 'bg-primary/10 border-primary/30 text-primary/70 opacity-60 pointer-events-none'
-                        }`}
-                      title={seat.active && isPhotoAvailable ? `${rowName}열 ${seatCounter}번 좌석 시야 보기${obstructed ? ' (시야 방해 있음)' : ''}` : ''}
+                      onClick={() => isActiveSeat && isPhotoAvailable && onSeatClick(rowName, i, seat)}
+                      className={`w-[38px] h-[38px] rounded-lg border flex items-center justify-center text-[11px] font-black transition-all duration-300 relative ${getSeatStyle()}`}
+                      title={isActiveSeat && isPhotoAvailable ? `${rowName}열 ${seatCounter}번 좌석 시야 보기` : ''}
                     >
-                      {seat.active ? seatCounter : ""}
-                      {isPhotoAvailable && (
-                        <div className={`absolute top-1 right-1 w-2 h-2 rounded-full animate-pulse shadow-md ${obstructed ? 'bg-red-500' : 'bg-white'}`} />
+                      {isActiveSeat ? seatCounter : ""}
+                      {isActiveSeat && isPhotoAvailable && (
+                        <div className="absolute top-1 right-1 w-2 h-2 bg-white rounded-full animate-pulse shadow-md" />
                       )}
                     </div>
                   );

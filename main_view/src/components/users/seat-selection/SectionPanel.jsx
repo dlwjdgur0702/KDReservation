@@ -6,6 +6,7 @@ import { seatSectionActions } from '@/store';
 import SeatSectionList from '@/components/users/schedule/SeatSectionList';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import { ErrorState } from '@/components/common/ErrorState';
+import { scheduleSelectors, seatSectionSelectors } from '../../../store';
 
 // interface SectionPanelProps {
 //   onSectionSelect?: (section: import('@/store/seatSection/types').SeatSection) => void;
@@ -19,11 +20,10 @@ import { ErrorState } from '@/components/common/ErrorState';
  * - 50% 화면 너비 차지 (좌측)
  */
 const SectionPanel = ({ onSectionSelect }) => {
-  const sections = useSeatSelectionStore((state) => state.sections);
-  const selectedSectionId = useSeatSelectionStore((state) => state.selectedSectionId);
+  const selectedSection = seatSectionSelectors.useSection()
   const loading = useSeatSelectionStore((state) => state.loading.sections);
   const error = useSeatSelectionStore((state) => state.error.sections);
-  const schedule = useSeatSelectionStore((state) => state.schedule);
+  const schedule = scheduleSelectors.useCurrentSchedule()
 
   // 스케줄의 구장 ID로 섹션 목록 조회
   useEffect(() => {
@@ -66,7 +66,7 @@ const SectionPanel = ({ onSectionSelect }) => {
       {/* 헤더 */}
       <div className="px-6 py-4 border-b border-stone-200">
         <h2 className="text-xl font-bold text-stone-800">섹션 선택</h2>
-        {selectedSectionId && (
+        {selectedSection && (
           <p className="text-sm text-stone-500 mt-1">
             다른 섹션을 선택하여 변경할 수 있습니다
           </p>

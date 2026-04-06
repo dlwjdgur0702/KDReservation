@@ -119,7 +119,7 @@ public class StadiumServiceImpl implements StadiumService {
 
     @Override
     public StadiumResponseDTO getMyTeamDefaultStadium() {
-        TeamEntity myTeam = teamRepository.findByIsMyTeamTrue()
+        TeamEntity myTeam = teamRepository.findByMyTeamTrue()
                 .orElseThrow(() -> new IllegalArgumentException("마이팀이 설정되어 있지 않습니다."));
 
         return myTeam.getStadiumTeams().stream()
@@ -135,7 +135,7 @@ public class StadiumServiceImpl implements StadiumService {
     @Override
     public List<StadiumResponseDTO> getMyTeamAllStadiums() {
 
-        TeamEntity myTeam = teamRepository.findByIsMyTeamTrue()
+        TeamEntity myTeam = teamRepository.findByMyTeamTrue()
                 .orElseThrow(() -> new IllegalArgumentException("마이팀이 설정되어 있지 않습니다."));
 
         // 2. 연결된 모든 구장 정보를 Stream으로 변환 및 매핑

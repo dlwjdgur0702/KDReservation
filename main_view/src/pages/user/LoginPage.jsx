@@ -2,12 +2,14 @@ import React, { useEffect, useState } from "react";
 import logo from "../../assets/Gemini_Generated_logo22.png";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import LogoBrand from "../../components/users/login/UserLogoBrand";
-import { loginActions } from "@/store";
+import { loginActions, loginSelectors } from "@/store";
 import { useForm } from "react-hook-form";
 
 
 const LoginPage = () => {
     const [showPassword, setShowPassword] = useState(false);
+    const isAuthenticated = loginSelectors.useIsAuthenticated();
+
     const {
         register,
         handleSubmit,
@@ -22,8 +24,10 @@ const LoginPage = () => {
     })
 
     useEffect(() => {
-
-    }, [])
+        if (isAuthenticated) {
+            window.location.href = "/";
+        }
+    }, [isAuthenticated]);
     
     const navigate = useNavigate();
 
@@ -31,7 +35,13 @@ const LoginPage = () => {
         loginActions.login(data.email, data.password)
     }
 
-    
+    const handleKakaoLogin = () => {
+        loginActions.kakaoAuthorize()
+    }
+
+    const handleGoogleLogin = () => {
+        loginActions.googleAuthorize()
+    }
 
     return (
         <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 relative overflow-hidden">
@@ -103,10 +113,14 @@ const LoginPage = () => {
 
 
                         <div className="grid grid-cols-2 gap-4">
-                            <button className="border rounded-lg py-3 bg-yellow-300 hover:brightness-90">
+                            <button 
+                            onClick={handleKakaoLogin}
+                            className="border rounded-lg py-3 bg-yellow-300 hover:brightness-90">
                                 KAKAO
                             </button>
-                            <button className="border rounded-lg py-3 bg-white hover:bg-slate-100">
+                            <button
+                            onClick={handleGoogleLogin} 
+                            className="border rounded-lg py-3 bg-white hover:bg-slate-100">
                                 GOOGLE
                             </button>
                         </div>

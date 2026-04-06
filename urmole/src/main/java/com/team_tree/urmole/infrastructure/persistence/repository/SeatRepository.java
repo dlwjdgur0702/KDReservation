@@ -1,6 +1,7 @@
 package com.team_tree.urmole.infrastructure.persistence.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -11,22 +12,21 @@ import com.team_tree.urmole.domain.seat.model.SeatType;
 import com.team_tree.urmole.infrastructure.persistence.entity.SeatEntity;
 
 public interface SeatRepository extends JpaRepository<SeatEntity, Long> {
+    @Query("SELECT s FROM SeatEntity s LEFT JOIN FETCH s.viewpoints WHERE s.id = :seatId")
+    Optional<SeatEntity> findByIdWithViewpoints(@Param("seatId") Long seatId);
 
     @EntityGraph(attributePaths = { "section", "section.stadium", "viewpoints" })
     List<SeatEntity> findBySectionIdOrderByRowYAscColXAsc(Long sectionId);
 
+    List<SeatEntity> findBySectionIdAndRowNameOrderByRowYAscColXAsc(Long sectionId, String rowName);
+
     @EntityGraph(attributePaths = { "section", "section.stadium" })
     List<SeatEntity> findAll();
 
-    @EntityGraph(attributePaths = { "section", "viewpoints" })
-    List<SeatEntity> findBySectionId(Long sectionId);
-
-    void deleteByRowNameAndSectionId(String rowName, Long id);
-
-    @org.springframework.data.jpa.repository.Modifying
-    @org.springframework.transaction.annotation.Transactional
     @Query("DELETE FROM SeatEntity s WHERE s.section.id = :sectionId")
     void deleteBySectionId(@Param("sectionId") Long sectionId);
+
+    void deleteBySectionIdAndRowName(Long sectionId, String rowName);
 
     // 좌석 중복 확인
     boolean existsBySectionIdAndRowNameAndSeatNumber(Long sectionId, String rowName, Integer seatNumber);

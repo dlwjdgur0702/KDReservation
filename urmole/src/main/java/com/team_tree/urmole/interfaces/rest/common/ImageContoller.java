@@ -21,4 +21,9 @@ public class ImageContoller {
     public ResponseEntity<Resource> getFile(@PathVariable("fileName") String fileName) {
         return imageService.getFile(fileName);
     }
+
+    @GetMapping("/thumbnails/{fileName}")
+    public ResponseEntity<Resource> getThumbnail(@PathVariable("fileName") String fileName) {
+        return imageService.getThumbnail(fileName);
+    }
 }

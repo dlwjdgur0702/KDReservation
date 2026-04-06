@@ -6,6 +6,8 @@ import java.util.Map;
 
 import javax.crypto.SecretKey;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.team_tree.urmole.global.error.code.impl.JwtErrorCode;
 import com.team_tree.urmole.global.error.exception.CustomJWTException;
 
@@ -70,5 +72,15 @@ public class JWTUtil { //토큰 발행
         }
 
         return claim;
+    }
+
+    public static String parseAccessToken(String body) {
+        try{
+            ObjectMapper objectMapper = new ObjectMapper();
+            JsonNode jsonNode = objectMapper.readTree(body);
+            return jsonNode.get("access_token").asText();
+        } catch (Exception e) {
+            throw new RuntimeException("AccessToken 파싱 실패");
+        }
     }
 }

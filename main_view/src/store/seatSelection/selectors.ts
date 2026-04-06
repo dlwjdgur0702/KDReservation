@@ -130,12 +130,6 @@ export const seatSelectionSelectors = {
   useIsSplitState: () =>
     useSeatSelectionStore((state) => state.viewState === 'split'),
 
-  /** 선택한 섹션 */
-  useSelectedSection: () =>
-    useSeatSelectionStore((state) =>
-      state.sections.find((s) => s.id === state.selectedSectionId) || null
-    ),
-
   /** 결제 가능한지 (좌석 선택됨) */
   useCanCheckout: () =>
     useSeatSelectionStore((state) => state.selectedSeats.length > 0),

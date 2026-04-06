@@ -1,5 +1,7 @@
 package com.team_tree.urmole.application.service.seat;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -7,7 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.team_tree.urmole.global.error.exception.RedisRuntimeException;
 import com.team_tree.urmole.infrastructure.redis.repository.interfaces.ZSetRedisRepository;
-import com.team_tree.urmole.infrastructure.websocket.dto.ScheduleSeatMessage;
+import com.team_tree.urmole.interfaces.dto.request.seat.SeatLockDTO;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,12 +21,12 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
+// @Transactional(readOnly = true)
 public class MatchSeatLockService {
 
     private final ZSetRedisRepository seatLockRepository;
 
-    @Value("${com.team_tree.match.seat.lock.timeout.seconds:1800}")
+    @Value("${com.team_tree.match.seat.lock.timeout.seconds:60}")
     private long lockTimeoutSeconds;
 
     /**
@@ -37,31 +39,22 @@ public class MatchSeatLockService {
      * @throws IllegalArgumentException 필수 파라미터가 null인 경우
      * @throws IllegalStateException 이미 다른 사용자가 락을 보유한 경우
      */
-    @Transactional
+    // @Transactional  // 트랜잭션 제외하여 Redis 문제 해결
     public boolean acquireLock(Long scheduleId, Long sectionId, Long seatId, Long userId) {
-        validateParameters(scheduleId, seatId, userId);
-
-        // 만료된 락 정리
-        long cleanedUp = seatLockRepository.cleanupExpiredLocks(scheduleId);
-        if (cleanedUp > 0) {
-            log.info("Cleaned up {} expired locks for schedule:{}", cleanedUp, scheduleId);
-        }
-
-        // 이미 락이 걸려있는지 확인
-        if (seatLockRepository.isSeatLocked(scheduleId, sectionId, seatId, userId)) {
-            log.warn("Seat already locked - scheduleId:{}, seatId:{}", scheduleId, seatId);
-            return false;
-        }
+        validateParameters(scheduleId, sectionId, seatId, userId);
+        log.info("acquireLock - scheduleId:{}, sectionId:{}, seatId:{}, userId:{}", scheduleId, sectionId, seatId, userId);
 
         // 락 만료 시간 계산
         long expiresAt = System.currentTimeMillis() + (lockTimeoutSeconds * 1000);
 
-        // 락 획득 시도
+        // 좌석 락 획득
         boolean acquired = seatLockRepository.lockSeat(scheduleId, sectionId, seatId, userId, expiresAt);
 
         if (acquired) {
             log.info("Seat lock acquired - scheduleId:{}, seatId:{}, userId:{}, expiresAt:{}",
                     scheduleId, seatId, userId, expiresAt);
+        } else {
+            log.warn("Seat already locked - scheduleId:{}, seatId:{}", scheduleId, seatId);
         }
 
         return acquired;
@@ -77,7 +70,7 @@ public class MatchSeatLockService {
      */
     @Transactional
     public long releaseLock(Long scheduleId, Long sectionId, Long seatId, Long userId) {
-        validateParameters(scheduleId, seatId, userId);
+        validateParameters(scheduleId, sectionId, seatId, userId);
 
         long removed = seatLockRepository.unlockSeat(scheduleId, sectionId, seatId, userId);
 
@@ -102,7 +95,7 @@ public class MatchSeatLockService {
      */
     @Transactional
     public boolean extendLock(Long scheduleId, Long sectionId, Long seatId, Long userId) {
-        validateParameters(scheduleId, seatId, userId);
+        validateParameters(scheduleId, sectionId, seatId, userId);
 
         // 기존 락이 존재하는지 확인
         if (!seatLockRepository.isSeatLocked(scheduleId, sectionId, seatId, userId)) {
@@ -132,8 +125,29 @@ public class MatchSeatLockService {
      * @return 락이 존재하면 true
      */
     public boolean isLocked(Long scheduleId, Long sectionId, Long seatId, Long userId) {
-        validateParameters(scheduleId, seatId, userId);
+        validateParameters(scheduleId, sectionId, seatId, userId);
         return seatLockRepository.isSeatLocked(scheduleId, sectionId, seatId, userId);
+    }
+
+    /**
+     * 해당 좌석이 누구에게든 락되어 있는지 확인
+     *
+     * @param scheduleId 매치 스케줄 ID
+     * @param sectionId 섹션 ID
+     * @param seatId 좌석 ID
+     * @return 락이 존재하면 true
+     */
+    public boolean isLockedByAny(Long scheduleId, Long sectionId, Long seatId) {
+        if (scheduleId == null) {
+            throw new IllegalArgumentException("Schedule ID cannot be null");
+        }
+        if (sectionId == null) {
+            throw new IllegalArgumentException("Section ID cannot be null");
+        }
+        if (seatId == null) {
+            throw new IllegalArgumentException("Seat ID cannot be null");
+        }
+        return seatLockRepository.isSeatLockedByAny(scheduleId, sectionId, seatId);
     }
 
     /**
@@ -145,100 +159,69 @@ public class MatchSeatLockService {
      * @return 만료 시간 timestamp, 락이 없으면 null
      */
     public Long getLockExpiration(Long scheduleId, Long sectionId, Long seatId, Long userId) {
-        validateParameters(scheduleId, seatId, userId);
+        validateParameters(scheduleId, sectionId, seatId, userId);
         return seatLockRepository.getLockExpiration(scheduleId, sectionId, seatId, userId);
-    }
-
-    /**
-     * 매치의 전체 좌석 락 수 조회
-     *
-     * @param scheduleId 매치 스케줄 ID
-     * @return 락 수
-     */
-    public long getLockCount(Long scheduleId) {
-        if (scheduleId == null) {
-            throw new IllegalArgumentException("Schedule ID cannot be null");
-        }
-        return seatLockRepository.getLockCount(scheduleId);
     }
 
     /**
      * 만료된 락 정리 (스케줄러 등에서 주기적 실행용)
      *
      * @param scheduleId 매치 스케줄 ID
+     * @param sectionId 섹션 ID
      * @return 정리된 락 수
      */
     @Transactional
-    public long cleanupExpiredLocks(Long scheduleId) {
+    public long cleanupExpiredLocks(Long scheduleId, Long sectionId) {
         if (scheduleId == null) {
             throw new IllegalArgumentException("Schedule ID cannot be null");
         }
-        long cleanedUp = seatLockRepository.cleanupExpiredLocks(scheduleId);
+        if (sectionId == null) {
+            throw new IllegalArgumentException("Section ID cannot be null");
+        }
+        long cleanedUp = seatLockRepository.cleanupExpiredLocks(scheduleId, sectionId);
         if (cleanedUp > 0) {
-            log.info("Cleaned up {} expired locks for schedule:{}", cleanedUp, scheduleId);
+            log.info("Cleaned up {} expired locks for schedule:{}, section:{}", cleanedUp, scheduleId, sectionId);
         }
         return cleanedUp;
     }
 
     /**
-     * MatchSeat 객체로 락 획득
-     *
-     * @param matchSeat 매치 좌석 정보
-     * @param userId 사용자 ID
-     * @return 락 획득 성공 시 true
-     */
-    @Transactional
-    public boolean acquireLock(ScheduleSeatMessage matchSeat) {
-        validateParameters(matchSeat);
-        return acquireLock(matchSeat.getScheduleId(), matchSeat.getSectionId(), matchSeat.getSeatId(), matchSeat.getUserId());
-    }
-
-    /**
-     * MatchSeat 객체로 락 해제
-     *
-     * @param matchSeat 매치 좌석 정보
-     * @param userId 사용자 ID
-     * @return 해제된 락 수
-     */
-    @Transactional
-    public long releaseLock(ScheduleSeatMessage matchSeat) {
-        validateParameters(matchSeat);
-        return releaseLock(matchSeat.getScheduleId(), matchSeat.getSectionId(), matchSeat.getSeatId(), matchSeat.getUserId());
-    }
-
-    /**
      * 파라미터 검증
      */
-    private void validateParameters(Long scheduleId, Long seatId, Long userId) {
+    private void validateParameters(Long scheduleId, Long sectionId, Long seatId, Long userId) {
+        if (scheduleId == null) {
+            throw RedisRuntimeException.REDIS_PUBLISH_ERROR();
+        }
+        if (seatId == null) {
+            throw RedisRuntimeException.REDIS_PUBLISH_ERROR();
+        }
+        if (userId == null) {
+            throw RedisRuntimeException.REDIS_PUBLISH_ERROR();
+        }
+        if (sectionId == null) {
+            throw RedisRuntimeException.REDIS_PUBLISH_ERROR();
+        }
+    }
+
+    /**
+     * 특정 섹션의 모든 락 조회
+     *
+     * @param scheduleId 매치 스케줄 ID
+     * @param sectionId 섹션 ID
+     * @return 해당 섹션의 모든 락 목록
+     */
+    public List<SeatLockDTO> getLocksBySection(Long scheduleId, Long sectionId) {
         if (scheduleId == null) {
             throw new IllegalArgumentException("Schedule ID cannot be null");
         }
-        if (seatId == null) {
-            throw new IllegalArgumentException("Seat ID cannot be null");
+        if (sectionId == null) {
+            throw new IllegalArgumentException("Section ID cannot be null");
         }
-        if (userId == null) {
-            throw new IllegalArgumentException("User ID cannot be null");
-        }
-    }
 
-    /**
-     * 파라미터 검증 
-     */
-    private void validateParameters(ScheduleSeatMessage matchSeat) {
-        if (matchSeat == null) {
-            throw RedisRuntimeException.REDIS_PUBLISH_ERROR();
-        }
-        if (matchSeat.getScheduleId() == null) {
-            throw RedisRuntimeException.REDIS_PUBLISH_ERROR();
-        }
-        if (matchSeat.getSectionId() == null) {
-            throw RedisRuntimeException.REDIS_PUBLISH_ERROR();
-        }
-        if (matchSeat.getSeatId() == null) {
-            throw RedisRuntimeException.REDIS_PUBLISH_ERROR();
-        }
-        if (matchSeat.getUserId() == null) {
-            throw RedisRuntimeException.REDIS_PUBLISH_ERROR();
-        }
+        List<SeatLockDTO> locks = seatLockRepository.getLocksBySection(scheduleId, sectionId);
+
+        log.info("Retrieved {} locks for scheduleId:{}, sectionId:{}", locks.size(), scheduleId, sectionId);
+
+        return locks;
     }
 }

@@ -3,6 +3,7 @@ package com.team_tree.urmole.interfaces.rest.seat;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -40,6 +41,7 @@ public class SeatSectionController {
 
     // 이 부분이 저장 핵심입니다. 경로를 명확히 합니다.
     @PostMapping("/{sectionId}/seats")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<Void> saveSeatsToSection(
             @PathVariable(value = "sectionId") Long sectionId, 
             @RequestBody SeatLayoutRequestDTO request) {
@@ -52,12 +54,14 @@ public class SeatSectionController {
     }
 
     @PostMapping
+    // @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<SeatSection> create(@RequestBody SeatSection seatSection) {
         SeatSection createdSection = seatSectionService.create(seatSection);
         return ResponseEntity.ok(createdSection);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<SeatSection> update(@PathVariable("id") Long id, @RequestBody SeatSection seatSection) {
         SeatSection updatedSection = seatSectionService.update(id, seatSection);
         return ResponseEntity.ok(updatedSection);

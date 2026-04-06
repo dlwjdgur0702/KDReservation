@@ -1,11 +1,36 @@
 // src/components/admins/stadium/SeatControlPanel.jsx
 import React from 'react';
-import { useSeatManagerStore } from '@/store';
+import { useSeatManagerSelectors, seatManagerActions } from '@/store';
 import SeatRowSetting from './SeatRowSetting';
+import { useSeatSectionStore } from '../../../../store';
 
-const SeatControlPanel = () => {
-  const { rows, updateRowCount, deleteRow, addRow } = useSeatManagerStore();
+const SeatControlPanel = ({ sectionId }) => {
+  // const { rows, updateRowCount, deleteRow, addRow } = useSeatManagerStore();
   
+  // new Function
+  const rows = useSeatManagerSelectors.useNewRows()
+  const state = useSeatSectionStore.getState();
+
+  const addRow = () => {
+    // 좌석 수 업데이트 로직 (예: API 호출 후 상태 업데이트)
+    console.log(`Adding new row`);
+    seatManagerActions.createSeatsInRow(sectionId, 10)
+  }
+
+  const updateRowCount = (rowName, seatCount) => {
+    console.log(`Updating row ${rowName} to have ${seatCount} seats`);
+    
+    seatManagerActions.updateSeatsInRow(sectionId, seatCount, rowName).then(() => {
+      seatManagerActions.getSeatsInRow(sectionId, rowName)
+    });
+  }
+
+  const deleteRow = (rowName) => {
+    console.log(`Deleting row ${rowName}`);
+    seatManagerActions.deleteSeatsInRow(sectionId, rowName).then(() => {
+      seatManagerActions.getSeatAsGrid(sectionId);
+    });
+  }
 
   return (
     <div className="xl:col-span-3">
@@ -17,10 +42,11 @@ const SeatControlPanel = () => {
         <div className="space-y-3 mb-6">
           {Object.entries(rows).map(([name, seats]) => (
             <SeatRowSetting 
-              key={name} 
+              key={name}
               rowName={name} 
               count={seats.length} 
               onUpdate={updateRowCount} 
+              onNewUpdate={updateRowCount}
               onDelete={deleteRow} 
             />
           ))}

@@ -32,7 +32,7 @@ public class TeamRepositoryImpl implements CustomTeamRepository {
                 .leftJoin(team.stadiumTeams, stadiumTeam).fetchJoin()
                 .leftJoin(stadiumTeam.stadium, stadium).fetchJoin()
                 .leftJoin(team.logo, image).fetchJoin()
-                .where(team.id.eq(id))
+                .where(team.id.eq(id).and(team.delFlag.isFalse()))
                 .fetchOne();
 
         return Optional.ofNullable(result);
@@ -51,7 +51,7 @@ public class TeamRepositoryImpl implements CustomTeamRepository {
                 .leftJoin(team.stadiumTeams, stadiumTeam).fetchJoin()
                 .leftJoin(stadiumTeam.stadium, stadium).fetchJoin()
                 .leftJoin(team.logo, image).fetchJoin()
-                .where(team.isDeleted.isFalse())
+                .where(team.delFlag.isFalse())
                 .fetch();
     }
 
@@ -68,7 +68,7 @@ public class TeamRepositoryImpl implements CustomTeamRepository {
         // 삭제 플래그 업데이트 실행
         queryFactory
                 .update(team)
-                .set(team.isDeleted, true)
+                .set(team.delFlag, true)
                 .where(team.id.eq(id))
                 .execute();
 

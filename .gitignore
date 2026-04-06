@@ -6,13 +6,15 @@ CLAUDE.md
 skills-lock.json
 .mcp.json
 .vscode/extensions.json
+.playwright-mcp/
 # React Component Preview
 previewConfig.json
 node_modules/
 
-.images/
-docs/plans/
+images/
 
+### SuperPowers ###
+docs/superpowers/
 
 # BKIT Component
 .bkit/
@@ -22,5 +24,13 @@ docs/03-analysis/
 docs/04-report
 docs/03-do
 
-# Plans
+### Plans ###
 docs/plans/
+
+### 환경변수 ###
+.env
+
+### React 패키지 파일 ###
+node_modules/
+package.json
+package-lock.json

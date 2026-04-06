@@ -83,10 +83,27 @@ dependencies {
 
 	implementation 'com.github.iamport:iamport-rest-client-java:0.2.22'
 
-	implementation 'io.github.cdimascio:dotenv-java:3.0.0'
+	// env
+	implementation 'io.github.cdimascio:dotenv-java:3.2.0'
 }
 
 tasks.named('test') {
 	useJUnitPlatform()
 }
- 
+  
+
+  def querydslDir = "build/generated/sources/annotationProcessor/java/main"
+
+sourceSets {
+    main.java.srcDirs += [ querydslDir ]
+}
+
+// 컴파일 시점에 생성된 경로가 없다면 만들어주기
+tasks.withType(JavaCompile).configureEach {
+    options.getGeneratedSourceOutputDirectory().set(file(querydslDir))
+}
+
+// clean 작업 시 생성된 Q파일 폴더도 함께 삭제
+clean {
+    delete file(querydslDir)
+}

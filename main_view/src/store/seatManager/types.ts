@@ -1,3 +1,4 @@
+import type { Seat, SeatViewpoint } from "../dto/Seat";
 
 export type SeatType = 'regular' | 'aisle' | 'pillar' | 'entrance';
 
@@ -12,6 +13,8 @@ export interface SeatManagerModel {
 
 export type SeatRows = Record<string, SeatManagerModel[]>;
 
+export type NewSeatRows = Record<string, Seat[]>;
+
 export interface SeatManagerState {
     rows: SeatRows;
     adminMode: 'layout' | 'view';
@@ -20,11 +23,16 @@ export interface SeatManagerState {
     selectedSeat: { rowName: string; index: number } | null;
     loading: boolean;
     error: string | null;
-}
+
+
+    // new functions
+    newRows: NewSeatRows;
+    currentViewpoints: SeatViewpoint[];
+}   
+
 
 export interface SeatManagerActions {
-    setAdminMode: (mode: 'layout' | 'view') => void;
-    setObstructedMode: (isMode: boolean) => void;
+    
     setSelectedSeat: (seat: { rowName: string; index: number } | null) => void;
     setRows: (rows: SeatRows) => void;
     toggleSeatActive: (rowName: string, index: number) => void;
@@ -35,8 +43,14 @@ export interface SeatManagerActions {
     deleteRow: (rowName: string) => void;
     saveLayout: (sectionId: number, layoutData: SeatRows) => Promise<boolean>;
     fetchSeatsForSection: (sectionId: number) => Promise<void>;
+    
+
+
+    setAdminMode: (mode: 'layout' | 'view') => void;
     setLoading: (loading: boolean) => void;
     setError: (error: string | null) => void;
     reset: () => void;
-    setCurrentType: (type: SeatType) => void;
+    // new Functions
+    setNewRows: (rows: NewSeatRows) => void;
+    setCurrentViewpoints: (viewpoints: SeatViewpoint[]) => void;
 }

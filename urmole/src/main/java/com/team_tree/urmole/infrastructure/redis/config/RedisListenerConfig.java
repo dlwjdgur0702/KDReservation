@@ -6,20 +6,23 @@ import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.listener.PatternTopic;
 import org.springframework.data.redis.listener.RedisMessageListenerContainer;
 
-import com.team_tree.urmole.infrastructure.redis.service.RedisSubscriber;
+import com.team_tree.urmole.infrastructure.redis.service.MatchSeatLockSubscriber;
 
 
 @Configuration
 public class RedisListenerConfig {
 
     @Bean
-    public RedisMessageListenerContainer container(
+    protected RedisMessageListenerContainer container(
         RedisConnectionFactory connectionFactory,
-        RedisSubscriber subscriber
+        MatchSeatLockSubscriber matchSeatLockSubscriber
     ) {
         RedisMessageListenerContainer container = new RedisMessageListenerContainer();
         container.setConnectionFactory(connectionFactory);
-        container.addMessageListener(subscriber, new PatternTopic("test"));
+
+        // 좌석 락 메시지 구독 (seat-lock:{scheduleId}:{sectionId})
+        container.addMessageListener(matchSeatLockSubscriber, new PatternTopic("seat-lock:*"));
+
         return container;
     }
 }

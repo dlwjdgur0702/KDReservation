@@ -29,4 +29,12 @@ public class GlobalRuntimeException extends RuntimeException {
     public static GlobalRuntimeException NOT_ENOUGH_PARAMETERS() {
         return new GlobalRuntimeException(GlobalErrorCode.NOT_ENOUGH_PARAMETERS);
     }
+
+    public static GlobalRuntimeException NO_FILES() {
+        return new GlobalRuntimeException(GlobalErrorCode.NO_FILES);
+    }
+
+    public static GlobalRuntimeException EMPTY_LIST() {
+        return new GlobalRuntimeException(GlobalErrorCode.EMPTY_LIST);
+    }
 }

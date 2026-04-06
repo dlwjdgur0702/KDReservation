@@ -1,5 +1,9 @@
 package com.team_tree.urmole.interfaces.dto.request.seat;
 
+import java.util.List;
+
+import org.springframework.web.multipart.MultipartFile;
+
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.team_tree.urmole.domain.seat.model.SeatType;
 
@@ -15,8 +19,5 @@ public class SeatDTO {
     
     private SeatType seatType;
     
-    private String viewImage;
-
-    @JsonProperty("obstructed")
-    private boolean obstructed;
+    private List<MultipartFile> file;
 }

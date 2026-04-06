@@ -5,6 +5,7 @@ import { useSeatSelectionStore, seatSelectionActions } from '@/store';
 import SeatGrid from '@/components/users/seat-selection/SeatGrid';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import { ErrorState } from '@/components/common/ErrorState';
+import { scheduleSelectors, seatSectionActions, seatSectionSelectors, seatSelectionSelectors } from '../../../store';
 
 // interface SeatGridPanelProps {
 //   onSeatToggle?: (seat: import('@/store/seatSelection/types').Seat) => void;
@@ -18,30 +19,31 @@ import { ErrorState } from '@/components/common/ErrorState';
  * - 50% 화면 너비 차지 (우측)
  */
 const SeatGridPanel = ({ onSeatToggle }) => {
-  const selectedSectionId = useSeatSelectionStore((state) => state.selectedSectionId);
-  const scheduleId = useSeatSelectionStore((state) => state.scheduleId);
+  const schedule = scheduleSelectors.useCurrentSchedule()
+  const selectedSection = seatSectionSelectors.useSection()
+  
   const loading = useSeatSelectionStore((state) => state.loading.seats);
   const error = useSeatSelectionStore((state) => state.error.seats);
 
   // 섹션 선택 시 좌석 목록 조회
   useEffect(() => {
-    if (selectedSectionId && scheduleId) {
-      seatSelectionActions.fetchBySection(selectedSectionId);
+    if (selectedSection && schedule.id) {
+      seatSelectionActions.fetchBySection(selectedSection.id);
     }
-  }, [selectedSectionId, scheduleId]);
+  }, [selectedSection, schedule.id]);
 
   // 좌석 토글 핸들러
   const handleSeatToggle = (seat) => {
     onSeatToggle?.(seat);
   };
 
-  if (loading) {
-    return (
-      <div className="h-full flex items-center justify-center bg-white rounded-2xl shadow-lg">
-        <LoadingSpinner message="좌석을 불러오는 중..." />
-      </div>
-    );
-  }
+  // if (loading) {
+  //   return (
+  //     <div className="h-full flex items-center justify-center bg-white rounded-2xl shadow-lg">
+  //       <LoadingSpinner message="좌석을 불러오는 중..." />
+  //     </div>
+  //   );
+  // }
 
   if (error) {
     return (
@@ -49,8 +51,8 @@ const SeatGridPanel = ({ onSeatToggle }) => {
         <ErrorState
           error={error}
           onRetry={() => {
-            if (selectedSectionId && scheduleId) {
-              seatSelectionActions.fetchBySection(selectedSectionId);
+            if (selectedSection && schedule.id) {
+              seatSelectionActions.fetchBySection(selectedSection.id);
             }
           }}
           retryText="다시 시도"
@@ -59,7 +61,7 @@ const SeatGridPanel = ({ onSeatToggle }) => {
     );
   }
 
-  if (!selectedSectionId) {
+  if (!selectedSection) {
     return (
       <div className="h-full flex items-center justify-center bg-white rounded-2xl shadow-lg">
         <div className="text-center">

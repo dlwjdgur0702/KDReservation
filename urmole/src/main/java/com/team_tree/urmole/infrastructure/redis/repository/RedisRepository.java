@@ -1,7 +1,10 @@
 package com.team_tree.urmole.infrastructure.redis.repository;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.Set;
+
+import org.springframework.data.redis.core.script.DefaultRedisScript;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -9,11 +12,14 @@ import org.springframework.stereotype.Repository;
 
 import com.team_tree.urmole.infrastructure.redis.repository.interfaces.BasicRedisRepository;
 
+import lombok.extern.log4j.Log4j2;
+
 
 /**
  * Redis 기반 인증 코드 저장소 구현체
  */
 @Repository
+@Log4j2
 public class RedisRepository implements BasicRedisRepository {
 
     @Autowired
@@ -99,6 +105,24 @@ public class RedisRepository implements BasicRedisRepository {
             redisTemplate.expire(key, Duration.ofSeconds(ttlSeconds));
         }
         return count != null ? count : 0;
+    }
+
+    // ==================== Lua Script Operations ====================
+
+    /**
+     * Lua 스크립트 실행
+     * @param script Lua 스크립트
+     * @param keys 키 목록
+     * @param args 인자 목록
+     * @return 실행 결과
+     */
+    @Override
+    public Object executeLuaScript(String script, List<String> keys, List<String> args) {
+        return redisTemplate.execute(
+            new DefaultRedisScript<>(script, Long.class),
+            keys,
+            (Object[]) args.toArray(new String[0])
+        );
     }
 
     // ==================== ZSet (Sorted Set) Operations ====================

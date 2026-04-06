@@ -4,38 +4,29 @@ import { useNavigate } from 'react-router-dom';
 import Modal from '../../../common/Modal';
 import { CheckCircle2, ImageIcon, EyeOff } from 'lucide-react';
 
-const SeatGrid = ({ id, onSeatClick }) => {
+const SeatGrid = ({rows, loading, adminMode, onSeatClick }) => {
   const navigate = useNavigate();
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
 
-  const rows = useSeatManagerSelectors.useRows();
-  const adminMode = useSeatManagerSelectors.useAdminMode();
-  const loading = useSeatManagerSelectors.useLoading();
-
-  const currentType = useSeatManagerSelectors.useCurrentType();
-
-  const isObstructedMode = useSeatManagerStore(state => state.isObstructedMode);
-  const setObstructedMode = useSeatManagerStore(state => state.setObstructedMode);
-  const toggleObstructedStatus = useSeatManagerStore(state => state.toggleObstructedStatus);
-
   // 데이터 로딩 중 처리
-  if (!rows || Object.keys(rows).length === 0) {
-    return (
-      <div className="xl:col-span-9 flex items-center justify-center bg-slate-800/40 rounded-3xl min-h-[600px] border border-slate-700/50">
-        <div className="text-white text-lg animate-pulse">좌석 데이터를 불러오는 중입니다...</div>
-      </div>
-    );
-  }
+  // if (!rows || Object.keys(rows).length === 0) {
+  // if (loading) {
+  //   return (
+  //     <div className="xl:col-span-9 flex items-center justify-center bg-slate-800/40 rounded-3xl min-h-[600px] border border-slate-700/50">
+  //       <div className="text-white text-lg animate-pulse">좌석 데이터를 불러오는 중입니다...</div>
+  //     </div>
+  //   );
+  // }
 
   // 저장 로직
   const onSave = async () => {
-    const isSuccess = await seatManagerActions.saveLayout(Number(id), rows);
+    // const isSuccess = await seatManagerActions.saveLayout(Number(id), rows);
 
-    if (isSuccess) {
-      setIsSuccessModalOpen(true);
-    } else {
-      console.error("저장 실패");
-    }
+    // if (isSuccess) {
+    //   setIsSuccessModalOpen(true);
+    // } else {
+    //   console.error("저장 실패");
+    // }
   };
 
   // 모달 확인 버튼 클릭 시 실행
@@ -122,65 +113,45 @@ const SeatGrid = ({ id, onSeatClick }) => {
                   </div>
 
                   {Array.isArray(seats) && seats.map((seat, i) => {
-                    if (seat.seatType === 'regular') displayNum++;
-                    const currentSeatNumber = seat.seatType === 'regular' ? displayNum : null;
+                    const hasViewpoint = seat.viewpoints && seat.viewpoints.length > 0;
 
-                    const obstructedSeat = seat.obstructed === true;
-
-                    const baseClasses = "w-10 h-10 rounded-xl flex items-center justify-center text-xs font-bold border transition-all duration-300 relative ";
-                    let stateClasses = "";
-                    if (adminMode === 'layout') {
+                    // seatType에 따른 스타일 결정
+                    const getSeatStyle = () => {
                       switch (seat.seatType) {
                         case 'regular':
-                          stateClasses = "bg-[#82b44a] text-white border-[#82b44a]/50 shadow-[0_0_15px_rgba(130,180,74,0.2)] cursor-pointer hover:scale-110";
-                          break;
+                          return adminMode === 'layout'
+                            ? 'bg-[#82b44a] text-white border-[#82b44a]/50 shadow-[0_0_15px_rgba(130,180,74,0.3)] cursor-pointer hover:scale-110'
+                            : hasViewpoint
+                              ? 'bg-blue-600 text-white border-blue-400 shadow-[0_0_20px_rgba(37,99,235,0.4)] cursor-pointer hover:scale-110 z-10'
+                              : 'bg-[#82b44a] text-white border-[#82b44a]/50 shadow-[0_0_15px_rgba(130,180,74,0.3)] cursor-pointer hover:scale-110';
+                        case 'aisle':
+                          return adminMode === 'view' ? 'bg-gray-500/20 border-gray-500/30 text-gray-500/50 cursor-not-allowed' : 'bg-gray-500/20 border-gray-500/30 text-gray-500/50';
                         case 'pillar':
-                          stateClasses = "bg-orange-600 text-white border-orange-400 cursor-pointer hover:scale-110";
-                          break;
+                          return adminMode === 'view' ? 'bg-orange-500/25 border-orange-500/40 text-orange-400/60 cursor-not-allowed' : 'bg-orange-500/25 border-orange-500/40 text-orange-400/60';
                         case 'entrance':
-                          stateClasses = "bg-red-600 text-white border-red-400 cursor-pointer hover:scale-110";
-                          break;
-                        default: // aisle (통로)
-                          stateClasses = "bg-slate-900/60 text-slate-700 border-slate-800 opacity-40 cursor-pointer hover:bg-slate-800";
+                          return adminMode === 'view' ? 'bg-purple-500/25 border-purple-500/40 text-purple-400/60 cursor-not-allowed' : 'bg-purple-500/25 border-purple-500/40 text-purple-400/60';
+                        default:
+                          return adminMode === 'view' ? 'bg-slate-900/60 text-slate-700 border-slate-800 opacity-40 cursor-not-allowed' : 'bg-slate-900/60 text-slate-700 border-slate-800 opacity-40';
                       }
-                    } else {
-                      if (seat.seatType === 'regular') {
-                        // 방해석일 경우 주황색, 아닐 경우 파란색
-                        stateClasses = obstructedSeat
-                          ? "bg-orange-500 text-white border-orange-300 shadow-[0_0_15px_rgba(249,115,22,0.4)] cursor-pointer hover:scale-110 z-10"
-                          : "bg-blue-600 text-white border-blue-400 shadow-[0_0_20px_rgba(37,99,235,0.4)] cursor-pointer hover:scale-110 z-10";
-                      } else {
-                        stateClasses = "bg-slate-900/60 text-slate-700 border-slate-800 opacity-40 cursor-not-allowed";
-                      }
-                    }
+                    };
+
+                    const isActiveSeat = seat.seatType === 'regular';
+                    if (isActiveSeat) displayNum++;
+                    const currentSeatNumber = isActiveSeat ? displayNum : null;
+
+                    const baseClasses = "w-10 h-10 rounded-xl flex items-center justify-center text-xs font-bold border transition-all duration-300 relative ";
+
+                    // view 모드에서는 regular만 클릭 가능
+                    const isClickable = adminMode === 'view' ? seat.seatType === 'regular' : true;
 
                     return (
                       <div
                         key={i}
-                        onClick={() => {
-                          // 1. 시야 모드이고 방해석 지정 모드가 켜져 있을 때
-                          if (adminMode === 'view' && isObstructedMode) {
-                            if (seat.seatType === 'regular') {
-                              toggleObstructedStatus(rowName, i);
-                            }
-                          }
-                          // 2. 이미지 등록 모드일 때 (기존 로직)
-                          else {
-                            onSeatClick(rowName, i);
-                          }
-                        }}
-                        className={`${baseClasses} ${stateClasses}`}
+                        onClick={() => isClickable && onSeatClick(seat.id, seat.seatType)}
+                        className={`${baseClasses} ${getSeatStyle()}`}
                       >
-                        {seat.seatType === 'regular' ? currentSeatNumber :
-                          seat.seatType === 'pillar' ? 'P' :
-                            seat.seatType === 'entrance' ? 'E' : ''}
-
-                        {obstructedSeat && adminMode === 'view' && (
-                          <span className="absolute -top-1 -left-1 bg-white rounded-full p-0.5 text-orange-600 shadow-sm z-20">
-                            <EyeOff size={10} strokeWidth={3} />
-                          </span>
-                        )}
-                        {(seat.hasViewpoint || seat.viewImage) && adminMode === 'view' && (
+                        {isActiveSeat ? currentSeatNumber : ""}
+                        {hasViewpoint && adminMode === 'view' && (
                           <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-white rounded-full flex items-center justify-center text-[10px] text-blue-600 shadow-lg animate-bounce z-20">📸</span>
                         )}
                       </div>
@@ -197,7 +168,7 @@ const SeatGrid = ({ id, onSeatClick }) => {
         </div>
 
         {/* 하단 버튼 섹션 */}
-        <div className="flex justify-end mt-8">
+        {/* <div className="flex justify-end mt-8">
           <button
             onClick={onSave}
             className="group flex items-center gap-3 px-12 py-4 bg-[#82b44a] hover:bg-[#92c45a] text-white rounded-2xl font-black shadow-[0_10px_25px_rgba(130,180,74,0.4)] transition-all hover:-translate-y-1 active:scale-95"
@@ -206,7 +177,7 @@ const SeatGrid = ({ id, onSeatClick }) => {
             <span>설정 저장하기</span>
             <span className="group-hover:translate-x-1 transition-transform ml-2">→</span>
           </button>
-        </div>
+        </div> */}
       </div>
 
       {/* ✅ 성공 알림 모달 */}

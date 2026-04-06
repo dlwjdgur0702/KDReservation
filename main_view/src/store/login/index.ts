@@ -57,10 +57,7 @@ export const useLoginStore = create<LoginStateWithActions>()(
             setSendedEmail: (sendedEmail) => set({sendedEmail}),
             setError: (error) => set({ error }),
             setInitialized: (initialized) => set({ isInitialized: initialized }),
-            setIsAdmin: (isAdmin) => {
-                const value = get().isAdmin;
-                if (value == null) { set({isAdmin})}
-            },
+            setIsAdmin: (isAdmin) => set({ isAdmin }),
             addPendingRequest: (callback) => {
                 const currentQueue = get().pendingRequests;
                 set({ pendingRequests: [...currentQueue, callback] });

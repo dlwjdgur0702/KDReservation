@@ -41,7 +41,7 @@ public class SeatSectionServiceImpl implements SeatSectionService {
     public SeatSection create(SeatSection seatSection) {
         StadiumEntity stadium = stadiumRepository.findById(seatSection.getStadium().getId())
                 .orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
-
+        System.out.println(stadium.getId());
         SeatSectionEntity section = SeatSectionEntity.builder()
                 .name(seatSection.getName())
                 .properName(seatSection.getProperName())

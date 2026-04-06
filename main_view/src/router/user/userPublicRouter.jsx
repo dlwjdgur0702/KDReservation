@@ -6,9 +6,14 @@ const LoadingFallback = () => <div>Loading...</div>;
 const Login = lazy(() => import("../../pages/user/LoginPage"));
 const Main = lazy(() => import("../../pages/user/MainPage"));
 const Register = lazy(() => import("../../pages/user/RegisterPage"));
-
+// const My = lazy(() => import("../../pages/user/UserMyPage"))
 const ScheduleDetail = lazy(
     () => import("../../pages/user/schedule/ScheduleDetailPage"),
+);
+const KakaoRedirect = lazy(() => import("../../pages/user/KakaoRedirectPage"));
+
+const GoogleRedirect = lazy(
+    () => import("../../pages/user/GoogleRedirectPage"),
 );
 
 const userPublicRouter = [
@@ -21,28 +26,50 @@ const userPublicRouter = [
         ),
     },
     {
-        path: "/",
-        element: (
-            <Suspense fallback={<LoadingFallback />}>
-                <Main></Main>
-            </Suspense>
-        ),
-    },
-    {
         path: "register",
         element: (
             <Suspense fallback={<LoadingFallback />}>
-                <Register></Register>
+                <Register />
             </Suspense>
         ),
     },
     {
-        path: "detail/:scheduleId",
+        path: "user/kakao",
         element: (
             <Suspense fallback={<LoadingFallback />}>
-                <ScheduleDetail />
+                <KakaoRedirect />
             </Suspense>
         ),
+    },
+    {
+        path: "user/google",
+        element: (
+            <Suspense fallback={<LoadingFallback />}>
+                <GoogleRedirect />
+            </Suspense>
+        ),
+    },
+    {
+        path: "/",
+        element: <UserLayout />, // 1. 여기서 전체 레이아웃을 감싼다.
+        children: [
+            {
+                index: true,
+                element: (
+                    <Suspense fallback={<LoadingFallback />}>
+                        <Main />
+                    </Suspense>
+                ),
+            },
+            {
+                path: "detail/:scheduleId",
+                element: (
+                    <Suspense fallback={<LoadingFallback />}>
+                        <ScheduleDetail />
+                    </Suspense>
+                ),
+            },
+        ],
     },
 ];
 

@@ -3,12 +3,27 @@ import {
     sendMagicLink,
     verifyMagicLink as verifyMagicLinkApi,
     login,
-    logout as logoutApi
+    getUserInfo,
+    refreshAccessToken,
+    logout as logoutApi,
     // @ts-expect-error - .js file import
 } from "../../apis/auth.js";
 
+import {
+    getKakaoLoginLink,
+    kakaoLogin,
+    // @ts-expect-error - .js file import
+ } from "../../apis/oauthApi.js";
+
 import { useLoginStore } from "./index";
 import type { LoginParams } from "./types";
+
+import {
+    getGoogleLoginLink,
+    googleLogin,
+    // @ts-expect-error - .js file import
+} from "../../apis/oauthApi.js";
+
 
 export const loginActions = {
     adminLogin: async (params: LoginParams) => {
@@ -17,8 +32,8 @@ export const loginActions = {
         try {
             setSigning(true);
             setError(null);
-            const res = await adminLogin(params)
-            return res
+            const res = await adminLogin(params);
+            return res;
         } catch (err) {
             const message =
                 err instanceof Error
@@ -33,9 +48,9 @@ export const loginActions = {
     sendMagicLink: async (email: string) => {
         const { setSendedEmail, setError } = useLoginStore.getState();
         try {
-            setSendedEmail(true)
-            const res = await sendMagicLink(email)
-            return res
+            setSendedEmail(true);
+            const res = await sendMagicLink(email);
+            return res;
         } catch (err) {
             const message =
                 err instanceof Error
@@ -46,19 +61,20 @@ export const loginActions = {
         }
     },
     verifyMagicLink: async (token: string) => {
-        const { setSigning, setUser, setAuthentication, setError, setIsAdmin } = useLoginStore.getState();
+        const { setSigning, setUser, setAuthentication, setError, setIsAdmin } =
+            useLoginStore.getState();
         try {
             setSigning(true);
             setError(null);
 
             const res = await verifyMagicLinkApi(token);
-            console.log(res)
+            console.log(res);
 
             // Store 상태 업데이트
             setAuthentication(true);
             setUser(res);
             // TODO: 어드민 설정, 롤 분리하여 Admin을 찾고 맞다면 어드민 IsAmin true로.
-            setIsAdmin(true)
+            setIsAdmin(true);
 
             // userInfo 쿠키는 백엔드에서 설정됨
         } catch (err) {
@@ -74,21 +90,21 @@ export const loginActions = {
     },
     login: async (email: string, password: string) => {
         const { setAuthentication, setError, setUser, setSigning, setPhoneVerified } = useLoginStore.getState();
-        
+
         try {
-            setSigning(true)
-            setError(null)
-            const res = await login(email, password)
-            setAuthentication(true)
-            setUser(res)
-            setPhoneVerified(res.phoneVerified)
+            setSigning(true);
+            setError(null);
+            const res = await login(email, password);
+            setAuthentication(true);
+            setUser(res);
+            setPhoneVerified(res.phoneVerified);
         } catch (err) {
             const message = err instanceof Error
-                    ? err.message
-                    : "알 수 없는 오류가 발생했습니다";
+                ? err.message
+                : "알 수 없는 오류가 발생했습니다";
             setError(message)
         } finally {
-            setSigning(false)
+            setSigning(false);
         }
     },
     logout: async () => {
@@ -96,19 +112,185 @@ export const loginActions = {
         try {
             await logoutApi();
             if (isAdmin) {
-                window.location.href = '/admin/login';
+                window.location.href = "/admin/login";
             } else {
-                window.location.href = '/login';
+                window.location.href = "/login";
             }
             reset();
         } catch (err) {
             console.error("로그아웃 실패:", err);
             // 에러가 발생해도 로컬 상태는 초기화하고 로그인 페이지로 이동
             if (isAdmin) {
-                window.location.href = '/admin';
+                window.location.href = "/admin";
             } else {
-                window.location.href = '/';
+                window.location.href = "/";
             }
         }
+    },
+    requestUserInfoByToken: async () => {
+        const {
+            setUser,
+            setAuthentication,
+            setError,
+            setSigning,
+            setIsAdmin,
+            setPhoneVerified,
+            signing,
+            setInitialized
+        } = useLoginStore.getState();
+        if (signing) {
+            return;
+        }
+        try {
+            setAuthentication(false);
+            setError(null);
+            setSigning(true);
+            setPhoneVerified(false);
+            const value = await getUserInfo();
+            setUser(value);
+            setPhoneVerified(value.phoneVerified);
+            const isAdmin = value.roles.includes("ADMIN");
+            setIsAdmin(isAdmin);
+            setAuthentication(true);
+        } catch (err) {
+            const message =
+                err instanceof Error
+                    ? err.message
+                    : "알 수 없는 오류가 발생했습니다";
+            setError(message);
+        } finally {
+            setSigning(false);
+            setInitialized(true); // 무한 루프 방지
+        }
+    },
+    refreshToken: async () => {
+        const {
+            setUser,
+            setAuthentication,
+            setError,
+            setIsAdmin,
+            setPhoneVerified,
+            setRefreshingToken,
+            setInitialized,
+            clearPendingRequests
+        } = useLoginStore.getState();
+        const { isRefreshingToken } = useLoginStore.getState();
+        
+        if (!isRefreshingToken) {
+            try {
+                setAuthentication(false);
+                setRefreshingToken(true);
+                setError(null);
+                setPhoneVerified(false);
+                const value = await refreshAccessToken();
+                setUser(value);
+                setPhoneVerified(value.phoneVerified);
+                const isAdmin = value.roles.includes("ADMIN");
+                setIsAdmin(isAdmin);
+                setAuthentication(true);
+                setInitialized(true)
+            } catch (err) {
+                const message =
+                    err instanceof Error
+                        ? err.message
+                        : "알 수 없는 오류가 발생했습니다";
+                setError(message);
+                clearPendingRequests();
+            } finally {
+                setRefreshingToken(false);
+            }
+        }
+    },
+    //카카오 로그인 추가
+    kakaoAuthorize: () => {
+        const { setSigning, setError } = useLoginStore.getState();
+        try {
+            setSigning(true);
+            setError(null);
+            const kakaoURL = getKakaoLoginLink();
+            window.location.href = kakaoURL;
+            //백엔드에 코드 전달
+            
+        } catch (error) {
+            const message = error instanceof Error
+                ? error.message
+                : "로그인 중 오류가 발생했습니다";
+            setError(message);
+            setSigning(false);
+            console.error("카카오 로그인 실패", error);
+        }
+    },
+    kakaoLogin: async (code: string) => {
+        const { setSigning, setUser, setAuthentication, setPhoneVerified, setIsAdmin, setError } = useLoginStore.getState();
+
+        try {
+            setSigning(true)
+            setError(null)
+            
+            const user = await kakaoLogin(code);
+
+            if(!user) {
+                throw new Error("서버로부터 유저 정보를 가져오지 못했습니다.");
+            }
+            console.log("받은 유저 정보 : ", user)
+            setUser(user)
+            setAuthentication(true)
+            setPhoneVerified(user.phoneVerified)
+            setIsAdmin(false)
+            return true
+        } catch (error) {
+            const message = error instanceof Error
+                ? error.message
+                : "로그인 중 오류가 발생했습니다";
+            setError(message);
+            console.error("카카오 로그인 실패", error);
+        } finally {
+            setSigning(false);
+}
+    },
+    //구글 로그인 추가
+     googleAuthorize: () => {
+        const { setSigning, setError } = useLoginStore.getState();
+        try {
+            setSigning(true);
+            setError(null);
+            const googleURL = getGoogleLoginLink();
+            window.location.href = googleURL;
+            //백엔드에 코드 전달
+            
+        } catch (error) {
+            const message = error instanceof Error
+                ? error.message
+                : "로그인 중 오류가 발생했습니다";
+            setError(message);
+            setSigning(false);
+            console.error("구글 로그인 실패", error);
+        }
+    },
+
+    googleLogin: async(code : string) => {
+        const {setSigning, setUser, setAuthentication, setPhoneVerified, setIsAdmin, setError} = useLoginStore.getState();
+        try {
+            setSigning(true);
+            setError(null);
+
+            const user = await googleLogin(code);
+            if(!user) throw new Error("서버로부터 유저 정보를 가져오지 못했습니다.");
+
+            setUser(user);
+            setAuthentication(true);
+            setPhoneVerified(user.phoneVerified);
+            setIsAdmin(false);
+            return true;
+        } catch (error) {
+            const message = error instanceof Error
+                ? error.message
+                : "로그인 중 오류가 발생했습니다";
+            setError(message);
+            console.error("구글 로그인 실패", error);
+        } finally {
+            setSigning(false);
+        }
+
     }
-};
+}

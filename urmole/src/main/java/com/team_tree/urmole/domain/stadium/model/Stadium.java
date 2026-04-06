@@ -26,7 +26,7 @@ public class Stadium {
     private boolean isDeleted;
 
     @Builder.Default
-    private final List<StadiumTeamEntity> stadiumTeams = new ArrayList<>();
+    private List<StadiumTeamEntity> stadiumTeams = new ArrayList<>();
 
     public StadiumEntity toEntity() {
         return StadiumEntity.builder()
@@ -49,5 +49,9 @@ public class Stadium {
                 .updatedAt(entity.getUpdatedAt())
                 .isDeleted(entity.isDeleted())
                 .build();
+    }
+
+    public void addStadiumTeam(StadiumTeamEntity stadiumTeam) {
+        this.stadiumTeams.add(stadiumTeam);
     }
 }
