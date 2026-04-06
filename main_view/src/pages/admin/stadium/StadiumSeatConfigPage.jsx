@@ -52,7 +52,9 @@ const SeatAdminView = () => {
   const handleImagesUpload = (e) => {
     const files = Array.from(e.target.files);
     if (files.length === 0 || !currentSeatId) return;
-    seatManagerActions.addSeatViewpoints(currentSeatId, files)
+    seatManagerActions.addSeatViewpoints(currentSeatId, files).then(() => {
+      seatManagerActions.getSeatAsGrid(Number(sectionId));
+    })
   };
 
   return (
@@ -64,6 +66,7 @@ const SeatAdminView = () => {
           onChange={handleImagesUpload}
           className="hidden"
           accept="image/*"
+          multiple
         />
 
         <SeatHeader id={sectionId} />

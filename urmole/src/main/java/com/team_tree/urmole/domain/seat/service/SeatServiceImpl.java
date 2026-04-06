@@ -54,12 +54,29 @@ public class SeatServiceImpl implements SeatService {
     }
 
     @Override
+    public Seat findById(Long id) {
+        SeatEntity seat = seatRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("해당 좌석을 찾을 수 없습니다."));
+        return Seat.safeFromEntity(seat);
+    }
+
+    @Override
+    public List<Seat> findAll() {
+        return seatRepository.findAll().stream().map(Seat::safeFromEntity).toList();
+    }
+
+    //////////////////////////////////
+    ///        new Functions       ///
+    //////////////////////////////////
+    
+    @Override
     @Transactional(readOnly = true)
     public List<SeatGridDTO> getSeatAsGrid(Long sectionId) {
         List<SeatEntity> entities = seatRepository.findBySectionIdOrderByRowYAscColXAsc(sectionId);
-        if (entities.isEmpty()) throw GlobalRuntimeException.EMPTY_LIST();
-
         List<SeatGridDTO> seatGrids = new ArrayList<>();
+        if (entities.isEmpty()) return seatGrids;
+
+        
         for (SeatEntity entity : entities) {
             Optional<SeatGridDTO> seatGrid = seatGrids.stream().filter(grid -> grid.getRowName().equals(entity.getRowName())).findFirst();
             if (seatGrid.isPresent()) {
@@ -80,18 +97,6 @@ public class SeatServiceImpl implements SeatService {
             }   
         }
         return seatGrids;
-    }
-
-    @Override
-    public Seat findById(Long id) {
-        SeatEntity seat = seatRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("해당 좌석을 찾을 수 없습니다."));
-        return Seat.safeFromEntity(seat);
-    }
-
-    @Override
-    public List<Seat> findAll() {
-        return seatRepository.findAll().stream().map(Seat::safeFromEntity).toList();
     }
 
     @Override

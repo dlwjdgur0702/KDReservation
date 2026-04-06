@@ -8,8 +8,6 @@ const SeatGrid = ({rows, loading, adminMode, onSeatClick }) => {
   const navigate = useNavigate();
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
 
-  
-
   // 데이터 로딩 중 처리
   // if (!rows || Object.keys(rows).length === 0) {
   // if (loading) {
