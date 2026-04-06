@@ -1,9 +1,10 @@
-import { useNavigate } from "react-router-dom"
+import { useNavigate, useLocation } from "react-router-dom"
 import { loginActions, loginSelectors } from "@/store"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
 
 const Header = () => {
     const navigate = useNavigate()
+    const location = useLocation()
     const user = loginSelectors.useUser()
     const [scrolled, setScrolled] = useState(false)
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -16,26 +17,39 @@ const Header = () => {
         return () => window.removeEventListener('scroll', handleScroll)
     }, [])
 
-    const navLinks = [
-        { label: "스케줄", path: "/schedule", active: false },
-        { label: "예매하기", path: "/tickets", active: true },
-        { label: "공연장", path: "/venues", active: false },
-    ]
+    const navLinks = useMemo(() => [
+        { label: "스케줄", path: "/schedule" },
+        { label: "예매하기", path: "/tickets" },
+        { label: "구장 정보", path: "/stadium" },
+    ], [])
 
-    const NavLink = ({ label, active, onClick }) => (
-        <button
-            onClick={onClick}
-            className={`
-                relative py-2 px-1 font-semibold text-sm transition-all duration-200
-                ${active ? 'text-user-primary' : 'text-stone-600 hover:text-user-primary'}
-            `}
-        >
-            {label}
-            {active && (
-                <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-user-primary rounded-full" />
-            )}
-        </button>
-    )
+    const isActivePath = (path) => {
+        return location.pathname === path || location.pathname.startsWith(path + "/")
+    }
+
+    const NavLink = ({ label, path, onClick }) => {
+        const active = isActivePath(path)
+
+        return (
+            <button
+                onClick={onClick}
+                aria-current={active ? "page" : undefined}
+                className={`
+                    relative py-2.5 px-4 min-h-[44px] font-semibold text-sm rounded-xl
+                    transition-all duration-200 ease-out
+                    ${active
+                        ? 'text-user-primary bg-user-primary-lighter/50 shadow-sm'
+                        : 'text-stone-600 hover:text-user-primary hover:bg-user-primary-lighter/30'
+                    }
+                `}
+            >
+                <span className="relative z-10">{label}</span>
+                {active && (
+                    <span className="absolute bottom-1 left-1/2 -translate-x-1/2 w-6 h-1 bg-user-primary rounded-full shadow-sm shadow-user-primary/40" />
+                )}
+            </button>
+        )
+    }
 
     return (
         <header className="sticky top-0 z-50 bg-user-bg">
@@ -63,12 +77,12 @@ const Header = () => {
                     </div>
 
                     {/* Desktop Navigation */}
-                    <nav className="hidden md:flex items-center gap-8">
+                    <nav className="hidden md:flex items-center gap-2" aria-label="메인 네비게이션">
                         {navLinks.map((link) => (
                             <NavLink
                                 key={link.label}
                                 label={link.label}
-                                active={link.active}
+                                path={link.path}
                                 onClick={() => navigate(link.path)}
                             />
                         ))}
@@ -135,31 +149,40 @@ const Header = () => {
                 {/* Mobile Menu */}
                 {mobileMenuOpen && (
                     <div className="lg:hidden border-t border-stone-200 bg-user-bg pb-4 animate-in slide-in-from-top">
-                        <nav className="flex flex-col px-6 py-4 space-y-2">
-                            {navLinks.map((link) => (
-                                <button
-                                    key={link.label}
-                                    onClick={() => {
-                                        navigate(link.path)
-                                        setMobileMenuOpen(false)
-                                    }}
-                                    className={`
-                                        text-left py-3 px-4 rounded-xl font-semibold transition-all duration-200
-                                        ${link.active
-                                            ? 'bg-user-primary-lighter text-user-primary'
-                                            : 'text-stone-600 hover:bg-user-card-light'
-                                        }
-                                    `}
-                                >
-                                    {link.label}
-                                </button>
-                            ))}
+                        <nav className="flex flex-col px-6 py-4 space-y-2" aria-label="모바일 네비게이션">
+                            {navLinks.map((link) => {
+                                const active = isActivePath(link.path)
+                                return (
+                                    <button
+                                        key={link.label}
+                                        onClick={() => {
+                                            navigate(link.path)
+                                            setMobileMenuOpen(false)
+                                        }}
+                                        aria-current={active ? "page" : undefined}
+                                        className={`
+                                            text-left py-3.5 px-4 min-h-[48px] rounded-xl font-semibold transition-all duration-200
+                                            ${active
+                                                ? 'bg-user-primary-lighter text-user-primary shadow-sm'
+                                                : 'text-stone-600 hover:bg-user-primary-lighter/20 hover:text-user-primary'
+                                            }
+                                        `}
+                                    >
+                                        <span className="flex items-center justify-between">
+                                            <span>{link.label}</span>
+                                            {active && (
+                                                <span className="w-1.5 h-1.5 bg-user-primary rounded-full" />
+                                            )}
+                                        </span>
+                                    </button>
+                                )
+                            })}
                             <button
                                 onClick={() => {
                                     navigate("/my")
                                     setMobileMenuOpen(false)
                                 }}
-                                className="text-left py-3 px-4 text-stone-600 hover:bg-user-card-light rounded-xl font-semibold transition-all duration-200"
+                                className="text-left py-3.5 px-4 min-h-[48px] text-stone-600 hover:bg-user-primary-lighter/20 hover:text-user-primary rounded-xl font-semibold transition-all duration-200"
                             >
                                 마이페이지
                             </button>

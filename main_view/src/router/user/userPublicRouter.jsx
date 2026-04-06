@@ -69,6 +69,14 @@ const userPublicRouter = [
                     </Suspense>
                 ),
             },
+            {
+                path: "stadium",
+                element: (
+                    <Suspense fallback={<LoadingFallback />}>
+                        
+                    </Suspense>
+                ),
+            },
         ],
     },
 ];
