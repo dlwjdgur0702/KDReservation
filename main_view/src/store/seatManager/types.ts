@@ -19,12 +19,15 @@ export interface SeatManagerState {
     loading: boolean;
     error: string | null;
 
+
+    // new functions
     newRows: NewSeatRows;
     currentViewpoints: SeatViewpoint[];
-}
+}   
+
 
 export interface SeatManagerActions {
-    setAdminMode: (mode: 'layout' | 'view') => void;
+    
     setSelectedSeat: (seat: { rowName: string; index: number } | null) => void;
     setRows: (rows: SeatRows) => void;
     toggleSeatActive: (rowName: string, index: number) => void;
@@ -34,10 +37,13 @@ export interface SeatManagerActions {
     deleteRow: (rowName: string) => void;
     saveLayout: (sectionId: number, layoutData: SeatRows) => Promise<boolean>;
     fetchSeatsForSection: (sectionId: number) => Promise<void>;
+    
+
+
+    setAdminMode: (mode: 'layout' | 'view') => void;
     setLoading: (loading: boolean) => void;
     setError: (error: string | null) => void;
     reset: () => void;
-
     // new Functions
     setNewRows: (rows: NewSeatRows) => void;
     setCurrentViewpoints: (viewpoints: SeatViewpoint[]) => void;

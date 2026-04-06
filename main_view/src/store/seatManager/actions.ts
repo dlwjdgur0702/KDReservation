@@ -148,21 +148,6 @@ const seatManagerTryActionController = async (action: () => Promise<void>) => {
     }
 };
 
-const getNextType = (currentType: SeatType): SeatType => {
-    switch (currentType) {
-        case 'regular':
-            return 'aisle';
-        case 'aisle':
-            return 'pillar';
-        case 'pillar':
-            return 'entrance';
-        case 'entrance':
-            return 'regular';
-        default:
-            return 'regular';
-    }
-}
-
 const transformSeatListToRows = (seatList: any[]) => {
     if (!Array.isArray(seatList)) return {};
     const rows: SeatRows = {};
@@ -183,6 +168,21 @@ const transformSeatListToRows = (seatList: any[]) => {
     });
     return rows;
 };
+
+const getNextType = (currentType: SeatType): SeatType => {
+    switch (currentType) {
+        case 'regular':
+            return 'aisle';
+        case 'aisle':
+            return 'pillar';
+        case 'pillar':
+            return 'entrance';
+        case 'entrance':
+            return 'regular';
+        default:
+            return 'regular';
+    }
+}
 
 // List<SeatGridDTO>를 Record<string, Seat[]>로 변환
 const transformSeatGridDTOToNewRows = (seatGridDTOList: any[]): NewSeatRows => {

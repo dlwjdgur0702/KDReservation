@@ -64,49 +64,7 @@ public class SeatServiceImpl implements SeatService {
     public List<Seat> findAll() {
         return seatRepository.findAll().stream().map(Seat::safeFromEntity).toList();
     }
-
-    //////////////////////////////////
-    ///        new Functions       ///
-    //////////////////////////////////
     
-    @Override
-    @Transactional(readOnly = true)
-    public List<SeatGridDTO> getSeatAsGrid(Long sectionId) {
-        List<SeatEntity> entities = seatRepository.findBySectionIdOrderByRowYAscColXAsc(sectionId);
-        List<SeatGridDTO> seatGrids = new ArrayList<>();
-        if (entities.isEmpty()) return seatGrids;
-
-        
-        for (SeatEntity entity : entities) {
-            Optional<SeatGridDTO> seatGrid = seatGrids.stream().filter(grid -> grid.getRowName().equals(entity.getRowName())).findFirst();
-            if (seatGrid.isPresent()) {
-                SeatGridDTO sg = seatGrid.get();
-                Seat seat = Seat.safeFromEntity(entity);
-                seat.setViewpoints(entity.getViewpoints().stream().map(SeatViewpoint::fromEntity).toList());
-                sg.addSeat(seat);
-            } else {
-                SeatGridDTO sg = new SeatGridDTO();
-                sg.setRowName(entity.getRowName());
-
-                Seat seat = Seat.safeFromEntity(entity);
-                seat.setViewpoints(entity.getViewpoints().stream().map(SeatViewpoint::fromEntity).toList());
-                List<Seat> seatList = new ArrayList<>();
-                seatList.add(seat);
-                sg.setSeats(seatList);
-                seatGrids.add(sg);
-            }   
-        }
-        return seatGrids;
-    }
-
-    @Override
-    public List<Seat> findBySectionIdAndRowName(Long sectionId, String rowName) {
-        return seatRepository.findBySectionIdAndRowNameOrderByRowYAscColXAsc(sectionId, rowName)
-                .stream()
-                .map(Seat::safeFromEntity)
-                .toList();
-    }
-
     @Override
     @Transactional
     public void saveSeats(Long sectionId, SeatLayoutRequestDTO request) {
@@ -172,6 +130,48 @@ public class SeatServiceImpl implements SeatService {
             e.printStackTrace(); // 콘솔에 상세한 에러 원인 출력
             throw e; // 트랜잭션 롤백을 위해 다시 던짐
         }
+    }
+
+    //////////////////////////////////
+    ///        new Functions       ///
+    //////////////////////////////////
+    
+    @Override
+    @Transactional(readOnly = true)
+    public List<SeatGridDTO> getSeatAsGrid(Long sectionId) {
+        List<SeatEntity> entities = seatRepository.findBySectionIdOrderByRowYAscColXAsc(sectionId);
+        List<SeatGridDTO> seatGrids = new ArrayList<>();
+        if (entities.isEmpty()) return seatGrids;
+
+        
+        for (SeatEntity entity : entities) {
+            Optional<SeatGridDTO> seatGrid = seatGrids.stream().filter(grid -> grid.getRowName().equals(entity.getRowName())).findFirst();
+            if (seatGrid.isPresent()) {
+                SeatGridDTO sg = seatGrid.get();
+                Seat seat = Seat.safeFromEntity(entity);
+                seat.setViewpoints(entity.getViewpoints().stream().map(SeatViewpoint::fromEntity).toList());
+                sg.addSeat(seat);
+            } else {
+                SeatGridDTO sg = new SeatGridDTO();
+                sg.setRowName(entity.getRowName());
+
+                Seat seat = Seat.safeFromEntity(entity);
+                seat.setViewpoints(entity.getViewpoints().stream().map(SeatViewpoint::fromEntity).toList());
+                List<Seat> seatList = new ArrayList<>();
+                seatList.add(seat);
+                sg.setSeats(seatList);
+                seatGrids.add(sg);
+            }   
+        }
+        return seatGrids;
+    }
+
+    @Override
+    public List<Seat> findBySectionIdAndRowName(Long sectionId, String rowName) {
+        return seatRepository.findBySectionIdAndRowNameOrderByRowYAscColXAsc(sectionId, rowName)
+                .stream()
+                .map(Seat::safeFromEntity)
+                .toList();
     }
 
     @Override
