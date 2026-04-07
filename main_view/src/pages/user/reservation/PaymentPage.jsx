@@ -110,7 +110,7 @@ const PaymentPage = () => {
         const pgMapping = {
           card: 'html5_inicis', // 이니시스 테스트 (결제 후 자동 취소됨)
           kakao: 'kakaopay.TC0ONETIME', // 카카오페이 테스트
-          vbank: 'html5_inicis.VBank', // 이니시스 가상계좌 (예시)
+          vbank: 'html5_inicis', // 이니시스 가상계좌 (예시)
         };
 
         IMP.request_pay({
@@ -122,9 +122,27 @@ const PaymentPage = () => {
           buyer_email: userInfo.email,
           buyer_name: userInfo.name,
           buyer_tel: userInfo.phone,
+          vbank_due: '202604102359',
         }, async (rsp) => {
           if (rsp.success) {
-            navigate(`/tickets/success?imp_uid=${rsp.imp_uid}&merchant_uid=${rsp.merchant_uid}&pay_method=${paymentMethod}`);
+            console.log("발급 계좌:", rsp.vbank_num);
+            const successParams = {
+              imp_uid: rsp.imp_uid,
+              merchant_uid: rsp.merchant_uid,
+              pay_method: paymentMethod,
+              amount: totalPrice + fee - discount, // 실제 결제 금액
+            };
+
+            // 가상 계좌인 경우 추가 정보 포함
+            if (paymentMethod === 'vbank') {
+              successParams.vbank_num = rsp.vbank_num;
+              successParams.vbank_name = rsp.vbank_name;
+              successParams.vbank_holder = rsp.vbank_holder;
+              successParams.vbank_date = rsp.vbank_date; // 입금 마감 시간 (Unix timestamp)
+            }
+
+            // navigate의 state로 전달 (URL이 너무 길어지는 것을 방지)
+            navigate('/tickets/success', { state: successParams });
           } else {
             alert(`결제 실패: ${rsp.error_msg}`);
           }
