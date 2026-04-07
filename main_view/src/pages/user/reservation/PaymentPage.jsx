@@ -63,20 +63,20 @@ const PaymentPage = () => {
       if (paymentMethod === 'toss') {
         // --- [토스 페이먼츠 직접 연동] ---
         // 사용자 요청에 따라 토스 관련 코드는 주석 처리합니다.
-        /*
+        
         if (!window.TossPayments) {
             alert('Toss SDK가 로드되지 않았습니다. 페이지를 새로고침 해주세요.');
             return;
         }
         
         // 토스 공식 문서 제공 최신 샌드박스 키 (test_ck_oaL9z0Pj8qrx7E25974rEqYv81dz)
-        const tossPayments = window.TossPayments("test_ck_oaL9z0Pj8qrx7E25974rEqYv81dz"); 
+        const tossPayments = window.TossPayments("test_ck_XZYkKL4MrjoP6MJAqdJR80zJwlEW"); 
         
         tossPayments.requestPayment('카드', { 
           amount: totalPrice + fee - discount,
           orderId: reservation.reservation_code,
           orderName: `${selectedSection?.name || '야구'} 좌석 예매`,
-          successUrl: `${window.location.origin}/tickets/success`,
+          successUrl: `${window.location.origin}/tickets/success?pay_method=toss`,
           failUrl: `${window.location.origin}/tickets/fail`,
           customerEmail: userInfo.email,
           customerName: userInfo.name,
@@ -86,15 +86,10 @@ const PaymentPage = () => {
           } else {
             console.error('토스 결제 오류:', err);
             // --- 테스트용 우회 로직 ---
-            if (window.confirm(`토스 결제창 호출에 실패했습니다 (${err.message}). \n테스트를 위해 결제 성공 페이지로 강제 이동하시겠습니까?`)) {
-               navigate(`/tickets/success?merchant_uid=${reservation.reservation_code}&pay_method=toss_fail_bypass`);
-            }
+            alert(`결제 준비 중 오류가 발생했습니다: ${err.message}`);
           }
         });
-        */
-        alert('토스페이먼츠 연동은 주석 처리되었습니다. 다른 결제 수단을 선택해주세요.');
-      } else if (paymentMethod === 'naver') {
-        alert('네이버페이 테스트는 별도의 가맹점 설정이 필요하여 공용 테스트 ID로는 지원되지 않습니다. 카카오페이 또는 신용카드를 이용해 주세요.');
+        
       } else {
         // --- [포트원(아임포트) 연동] ---
         const { IMP } = window;
