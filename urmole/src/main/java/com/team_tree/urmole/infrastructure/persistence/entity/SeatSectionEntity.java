@@ -72,7 +72,7 @@ public class SeatSectionEntity {
     @Builder.Default
     private List<SeatEntity> seats = new ArrayList<>();
 
-    @Column(name = "seat_layout", columnDefinition = "LONGTEXT")
+    @Column(name = "section_layout", columnDefinition = "LONGTEXT")
     private String sectionLayout;
 
     public void updateSectionLayout(String sectionLayout) {
