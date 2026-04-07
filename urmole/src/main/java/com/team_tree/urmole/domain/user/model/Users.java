@@ -48,6 +48,8 @@ public class Users extends User {
 
     private LocalDateTime updatedAt;
 
+    private Boolean delFlag;
+
     public UsersEntity toEntity() {
         return UsersEntity.builder()
                 .id(id)
@@ -64,16 +66,17 @@ public class Users extends User {
     }
 
     public static Users fromEntity(UsersEntity entity) {
+
         Users user = new Users(entity.getEmail(), entity.getPassword(), entity.getRoles());
         user.setId(entity.getId());
         user.setName(entity.getName());
         user.setPhone(entity.getPhone());
-        user.setRoles(entity.getRoles());
         user.setPhoneVerified(entity.isPhoneVerified());
         user.setProvider(entity.getProvider());
         user.setProviderId(entity.getProviderId());
         user.setCreatedAt(entity.getCreatedAt());
         user.setUpdatedAt(entity.getUpdatedAt());
+        user.setDelFlag(entity.getDelFlag());
         return user;
     }
 

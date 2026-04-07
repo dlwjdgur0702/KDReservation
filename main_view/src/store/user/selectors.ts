@@ -1,11 +1,11 @@
 import { useUserStore } from ".";
 
-// //유저 목록만 골라오기
-// export const useUsers = () => useUserStore((state) => state.users);
+//유저 목록만 골라오기
+export const useUsers = () => useUserStore((state) => state.users);
 
-// //로딩 및 에러 상태만 골라오기
-// export const useUserLoading = () => useUserStore((state) => state.loading);
-// export const useUserError = () => useUserStore((state) => state.error);
+//로딩 및 에러 상태만 골라오기
+export const useUserLoading = () => useUserStore((state) => state.loading);
+export const useUserError = () => useUserStore((state) => state.error);
 
 // //페이징 관련 정보만 가져오기
 // export const useUserPagination = () => useUserStore((state) => ({
@@ -30,7 +30,7 @@ export const userSelectors = {
     useFilters: () => useUserStore((state) => state.filters),
     useResetFilters: () => useUserStore((state) => state.resetFilters),
     useIsEditing: () => useUserStore((state) => state.isEditing),
-
+    useKeyword: () => useUserStore((state) => state.filters.keyword),
 
     //
     //          Pagination

@@ -5,10 +5,10 @@ import type { UserSearchParams, UserState } from "./types";
 
 // 1. 초기값 설정
 const initialFilters: UserSearchParams = {
-    keyword: '',
-    options: 'NAME',
-    provider: '',
-    delFlag: false,
+    keyword: null,
+    options: null,
+    provider: null,
+    delFlag: null,
     page: 1,
     size: 10
 };
@@ -32,12 +32,16 @@ interface UserStateWithActions extends UserState {
     setLoading: (loading: boolean) => void;
     setError: (error: string | null) => void;
 
-    //페이징 & 필터 액션
+    //페이징 액션
     setCurrentPage: (page:number) => void;
     setTotalPages: (totalPages:number) => void;
     setTotalElements: (totalElements:number) => void; 
-    setFilters: (filters:Partial<UserSearchParams>) => void;
+
+    //필터 액션
+    setFilters: (filters:UserSearchParams) => void;
     resetFilters : () => void;
+
+    updateFilter: (key: keyof UserSearchParams, value: UserSearchParams[keyof UserSearchParams]) => void;
 
     //상세 정보 액션
     setIsEditing : (isEditing : boolean) => void;
@@ -66,6 +70,11 @@ export const useUserStore = create<UserStateWithActions>()(
                 currentPage : 1
             })),
             resetFilters: () => set({filters:initialFilters, currentPage:1}),
+
+            updateFilter: (key, value) => set((state) => ({
+                filters: {...state.filters, [key]: value },
+                currentPage:1
+            })),
 
             //상세 & 초기화
             setIsEditing:(isEditing) => set({ isEditing }),

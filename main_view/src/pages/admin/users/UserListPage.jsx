@@ -4,22 +4,32 @@ import { userSelectors } from "../../../store/user/selectors"
 import { userActions } from '../../../store/user/actions';
 import { ListView, ErrorMessage, AdminContentHeader } from '@/components';
 import { formatDateTime } from "@/utils/dateUtil"; // 경로 확인 필요
+import { useUserStore } from "../../../store/user";
+import Pagination from "../../../components/common/Pagination";
 
 
 const UserListPage = () => {
 
     const navigate = useNavigate();
 
+    // const users = userSelectors.useUsers();
+    // const loading = userSelectors.useLoading();
+    const error = userSelectors.useError();
+
     // ✅ 필터창 열림/닫힘 상태
     const [isFilterOpen, setIsFilterOpen] = useState(false);
 
-    //Seclector를 통해 스토어에서 필요한 데이터 가져오기
-    const { users, loading, totalElements, searchKeyword } = userSelectors
-    // const users = userSelectors.useUsers();
-    // const loading = userSelectors.useUserLoading();
-    // const error = userSelectors.useUserError();
+    const storeFilters = userSelectors.useFilters();
 
-    const storeFilters = userSelectors.useUserFilters();
+    //Seclector를 통해 스토어에서 필요한 데이터 가져오기
+    const searchKeyword = userSelectors.useKeyword()
+    const loading = userSelectors.useLoading()
+    const totalElements = userSelectors.useTotalElements()
+    const users = userSelectors.useUsers()
+    const currentPage = userSelectors.useCurrentPage()
+    const totalPages = userSelectors.useTotalPages()
+
+
 
 
     //초기 데이터 로드 및 필터/페이지 변경
@@ -36,26 +46,27 @@ const UserListPage = () => {
             providers: filterParams?.provider || filters.provider,
             delFlag: filterParams?.delFlag ?? filters.delFlag
         };
-        await userActions.fetchUsers(params);
+        await userActions.fetchUser(params);
     }
+
+     //필터 변경 핸들러
+    const handleFilterChange = (key, value) => {
+        // setLocalFilters(prev => ({ ...prev, [key]: value }));
+        userActions.updateSearchFilter(key, value);
+    };
 
     // 검색/필터 핸들러
     const handleSearch = () => {
-        // userActions.updateSearchFilter({
-        //     keyword: searchKeyword,
-        //     ...localFilters,
-        //     page: 1 //검색 시 1페이지로 이동
-        // });
+        userActions.updateSearchFilter('page',1); //검색 시 1페이지로
+        userActions.fetchUser();
     };
-    //필터 변경 핸들러
-    const handleFilterChange = (key, value) => {
-        // setLocalFilters(prev => ({ ...prev, [key]: value }));
-    };
+  
     //필터 초기화
     const handleFilterReset = () => {
         // setSearchKeyword('');
         // setLocalFilters({ options: 'NAME', provider: '', delFlag: false });
         // userActions.resetFilters();
+        userActions.resetFilterAndFetch();
     }
 
 
@@ -133,24 +144,24 @@ const UserListPage = () => {
 
     return (
         <div className="p-6 md:p-8 max-w-7xl mx-auto animate-fade-in-up">
-            
-             
+
+
             <AdminContentHeader
-                title={"회원 관리"}
+                title={"회원"}
                 summery={`총 ${totalElements}명의 사용자를 관리 중입니다. ><`}
                 searchValue={searchKeyword}
-                // onSearchChange={setSearchKeyword}
+                onSearchChange={userActions.setKeyword}
                 onSearch={handleSearch}
                 searchPlaceholder="검색어를 입력하세요"
                 isFilterOpen={isFilterOpen}
-                // onFilterToggle={() => setIsFilterOpen(!isFilterOpen)}
+                onFilterToggle={() => setIsFilterOpen(!isFilterOpen)}
                 filterContent={
                     <div className="flex flex-wrap gap-4 p-4 bg-dark-surface rounded-lg border border-dark-border">
                         {/* 검색 조건 선택 (EMAIL, NAME, PHONE) */}
                         <select
-                            value={localFilters.options}
+                            value={storeFilters.options}
                             onChange={(e) => handleFilterChange('options', e.target.value)}
-                            className="bg-dark-bg border border-dark-border rounded px-3 py-2 text-sm"
+                            className="bg-dark-bg border border-dark-border rounded px-3 py-2 text-sm text-white"
                         >
                             <option value="NAME">이름</option>
                             <option value="EMAIL">이메일</option>
@@ -159,9 +170,9 @@ const UserListPage = () => {
 
                         {/* 로그인 방식 필터 */}
                         <select
-                            value={localFilters.provider}
+                            value={storeFilters.provider}
                             onChange={(e) => handleFilterChange('provider', e.target.value)}
-                            className="bg-dark-bg border border-dark-border rounded px-3 py-2 text-sm"
+                            className="bg-dark-bg border border-dark-border rounded px-3 py-2 text-sm text-white"
                         >
                             <option value="">모든 방식</option>
                             <option value="LOCAL">일반</option>
@@ -173,8 +184,8 @@ const UserListPage = () => {
                         <button onClick={handleFilterReset} className="btn-secondary px-4 py-2 rounded text-sm">초기화</button>
                     </div>
                 }
-            /> 
-            
+            />
+
 
             <ErrorMessage message={error} />
 
@@ -190,6 +201,8 @@ const UserListPage = () => {
             <div className="text-gray-400">
                 현재 페이지: {currentPage} / 전체 페이지: {totalPages}
             </div>
+            
+            <Pagination></Pagination>
 
         </div>
     );

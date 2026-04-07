@@ -12,7 +12,6 @@ import com.team_tree.urmole.interfaces.dto.request.user.UsersRegisterDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageResponseDTO;
 
-
 public interface UsersService {
 
     public Users findById(Long id);
@@ -40,4 +39,5 @@ public interface UsersService {
     // public boolean resetPassword(UsersResetPasswordReqDTO dto);
 
     // public boolean verifyPhoneNumber();
+    // void deleteUser(Long id);
 }

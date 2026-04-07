@@ -7,8 +7,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.team_tree.urmole.domain.user.model.Users;
+import com.team_tree.urmole.domain.user.repository.UsersRepository;
 import com.team_tree.urmole.infrastructure.persistence.entity.UsersEntity;
-import com.team_tree.urmole.infrastructure.persistence.repository.UsersRepository;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;

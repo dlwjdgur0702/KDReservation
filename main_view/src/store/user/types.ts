@@ -1,10 +1,10 @@
 import type { User } from "../login/types";
 
 export interface UserSearchParams {
-    keyword: string;
-    options: 'NAME' | 'EMAIL' | 'PHONE';
-    provider?: string;
-    delFlag?: boolean;
+    keyword: string | null;
+    options: 'NAME' | 'EMAIL' | 'PHONE' | null;
+    provider?: string | null;
+    delFlag?: boolean | null;
     page: number;
     size: number;
 }
@@ -14,10 +14,12 @@ export interface UserState {
     users: User[];
     loading: boolean;
     error: string | null;
+    //페이징 상태
     currentPage: number;
     totalPages: number;
     totalElements: number;
     pageSize: number;
+    //검색 필터 상태
     filters: UserSearchParams;
     isEditing: boolean;
 }

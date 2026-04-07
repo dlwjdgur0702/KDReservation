@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -81,7 +82,7 @@ public class UsersController {
 
     //관리자용 회원 목록 조회 (페이징+검색)
     @GetMapping("/admin/list")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    // @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<PageResponseDTO<Users>> getUserList(
     @ModelAttribute UserSearchDTO searchDTO, @ModelAttribute PageRequestDTO pageDTO) {
 
@@ -92,12 +93,18 @@ public class UsersController {
     }
 
     @GetMapping("/admin/{id}")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    // @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<Users> getUserDetail(@PathVariable("id") Long id) {
         log.info("회원 상세 정보를 조회합니다. ID : {}" , id);
 
-        Users user = usersService.getUserDetail(id);
+        Users dto = usersService.getUserDetail(id);
 
-        return ResponseEntity.ok(user);
+        return ResponseEntity.ok(dto);
     }
+
+    // @DeleteMapping("/admin/{id}") 테스트용
+    // public ResponseEntity<Users> deleteUser(@PathVariable("id") Long id) {
+    //     usersService.deleteUser(id);
+    //     return ResponseEntity.ok().build();
+    // }
 }

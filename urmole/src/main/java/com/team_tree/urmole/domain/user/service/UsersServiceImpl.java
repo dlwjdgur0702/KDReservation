@@ -19,11 +19,12 @@ import com.team_tree.urmole.domain.auth.exception.AuthErrorCode;
 import com.team_tree.urmole.domain.user.exception.UsersRuntimeException;
 import com.team_tree.urmole.domain.user.model.Role;
 import com.team_tree.urmole.domain.user.model.Users;
+import com.team_tree.urmole.domain.user.repository.UsersRepository;
 import com.team_tree.urmole.global.common.util.JWTUtil;
 import com.team_tree.urmole.global.error.exception.BusinessException;
 import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;
 import com.team_tree.urmole.infrastructure.persistence.entity.UsersEntity;
-import com.team_tree.urmole.infrastructure.persistence.repository.UsersRepository;
+
 import com.team_tree.urmole.interfaces.dto.request.auth.GoogleUserInfo;
 import com.team_tree.urmole.interfaces.dto.request.auth.KakaoUserInfo;
 import com.team_tree.urmole.interfaces.dto.request.user.UserSearchDTO;
@@ -208,10 +209,10 @@ public class UsersServiceImpl implements UsersService {
         // 3. 리포지토리 검색 호출 (UsersRepositoryImpl의 search 메서드)
         Page<UsersEntity> page = usersRepository.search(dto, pageable);
 
-        // 4. 엔티티 리스트를 도메인(Users) 리스트로 변환
+        // 4. 엔티티 리스트를 DTO 리스트로 변환
         List<Users> result = page.getContent()
                 .stream()
-                .map(entity -> Users.fromEntity(entity)) // 이전에 만든 변환 로직 사용
+                .map(entity -> Users.fromEntity(entity))
                 .collect(Collectors.toList());
 
         // 5. 만든 PageResponseDTO에 담아서 반환
@@ -225,8 +226,9 @@ public class UsersServiceImpl implements UsersService {
     public Users getUserDetail(Long id) {
         UsersEntity entity = usersRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(AuthErrorCode.USER_NOT_FOUND));
-        // DTO로 변환
+        
         return Users.fromEntity(entity);
     }
+
 
 }
