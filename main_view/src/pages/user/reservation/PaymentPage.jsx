@@ -4,6 +4,13 @@ import { UserDefaultCard } from "@/components/common/card";
 
 import { reservationApi } from '@/apis/reservation';
 
+// 아이콘 이미지 import
+import KakaoPayIcon from '@/assets/payment_icon_yellow_large.png';
+import TossLogoIcon from '@/assets/Toss_Logo_Simple.png';
+import CreditCardIcon from '@/assets/free-icon-creadit-card-17383439.png'
+import VirtualAccountIcon from '@/assets/free-icon-bank-account-3398016.png'
+
+
 const PaymentPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -103,11 +110,12 @@ const PaymentPage = () => {
         const pgMapping = {
           card: 'html5_inicis', // 이니시스 테스트 (결제 후 자동 취소됨)
           kakao: 'kakaopay.TC0ONETIME', // 카카오페이 테스트
+          vbank: 'html5_inicis.VBank', // 이니시스 가상계좌 (예시)
         };
 
         IMP.request_pay({
           pg: pgMapping[paymentMethod],
-          pay_method: "card",
+          pay_method: paymentMethod === 'vbank' ? 'vbank' : 'card', // 가상계좌 선택 시 pay_method를 'vbank'로 설정
           merchant_uid: reservation.reservation_code,
           name: `${selectedSection?.name || '야구'} 좌석 예매`,
           amount: totalPrice + fee - discount,
@@ -243,10 +251,10 @@ const PaymentPage = () => {
                 </h2>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   {[
-                    { id: 'card', name: '신용카드', icon: 'credit_card' },
-                    { id: 'kakao', name: '카카오페이', color: 'bg-[#FEE500]' },
-                    { id: 'naver', name: '네이버페이', color: 'bg-[#03C75A]' },
-                    { id: 'toss', name: '토스페이', color: 'bg-blue-600' }
+                    { id: 'card', name: '신용카드', iconSrc: CreditCardIcon, iconClassName: "w-10 h-12"},
+                    { id: 'kakao', name: '카카오페이', iconSrc: KakaoPayIcon, iconClassName: "w-12 h-12" },
+                    { id: 'toss', name: '토스', iconSrc: TossLogoIcon, iconClassName: "w-24 h-12" },
+                    { id: 'vbank', name: '가상 계좌', iconSrc: VirtualAccountIcon, iconClassName: "w-10 h-12" }
                   ].map((method) => (
                     <button
                       key={method.id}
@@ -258,8 +266,10 @@ const PaymentPage = () => {
                     >
                       {method.icon ? (
                         <span className="material-symbols-outlined text-stone-400">{method.icon}</span>
+                      ) : method.iconSrc ? (
+                        <img src={method.iconSrc} alt={method.name} className={`${method.iconClassName || "w-10 h-10"} object-contain`} />
                       ) : (
-                        <div className={`w-6 h-6 rounded-md ${method.color}`}></div>
+                        <div className={`w-10 h-10 rounded-md ${method.color}`}></div>
                       )}
                       <span className="text-xs font-bold tracking-tighter">{method.name}</span>
                     </button>
