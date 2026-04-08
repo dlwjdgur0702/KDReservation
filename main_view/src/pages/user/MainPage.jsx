@@ -169,7 +169,7 @@ const MainPage = () => {
                                     <p className="text-m text-stone-500 max-w-xs font-semibold">경기장 : {schedules[0].match?.stadium?.name || "TBD"}</p>
                                     {schedules[0].match?.homeTeam?.myTeam ? (
                                         <button 
-                                            onClick={() => navigate(`/tickets/reserve/${schedules[0].id}`)}
+                                            onClick={() => navigate(`seat-selection/${schedules[0].id}`)}
                                             className="bg-[#4a7c59] text-white px-8 py-3 rounded-lg font-bold shadow-lg hover:translate-y-[-2px] transition-transform uppercase tracking-wide active:scale-95"
                                         >
                                             예매하기

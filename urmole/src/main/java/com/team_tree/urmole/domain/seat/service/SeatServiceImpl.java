@@ -52,7 +52,7 @@ public class SeatServiceImpl implements SeatService {
     public List<Seat> findBySectionIdOrderByRowYAscColXAsc(Long sectionId) {
         return seatRepository.findBySectionIdOrderByRowYAscColXAsc(sectionId)
                 .stream()
-                .map(Seat::safeFromEntity)
+                .map(Seat::fromEntity)
                 .toList();
     }
 

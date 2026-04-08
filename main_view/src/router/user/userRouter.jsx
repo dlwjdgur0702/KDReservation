@@ -20,10 +20,6 @@ const userRouter = [
         element: <Suspense fallback={<LoadingFallback />}><SelectSeat /></Suspense>,
     },
     {
-        path: "tickets/reserve/:scheduleId",
-        element: <Suspense fallback={<LoadingFallback />}><ReservationPage /></Suspense>,
-    },
-    {
         path: "tickets/payment",
         element: <Suspense fallback={<LoadingFallback />}><PaymentPage /></Suspense>,
     },
