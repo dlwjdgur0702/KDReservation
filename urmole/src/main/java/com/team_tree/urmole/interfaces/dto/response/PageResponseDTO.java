@@ -12,7 +12,7 @@ public class PageResponseDTO<E> {
     private List<Integer> pageNumberList;
     private PageRequestDTO pageRequestDTO;
     private boolean prev, next;
-    private int totalCount, prevPage, nextPage, totalPage, current;
+    private int totalCount, prevPage, nextPage, totalPage, current, lastPageNumber;
 
     // @Builder(builderClassName = "withAll")
     public PageResponseDTO(List<E> dtoList, PageRequestDTO pageRequestDTO, long totalCount) {
@@ -53,6 +53,8 @@ public class PageResponseDTO<E> {
 
         // 페이지의 개수.
         this.totalPage = this.pageNumberList.size();
+
+        this.lastPageNumber = last;
 
         // 현재 페이지.
         this.current = pageRequestDTO.getPage();

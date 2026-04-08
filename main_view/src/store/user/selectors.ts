@@ -39,7 +39,7 @@ export const userSelectors = {
     useCurrentPage: () => useUserStore((state) => state.currentPage),
     useTotalPages: () => useUserStore((state) => state.totalPages),
     useTotalElements: () => useUserStore((state) => state.totalElements),
-
+    useLastPageNumber: () => useUserStore((state) => state.lastPageNumber)
 }
 
 

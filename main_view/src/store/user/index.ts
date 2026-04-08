@@ -22,7 +22,14 @@ const initialState: UserState = {
     totalElements: 0,
     pageSize: 10,
     filters: initialFilters,
-    isEditing: false
+    isEditing: false,
+    // 페이징 관련 상태 추가
+    pageNumberList : [],
+    prev : false,
+    next : false,
+    prevPage : 0,
+    nextPage : 0,
+    lastPageNumber : 0
 };
 
 
@@ -46,6 +53,14 @@ interface UserStateWithActions extends UserState {
     //상세 정보 액션
     setIsEditing : (isEditing : boolean) => void;
     reset : () =>  void;
+
+    //페이징 액션 추가
+    setPageNumberList : (list : number[]) => void;
+    setPrev : (prev : boolean) => void;
+    setNext : (next : boolean) => void;
+    setPrevPage : (page : number) => void;
+    setNextPage : (page : number) => void;
+    setLastPageNumber : (page : number) => void;
 }
 
 //5. 스토어 생성
@@ -79,7 +94,14 @@ export const useUserStore = create<UserStateWithActions>()(
             //상세 & 초기화
             setIsEditing:(isEditing) => set({ isEditing }),
             reset: () => set(initialState),
-        
+
+            //페이징 상태 업데이트
+            setPageNumberList:(pageNumberList) =>set({pageNumberList}),
+            setPrev : (prev) => set({prev}),
+            setNext : (next) => set({next}),
+            setPrevPage : (prevPage) => set({prevPage}),
+            setNextPage : (nextPage) => set({nextPage}),
+            setLastPageNumber : (lastPageNumber) => set({lastPageNumber})
         }),
         {name:"UserStore"}
     )

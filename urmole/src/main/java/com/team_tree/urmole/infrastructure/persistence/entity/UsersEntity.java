@@ -60,7 +60,10 @@ public class UsersEntity {
     @LastModifiedDate
     private LocalDateTime updatedAt;
 
+    //TODO : 추후 enum으로 변경 (활동/휴먼/탈퇴)
     private Boolean delFlag;
+
+    
 
     public void addRole(Role role) {
         roles.add(role);

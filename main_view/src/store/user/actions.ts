@@ -9,11 +9,17 @@ import {
 export const userActions = {
     // 회원 목록 조회 (검색 및 페이징)
     fetchUser : async() => {
-        const {filters, setLoading, setUsers, setTotalPages, setTotalElements, setCurrentPage, setError} = useUserStore.getState();
-    
+        const {filters, currentPage, setLoading, setUsers, setTotalPages, setTotalElements, setCurrentPage, 
+            setError, setPageNumberList, setPrev, setNext, setPrevPage, setNextPage, setLastPageNumber} = useUserStore.getState();
+
         setLoading(true);
         try {
-            const data = await getUserList(filters);
+            const params = {
+                ...filters,
+                page: currentPage
+            };
+            
+            const data = await getUserList(params);
 
             setUsers(data.dtoList);
             setTotalPages(data.totalPage);
@@ -21,12 +27,26 @@ export const userActions = {
             setCurrentPage(data.current);
             setError(null);
 
+            //페이징 데이터를 스토어에 저장
+            setPageNumberList(data.pageNumberList);
+            setPrev(data.prev);
+            setNext(data.next);
+            setPrevPage(data.prevPage);
+            setNextPage(data.nextPage);
+            setLastPageNumber(data.lastPageNumber)
         } catch (error:any) {
             setError(error.response?.data?.message || "회원 목록을 불러오는 중 오류가 발생했습니다." );
 
         } finally {
             setLoading(false);
         }
+    },
+
+    //페이지 번호만 변경하고 데이터 다시 불러오기
+    changePage : (newPage:number) => { 
+        const {setCurrentPage} = useUserStore.getState();
+        setCurrentPage(newPage);
+        userActions.fetchUser();
     },
     
     // 단일 필터 항목 업데이트 (API 호출은 하지 않고 값만 변경)
@@ -50,21 +70,20 @@ export const userActions = {
         setFilters(newFilters);
     },
 
-    // //   회원 상세 조회
-    // fetchUserDetail : async (id: number) => {
-    //     const {setLoading, setError, } = useUserStore.getState();
+    //   회원 상세 조회
+    fetchUserDetail : async (id: number) => {
+        const {setLoading, setError} = useUserStore.getState();
 
-    //     setLoading(true);
-    //     try {
-    //         const data = await getUserDetail(id);
+        setLoading(true);
+        try {
+            const data = await getUserDetail(id);
             
-    //         setError(null);
-    //     } catch (error:any) {
-    //         setError("회원 상세 정보를 불러오지 못했습니다.");
-    //     } finally {
-    //         setLoading(false);
-    //     }
-    // },
-
+            setError(null);
+        } catch (error:any) {
+            setError("회원 상세 정보를 불러오지 못했습니다.");
+        } finally {
+            setLoading(false);
+        }
+    }
 
 }

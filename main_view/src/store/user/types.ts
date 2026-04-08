@@ -22,4 +22,13 @@ export interface UserState {
     //검색 필터 상태
     filters: UserSearchParams;
     isEditing: boolean;
+
+    //페이징 상태
+    pageNumberList : number[];
+    prev : boolean;
+    next : boolean;
+    prevPage : number;
+    nextPage : number;
+    lastPageNumber : number;
+
 }

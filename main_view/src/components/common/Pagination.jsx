@@ -1,4 +1,5 @@
 import React from "react";
+import Icons from "./Icons";
 
 const Pagination = ({
     current,
@@ -18,8 +19,8 @@ const Pagination = ({
             <button
             onClick={() => onPageChange(prevPage)}
             disabled={!prev}
-            className="px-3 py-1 rounded bg-dark-surface border text-white
-            hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
+            className="w-8 h-8 flex items-center justify-center rounded bg-dark-surface border border-dark-border text-gray-400 hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all">
+            <Icons.arrowLeft />
             </button>
 
             {/*페이지 번호 리스트 출력*/}
@@ -40,9 +41,8 @@ const Pagination = ({
             <button
                 onClick={() => onPageChange(nextPage)}
                 disabled={!next} 
-                className="px-3 py-1 rounded bg-dark-surface border text-white
-                hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
-
+                className="w-8 h-8 flex items-center justify-center rounded bg-dark-surface border border-dark-border text-gray-400 hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-all">
+            <Icons.arrowRight />        
             </button>
 
         </div>

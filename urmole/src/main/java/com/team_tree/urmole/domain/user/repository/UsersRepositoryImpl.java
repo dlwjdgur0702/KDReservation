@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.support.PageableExecutionUtils;
 import org.springframework.stereotype.Repository;
+import org.springframework.util.StringUtils;
 
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQuery;
@@ -32,7 +33,12 @@ public class UsersRepositoryImpl implements UserCustomRepository {
         List<UsersEntity> content = queryFactory
                 .selectFrom(user)
                 .where(
-                        searchCondition(user, dto), // 검색 조건 (email, name, phone)
+                        StringUtils.hasText(dto.getKeyword())
+                                ? user.email.containsIgnoreCase(dto.getKeyword())
+                                    .or(user.name.containsIgnoreCase(dto.getKeyword()))
+                                    .or(user.phone.containsIgnoreCase(dto.getKeyword()))
+                                : null,
+                        // searchCondition(user, dto), // 검색 조건 (email, name, phone)
                         providerEq(user, dto.getProvider()), // 로그인 방식 필터 (구글, 카카오 등)
                         delFlagEq(user, dto.getDelFlag()) // 삭제 여부 필터
                 )
@@ -45,8 +51,13 @@ public class UsersRepositoryImpl implements UserCustomRepository {
         JPAQuery<Long> countQuery = queryFactory
                 .select(user.count())
                 .from(user)
-                .where(
-                        searchCondition(user, dto),
+                .where( 
+                        StringUtils.hasText(dto.getKeyword())
+                                ? user.email.containsIgnoreCase(dto.getKeyword())
+                                    .or(user.name.containsIgnoreCase(dto.getKeyword()))
+                                    .or(user.phone.containsIgnoreCase(dto.getKeyword()))
+                                : null,
+                        // searchCondition(user, dto),
                         providerEq(user, dto.getProvider()),
                         delFlagEq(user, dto.getDelFlag()));
         // pageableExeutionUtils를 사용 시 첫 페이지, 마지막 페이지일 때 count 쿼리를 생략
@@ -69,10 +80,20 @@ public class UsersRepositoryImpl implements UserCustomRepository {
 
     // [필터]로그인 방식 일치 여부 (일반, 카카오, 구글)
     private BooleanExpression providerEq(QUsersEntity user, String provider) {
-        return (provider != null && !provider.isBlank()) ? user.provider.eq(provider) : null;
-    }
+        // return (provider != null && !provider.isBlank()) ? user.provider.eq(provider) : null;
+        if(provider == null || provider.isBlank()) {
+            return null; //전체 조회
+        }
+        if("LOCAL".equalsIgnoreCase(provider)) {
+            return user.provider.equalsIgnoreCase("LOCAL")
+                    .or(user.provider.isNotNull())
+                    .or(user.provider.eq(""));
+        }
+    
+    return user.provider.equalsIgnoreCase(provider);
+}
 
-    // [필터]삭제/탈퇴 여부
+    // TODO : [필터]삭제/탈퇴 여부
     private BooleanExpression delFlagEq(QUsersEntity user, Boolean delFlagEq) {
         //true면 삭제된 회원, false면 정상 회원 조회, nul을 해야 전체 조회 가능
         if(delFlagEq == null) {

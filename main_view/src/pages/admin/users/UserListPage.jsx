@@ -29,6 +29,14 @@ const UserListPage = () => {
     const currentPage = userSelectors.useCurrentPage()
     const totalPages = userSelectors.useTotalPages()
 
+    //페이징 데이터 꺼내오기
+    const pageNumberList = useUserStore((state) => state.pageNumberList);
+    const prev = useUserStore((state) => state.prev);
+    const next = useUserStore((state) => state.next);
+    const prevPage = useUserStore((state) => state.prevPage);
+    const nextPage = useUserStore((state) => state.nextPage);
+    const lastPageNumber = userSelectors.useLastPageNumber()
+
 
 
 
@@ -52,37 +60,44 @@ const UserListPage = () => {
      //필터 변경 핸들러
     const handleFilterChange = (key, value) => {
         // setLocalFilters(prev => ({ ...prev, [key]: value }));
-        userActions.updateSearchFilter(key, value);
+        // newFilter를 받도록 되어 있음
+        userActions.updateSearchFilter({[key]: value});
     };
 
-    // 검색/필터 핸들러
+    // 검색/필터 핸들러 (적용 버튼 누른 후)
     const handleSearch = () => {
-        userActions.updateSearchFilter('page',1); //검색 시 1페이지로
-        userActions.fetchUser();
+        // userActions.updateSearchFilter('page',1); //검색 시 1페이지로
+        // userActions.fetchUser();
+        userActions.changePage(1);
     };
   
     //필터 초기화
     const handleFilterReset = () => {
-        // setSearchKeyword('');
-        // setLocalFilters({ options: 'NAME', provider: '', delFlag: false });
-        // userActions.resetFilters();
         userActions.resetFilterAndFetch();
     }
 
 
     //페이지 변경 핸들러
     const handlePageChange = (newPage) => {
-        // userActions.updateSearchFilter({page:newPage});
-        // window.scrollTo({ top: 0, behavior: 'smooth' });
+        userActions.changePage(newPage); //changePage 호출
+        window.scrollTo({ top: 0, behavior: 'smooth' }); //화면 맨 위로 이동
     };
 
-    // ListView 컬럼 정의 (이메일, 이름, 로그인 방식, 가입일)
+    // ListView 컬럼 정의 (순번, 이메일, 이름, 로그인 방식, 가입일, 활동 상태)
     const columns = [
+        {
+            key: 'index',
+            lable : '',
+            width : 'w-12',
+            align : 'center',
+            render : (row) => (currentPage -1)*10 + users.indexOf(row) +1
+        },
+
         {
             key: 'email',
             label: '이메일(ID)',
             width: 'w-auto',
-            align: 'left',
+            align: 'center',
             render: (row) => (
                 <button
                     onClick={() => navigate(`/admin/users/${row.id}`)}
@@ -92,12 +107,26 @@ const UserListPage = () => {
                 </button>
             )
         },
+        //전화번호 추가
+        {
+            key: 'phone',
+            label: '전화번호',
+            width: 'w-auto',
+            align: 'center',
+            render : (row) => row.phone? row.phone : <span className="text-gray-500">없음</span>
+        },
         {
             key: 'name',
             label: '이름',
             width: 'w-32',
-            align: 'left',
-            render: (row) => row.name
+            align: 'center',
+            render: (row) => (
+                <button
+                onClick={() => navigate(`admin/users/${row.id}`)}
+                className="hover:text-primary transition-colors font-medium">
+                {row.name}
+                </button>
+            )
         },
         {
             key: 'provider',
@@ -120,23 +149,16 @@ const UserListPage = () => {
         {
             key: 'createdAt',
             label: '가입일',
-            width: 'w-40',
-            align: 'left',
+            width: 'w-auto',
+            align: 'center',
             render: (row) => formatDateTime(row.createdAt)
         },
         {
-            key: 'actions',
-            label: '상세',
-            width: 'w-20',
-            align: 'center',
-            render: (row) => (
-                <button
-                    onClick={() => navigate(`/admin/users/${row.id}`)}
-                    className="p-2 hover:bg-white/10 rounded-lg transition-all"
-                >
-                    🔍
-                </button>
-            )
+            key: 'delFlag',
+            label : '상태',
+            width : 'w-15',
+            align : 'center',
+            render: (row) => row.delFlag? row.delFlag : <span className="text-gray-500">없음</span>
         }
     ];
 
@@ -159,10 +181,12 @@ const UserListPage = () => {
                     <div className="flex flex-wrap gap-4 p-4 bg-dark-surface rounded-lg border border-dark-border">
                         {/* 검색 조건 선택 (EMAIL, NAME, PHONE) */}
                         <select
-                            value={storeFilters.options}
+                            // storeFilter.options가 null이거나 비어있을 때 기본값으로 보여줌
+                            value={storeFilters.options || ''}
                             onChange={(e) => handleFilterChange('options', e.target.value)}
                             className="bg-dark-bg border border-dark-border rounded px-3 py-2 text-sm text-white"
                         >
+                            <option value="">모든 방식</option>
                             <option value="NAME">이름</option>
                             <option value="EMAIL">이메일</option>
                             <option value="PHONE">전화번호</option>
@@ -170,7 +194,7 @@ const UserListPage = () => {
 
                         {/* 로그인 방식 필터 */}
                         <select
-                            value={storeFilters.provider}
+                            value={storeFilters.provider || ''}
                             onChange={(e) => handleFilterChange('provider', e.target.value)}
                             className="bg-dark-bg border border-dark-border rounded px-3 py-2 text-sm text-white"
                         >
@@ -199,10 +223,22 @@ const UserListPage = () => {
             </div>
 
             <div className="text-gray-400">
-                현재 페이지: {currentPage} / 전체 페이지: {totalPages}
+                현재 페이지: {currentPage} / 전체 페이지: {lastPageNumber}
             </div>
             
-            <Pagination></Pagination>
+            <div className="flex justify-center w-full mt-8 mb-4">
+            <Pagination
+                current={currentPage}
+                pageNumberList={pageNumberList}
+                prev={prev}
+                next={next}
+                prevPage={prevPage}
+                nextPage={nextPage}
+                onPageChange={handlePageChange}
+                >
+
+            </Pagination>
+            </div>
 
         </div>
     );
