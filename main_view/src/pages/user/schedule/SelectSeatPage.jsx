@@ -5,6 +5,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { useSeatSelectionStore, useScheduleStore, useLoginStore, seatSelectionSelectors } from '@/store';
+import { reservationApi } from '@/apis/reservation';
 import { seatLockService } from '@/services/websocket/seatLockService';
 import { getLockedSeats, unlockSeat, unlockSeatsBatch } from '@/apis/seat';
 import SectionPanel from '@/components/users/seat-selection/SectionPanel';
@@ -44,9 +45,6 @@ const SelectSeatPage = () => {
   const setViewState = useSeatSelectionStore((state) => state.setViewState)
 
   const canCheckout = seatSelectionSelectors.useCanCheckout();
-
-  // Payment modal state
-  const [showPaymentModal, setShowPaymentModal] = useState(false);
 
   // WebSocket 연결 상태
   const [wsConnected, setWsConnected] = useState(false);
@@ -251,9 +249,36 @@ const SelectSeatPage = () => {
   );
 
   // 결제 핸들러
-  const handlePayment = () => {
+  const handlePayment = async () => {
     if (canCheckout) {
-      setShowPaymentModal(true);
+      const selectedSeats = useSeatSelectionStore.getState().selectedSeats;
+             const requestData = {
+                 scheduleId: Number(scheduleId),
+                 seatIds: selectedSeats.map(s => s.id)
+    };
+    console.log("Sending reservation request:", requestData);
+      try {
+        const selectedSeats = useSeatSelectionStore.getState().selectedSeats;
+        // 예약 생성 API 호출
+        const reservation = await reservationApi.createReservation({
+          scheduleId: Number(scheduleId),
+          seatIds: selectedSeats.map(s => s.id),
+          sectionId: section?.id // section ID 추가
+        });
+
+        // 예약 정보를 가지고 PaymentPage로 이동
+        navigate('/tickets/payment', { 
+          state: { 
+            selectedSeats, 
+            scheduleId, 
+            selectedSection: section,
+            reservation // 백엔드 응답 데이터 전달
+          } 
+        });
+      } catch (error) {
+        console.error("예약 생성 실패:", error);
+        toast.error("예약 생성에 실패했습니다.");
+      }
     }
   };
 
@@ -338,23 +363,6 @@ const SelectSeatPage = () => {
 
       {/* 하단: 선택한 좌석 바 */}
       {viewState === 'split' ? (<SelectedSeatsBar onPayment={handlePayment} />) : null}
-      
-
-      {/* 결제 모달 (TODO: 추후 구현) */}
-      {showPaymentModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md w-full">
-            <h2 className="text-2xl font-bold text-stone-800 mb-4">결제</h2>
-            <p className="text-stone-600 mb-6">결제 기능은 준비 중입니다.</p>
-            <button
-              onClick={() => setShowPaymentModal(false)}
-              className="w-full bg-[#4a7c59] text-white px-6 py-3 rounded-lg font-bold hover:bg-[#3a6346] transition-colors"
-            >
-              닫기
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

@@ -7,7 +7,6 @@ import { Suspense, lazy } from "react";
 const LoadingFallback = () => <div>Loading...</div>;
 const My = lazy( () => import("../../pages/user/UserMyPage"))
 const SelectSeat = lazy(() => import("../../pages/user/schedule/SelectSeatPage"))
-const ReservationPage = lazy(() => import("../../pages/user/reservation/ReservationPage"))
 const PaymentPage = lazy(() => import("../../pages/user/reservation/PaymentPage"))
 
 const userRouter = [

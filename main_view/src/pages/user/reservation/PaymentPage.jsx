@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { UserDefaultCard } from "@/components/common/card";
 
 import { reservationApi } from '@/apis/reservation';
+import { paymentApi } from '@/apis/payment';
 
 // 아이콘 이미지 import
 import KakaoPayIcon from '@/assets/payment_icon_yellow_large.png';
@@ -14,27 +15,25 @@ import VirtualAccountIcon from '@/assets/free-icon-bank-account-3398016.png'
 const PaymentPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { selectedSeats, scheduleId, selectedSection } = location.state || { selectedSeats: [], scheduleId: '', selectedSection: {} };
+  // SelectSeatPage에서 넘겨준 reservation 데이터를 사용합니다.
+  const { selectedSeats, scheduleId, selectedSection, reservation } = location.state || { selectedSeats: [], scheduleId: '', selectedSection: {}, reservation: null };
 
-  // 예매자 정보 상태 및 정보 기억 체크박스 상태
-  const [userInfo, setUserInfo] = useState({
-    name: '',
-    phone: '',
-    email: ''
-  });
+  const [userInfo, setUserInfo] = useState({ name: '', phone: '', email: '' });
   const [rememberMe, setRememberMe] = useState(false);
-
   const [paymentMethod, setPaymentMethod] = useState('card');
-  const totalPrice = selectedSeats.length * 15000;
-  const fee = selectedSeats.length * 1000; 
-  const [discount, setDiscount] = useState(0);
+  
+  // 백엔드에서 생성된 예약 정보의 금액을 사용
+  const [paymentData, setPaymentData] = useState({ 
+    totalPrice: reservation?.total_amount || 0, 
+    fee: 0, 
+    discount: 0, 
+    finalAmount: reservation?.total_amount || 0 
+  });
 
-  // 컴포넌트 마운트 시 저장된 정보 불러오기
   useEffect(() => {
     const savedInfo = localStorage.getItem('kd_reservation_user_info');
     if (savedInfo) {
-      const parsedInfo = JSON.parse(savedInfo);
-      setUserInfo(parsedInfo);
+      setUserInfo(JSON.parse(savedInfo));
       setRememberMe(true);
     }
   }, []);
@@ -46,19 +45,10 @@ const PaymentPage = () => {
 
   const handlePayment = async () => {
     try {
-      // 1. 백엔드 예약 생성을 주석 처리하여 500 에러 우회 (결제창 테스트를 위함)
-      /*
       const reservation = await reservationApi.createReservation({
         scheduleId: Number(scheduleId),
         seatIds: selectedSeats.map(s => s.id)
       });
-      */
-
-      // --- 테스트용 가상 예약 데이터 ---
-      const reservation = {
-        reservation_code: `REV-${Date.now()}`, // 주문번호 (중복되면 포트원에서 에러날 수 있음)
-        status: 'PENDING'
-      };
 
       // 정보 기억하기 로직
       if (rememberMe) {
@@ -68,19 +58,16 @@ const PaymentPage = () => {
       }
 
       if (paymentMethod === 'toss') {
-        // --- [토스 페이먼츠 직접 연동] ---
-        // 사용자 요청에 따라 토스 관련 코드는 주석 처리합니다.
-        
+        // ... (유지: 토스 결제 연동)
         if (!window.TossPayments) {
             alert('Toss SDK가 로드되지 않았습니다. 페이지를 새로고침 해주세요.');
             return;
         }
         
-        // 토스 공식 문서 제공 최신 샌드박스 키 (test_ck_oaL9z0Pj8qrx7E25974rEqYv81dz)
         const tossPayments = window.TossPayments("test_ck_XZYkKL4MrjoP6MJAqdJR80zJwlEW"); 
         
         tossPayments.requestPayment('카드', { 
-          amount: totalPrice + fee - discount,
+          amount: paymentData.finalAmount,
           orderId: reservation.reservation_code,
           orderName: `${selectedSection?.name || '야구'} 좌석 예매`,
           successUrl: `${window.location.origin}/tickets/success?pay_method=toss`,
@@ -92,13 +79,12 @@ const PaymentPage = () => {
             console.log('사용자가 결제를 취소했습니다.');
           } else {
             console.error('토스 결제 오류:', err);
-            // --- 테스트용 우회 로직 ---
             alert(`결제 준비 중 오류가 발생했습니다: ${err.message}`);
           }
         });
         
       } else {
-        // --- [포트원(아임포트) 연동] ---
+        // ... (유지: 포트원 결제 연동)
         const { IMP } = window;
         if (!IMP) {
           alert('포트원 SDK가 로드되지 않았습니다.');
@@ -108,40 +94,37 @@ const PaymentPage = () => {
         IMP.init("imp19424728"); 
         
         const pgMapping = {
-          card: 'html5_inicis', // 이니시스 테스트 (결제 후 자동 취소됨)
-          kakao: 'kakaopay.TC0ONETIME', // 카카오페이 테스트
-          vbank: 'html5_inicis', // 이니시스 가상계좌 (예시)
+          card: 'html5_inicis', 
+          kakao: 'kakaopay.TC0ONETIME', 
+          vbank: 'html5_inicis',
         };
 
         IMP.request_pay({
           pg: pgMapping[paymentMethod],
-          pay_method: paymentMethod === 'vbank' ? 'vbank' : 'card', // 가상계좌 선택 시 pay_method를 'vbank'로 설정
+          pay_method: paymentMethod === 'vbank' ? 'vbank' : 'card', 
           merchant_uid: reservation.reservation_code,
           name: `${selectedSection?.name || '야구'} 좌석 예매`,
-          amount: totalPrice + fee - discount,
+          amount: paymentData.finalAmount,
           buyer_email: userInfo.email,
           buyer_name: userInfo.name,
           buyer_tel: userInfo.phone,
           vbank_due: '202604102359',
         }, async (rsp) => {
           if (rsp.success) {
-            console.log("발급 계좌:", rsp.vbank_num);
             const successParams = {
               imp_uid: rsp.imp_uid,
               merchant_uid: rsp.merchant_uid,
               pay_method: paymentMethod,
-              amount: totalPrice + fee - discount, // 실제 결제 금액
+              amount: paymentData.finalAmount,
             };
 
-            // 가상 계좌인 경우 추가 정보 포함
             if (paymentMethod === 'vbank') {
               successParams.vbank_num = rsp.vbank_num;
               successParams.vbank_name = rsp.vbank_name;
               successParams.vbank_holder = rsp.vbank_holder;
-              successParams.vbank_date = rsp.vbank_date; // 입금 마감 시간 (Unix timestamp)
+              successParams.vbank_date = rsp.vbank_date;
             }
 
-            // navigate의 state로 전달 (URL이 너무 길어지는 것을 방지)
             navigate('/tickets/success', { state: successParams });
           } else {
             alert(`결제 실패: ${rsp.error_msg}`);
@@ -323,15 +306,15 @@ const PaymentPage = () => {
                 <div className="pt-8 border-t border-stone-800 space-y-3">
                   <div className="flex justify-between text-sm">
                     <span className="text-stone-500 font-bold">주문 금액</span>
-                    <span className="font-bold">{totalPrice.toLocaleString()}원</span>
+                    <span className="font-bold">{paymentData.totalPrice.toLocaleString()}원</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-stone-500 font-bold">할인 금액</span>
-                    <span className="font-bold text-red-400">-{discount.toLocaleString()}원</span>
+                    <span className="font-bold text-red-400">-{paymentData.discount.toLocaleString()}원</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-stone-500 font-bold">수수료</span>
-                    <span className="font-bold">{fee.toLocaleString()}원</span>
+                    <span className="font-bold">{paymentData.fee.toLocaleString()}원</span>
                   </div>
                 </div>
 
@@ -339,7 +322,7 @@ const PaymentPage = () => {
                   <div className="flex justify-between items-end mb-8">
                     <span className="text-xs font-black text-stone-500 uppercase italic tracking-widest">Total Pay</span>
                     <span className="text-3xl font-black text-[#c8e8d0] italic tracking-tighter">
-                      {(totalPrice + fee - discount).toLocaleString()}<span className="text-sm ml-1 not-italic">원</span>
+                      {paymentData.finalAmount.toLocaleString()}<span className="text-sm ml-1 not-italic">원</span>
                     </span>
                   </div>
                   <button 
