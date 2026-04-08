@@ -20,23 +20,34 @@ public class ScheduleSeatController {
 
     private final ScheduleSeatRepository scheduleSeatRepository;
 
+    @lombok.Data
+    @lombok.AllArgsConstructor
+    public static class ScheduleSeatResponse {
+        private Long id;
+        private Long seatId;
+        private String rowName;
+        private Integer seatNumber;
+        private String status;
+        private Integer price;
+    }
+
     @GetMapping("/match/{scheduleId}/section/{sectionId}")
-    public ResponseEntity<List<?>> getSeatsStatus(
+    public ResponseEntity<List<ScheduleSeatResponse>> getSeatsStatus(
             @PathVariable("scheduleId") Long scheduleId,
             @PathVariable("sectionId") Long sectionId) {
         
         var seats = scheduleSeatRepository.findByMatchScheduleIdAndSectionId(scheduleId, sectionId);
         
-        // 프론트엔드에서 사용하기 편하도록 가공하여 반환
-        var result = seats.stream().map(ss -> {
-            return new Object() {
-                public Long id = ss.getId(); // ScheduleSeat의 ID (예약 시 사용)
-                public Long seatId = ss.getSeat().getId();
-                public String rowName = ss.getSeat().getRowName();
-                public Integer seatNumber = ss.getSeat().getSeatNumber();
-                public String status = (ss.getReservation() == null) ? "available" : "sold";
-                public Integer price = ss.getSeat().getSection().getPrice();
-            };
+        List<ScheduleSeatResponse> result = seats.stream().map(ss -> {
+            String status = (ss.getReservation() == null) ? "available" : "sold";
+            return new ScheduleSeatResponse(
+                ss.getId(),
+                ss.getSeat().getId(),
+                ss.getSeat().getRowName(),
+                ss.getSeat().getSeatNumber(),
+                status,
+                ss.getSeat().getSection().getPrice()
+            );
         }).collect(Collectors.toList());
 
         return ResponseEntity.ok(result);

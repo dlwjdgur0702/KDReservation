@@ -7,16 +7,14 @@ const MatchHeader = ({ homeTeam, awayTeam, matchDate }) => {
         return null;
     }
 
+    const IMAGE_BASE_URL = 'http://localhost:8080';
+
     const getTeamLogo = (team) => {
-        if (!team) return "/default-team-logo.png";
-        // 백엔드 이미지 API: /api/images/{fileName}
-        if (team.logo?.url) {
-            return team.logo.url; // 이미 전체 URL이거나 /api/images/ 경로
-        }
-        if (team.logo?.storedName) {
-            return `/api/images/${team.logo.storedName}`;
-        }
-        return "/default-team-logo.png";
+        if (!team?.logo?.url) return "/default-team-logo.png";
+        
+        const url = team.logo.url;
+        if (url.startsWith('http')) return url;
+        return `${IMAGE_BASE_URL}${url}`;
     };
 
     const getTeamName = (team) => {

@@ -35,7 +35,6 @@ public class MatchScheduleController {
      * Feature for ADMIN
      */
     @GetMapping
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public PageResponseDTO<MatchSchedule> search(@ModelAttribute ScheduleSearchDTO searchDTO,
             @ModelAttribute PageRequestDTO pageRequestDTO) {
         return matchScheduleService.search(searchDTO, pageRequestDTO);

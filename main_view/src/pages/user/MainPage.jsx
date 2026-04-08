@@ -18,8 +18,17 @@ const MainPage = () => {
     const schedules = scheduleSelectors.useSchedules()
 
     useEffect(() => {
-        scheduleActions.fetchSchedules({page: 1, size: 3})
+        scheduleActions.fetchSchedules({page: 1, size: 10})
     }, [])
+
+    const IMAGE_BASE_URL = 'http://localhost:8080';
+
+    const getLogoUrl = (team) => {
+        if (!team?.logo?.url) return null;
+        if (team.logo.url.startsWith('http')) return team.logo.url;
+        return `${IMAGE_BASE_URL}${team.logo.url}`;
+    };
+
     const [isLoggedIn, setIsLoggedIn] = useState(true);
 
     const NavLink = ({ label, active }) => (
@@ -32,12 +41,16 @@ const MainPage = () => {
         </a>
     );
 
-    const TeamDisplay = ({ name, role }) => (
+    const TeamDisplay = ({ team, role }) => (
         <div className="text-center sm:text-left">
-            <div className="w-20 h-20 mb-4 mx-auto sm:mx-0 rounded-full bg-white flex items-center justify-center shadow-sm">
-                <span className="material-symbols-outlined text-2xl text-stone-200">sports_baseball</span>
+            <div className="w-20 h-20 mb-4 mx-auto sm:mx-0 rounded-full bg-white flex items-center justify-center shadow-sm overflow-hidden">
+                {team?.logo?.url ? (
+                    <img src={getLogoUrl(team)} alt={team.name} className="w-14 h-14 object-contain" />
+                ) : (
+                    <span className="material-symbols-outlined text-2xl text-stone-200">sports_baseball</span>
+                )}
             </div>
-            <h3 className="font-headline text-3xl font-bold uppercase">{name}</h3>
+            <h3 className="font-headline text-3xl font-bold uppercase">{team?.name || "TBD"}</h3>
             <p className="text-stone-400 text-sm uppercase font-semibold tracking-wide">{role}</p>
         </div>
     );
@@ -52,25 +65,17 @@ const MainPage = () => {
             {isLoggedIn ? (
                 // 로그인 O: 예매 내역 표시
                 <>
-                    <div>
-                        <div className="flex justify-between items-center mb-6">
-                            <span className="bg-white text-[#4a7c59] px-3 py-1 rounded-full text-xs font-bold font-headline-kr">
-                                D-6
-                            </span>
-                            <span className="material-symbols-outlined text-white/80">경기장 : 인천 SSG 랜더스필드</span>
-                        </div>
-                        <h4 className="text-sm font-semibold text-[#d8f0de] mb-1">나의 다음 직관 경기</h4>
-                        <h3 className="text-2xl font-headline-kr font-bold mb-4 leading-snug">
-                            SSG 랜더스 <br /> <span className="text-lg italic text-white/70">VS</span> KIA 타이거즈
-                        </h3>
-                        <div className="space-y-1 text-sm text-[#d8f0de]">
-                            <p>📅 3월 29일 (금) 14:30</p>
-                            <p>💺 1루 응원지정석 104블록</p>
-                        </div>
+                    <div className="flex flex-col items-center justify-center h-full text-center py-6">
+                        <span className="material-symbols-outlined text-5xl text-white/50 mb-4">confirmation_number</span>
+                        <h3 className="text-xl font-headline-kr font-bold mb-2">예매된 경기가 없습니다</h3>
+                        <p className="text-sm text-[#d8f0de] mb-6">지금 바로 다음 경기를<br />예매해보세요!</p>
+                        <button
+                            onClick={() => navigate("/tickets/reserve")}
+                            className="w-full bg-white text-[#4a7c59] py-3 rounded-lg font-bold hover:bg-stone-100 transition-colors"
+                        >
+                            경기 예매하기
+                        </button>
                     </div>
-                    <button className="w-full mt-6 bg-white text-[#4a7c59] py-3 rounded-lg font-bold hover:bg-stone-100 transition-colors">
-                        모바일 티켓 열기
-                    </button>
                 </>
             ) : (
                 // 로그인 X: 로그인 유도
@@ -131,48 +136,78 @@ const MainPage = () => {
                             </span>
                             <h2 className="font-headline-kr text-5xl text-on-surface mt-2 uppercase tracking-wide">다가오는 경기</h2>
                         </div>
-                        <button className="text-[#4a7c59] font-bold flex items-center gap-1 hover:underline uppercase tracking-wide text-sm">
+                        <button 
+                            onClick={() => navigate("/tickets/reserve")}
+                            className="text-[#4a7c59] font-bold flex items-center gap-1 hover:underline uppercase tracking-wide text-sm"
+                        >
                             View Full Schedule<Icons.arrowRight />
                         </button>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
                         {/* Main Featured Matches */}
-                        <div className="md:col-span-8 bg-[#f0ece4] rounded-xl p-8 flex flex-col justify-between relative overflow-hidden group shadow-sm border border-stone-200">
-                            <div className="relative z-10">
-                                <div className="bg-[#c4a66a] text-white px-4 py-1.5 rounded-full text-xs font-bold inline-block mb-6 uppercase tracking-wider">
-                                    오늘의 경기
-                                </div>
-
-                                <div className="flex flex-col sm:flex-row items-center justify-between gap-12">
-                                    <TeamDisplay name="SSG Landers" role="Home" />
-                                    <div className="text-center">
-                                        <span className="text-4xl font-headline text-stone-500 italic uppercase font-bold">VS</span>
-                                        <div className="mt-4 px-4 py-1 bg-white/50 rounded-full font-bold text-[#4a7c59] text-sm uppercase tracking-wide">
-                                            March 29th, 02:30PM
-                                        </div>
+                        {schedules && schedules.length > 0 ? (
+                            <div className="md:col-span-8 bg-[#f0ece4] rounded-xl p-8 flex flex-col justify-between relative overflow-hidden group shadow-sm border border-stone-200">
+                                <div className="relative z-10">
+                                    <div className="bg-[#c4a66a] text-white px-4 py-1.5 rounded-full text-xs font-bold inline-block mb-6 uppercase tracking-wider">
+                                        오늘의 경기
                                     </div>
-                                    <TeamDisplay name="KIA Tigers" role="Away" />
+
+                                    <div className="flex flex-col sm:flex-row items-center justify-between gap-12">
+                                        <TeamDisplay team={schedules[0].match?.homeTeam} role="Home" />
+                                        <div className="text-center">
+                                            <span className="text-4xl font-headline text-stone-500 italic uppercase font-bold">VS</span>
+                                            <div className="mt-4 px-4 py-1 bg-white/50 rounded-full font-bold text-[#4a7c59] text-sm uppercase tracking-wide">
+                                                {schedules[0].matchDate ? new Date(schedules[0].matchDate).toLocaleString('en-US', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : "Coming Soon"}
+                                            </div>
+                                        </div>
+                                        <TeamDisplay team={schedules[0].match?.awayTeam} role="Away" />
+                                    </div>
+                                </div>
+
+                                <div className="mt-12 flex justify-between items-center relative z-10">
+                                    <p className="text-m text-stone-500 max-w-xs font-semibold">경기장 : {schedules[0].match?.stadium?.name || "TBD"}</p>
+                                    {schedules[0].match?.homeTeam?.myTeam ? (
+                                        <button 
+                                            onClick={() => navigate(`/tickets/reserve/${schedules[0].id}`)}
+                                            className="bg-[#4a7c59] text-white px-8 py-3 rounded-lg font-bold shadow-lg hover:translate-y-[-2px] transition-transform uppercase tracking-wide active:scale-95"
+                                        >
+                                            예매하기
+                                        </button>
+                                    ) : (
+                                        <button 
+                                            disabled
+                                            className="bg-stone-300 text-stone-500 px-8 py-3 rounded-lg font-bold cursor-not-allowed uppercase tracking-wide"
+                                        >
+                                            원정 경기
+                                        </button>
+                                    )}
                                 </div>
                             </div>
-
-                            <div className="mt-12 flex justify-between items-center relative z-10">
-                                <p className="text-m text-stone-500 max-w-xs font-semibold">경기장 : 인천 SSG 랜더스필드</p>
-                                <button 
-                                    onClick={() => navigate("/tickets/reserve/today-featured")}
-                                    className="bg-[#4a7c59] text-white px-8 py-3 rounded-lg font-bold shadow-lg hover:translate-y-[-2px] transition-transform uppercase tracking-wide active:scale-95"
-                                >
-                                    예매하기
-                                </button>
+                        ) : (
+                            <div className="md:col-span-8 bg-[#f0ece4] rounded-xl p-8 flex items-center justify-center border border-stone-200">
+                                <p className="text-stone-500 font-bold uppercase tracking-widest">No Matches Scheduled</p>
                             </div>
-                        </div>
+                        )}
 
                         <MyTicketCard />
 
                         {/* Side Match Cards */}
-                        <MatchSideCard date="Wednesday, April 1" team1="키움 히어로즈" team2="SSG 랜더스" logo1={Hlogo} logo2={Llogo} role1="Away" role2="Home" venue="인천 SSG 랜더스필드" />
-                        <MatchSideCard date="Thursday, April 2" team1="키움 히어로즈" team2="SSG 랜더스" logo1={Hlogo} logo2={Llogo} role1="Away" role2="Home" venue="인천 SSG 랜더스필드" />
-                        <MatchSideCard date="Friday, April 3" team1="SSG 랜더스" team2="롯데 자이언츠" logo1={Llogo} logo2={Glogo} role1="Away" role2="Home" venue="부산 사직야구장" />
+                        {schedules && schedules.slice(1).map((schedule) => (
+                            <MatchSideCard 
+                                key={schedule.id}
+                                date={new Date(schedule.matchDate).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+                                team1={schedule.match?.homeTeam?.name} 
+                                team2={schedule.match?.awayTeam?.name} 
+                                logo1={getLogoUrl(schedule.match?.homeTeam) || Llogo} 
+                                logo2={getLogoUrl(schedule.match?.awayTeam) || Elogo} 
+                                role1="Home" 
+                                role2="Away" 
+                                venue={schedule.match?.stadium?.name} 
+                                isHomeGame={schedule.match?.homeTeam?.myTeam}
+                                onClick={() => schedule.match?.homeTeam?.myTeam && navigate(`/tickets/reserve/${schedule.id}`)}
+                            />
+                        ))}
 
                     </div>
                 </section>

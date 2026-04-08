@@ -2,7 +2,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { UserDefaultCard } from "@/components";
 
-const MatchSideCard = ({ date, team1, team2, logo1, logo2, role1, role2, venue, scheduleId = "dummy-123" }) => {
+const MatchSideCard = ({ date, team1, team2, logo1, logo2, role1, role2, venue, scheduleId, isHomeGame, onClick }) => {
     const navigate = useNavigate();
 
     return (
@@ -47,19 +47,27 @@ const MatchSideCard = ({ date, team1, team2, logo1, logo2, role1, role2, venue, 
 
             {/* 하단: 장소 & 예매하기 버튼 */}
             <div className="mt-auto border-t border-stone-200 pt-5 flex justify-between items-center">
-                {/* 왼쪽: 장소 아이콘과 텍스트 */}
+                {/* 왼쪽: 장소 텍스트 */}
                 <div className="flex items-center gap-1 text-stone-500">
-                    <span className="material-symbols-outlined text-sm">경기장_</span>
-                    <span className="text-sm font-semibold tracking-wide font-headline-kr">{venue}</span>
+                    <span className="text-sm font-semibold tracking-wide font-headline-kr">경기장 : {venue}</span>
                 </div>
 
                 {/* 오른쪽: 예매하기 버튼 */}
-                <button 
-                    onClick={() => navigate(`/tickets/reserve/${scheduleId}`)}
-                    className="bg-[#4a7c59] text-white px-6 py-2.5 rounded-lg font-bold shadow-md hover:translate-y-[-2px] transition-transform uppercase tracking-wide text-sm active:scale-95"
-                >
-                    예매하기
-                </button>
+                {isHomeGame ? (
+                    <button 
+                        onClick={onClick || (() => navigate(`/tickets/reserve/${scheduleId}`))}
+                        className="bg-[#4a7c59] text-white px-6 py-2.5 rounded-lg font-bold shadow-md hover:translate-y-[-2px] transition-transform uppercase tracking-wide text-sm active:scale-95"
+                    >
+                        예매하기
+                    </button>
+                ) : (
+                    <button 
+                        disabled
+                        className="bg-stone-300 text-stone-500 px-6 py-2.5 rounded-lg font-bold cursor-not-allowed uppercase tracking-wide text-sm"
+                    >
+                        원정 경기
+                    </button>
+                )}
             </div>
         </UserDefaultCard>
     );

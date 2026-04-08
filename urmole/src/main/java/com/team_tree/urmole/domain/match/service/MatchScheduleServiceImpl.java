@@ -37,6 +37,9 @@ import lombok.extern.log4j.Log4j2;
 public class MatchScheduleServiceImpl implements MatchScheduleService {
     private final MatchScheduleRepository matchScheduleRepository;
     private final MatchService matchService;
+    private final ScheduleSeatRepository scheduleSeatRepository;
+    private final SeatRepository seatRepository;
+    private final com.team_tree.urmole.infrastructure.persistence.repository.SeatSectionRepository seatSectionRepository;
 
     @Override
     @Transactional
@@ -62,8 +65,23 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
                 .updatedAt(now)
                 .build();
 
-        
         matchScheduleRepository.save(saved);
+
+        // 해당 구장의 모든 구역 조회
+        List<com.team_tree.urmole.infrastructure.persistence.entity.SeatSectionEntity> sections = seatSectionRepository.findByStadiumId(dto.getStadiumId());
+        
+        // 각 구역의 모든 좌석에 대해 ScheduleSeat 생성
+        for (com.team_tree.urmole.infrastructure.persistence.entity.SeatSectionEntity section : sections) {
+            List<SeatEntity> seats = seatRepository.findBySectionIdOrderByRowYAscColXAsc(section.getId());
+            List<com.team_tree.urmole.infrastructure.persistence.entity.ScheduleSeatEntity> scheduleSeats = seats.stream()
+                    .map(seat -> com.team_tree.urmole.infrastructure.persistence.entity.ScheduleSeatEntity.builder()
+                            .matchSchedule(saved)
+                            .seat(seat)
+                            .build())
+                    .collect(Collectors.toList());
+            scheduleSeatRepository.saveAll(scheduleSeats);
+        }
+
         return saved.getId();
     }
 

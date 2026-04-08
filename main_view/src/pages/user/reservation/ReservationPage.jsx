@@ -25,8 +25,6 @@ const ReservationPage = () => {
       try {
         setLoading(true);
         
-        // --- API 호출 주석 처리 ---
-        /*
         const detail = await matchScheduleApi.getScheduleDetail(scheduleId);
         setMatchDetail(detail);
 
@@ -38,31 +36,6 @@ const ReservationPage = () => {
           alert('해당 경기의 구장 정보가 등록되지 않았습니다.');
           navigate(-1);
         }
-        */
-
-        // --- 더미 데이터 추가 ---
-        const dummyMatchDetail = {
-          id: scheduleId,
-          match: {
-            stadium: {
-              id: 1,
-              stadiumName: "인천 SSG 랜더스필드"
-            },
-            homeTeam: { name: "SSG 랜더스" },
-            awayTeam: { name: "한화 이글스" }
-          },
-          matchDate: "2026-04-06T18:30:00"
-        };
-        setMatchDetail(dummyMatchDetail);
-
-        const dummySections = [
-          { id: 1, name: "1층 테이블석", price: 40000 },
-          { id: 2, name: "2층 내야석", price: 15000 },
-          { id: 3, name: "외야석", price: 10000 },
-          { id: 4, name: "그린존", price: 12000 },
-          { id: 5, name: "홈런커플존", price: 25000 }
-        ];
-        setSections(dummySections);
 
       } catch (error) {
         console.error('Error fetching match data:', error);
@@ -78,51 +51,35 @@ const ReservationPage = () => {
   // 2. 구역 클릭 시 좌석 현황 로드
   const handleSectionClick = async (section) => {
     try {
+      console.log(`Fetching seats for scheduleId: ${scheduleId}, sectionId: ${section.id}`);
       setSelectedSection(section);
       setSelectedSeats([]); 
       
-      // --- API 호출 주석 처리 ---
-      /*
-      const seats = await scheduleSeatApi.getSeatsStatus(scheduleId, section.id);
-      */
+      const seats = await scheduleSeatApi.getSeatsStatus(Number(scheduleId), section.id);
+      console.log('Received seats data:', seats);
 
-      // --- 좌석 더미 데이터 생성 ---
-      const generateDummySeats = (sectionId) => {
-        const rows = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
-        const seatsPerRow = 15;
-        const dummySeats = [];
-        
-        rows.forEach((rowName, rowIndex) => {
-          for (let i = 1; i <= seatsPerRow; i++) {
-            // ID를 숫자로 변경 (예: 섹션1, A열(0), 1번 -> 1001)
-            const numericId = (Number(sectionId) * 1000) + (rowIndex * 100) + i;
-            dummySeats.push({
-              id: numericId,
-              rowName: rowName,
-              seatNumber: i,
-              status: Math.random() > 0.2 ? 'available' : 'sold',
-              price: section.price
-            });
-          }
-        });
-        return dummySeats;
-      };
-
-      const seats = generateDummySeats(section.id);
+      if (!seats || seats.length === 0) {
+        console.warn('No seats found for this section.');
+        setSeatStatus([]);
+        return;
+      }
       
       // 행별로 그룹화 (그리드 표시용)
       const groupedSeats = seats.reduce((acc, seat) => {
-        const row = seat.rowName;
+        const row = seat.rowName || 'Unknown';
         if (!acc[row]) acc[row] = [];
         acc[row].push(seat);
         return acc;
       }, {});
 
-      const formattedSeats = Object.keys(groupedSeats).sort().map(rowName => ({
-        rowName,
-        seats: groupedSeats[rowName].sort((a, b) => a.seatNumber - b.seatNumber)
-      }));
+      const formattedSeats = Object.keys(groupedSeats)
+        .sort((a, b) => a.localeCompare(b)) // 열 이름 정렬 (A, B, C...)
+        .map(rowName => ({
+          rowName,
+          seats: groupedSeats[rowName].sort((a, b) => (a.seatNumber || 0) - (b.seatNumber || 0))
+        }));
 
+      console.log('Formatted seats for display:', formattedSeats);
       setSeatStatus(formattedSeats);
     } catch (error) {
       console.error('Error fetching seat status:', error);
@@ -147,6 +104,13 @@ const ReservationPage = () => {
     });
   };
 
+  const IMAGE_BASE_URL = 'http://localhost:8080';
+  const getLogoUrl = (team) => {
+    if (!team?.logo?.url) return null;
+    if (team.logo.url.startsWith('http')) return team.logo.url;
+    return `${IMAGE_BASE_URL}${team.logo.url}`;
+  };
+
   if (loading) {
     return <div className="min-h-screen bg-[#f8f6f2] flex items-center justify-center font-bold">LOADING MATCH DATA...</div>;
   }
@@ -165,7 +129,7 @@ const ReservationPage = () => {
             </h1>
           </div>
           <div className="hidden md:flex items-center gap-4 text-[10px] text-stone-400 font-bold tracking-[0.2em] uppercase">
-            <span>{matchDetail?.match?.stadium?.stadiumName || 'Incheon SSG Landers Field'}</span>
+            <span>{matchDetail?.match?.stadium?.name || 'Incheon SSG Landers Field'}</span>
             <span className="w-1 h-1 bg-stone-300 rounded-full"></span>
             <span>Schedule #{scheduleId}</span>
           </div>
@@ -285,10 +249,10 @@ const ReservationPage = () => {
           <div className="flex items-center gap-6">
             <div className="flex -space-x-4">
               <div className="w-14 h-14 rounded-full bg-white p-2.5 shadow-md z-10 border-4 border-[#f8f6f2] overflow-hidden">
-                <img src={Llogo} alt="Home" className="w-full h-full object-contain" />
+                <img src={getLogoUrl(matchDetail?.match?.homeTeam) || Llogo} alt="Home" className="w-full h-full object-contain" />
               </div>
               <div className="w-14 h-14 rounded-full bg-white p-2.5 shadow-md border-4 border-[#f8f6f2] overflow-hidden">
-                <img src={Hlogo} alt="Away" className="w-full h-full object-contain" />
+                <img src={getLogoUrl(matchDetail?.match?.awayTeam) || Hlogo} alt="Away" className="w-full h-full object-contain" />
               </div>
             </div>
             <div className="flex flex-col">
@@ -300,7 +264,7 @@ const ReservationPage = () => {
               <div className="flex items-center gap-3 text-[10px] lg:text-xs text-stone-400 font-bold tracking-widest mt-1 uppercase italic">
                 <span>{matchDetail?.matchDate ? new Date(matchDetail.matchDate).toLocaleString() : 'Loading Date...'}</span>
                 <span className="w-1.5 h-1.5 bg-stone-200 rounded-full"></span>
-                <span>{matchDetail?.match?.stadium?.stadiumName}</span>
+                <span>{matchDetail?.match?.stadium?.name}</span>
               </div>
             </div>
           </div>

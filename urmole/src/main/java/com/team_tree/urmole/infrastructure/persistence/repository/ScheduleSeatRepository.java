@@ -19,4 +19,6 @@ public interface ScheduleSeatRepository extends JpaRepository<ScheduleSeatEntity
 
     @org.springframework.data.jpa.repository.Query("SELECT COUNT(ss) FROM ScheduleSeatEntity ss WHERE ss.matchSchedule.id = :scheduleId AND ss.users.id = :userId AND ss.reservation IS NOT NULL AND ss.reservation.status != com.team_tree.urmole.domain.reservation.model.ReservationStatus.cancelled")
     long countByMatchScheduleIdAndUsersId(@Param("scheduleId") Long scheduleId, @Param("userId") Long userId);
+
+    long countByMatchScheduleId(Long scheduleId);
 }
