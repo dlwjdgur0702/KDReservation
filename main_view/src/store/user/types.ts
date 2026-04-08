@@ -4,7 +4,7 @@ export interface UserSearchParams {
     keyword: string | null;
     options: 'NAME' | 'EMAIL' | 'PHONE' | null;
     provider?: string | null;
-    delFlag?: boolean | null;
+    status: 'ACTIVE' | 'WITHDRAWN' | 'DORMANT' | '' | null;
     page: number;
     size: number;
 }

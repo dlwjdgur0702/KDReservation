@@ -8,6 +8,7 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 
 import com.team_tree.urmole.domain.user.model.Role;
+import com.team_tree.urmole.domain.user.model.UserStatus;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -63,7 +64,9 @@ public class UsersEntity {
     //TODO : 추후 enum으로 변경 (활동/휴먼/탈퇴)
     private Boolean delFlag;
 
-    
+    @Enumerated(EnumType.STRING)
+    private UserStatus status;
+
 
     public void addRole(Role role) {
         roles.add(role);
@@ -72,5 +75,6 @@ public class UsersEntity {
     public void removeRole(Role role) {
         roles.remove(role);
     }
+
 }
 

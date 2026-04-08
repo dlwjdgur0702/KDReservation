@@ -8,7 +8,7 @@ const initialFilters: UserSearchParams = {
     keyword: null,
     options: null,
     provider: null,
-    delFlag: null,
+    status : '',
     page: 1,
     size: 10
 };

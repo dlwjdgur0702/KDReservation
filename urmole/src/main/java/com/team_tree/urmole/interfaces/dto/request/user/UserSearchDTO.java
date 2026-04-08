@@ -17,7 +17,7 @@ public class UserSearchDTO {
     
     private String provider; //일반, 구글, 카카오
 
-    private Boolean delFlag; //상태
+    private String status; //delFlag 추가
 
     public enum MenuOptions {
         EMAIL, NAME, PHONE

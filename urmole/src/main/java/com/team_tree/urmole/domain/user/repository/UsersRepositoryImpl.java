@@ -11,6 +11,7 @@ import org.springframework.util.StringUtils;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQuery;
 import com.querydsl.jpa.impl.JPAQueryFactory;
+import com.team_tree.urmole.domain.user.model.UserStatus;
 import com.team_tree.urmole.infrastructure.persistence.entity.QUsersEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.UsersEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.UserCustomRepository;
@@ -40,7 +41,7 @@ public class UsersRepositoryImpl implements UserCustomRepository {
                                 : null,
                         // searchCondition(user, dto), // 검색 조건 (email, name, phone)
                         providerEq(user, dto.getProvider()), // 로그인 방식 필터 (구글, 카카오 등)
-                        delFlagEq(user, dto.getDelFlag()) // 삭제 여부 필터
+                        statusEq(user, dto.getStatus()) //상태 여부 필터
                 )
                 .offset(pageable.getOffset())
                 .limit(pageable.getPageSize())
@@ -59,7 +60,9 @@ public class UsersRepositoryImpl implements UserCustomRepository {
                                 : null,
                         // searchCondition(user, dto),
                         providerEq(user, dto.getProvider()),
-                        delFlagEq(user, dto.getDelFlag()));
+                        statusEq(user, dto.getStatus())
+                    );
+                        
         // pageableExeutionUtils를 사용 시 첫 페이지, 마지막 페이지일 때 count 쿼리를 생략
         return PageableExecutionUtils.getPage(content, pageable, countQuery::fetchOne);
     }
@@ -86,20 +89,19 @@ public class UsersRepositoryImpl implements UserCustomRepository {
         }
         if("LOCAL".equalsIgnoreCase(provider)) {
             return user.provider.equalsIgnoreCase("LOCAL")
-                    .or(user.provider.isNotNull())
+                    .or(user.provider.isNull())
                     .or(user.provider.eq(""));
         }
     
     return user.provider.equalsIgnoreCase(provider);
 }
 
-    // TODO : [필터]삭제/탈퇴 여부
-    private BooleanExpression delFlagEq(QUsersEntity user, Boolean delFlagEq) {
-        //true면 삭제된 회원, false면 정상 회원 조회, nul을 해야 전체 조회 가능
-        if(delFlagEq == null) {
-            return null;
+    // [필터] 계정 상태 (활동, 휴먼, 탈퇴)
+    private BooleanExpression statusEq(QUsersEntity user, String status) {
+        if(status == null || status.isBlank()) {
+            return null; // 전체 조회
         }
-        return user.delFlag.eq(delFlagEq);
+        return user.status.eq(UserStatus.valueOf(status));
     }
 
 };

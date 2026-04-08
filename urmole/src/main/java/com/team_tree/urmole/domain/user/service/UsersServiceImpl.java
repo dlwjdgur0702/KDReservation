@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.team_tree.urmole.domain.auth.exception.AuthErrorCode;
 import com.team_tree.urmole.domain.user.exception.UsersRuntimeException;
 import com.team_tree.urmole.domain.user.model.Role;
+import com.team_tree.urmole.domain.user.model.UserStatus;
 import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.domain.user.repository.UsersRepository;
 import com.team_tree.urmole.global.common.util.JWTUtil;
@@ -72,6 +73,10 @@ public class UsersServiceImpl implements UsersService {
                 .password(encodedPassword)
                 .name(dto.getName())
                 .roles(List.of(Role.USER))
+                .provider("LOCAL")
+                .status(UserStatus.ACTIVE)
+                .phone(null)
+                .phoneVerified(false)
                 .createdAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
                 .build();
@@ -212,9 +217,13 @@ public class UsersServiceImpl implements UsersService {
         // 4. 엔티티 리스트를 DTO 리스트로 변환
         List<Users> result = page.getContent()
                 .stream()
+                .map((data) -> {
+                    log.info(data);
+                    return data;
+                })
                 .map(entity -> Users.fromEntity(entity))
                 .collect(Collectors.toList());
-
+        
         // 5. 만든 PageResponseDTO에 담아서 반환
         log.info("회원 목록 조회 완료: 총 {}명", page.getTotalElements());
 

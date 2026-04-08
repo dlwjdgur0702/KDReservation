@@ -48,7 +48,8 @@ public class Users extends User {
 
     private LocalDateTime updatedAt;
 
-    private Boolean delFlag;
+    //delFlag 대체, status 추가
+    private UserStatus status = UserStatus.ACTIVE; //기본값
 
     public UsersEntity toEntity() {
         return UsersEntity.builder()
@@ -62,6 +63,7 @@ public class Users extends User {
                 .roles(roles)
                 .createdAt(createdAt)
                 .updatedAt(updatedAt)
+                .status(status)
                 .build();
     }
 
@@ -76,7 +78,7 @@ public class Users extends User {
         user.setProviderId(entity.getProviderId());
         user.setCreatedAt(entity.getCreatedAt());
         user.setUpdatedAt(entity.getUpdatedAt());
-        user.setDelFlag(entity.getDelFlag());
+        user.setStatus(entity.getStatus());
         return user;
     }
 

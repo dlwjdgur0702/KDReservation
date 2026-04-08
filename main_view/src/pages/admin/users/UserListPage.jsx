@@ -42,20 +42,19 @@ const UserListPage = () => {
 
     //초기 데이터 로드 및 필터/페이지 변경
     useEffect(() => {
-        userActions.fetchUser();
+        userActions.fetchUser()
     }, []);
 
-    const fetchUsers = async (keyword = null, filterParams = null) => {
-        const params = {
-            page: currentPage,
-            size: 10,
-            keyword: keyword || searchKeyword,
-            options: filterParams?.options || filters.options,
-            providers: filterParams?.provider || filters.provider,
-            delFlag: filterParams?.delFlag ?? filters.delFlag
-        };
-        await userActions.fetchUser(params);
-    }
+    // const fetchUsers = async (keyword = null, filterParams = null) => {
+    //     const params = {
+    //         page: currentPage,
+    //         size: 10,
+    //         keyword: keyword || searchKeyword,
+    //         options: filterParams?.options || filters.options,
+    //         providers: filterParams?.provider || filters.provider,
+    //     };
+    //     await userActions.fetchUser(params);
+    // }
 
      //필터 변경 핸들러
     const handleFilterChange = (key, value) => {
@@ -79,7 +78,7 @@ const UserListPage = () => {
 
     //페이지 변경 핸들러
     const handlePageChange = (newPage) => {
-        userActions.changePage(newPage); //changePage 호출
+        userActions.changePage(newPage) //changePage 호출
         window.scrollTo({ top: 0, behavior: 'smooth' }); //화면 맨 위로 이동
     };
 
@@ -154,12 +153,22 @@ const UserListPage = () => {
             render: (row) => formatDateTime(row.createdAt)
         },
         {
-            key: 'delFlag',
-            label : '상태',
-            width : 'w-15',
+            key : 'status',
+            label : '계정 상태',
+            width : 'w-24',
             align : 'center',
-            render: (row) => row.delFlag? row.delFlag : <span className="text-gray-500">없음</span>
+            render: (row) => {
+                const statusMap = {
+                    'ACTIVE' : {text : "활동", color : 'text-green-500'},
+                    'DORMANT' : {text : "휴면", color : 'text-yellow-500'},
+                    'WITHDRAWN' : {text : "탈퇴", color : 'text-red-500'}
+                };
+                const current = statusMap[row.status] || {text : '알수 없음', color: 'text-gray-500'};
+
+                return <span className={`${current.color} font-medium`}>{current.text}</span>
+            }
         }
+
     ];
 
 
