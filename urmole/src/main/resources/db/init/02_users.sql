@@ -7,8 +7,8 @@ VALUES
     (1, 'admin@kd.com', '관리자', '$2a$10$msnfKYf.9IaFNOGPejn50.zcMTr0iIYHg34EhehOVbCBpsi2HMnnC', '010-0000-0001', true, "LOCAL", NULL, NOW(), NOW()),
     (2, 'user@kd.com', '테스트유저', '$2a$10$msnfKYf.9IaFNOGPejn50.zcMTr0iIYHg34EhehOVbCBpsi2HMnnC', NULL, false, "LOCAL", NULL, NOW(), NOW());
 
-INSERT IGNORE INTO users_entity_roles (users_entity_id, roles)
-VALUES
-    (1, 'ADMIN'),
-    (1, 'USER'),
-    (2, 'USER');
+-- INSERT IGNORE INTO users_entity_roles (users_entity_id, roles)
+-- VALUES
+--     (1, 'ADMIN'),
+--     (1, 'USER'),
+--     (2, 'USER');
