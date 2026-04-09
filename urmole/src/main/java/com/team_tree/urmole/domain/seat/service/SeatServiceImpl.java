@@ -13,6 +13,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.team_tree.urmole.application.service.image.ImageService;
 import com.team_tree.urmole.domain.seat.exception.SeatRuntimeException;
 import com.team_tree.urmole.domain.seat.model.Seat;
+import com.team_tree.urmole.domain.seat.model.SeatStartDirection;
 import com.team_tree.urmole.domain.seat.model.SeatType;
 import com.team_tree.urmole.domain.seat.model.SeatViewpoint;
 import com.team_tree.urmole.domain.seat.service.interfaces.SeatService;
@@ -148,15 +149,15 @@ public class SeatServiceImpl implements SeatService {
             Optional<SeatGridDTO> seatGrid = seatGrids.stream().filter(grid -> grid.getRowName().equals(entity.getRowName())).findFirst();
             if (seatGrid.isPresent()) {
                 SeatGridDTO sg = seatGrid.get();
-                Seat seat = Seat.safeFromEntity(entity);
-                seat.setViewpoints(entity.getViewpoints().stream().map(SeatViewpoint::fromEntity).toList());
+                Seat seat = Seat.fromEntity(entity);
+                // seat.setViewpoints(entity.getViewpoints().stream().map(SeatViewpoint::fromEntity).toList());
                 sg.addSeat(seat);
             } else {
                 SeatGridDTO sg = new SeatGridDTO();
                 sg.setRowName(entity.getRowName());
 
-                Seat seat = Seat.safeFromEntity(entity);
-                seat.setViewpoints(entity.getViewpoints().stream().map(SeatViewpoint::fromEntity).toList());
+                Seat seat = Seat.fromEntity(entity);
+                // seat.setViewpoints(entity.getViewpoints().stream().map(SeatViewpoint::fromEntity).toList());
                 List<Seat> seatList = new ArrayList<>();
                 seatList.add(seat);
                 sg.setSeats(seatList);
@@ -211,12 +212,27 @@ public class SeatServiceImpl implements SeatService {
                     .section(section)
                     .rowName(maxRowName)
                     .colX(i)
-                    .seatNumber(i)
                     .rowY(rowYValue)
                     .seatType(SeatType.regular)
                     .build();
 
             willAddSeats.add(seat);
+        }
+
+        // 시작 방향에 따라 좌석 번호 매기기
+        boolean isRightStart = section.getSeatStartDirection() == SeatStartDirection.RIGHT;
+        int seatNumber = 1;
+
+        if (isRightStart) {
+            // RIGHT: 오른쪽(colX가 큰 쪽)부터 1번 시작
+            for (int i = willAddSeats.size() - 1; i >= 0; i--) {
+                willAddSeats.get(i).setSeatNumber(seatNumber++);
+            }
+        } else {
+            // LEFT: 왼쪽(colX가 작은 쪽)부터 1번 시작
+            for (int i = 0; i < willAddSeats.size(); i++) {
+                willAddSeats.get(i).setSeatNumber(seatNumber++);
+            }
         }
 
         List<SeatEntity> savedSeats = seatRepository.saveAll(willAddSeats);
@@ -241,26 +257,69 @@ public class SeatServiceImpl implements SeatService {
                             .section(section)
                             .rowName(rowName)
                             .colX(i)
-                            .seatNumber(i)
                             .rowY(rowYValue)
                             .seatType(SeatType.regular)
                             .build();
 
                     willAddSeats.add(seat);
                 }
-                
-                List<SeatEntity> entity = seatRepository.saveAll(willAddSeats);
 
-                return transformDto(entity, rowName);
+                // 새 좌석 저장
+                seatRepository.saveAll(willAddSeats);
+
+                // 전체 좌석 다시 조회하여 번호 재매김
+                List<SeatEntity> allSeats = seatRepository.findBySectionIdAndRowNameOrderByRowYAscColXAsc(sectionId, rowName);
+                boolean isRightStart = section.getSeatStartDirection() == SeatStartDirection.RIGHT;
+                int seatNumber = 1;
+
+                if (isRightStart) {
+                    for (int i = allSeats.size() - 1; i >= 0; i--) {
+                        SeatEntity s = allSeats.get(i);
+                        if (s.getSeatType() == SeatType.regular) {
+                            s.setSeatNumber(seatNumber++);
+                        }
+                    }
+                } else {
+                    for (int i = 0; i < allSeats.size(); i++) {
+                        SeatEntity s = allSeats.get(i);
+                        if (s.getSeatType() == SeatType.regular) {
+                            s.setSeatNumber(seatNumber++);
+                        }
+                    }
+                }
+
+                seatRepository.saveAll(allSeats);
+                return transformDto(allSeats, rowName);
             } else if (seats.size() > seatCount) {
                 List<SeatEntity> willDeleteSeats = new ArrayList<>();
                 int seatTotalCount = seats.size();
                 for (int i = seatCount; i < seatTotalCount; i++) {
                     willDeleteSeats.add(seats.removeLast());
                 }
-                
+
                 seatRepository.deleteAllInBatch(willDeleteSeats);
 
+                // 삭제 후 남은 좌석들 번호 재매김
+                boolean isRightStart = section.getSeatStartDirection() == SeatStartDirection.RIGHT;
+                int seatNumber = 1;
+
+                if (isRightStart) {
+                    for (int i = seats.size() - 1; i >= 0; i--) {
+                        SeatEntity s = seats.get(i);
+                        if (s.getSeatType() == SeatType.regular) {
+                            s.setSeatNumber(seatNumber++);
+                        }
+                    }
+                } else {
+                    for (int i = 0; i < seats.size(); i++) {
+                        SeatEntity s = seats.get(i);
+                        if (s.getSeatType() == SeatType.regular) {
+                            s.setSeatNumber(seatNumber++);
+                        }
+                    }
+                }
+
+                seatRepository.saveAll(seats);
                 return transformDto(seats, rowName);
             } else {
                 return transformDto(seats, rowName);
@@ -297,18 +356,13 @@ public class SeatServiceImpl implements SeatService {
     @Transactional
     public SeatGridDTO updateSeatType(Long seatId, SeatType type) {
         SeatEntity seat = seatRepository.findById(seatId).orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
+        SeatSectionEntity section = seatSectionRepository.findById(seat.getSection().getId())
+                .orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
         List<SeatEntity> seats = seatRepository.findBySectionIdAndRowNameOrderByRowYAscColXAsc(seat.getSection().getId(), seat.getRowName());
         // 같은 타입일 때
         if (seat.getSeatType() == type) {
             throw SeatRuntimeException.TRANSACTION_FAILED();
         }
-
-        // 좌석 타입과 인 풋타입 regular에 속하지 않을 때
-        // if (type != SeatType.regular && seat.getSeatType() != SeatType.regular) {
-        //     log.info("좌석 타입과 인풋 타입 regular가 아니라서 좌석 넘버를 수정하지 않습니다.");
-        //     seat.setSeatType(type);
-        //     seatRepository.save(seat);
-        // }
 
         // 먼저 해당 행의 모든 좌석 번호를 null로 설정 후 flush (중복 방지)
         for (SeatEntity s : seats) {
@@ -316,15 +370,30 @@ public class SeatServiceImpl implements SeatService {
         }
         seatRepository.flush();
 
-        // 타입 변경 적용 및 regular 타입 좌석의 seatNumber를 순차적으로 재계산
-        int seatNumber = 1;
+        // 타입 변경 적용
         for (SeatEntity s : seats) {
             if (seat.equals(s)) {
                 s.setSeatType(type);
             }
+        }
 
-            if (s.getSeatType() == SeatType.regular) {
-                s.setSeatNumber(seatNumber++);
+        // 시작 방향에 따라 regular 타입 좌석의 seatNumber를 순차적으로 재계산
+        boolean isRightStart = section.getSeatStartDirection() == SeatStartDirection.RIGHT;
+        int seatNumber = 1;
+
+        if (isRightStart) {
+            for (int i = seats.size() - 1; i >= 0; i--) {
+                SeatEntity s = seats.get(i);
+                if (s.getSeatType() == SeatType.regular) {
+                    s.setSeatNumber(seatNumber++);
+                }
+            }
+        } else {
+            for (int i = 0; i < seats.size(); i++) {
+                SeatEntity s = seats.get(i);
+                if (s.getSeatType() == SeatType.regular) {
+                    s.setSeatNumber(seatNumber++);
+                }
             }
         }
 
@@ -336,6 +405,8 @@ public class SeatServiceImpl implements SeatService {
     @Override
     @Transactional
     public SeatGridDTO updateSeatsTypes(Long sectionId, String rowName, List<SeatType> type) {
+        SeatSectionEntity section = seatSectionRepository.findById(sectionId)
+                .orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
         List<SeatEntity> seats = seatRepository.findBySectionIdAndRowNameOrderByRowYAscColXAsc(sectionId, rowName);
 
         // 좌석 수와 타입 리스트 크기 불일치 시 예외 처리
@@ -349,14 +420,29 @@ public class SeatServiceImpl implements SeatService {
         }
         seatRepository.flush();
 
-        // 타입 변경 적용 및 regular 타입 좌석의 seatNumber를 순차적으로 재계산
-        int seatNumber = 1;
+        // 타입 변경 적용
         for (int i = 0; i < seats.size(); i++) {
             SeatEntity s = seats.get(i);
             s.setSeatType(type.get(i));
+        }
 
-            if (s.getSeatType() == SeatType.regular) {
-                s.setSeatNumber(seatNumber++);
+        // 시작 방향에 따라 regular 타입 좌석의 seatNumber를 순차적으로 재계산
+        boolean isRightStart = section.getSeatStartDirection() == SeatStartDirection.RIGHT;
+        int seatNumber = 1;
+
+        if (isRightStart) {
+            for (int i = seats.size() - 1; i >= 0; i--) {
+                SeatEntity s = seats.get(i);
+                if (s.getSeatType() == SeatType.regular) {
+                    s.setSeatNumber(seatNumber++);
+                }
+            }
+        } else {
+            for (int i = 0; i < seats.size(); i++) {
+                SeatEntity s = seats.get(i);
+                if (s.getSeatType() == SeatType.regular) {
+                    s.setSeatNumber(seatNumber++);
+                }
             }
         }
 

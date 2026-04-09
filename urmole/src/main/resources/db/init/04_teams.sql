@@ -11,5 +11,5 @@ VALUES
     (6, 'LG 트윈스', '1982-01-01', 6, false, false, NOW(), NOW()),
     (7, '롯데 자이언츠', '1975-01-01', 7, false, false, NOW(), NOW()),
     (8, 'NC 다이노스', '2011-05-01', 8, false, false, NOW(), NOW()),
-    (9, '삼성 라이온즈', '1982-02-03', 9, true, false, NOW(), NOW()),
-    (10, 'SSG 랜더스', '2000-05-01', 10, false, false, NOW(), NOW());
+    (9, '삼성 라이온즈', '1982-02-03', 9, false, false, NOW(), NOW()),
+    (10, 'SSG 랜더스', '2000-05-01', 10, true, false, NOW(), NOW());

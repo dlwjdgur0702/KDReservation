@@ -17,7 +17,7 @@ const SeatStatusGrid = ({ rows, onSeatClick }) => {
       </div>
     );
   }
-  
+  console.log(rows)
   return (
     <div className={cardStyle}>
       <div className="relative z-10">
@@ -60,7 +60,6 @@ const SeatStatusGrid = ({ rows, onSeatClick }) => {
           }}
         >
           {Object.entries(rows).map(([rowName, seats]) => {
-            let seatCounter = 0;
             return (
               <React.Fragment key={rowName}>
                 <div className="flex items-center justify-center font-black text-gray-500 text-xl">
@@ -89,16 +88,15 @@ const SeatStatusGrid = ({ rows, onSeatClick }) => {
                   };
 
                   const isActiveSeat = seat.seatType === 'regular';
-                  if (isActiveSeat) seatCounter++;
 
                   return (
                     <div
                       key={i}
                       onClick={() => isActiveSeat && isPhotoAvailable && onSeatClick(rowName, i, seat)}
                       className={`w-[38px] h-[38px] rounded-lg border flex items-center justify-center text-[11px] font-black transition-all duration-300 relative ${getSeatStyle()}`}
-                      title={isActiveSeat && isPhotoAvailable ? `${rowName}열 ${seatCounter}번 좌석 시야 보기` : ''}
+                      title={isActiveSeat && isPhotoAvailable ? `${rowName}열 ${seat.seatNumber}번 좌석 시야 보기` : ''}
                     >
-                      {isActiveSeat ? seatCounter : ""}
+                      {isActiveSeat ? seat.seatNumber : ""}
                       {isActiveSeat && isPhotoAvailable && (
                         <div className="absolute top-1 right-1 w-2 h-2 bg-white rounded-full animate-pulse shadow-md" />
                       )}

@@ -9,6 +9,7 @@ import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import com.team_tree.urmole.domain.seat.model.SeatSectionStatus;
+import com.team_tree.urmole.domain.seat.model.SeatStartDirection;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -64,6 +65,9 @@ public class SeatSectionEntity {
 
     @LastModifiedDate
     private LocalDateTime updatedAt;
+
+    @Enumerated(EnumType.STRING)
+    private SeatStartDirection seatStartDirection;
 
     @ManyToOne
     private StadiumEntity stadium;

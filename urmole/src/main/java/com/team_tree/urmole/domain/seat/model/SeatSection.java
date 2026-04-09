@@ -38,6 +38,9 @@ public class SeatSection {
     private String sectionLayout;
 
     @Builder.Default
+    private SeatStartDirection seatStartDirection = SeatStartDirection.LEFT;
+
+    @Builder.Default
     private List<Seat> seats = new ArrayList<>();
 
     @Builder.Default
@@ -61,6 +64,7 @@ public class SeatSection {
                 .capacity(entity.getCapacity())
                 .color(entity.getColor())
                 .sectionLayout(entity.getSectionLayout())
+                .seatStartDirection(entity.getSeatStartDirection())
                 .status(entity.getStatus())
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())

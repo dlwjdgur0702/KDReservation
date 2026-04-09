@@ -37,6 +37,29 @@ const sectionFields = [
     }
   },
   {
+    name: 'priceMultiplier',
+    label: '가격 증가율',
+    type: 'number',
+    required: true,
+    placeholder: '예: 1.2',
+    validation: {
+      required: '증가율을 입력해주세요',
+      min: { value: 1, message: '가격은 1 이상이어야 합니다' },
+      max: { value: 3, message: '가격은 3 이하이어야 합니다' }
+    }
+  },
+  {
+    name: 'seatStartDirection',
+    label: '좌석 시작 방향',
+    type: 'select',
+    required: true,
+    options: [
+      { value: 'LEFT', label: '왼쪽' },
+      { value: 'RIGHT', label: '오른쪽' }
+    ],
+    // validation: { required: '상태를 선택해주세요' }
+  },
+  {
     name: 'status',
     label: '상태',
     type: 'select',
@@ -67,7 +90,9 @@ const StadiumSectionModifyPage = () => {
             name: data.name,
             floor: data.floor,
             price: data.price,
-            status: data.status?.toLowerCase()
+            status: data.status?.toLowerCase(),
+            priceMultiplier: data.priceMultiplier,
+            seatStartDirection: data.seatStartDirection
           });
         })
         .catch((err) => {
@@ -85,7 +110,7 @@ const StadiumSectionModifyPage = () => {
     try {
       await seatSectionActions.updateSection(Number(targetSectionId), {
         ...data,
-        price: Number(data.price)
+        price: Number(data.price),
       });
       navigate(-1);
     } catch (error) {

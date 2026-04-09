@@ -54,7 +54,7 @@ const SeatGrid = ({rows, loading, adminMode, onSeatClick }) => {
         <div className="flex-1 flex items-center justify-center overflow-auto py-4 custom-scrollbar">
           <div className="grid gap-4 p-4" style={{ gridTemplateColumns: `60px repeat(${currentMax}, 42px)`, width: 'max-content' }}>
             {Object.entries(rows).map(([rowName, seats]) => {
-              let displayNum = 0;
+              // let displayNum = 0;
 
               return (
                 <React.Fragment key={rowName}>
@@ -86,8 +86,8 @@ const SeatGrid = ({rows, loading, adminMode, onSeatClick }) => {
                     };
 
                     const isActiveSeat = seat.seatType === 'regular';
-                    if (isActiveSeat) displayNum++;
-                    const currentSeatNumber = isActiveSeat ? displayNum : null;
+                    // if (isActiveSeat) displayNum++;
+                    const currentSeatNumber = isActiveSeat ? seat.seatNumber : null;
 
                     const baseClasses = "w-10 h-10 rounded-xl flex items-center justify-center text-xs font-bold border transition-all duration-300 relative ";
 
