@@ -37,7 +37,7 @@ const sectionFields = [
   {
     name: 'priceMultiplier',
     label: '가격 증가율',
-    type: 'number',
+    type: 'float',
     required: true,
     placeholder: '예: 1.2',
     validation: {

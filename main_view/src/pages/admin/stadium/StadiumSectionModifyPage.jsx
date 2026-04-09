@@ -1,9 +1,8 @@
 // src/pages/admin/stadium/StadiumSectionModifyPage.jsx
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import BaseForm from '../../../components/common/BaseForm';
 import { seatSectionActions, seatSectionSelectors } from '@/store';
-import { useSeatSectionStore } from '@/store/seatSection';
 
 const sectionFields = [
   {
@@ -39,7 +38,7 @@ const sectionFields = [
   {
     name: 'priceMultiplier',
     label: '가격 증가율',
-    type: 'number',
+    type: 'float',
     required: true,
     placeholder: '예: 1.2',
     validation: {
