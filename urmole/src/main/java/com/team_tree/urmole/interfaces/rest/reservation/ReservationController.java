@@ -41,9 +41,9 @@ public class ReservationController {
 
     @PostMapping("/create")
     public ResponseEntity<Reservation> createReservation(
-            @AuthenticationPrincipal Users user,
+            // @AuthenticationPrincipal Users user,
             @RequestBody ReservationRequestDTO request) {
-        Reservation createdReservation = reservationService.create(request, user.getId());
+        Reservation createdReservation = reservationService.create(request);
         return ResponseEntity.ok(createdReservation);
     }
 

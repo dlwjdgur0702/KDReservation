@@ -37,7 +37,7 @@ const SelectSeatPage = () => {
 
   // Section - 훅으로 구독하여 상태 변경 시 재렌더링
   const section = seatSectionSelectors.useSection()
-  
+
   // Seat
   const { toggleSeat } = useSeatSelectionStore.getState();
   const reset = useSeatSelectionStore((state) => state.reset);
@@ -135,7 +135,7 @@ const SelectSeatPage = () => {
       if (lastScheduleIdRef.current !== schedule.id) {
         scheduleActions.fetchSchedule(scheduleId).then(() => {
           lastScheduleIdRef.current = schedule.id;
-        }) 
+        })
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -232,7 +232,7 @@ const SelectSeatPage = () => {
         try {
           // const result = await seatLockService.lockSeat(seat, Number(scheduleId), section.id, currentUserId);
           const result = { success: true }; // 시뮬레이션
-          
+
           if (result.success) {
             toggleSeat(seat);
           } else {
@@ -252,28 +252,32 @@ const SelectSeatPage = () => {
   const handlePayment = async () => {
     if (canCheckout) {
       const selectedSeats = useSeatSelectionStore.getState().selectedSeats;
-             const requestData = {
-                 scheduleId: Number(scheduleId),
-                 seatIds: selectedSeats.map(s => s.id)
-    };
-    console.log("Sending reservation request:", requestData);
+      const requestData = {
+        scheduleId: Number(scheduleId),
+        seatIds: selectedSeats.map(s => s.id),
+        sectionId: section?.id, // section ID 추가
+        userId: user.id
+      };
+      console.log("Sending reservation request:", requestData);
       try {
         const selectedSeats = useSeatSelectionStore.getState().selectedSeats;
         // 예약 생성 API 호출
         const reservation = await reservationApi.createReservation({
           scheduleId: Number(scheduleId),
           seatIds: selectedSeats.map(s => s.id),
-          sectionId: section?.id // section ID 추가
+          sectionId: section?.id, // section ID 추가
+          userId: user.id
         });
 
         // 예약 정보를 가지고 PaymentPage로 이동
-        navigate('/tickets/payment', { 
-          state: { 
-            selectedSeats, 
-            scheduleId, 
+        navigate('/tickets/payment', {
+          state: {
+            selectedSeats,
+            scheduleId,
             selectedSection: section,
+            userId: user.id,
             reservation // 백엔드 응답 데이터 전달
-          } 
+          }
         });
       } catch (error) {
         console.error("예약 생성 실패:", error);
@@ -326,16 +330,14 @@ const SelectSeatPage = () => {
       {/* WebSocket 연결 상태 인디케이터 */}
       <div className="fixed top-4 right-4 z-50">
         <div
-          className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium shadow-lg ${
-            wsConnected
+          className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium shadow-lg ${wsConnected
               ? 'bg-emerald-500 text-white'
               : 'bg-red-500 text-white animate-pulse'
-          }`}
+            }`}
         >
           <div
-            className={`w-2 h-2 rounded-full ${
-              wsConnected ? 'bg-white' : 'bg-white animate-ping'
-            }`}
+            className={`w-2 h-2 rounded-full ${wsConnected ? 'bg-white' : 'bg-white animate-ping'
+              }`}
           />
           <span>{wsConnected ? '실시간 연결됨' : '연결 끊깂'}</span>
         </div>

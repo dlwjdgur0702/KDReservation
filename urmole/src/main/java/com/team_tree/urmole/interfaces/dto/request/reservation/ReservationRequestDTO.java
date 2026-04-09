@@ -14,4 +14,5 @@ public class ReservationRequestDTO {
     private Long scheduleId;
     private List<Long> seatIds;
     private Long sectionId;
+    private Long userId;
 }

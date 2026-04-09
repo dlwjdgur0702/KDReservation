@@ -51,9 +51,9 @@ public class ReservationServiceImpl implements ReservationService {
 
     @Override
     @Transactional
-    public Reservation create(ReservationRequestDTO request, Long userId) {
+    public Reservation create(ReservationRequestDTO request) {
         // 1. 유저 및 스케줄 확인
-        UsersEntity user = usersRepository.findById(userId)
+        UsersEntity user = usersRepository.findById(request.getUserId())
                 .orElseThrow(() -> new RuntimeException("해당 유저를 찾을 수 없습니다."));
 
         MatchScheduleEntity matchSchedule = matchScheduleRepository.findById(request.getScheduleId())
@@ -65,7 +65,7 @@ public class ReservationServiceImpl implements ReservationService {
         }
 
         // 1인당 최대 예매 수량 체크
-        long existingCount = scheduleSeatRepository.countByMatchScheduleIdAndUsersId(request.getScheduleId(), userId);
+        long existingCount = scheduleSeatRepository.countByMatchScheduleIdAndUsersId(request.getScheduleId(), request.getUserId());
         if (existingCount + request.getSeatIds().size() > MAX_TICKETS_PER_MATCH) {
             throw ReservationRuntimeException.EXCEEDED_MAX_TICKETS();
         }

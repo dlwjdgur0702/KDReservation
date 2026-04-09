@@ -9,7 +9,7 @@ import com.team_tree.urmole.domain.reservation.model.ReservationStatus;
 
 public interface ReservationService {
 
-    Reservation create(ReservationRequestDTO request, Long userId);
+    Reservation create(ReservationRequestDTO request);
 
     Reservation update(Long id, Reservation reservation);
 
