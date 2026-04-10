@@ -30,7 +30,6 @@ const PaymentPage = () => {
     phone: user?.phone || '', 
     email: user?.email || '' 
   });
-  const [rememberMe, setRememberMe] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState('card');
   
   // 백엔드에서 생성된 예약 정보의 금액을 사용
@@ -42,7 +41,6 @@ const PaymentPage = () => {
   });
 
   useEffect(() => {
-    // 1. 먼저 로컬 스토리지에 저장된 (과거에 '정보 기억하기'를 체크한) 정보가 있는지 확인
     if (user) {
       setUserInfo({
         name: user.name || '',
@@ -50,31 +48,16 @@ const PaymentPage = () => {
         email: user.email || ''
       });
     }
-    // 페이지 진입 시 체크박스는 무조건 해제 상태로 초기화합니다.
-    setRememberMe(false);
   }, [user]);
-
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setUserInfo(prev => ({ ...prev, [name]: value }));
-  };
 
   const handlePayment = async () => {
     try {
-      const reservation = await reservationApi.createReservation({
-        scheduleId: Number(scheduleId),
-        seatIds: selectedSeats.map(s => s.id)
-      });
-
-      // 정보 기억하기 로직
-      if (rememberMe) {
-        localStorage.setItem('kd_reservation_user_info', JSON.stringify(userInfo));
-      } else {
-        localStorage.removeItem('kd_reservation_user_info');
+      if (!reservation) {
+        alert('예약 정보가 없습니다. 다시 시도해주세요.');
+        return;
       }
 
       if (paymentMethod === 'toss') {
-        // ... (유지: 토스 결제 연동)
         if (!window.TossPayments) {
             alert('Toss SDK가 로드되지 않았습니다. 페이지를 새로고침 해주세요.');
             return;
@@ -100,7 +83,6 @@ const PaymentPage = () => {
         });
         
       } else {
-        // ... (유지: 포트원 결제 연동)
         const { IMP } = window;
         if (!IMP) {
           alert('포트원 SDK가 로드되지 않았습니다.');
@@ -127,29 +109,17 @@ const PaymentPage = () => {
           vbank_due: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split('T')[0].replace(/-/g, '') + '2359',
         }, async (rsp) => {
           if (rsp.success) {
-            const successParams = {
-              imp_uid: rsp.imp_uid,
-              merchant_uid: rsp.merchant_uid,
-              pay_method: paymentMethod,
-              amount: paymentData.finalAmount,
-            };
-
-            if (paymentMethod === 'vbank') {
-              successParams.vbank_num = rsp.vbank_num;
-              successParams.vbank_name = rsp.vbank_name;
-              successParams.vbank_holder = rsp.vbank_holder;
-              successParams.vbank_date = rsp.vbank_date;
-            }
-
-            navigate('/tickets/success', { state: successParams });
+            // 결제 성공 시 Success 페이지로 이동 (쿼리 파라미터 포함)
+            const successUrl = `/tickets/success?imp_uid=${rsp.imp_uid}&merchant_uid=${rsp.merchant_uid}&pay_method=${paymentMethod}`;
+            navigate(successUrl);
           } else {
             alert(`결제 실패: ${rsp.error_msg}`);
           }
         });
       }
     } catch (error) {
-      console.error(error);
-      alert('예약 처리 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.');
+      console.error("결제 처리 중 오류 발생:", error);
+      alert('결제 준비 중 오류가 발생했습니다. 다시 시도해주세요.');
     }
   };
 
@@ -176,55 +146,40 @@ const PaymentPage = () => {
                     <span className="w-1.5 h-6 bg-[#4a7c59] rounded-full"></span>
                     예매자 정보
                   </h2>
-                  <label className="flex items-center gap-2 cursor-pointer group">
-                    <div className="relative">
-                      <input 
-                        type="checkbox" 
-                        className="sr-only" 
-                        checked={rememberMe}
-                        onChange={(e) => setRememberMe(e.target.checked)}
-                      />
-                      <div className={`w-10 h-5 rounded-full transition-colors ${rememberMe ? 'bg-[#4a7c59]' : 'bg-stone-300'}`}></div>
-                      <div className={`absolute top-1 left-1 w-3 h-3 bg-white rounded-full transition-transform ${rememberMe ? 'translate-x-5' : 'translate-x-0'}`}></div>
-                    </div>
-                    <span className="text-xs font-bold text-stone-500 group-hover:text-stone-700 transition-colors">다음에도 이 정보 사용</span>
-                  </label>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
                     <label className="text-xs font-bold text-stone-400 uppercase tracking-wider">이름</label>
                     <input 
                       type="text" 
-                      name="name"
                       value={userInfo.name}
-                      onChange={handleInputChange}
-                      className="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#4a7c59]/20 transition-all" 
-                      placeholder="홍길동" 
+                      readOnly
+                      className="w-full bg-stone-100 border border-stone-200 rounded-xl px-4 py-3 text-stone-500 cursor-not-allowed outline-none font-medium" 
                     />
                   </div>
                   <div className="space-y-2">
                     <label className="text-xs font-bold text-stone-400 uppercase tracking-wider">휴대폰 번호</label>
                     <input 
                       type="text" 
-                      name="phone"
-                      value={userInfo.phone}
-                      onChange={handleInputChange}
-                      className="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#4a7c59]/20 transition-all" 
-                      placeholder="010-1234-5678" 
+                      value={userInfo.phone || '정보 없음'}
+                      readOnly
+                      className="w-full bg-stone-100 border border-stone-200 rounded-xl px-4 py-3 text-stone-500 cursor-not-allowed outline-none font-medium" 
                     />
                   </div>
                   <div className="md:col-span-2 space-y-2">
                     <label className="text-xs font-bold text-stone-400 uppercase tracking-wider">이메일 주소</label>
                     <input 
                       type="email" 
-                      name="email"
                       value={userInfo.email}
-                      onChange={handleInputChange}
-                      className="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#4a7c59]/20 transition-all" 
-                      placeholder="user@example.com" 
+                      readOnly
+                      className="w-full bg-stone-100 border border-stone-200 rounded-xl px-4 py-3 text-stone-500 cursor-not-allowed outline-none font-medium" 
                     />
                   </div>
                 </div>
+                <p className="mt-4 text-[11px] text-stone-400 flex items-center gap-1">
+                  <span className="material-symbols-outlined text-xs">info</span>
+                  예매자 정보 변경은 마이페이지의 회원정보 수정에서 가능합니다.
+                </p>
               </div>
             </UserDefaultCard>
 
