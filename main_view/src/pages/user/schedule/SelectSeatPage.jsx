@@ -252,22 +252,18 @@ const SelectSeatPage = () => {
   const handlePayment = async () => {
     if (canCheckout) {
       const selectedSeats = useSeatSelectionStore.getState().selectedSeats;
-      const requestData = {
-        scheduleId: Number(scheduleId),
-        seatIds: selectedSeats.map(s => s.id),
-        sectionId: section?.id, // section ID 추가
-        userId: user.id
-      };
-      console.log("Sending reservation request:", requestData);
+      console.log("[SelectSeatPage] Current User Store:", user); // 스토어 데이터 로그
+      
       try {
-        const selectedSeats = useSeatSelectionStore.getState().selectedSeats;
         // 예약 생성 API 호출
         const reservation = await reservationApi.createReservation({
           scheduleId: Number(scheduleId),
           seatIds: selectedSeats.map(s => s.id),
-          sectionId: section?.id, // section ID 추가
+          sectionId: section?.id,
           userId: user.id
         });
+
+        console.log("[SelectSeatPage] Navigating with User:", user); // 이동 시 데이터 로그
 
         // 예약 정보를 가지고 PaymentPage로 이동
         navigate('/tickets/payment', {
@@ -275,13 +271,21 @@ const SelectSeatPage = () => {
             selectedSeats,
             scheduleId,
             selectedSection: section,
-            userId: user.id,
-            reservation // 백엔드 응답 데이터 전달
+            user, // 반드시 user 객체 전달
+            reservation
           }
         });
       } catch (error) {
         console.error("예약 생성 실패:", error);
-        toast.error("예약 생성에 실패했습니다.");
+        const errorMessage = error.response?.data?.message;
+        
+        if (error.response?.status === 409) {
+          toast.error('이미 선점되었거나 예매 완료된 좌석이 포함되어 있습니다. 다시 확인해주세요.');
+        } else if (error.response?.status === 400 && errorMessage?.includes('limit')) {
+          toast.error('1인당 최대 예매 가능 수량(4매)을 초과하였습니다.');
+        } else {
+          toast.error(errorMessage || "예약 생성에 실패했습니다. 좌석 상태를 다시 확인해주세요.");
+        }
       }
     }
   };

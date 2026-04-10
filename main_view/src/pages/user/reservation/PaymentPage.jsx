@@ -5,6 +5,7 @@ import { UserDefaultCard } from "@/components/common/card";
 import { reservationApi } from '@/apis/reservation';
 import { paymentApi } from '@/apis/payment';
 
+
 // 아이콘 이미지 import
 import KakaoPayIcon from '@/assets/payment_icon_yellow_large.png';
 import TossLogoIcon from '@/assets/Toss_Logo_Simple.png';
@@ -15,10 +16,20 @@ import VirtualAccountIcon from '@/assets/free-icon-bank-account-3398016.png'
 const PaymentPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  // SelectSeatPage에서 넘겨준 reservation 데이터를 사용합니다.
-  const { selectedSeats, scheduleId, selectedSection, reservation } = location.state || { selectedSeats: [], scheduleId: '', selectedSection: {}, reservation: null };
+  // SelectSeatPage에서 넘겨준 데이터를 사용합니다.
+  const { selectedSeats, scheduleId, selectedSection, reservation, user } = location.state || { 
+    selectedSeats: [], 
+    scheduleId: '', 
+    selectedSection: {}, 
+    reservation: null,
+    user: null 
+  };
 
-  const [userInfo, setUserInfo] = useState({ name: '', phone: '', email: '' });
+  const [userInfo, setUserInfo] = useState({ 
+    name: user?.name || '', 
+    phone: user?.phone || '', 
+    email: user?.email || '' 
+  });
   const [rememberMe, setRememberMe] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState('card');
   
@@ -31,12 +42,17 @@ const PaymentPage = () => {
   });
 
   useEffect(() => {
-    const savedInfo = localStorage.getItem('kd_reservation_user_info');
-    if (savedInfo) {
-      setUserInfo(JSON.parse(savedInfo));
-      setRememberMe(true);
+    // 1. 먼저 로컬 스토리지에 저장된 (과거에 '정보 기억하기'를 체크한) 정보가 있는지 확인
+    if (user) {
+      setUserInfo({
+        name: user.name || '',
+        phone: user.phone || '', // null인 경우 빈 문자열 처리
+        email: user.email || ''
+      });
     }
-  }, []);
+    // 페이지 진입 시 체크박스는 무조건 해제 상태로 초기화합니다.
+    setRememberMe(false);
+  }, [user]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -108,7 +124,7 @@ const PaymentPage = () => {
           buyer_email: userInfo.email,
           buyer_name: userInfo.name,
           buyer_tel: userInfo.phone,
-          vbank_due: '202604102359',
+          vbank_due: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split('T')[0].replace(/-/g, '') + '2359',
         }, async (rsp) => {
           if (rsp.success) {
             const successParams = {
@@ -231,7 +247,7 @@ const PaymentPage = () => {
                     <div className="flex justify-between items-center">
                       <div className="flex flex-col">
                         <span className="font-bold text-sm">포인트 사용</span>
-                        <span className="text-xs text-stone-400">보유 포인트 : 2,400P</span>
+                        <span className="text-xs text-stone-400">보유 포인트 : 0P</span>
                       </div>
                       <div className="flex gap-2">
                         <input type="text" className="w-24 text-right bg-white border border-stone-200 rounded px-3 py-1 text-sm outline-none" placeholder="0" />
@@ -289,7 +305,7 @@ const PaymentPage = () => {
                   <div className="space-y-4">
                     <div className="flex justify-between items-start">
                       <div className="flex flex-col">
-                        <span className="text-sm font-bold">{selectedSection?.name || '내야 응원석'}</span>
+                        <span className="text-sm font-bold">{selectedSection?.name || '섹션 정보 없음'}</span>
                         <div className="flex flex-wrap gap-2 mt-2">
                           {selectedSeats.map(s => (
                             <span key={s.id} className="text-[10px] bg-stone-800 px-2 py-0.5 rounded border border-stone-700">
