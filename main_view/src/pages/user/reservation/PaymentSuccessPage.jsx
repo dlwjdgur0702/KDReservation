@@ -23,8 +23,9 @@ const PaymentSuccessPage = () => {
         setLoading(false);
       } catch (error) {
         console.error(error);
-        // 실패 시 상세 메시지와 함께 실패 페이지로 이동
-        navigate(`/tickets/fail?message=${encodeURIComponent('결제 검증에 실패하였습니다.')}&code=VERIFICATION_FAILED`);
+        // 실패 시 상세 메시지와 함께 알림을 띄우고 메인으로 이동
+        alert('결제 검증에 실패하였습니다. 예약 내역을 확인해 주세요.');
+        navigate('/');
       }
     };
 

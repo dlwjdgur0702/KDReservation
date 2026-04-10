@@ -89,7 +89,7 @@ const PaymentPage = () => {
           return;
         }
 
-        IMP.init("imp19424728"); 
+        IMP.init("imp65846414") 
         
         const pgMapping = {
           card: 'html5_inicis', 
