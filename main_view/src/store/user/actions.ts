@@ -10,7 +10,7 @@ export const userActions = {
     // 회원 목록 조회 (검색 및 페이징)
     fetchUser : async() => {
         const {filters, currentPage, setLoading, setUsers, setTotalPages, setTotalElements, setCurrentPage, 
-            setError, setPageNumberList, setPrev, setNext, setPrevPage, setNextPage, setLastPageNumber} = useUserStore.getState();
+            setError, setPageNumberList, setPrev, setNext, setPrevPage, setNextPage, setLastPageNumber } = useUserStore.getState();
 
         setLoading(true);
         try {
@@ -34,6 +34,7 @@ export const userActions = {
             setPrevPage(data.prevPage);
             setNextPage(data.nextPage);
             setLastPageNumber(data.lastPageNumber)
+
         } catch (error:any) {
             setError(error.response?.data?.message || "회원 목록을 불러오는 중 오류가 발생했습니다." );
 
@@ -70,20 +71,26 @@ export const userActions = {
         setFilters(newFilters);
     },
 
-    //   회원 상세 조회
-    fetchUserDetail : async (id: number) => {
-        const {setLoading, setError} = useUserStore.getState();
+    // 회원 상세 조회
+    fetchUserDetail : async (id: number | string) => {
+        const {setLoading, setError, setUserDetail} = useUserStore.getState();
 
         setLoading(true);
         try {
             const data = await getUserDetail(id);
+            setUserDetail(data);
             
             setError(null);
         } catch (error:any) {
             setError("회원 상세 정보를 불러오지 못했습니다.");
+            console.error("회원 상세 조회 에러 : " , error)
         } finally {
             setLoading(false);
         }
+    },
+    //상세 페이지를 나갈 때 이전 유저 데이터를 지워주는 역할
+    clearUserDetail : () => {
+        useUserStore.getState().setUserDetail(null);
     }
 
 }

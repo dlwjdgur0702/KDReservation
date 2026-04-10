@@ -9,6 +9,17 @@ export interface UserSearchParams {
     size: number;
 }
 
+//회원관리 상세조회용
+export interface UserDetail {
+    id : number;
+    email : string;
+    name : string;
+    phone : string;
+    provider : string;
+    status :  'ACTIVE' | 'WITHDRAWN' | 'DORMANT' | '' | null;
+    createdAt : string;
+}
+
 export interface UserState {
     //데이터
     users: User[];
@@ -22,6 +33,7 @@ export interface UserState {
     //검색 필터 상태
     filters: UserSearchParams;
     isEditing: boolean;
+    userDetail: UserDetail | null;
 
     //페이징 상태
     pageNumberList : number[];

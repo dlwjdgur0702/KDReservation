@@ -72,8 +72,8 @@ public class JWTCheckFilter extends OncePerRequestFilter {
             return true;
         }
 
-        // return false;
-        return true;
+        return false;
+        // return true;
     } // 경로 나중에 더 추가할 것
 
     @Override

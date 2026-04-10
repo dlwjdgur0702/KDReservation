@@ -11,6 +11,7 @@ import com.team_tree.urmole.interfaces.dto.request.user.UserSearchDTO;
 import com.team_tree.urmole.interfaces.dto.request.user.UsersRegisterDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageResponseDTO;
+import com.team_tree.urmole.interfaces.dto.response.user.UserDetailResponseDTO;
 
 public interface UsersService {
 
@@ -33,7 +34,7 @@ public interface UsersService {
     public PageResponseDTO<Users> getAllUsers(UserSearchDTO dto, PageRequestDTO requestDTO);
     //페이징된 전체 회원 목록 가져오기, UsersCustomRepository 연결
 
-    public Users getUserDetail(Long id);
+    public UserDetailResponseDTO getUserDetail(Long id);
     //회원 상세 정보 조회 (정보+ 결제 내역 )
 
     // public boolean resetPassword(UsersResetPasswordReqDTO dto);

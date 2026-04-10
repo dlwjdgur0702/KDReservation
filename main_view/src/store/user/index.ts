@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
 import type { User } from "../login/types";
-import type { UserSearchParams, UserState } from "./types";
+import type { UserDetail, UserSearchParams, UserState } from "./types";
 
 // 1. 초기값 설정
 const initialFilters: UserSearchParams = {
@@ -29,7 +29,8 @@ const initialState: UserState = {
     next : false,
     prevPage : 0,
     nextPage : 0,
-    lastPageNumber : 0
+    lastPageNumber : 0,
+    userDetail : null,
 };
 
 
@@ -61,6 +62,8 @@ interface UserStateWithActions extends UserState {
     setPrevPage : (page : number) => void;
     setNextPage : (page : number) => void;
     setLastPageNumber : (page : number) => void;
+
+    setUserDetail: (userDetail: UserDetail | null) => void;
 }
 
 //5. 스토어 생성
@@ -101,7 +104,9 @@ export const useUserStore = create<UserStateWithActions>()(
             setNext : (next) => set({next}),
             setPrevPage : (prevPage) => set({prevPage}),
             setNextPage : (nextPage) => set({nextPage}),
-            setLastPageNumber : (lastPageNumber) => set({lastPageNumber})
+            setLastPageNumber : (lastPageNumber) => set({lastPageNumber}),
+
+            setUserDetail : (userDetail) => set({userDetail}),
         }),
         {name:"UserStore"}
     )

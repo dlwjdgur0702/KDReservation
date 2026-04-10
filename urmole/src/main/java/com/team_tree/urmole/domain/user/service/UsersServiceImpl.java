@@ -32,6 +32,7 @@ import com.team_tree.urmole.interfaces.dto.request.user.UserSearchDTO;
 import com.team_tree.urmole.interfaces.dto.request.user.UsersRegisterDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageResponseDTO;
+import com.team_tree.urmole.interfaces.dto.response.user.UserDetailResponseDTO;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -232,11 +233,14 @@ public class UsersServiceImpl implements UsersService {
 
     @Override
     @Transactional(readOnly = true)
-    public Users getUserDetail(Long id) {
+        public UserDetailResponseDTO getUserDetail(Long id) {
         UsersEntity entity = usersRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(AuthErrorCode.USER_NOT_FOUND));
-        
-        return Users.fromEntity(entity);
+
+        Users user = Users.fromEntity(entity);
+
+        return UserDetailResponseDTO.from(user);
+
     }
 
 

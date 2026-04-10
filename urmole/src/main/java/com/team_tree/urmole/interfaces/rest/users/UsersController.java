@@ -25,6 +25,7 @@ import com.team_tree.urmole.interfaces.dto.request.user.UserSearchDTO;
 import com.team_tree.urmole.interfaces.dto.request.user.UsersRegisterDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageResponseDTO;
+import com.team_tree.urmole.interfaces.dto.response.user.UserDetailResponseDTO;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -94,12 +95,12 @@ public class UsersController {
 
     @GetMapping("/admin/{id}")
     // @PreAuthorize("hasRole('ROLE_ADMIN')")
-    public ResponseEntity<Users> getUserDetail(@PathVariable("id") Long id) {
+    public ResponseEntity<UserDetailResponseDTO> getUserDetail(@PathVariable("id") Long id) {
         log.info("회원 상세 정보를 조회합니다. ID : {}" , id);
 
-        Users dto = usersService.getUserDetail(id);
+        UserDetailResponseDTO responseDTO = usersService.getUserDetail(id);
 
-        return ResponseEntity.ok(dto);
+        return ResponseEntity.ok(responseDTO);
     }
 
     // @DeleteMapping("/admin/{id}") 테스트용

@@ -17,7 +17,7 @@ export const getUserList = async (searchParams) => {
 //회원 상세 조회
 export const getUserDetail = async (id) => {
     try {
-        const res = await api.get(`/admin/{id}`)
+        const res = await api.get(`users/admin/${id}`)
         return res.data;
     } catch (error) {
         console.error("상세 조회 실패 : ", error);
