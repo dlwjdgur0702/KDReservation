@@ -46,21 +46,12 @@ export type { SeatSectionState } from "./seatSection/types";
 // SeatSelection
 export { useSeatSelectionStore } from "./seatSelection/index";
 export type { SeatSelectionStore } from "./seatSelection/index";
-export { seatSelectionActions } from "./seatSelection/actions";
-export { seatSelectionSelectors } from "./seatSelection/selectors";
-export { seatSelectionUtils } from "./seatSelection/selectors";
-export type {
-    SeatStatus,
-    SeatWithStatus,
-    ScheduleSeatMessage,
-    SeatSelectionState,
-    SeatSelectionActions,
-} from "./seatSelection/types";
+
 
 // Seat Manager
 export { useSeatManagerStore } from "./seatManager/index";
 export { seatManagerActions } from "./seatManager/actions";
-export { useSeatManagerSelectors } from "./seatManager/selectors";
+export { seatManagerSelectors } from "./seatManager/selectors";
 export type { SeatManagerState } from "./seatManager/types";
 
 

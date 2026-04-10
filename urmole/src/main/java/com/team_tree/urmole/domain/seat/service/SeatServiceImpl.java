@@ -143,7 +143,6 @@ public class SeatServiceImpl implements SeatService {
         List<SeatEntity> entities = seatRepository.findBySectionIdOrderByRowYAscColXAsc(sectionId);
         List<SeatGridDTO> seatGrids = new ArrayList<>();
         if (entities.isEmpty()) return seatGrids;
-
         
         for (SeatEntity entity : entities) {
             Optional<SeatGridDTO> seatGrid = seatGrids.stream().filter(grid -> grid.getRowName().equals(entity.getRowName())).findFirst();
@@ -164,6 +163,8 @@ public class SeatServiceImpl implements SeatService {
                 seatGrids.add(sg);
             }   
         }
+
+
         return seatGrids;
     }
 

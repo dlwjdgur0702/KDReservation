@@ -1,11 +1,10 @@
 // src/components/users/seat-selection/SeatGridPanel.jsx
 
 import { useEffect } from 'react';
-import { useSeatSelectionStore, seatSelectionActions } from '@/store';
 import SeatGrid from '@/components/users/seat-selection/SeatGrid';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import { ErrorState } from '@/components/common/ErrorState';
-import { scheduleSelectors, seatSectionActions, seatSectionSelectors, seatSelectionSelectors } from '../../../store';
+import { loginSelectors, scheduleSelectors, seatManagerActions, seatSectionSelectors, seatManagerSelectors } from '../../../store';
 
 // interface SeatGridPanelProps {
 //   onSeatToggle?: (seat: import('@/store/seatSelection/types').Seat) => void;
@@ -21,14 +20,23 @@ import { scheduleSelectors, seatSectionActions, seatSectionSelectors, seatSelect
 const SeatGridPanel = ({ onSeatToggle }) => {
   const schedule = scheduleSelectors.useCurrentSchedule()
   const selectedSection = seatSectionSelectors.useSection()
+  const seatRows = seatManagerSelectors.useNewRows()
+  const guideLength = seatManagerSelectors.useGuideMaxNumber()
+  const user = loginSelectors.useUser()
+
+  // Loading & Error
+  const sectionLoading = seatSectionSelectors.useLoading()
+  const sectionError = seatSectionSelectors.useError()
+  const seatLoading = seatManagerSelectors.useLoading()
+  const seatError = seatSectionSelectors.useError()
   
-  const loading = useSeatSelectionStore((state) => state.loading.seats);
-  const error = useSeatSelectionStore((state) => state.error.seats);
+  const loading = sectionLoading || seatLoading
+  const error = seatError || sectionError
 
   // 섹션 선택 시 좌석 목록 조회
   useEffect(() => {
-    if (selectedSection && schedule.id) {
-      seatSelectionActions.fetchBySection(selectedSection.id);
+    if (selectedSection && schedule.id && user) {
+      seatManagerActions.getSeatsInGridWithLock(schedule.id, selectedSection.id, user.id);  
     }
   }, [selectedSection, schedule.id]);
 
@@ -37,13 +45,13 @@ const SeatGridPanel = ({ onSeatToggle }) => {
     onSeatToggle?.(seat);
   };
 
-  // if (loading) {
-  //   return (
-  //     <div className="h-full flex items-center justify-center bg-white rounded-2xl shadow-lg">
-  //       <LoadingSpinner message="좌석을 불러오는 중..." />
-  //     </div>
-  //   );
-  // }
+  if (loading) {
+    return (
+      <div className="h-full flex items-center justify-center bg-white rounded-2xl shadow-lg">
+        <LoadingSpinner message="좌석을 불러오는 중..." />
+      </div>
+    );
+  }
 
   if (error) {
     return (
@@ -52,7 +60,7 @@ const SeatGridPanel = ({ onSeatToggle }) => {
           error={error}
           onRetry={() => {
             if (selectedSection && schedule.id) {
-              seatSelectionActions.fetchBySection(selectedSection.id);
+              seatManagerActions.getSeatsInGridWithLock(schedule.id, selectedSection.id, user.id);  
             }
           }}
           retryText="다시 시도"
@@ -96,7 +104,7 @@ const SeatGridPanel = ({ onSeatToggle }) => {
 
       {/* 좌석 그리드 (기존 컴포넌트 재사용) */}
       <div className="flex-1 overflow-hidden">
-        <SeatGrid onSeatToggle={handleSeatToggle} />
+        <SeatGrid seatRows={seatRows} guideLength={guideLength} onSeatToggle={handleSeatToggle} />
       </div>
     </div>
   );

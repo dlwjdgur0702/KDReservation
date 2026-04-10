@@ -52,8 +52,6 @@ public class SeatSectionEntity {
 
     private Integer price;
 
-    private Integer capacity;
-
     @Enumerated(EnumType.STRING)
     private SeatSectionStatus status;
 

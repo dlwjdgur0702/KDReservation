@@ -1,11 +1,8 @@
 // src/components/users/seat-selection/SelectedSeatsBar.jsx
 
 import { formatNumber } from '@/utils/dateUtil';
-import { seatSelectionSelectors } from '@/store';
-
-// interface SelectedSeatsBarProps {
-//   onPayment: () => void;
-// }
+import { seatManagerSelectors, seatSectionSelectors } from '@/store';
+import { useMemo } from 'react';
 
 /**
  * 선택한 좌석 정보 바 컴포넌트
@@ -14,22 +11,25 @@ import { seatSelectionSelectors } from '@/store';
  * - 총 가격 계산 및 표시
  * - 결제 버튼 (좌석 선택 시 활성화)
  */
-const SelectedSeatsBar = ({onPayment}) => {
-  const selectedSeats = seatSelectionSelectors.useSelectedSeats();
-  const totalPrice = seatSelectionSelectors.useTotalPrice();
-  const canCheckout = seatSelectionSelectors.useCanCheckout();
+const SelectedSeatsBar = ({onCompleted}) => {
+  // Get raw rows data from store
+  const rows = seatManagerSelectors.useNewRows();
+  const section = seatSectionSelectors.useSection();
 
-  // 선택한 좌석 정렬 (rowName, seatNumber 기준)
-  const sortedSeats = [...selectedSeats].sort((a, b) => {
-    const rowCompare = a.rowName.localeCompare(b.rowName);
-    if (rowCompare !== 0) return rowCompare;
-    return a.seatNumber - b.seatNumber;
-  });
+  // Memoize filtered selected seats to prevent infinite re-renders
+  const selectedSeats = useMemo(() => {
+    if (!rows) return [];
+    return Object.values(rows).flat().filter((seat) => seat.status === 'selected');
+  }, [rows]);
+
+  // Calculate total price
+  const totalPrice = useMemo(() => {
+    if (!section) return 0;
+    return section.price * selectedSeats.length;
+  }, [section, selectedSeats.length]);
 
   const handlePaymentClick = () => {
-    if (canCheckout) {
-      onPayment();
-    }
+    onCompleted?.();
   };
 
   return (
@@ -45,9 +45,9 @@ const SelectedSeatsBar = ({onPayment}) => {
               </span>
             </div>
 
-            {sortedSeats.length > 0 ? (
+            {selectedSeats.length > 0 ? (
               <div className="flex flex-wrap gap-2">
-                {sortedSeats.map((seat) => (
+                {selectedSeats.map((seat) => (
                   <div
                     key={seat.id}
                     className="flex items-center gap-1 px-3 py-1.5 bg-stone-100 rounded-lg text-sm"
@@ -76,11 +76,11 @@ const SelectedSeatsBar = ({onPayment}) => {
 
             <button
               onClick={handlePaymentClick}
-              disabled={!canCheckout}
+              disabled={selectedSeats.length === 0}
               className={`
                 px-8 py-3 rounded-xl font-bold text-base transition-all duration-200
                 ${
-                  canCheckout
+                  selectedSeats.length !== 0
                     ? 'bg-[#4a7c59] text-white hover:bg-[#3a6346] active:scale-105'
                     : 'bg-stone-200 text-stone-400 cursor-not-allowed'
                 }

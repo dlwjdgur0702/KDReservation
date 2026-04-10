@@ -1,6 +1,6 @@
 // src/components/admins/stadium/SeatControlPanel.jsx
 import React from 'react';
-import { useSeatManagerSelectors, seatManagerActions } from '@/store';
+import { seatManagerSelectors, seatManagerActions } from '@/store';
 import SeatRowSetting from './SeatRowSetting';
 import { useSeatSectionStore } from '../../../../store';
 
@@ -8,7 +8,7 @@ const SeatControlPanel = ({ sectionId }) => {
   // const { rows, updateRowCount, deleteRow, addRow } = useSeatManagerStore();
   
   // new Function
-  const rows = useSeatManagerSelectors.useNewRows()
+  const rows = seatManagerSelectors.useNewRows()
   const state = useSeatSectionStore.getState();
 
   const addRow = () => {

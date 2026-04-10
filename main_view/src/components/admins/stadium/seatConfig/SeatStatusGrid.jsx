@@ -17,7 +17,7 @@ const SeatStatusGrid = ({ rows, onSeatClick }) => {
       </div>
     );
   }
-  console.log(rows)
+  
   return (
     <div className={cardStyle}>
       <div className="relative z-10">

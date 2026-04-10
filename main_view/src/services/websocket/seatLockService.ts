@@ -3,11 +3,10 @@
 import SockJS from "sockjs-client";
 import { Client } from "@stomp/stompjs";
 import type { StompSubscription, Message } from "@stomp/stompjs";
-import { useSeatSelectionStore } from "@/store/seatSelection";
 import { useLoginStore } from "@/store/login";
 // @ts-expect-error - .js file import
 import { lockSeat as lock } from "../../apis/seat.js";
-import { type Seat } from "@/store/index.js";
+import { useSeatManagerStore, type Seat } from "@/store";
 
 /**
  * 좌석 락 WebSocket 서비스 (STOMP)
@@ -167,21 +166,23 @@ export class SeatLockService {
             }
 
             console.log("[SeatLockService] Received seat update:", data);
+            useSeatManagerStore.getState().setLockSeats(new Set([seatId]))
 
-            useSeatSelectionStore.getState().addLockedSeat(seatId);
+            // !!!!!!!!!!! Deprecated !!!!!!!!!!!!
+            // useSeatSelectionStore.getState().addLockedSeat(seatId);
 
             // 다른 사용자의 락인 경우
             // 선택된 좌석이 다른 사용자에 의해 락된 경우 제거
-            const selectedSeats = useSeatSelectionStore.getState().selectedSeats;
-            const lockedSeat = selectedSeats.find((s: import("@/store/dto/Seat").Seat) => s.id === seatId);
+            // const selectedSeats = useSeatSelectionStore.getState().selectedSeats;
+            // const lockedSeat = selectedSeats.find((s: import("@/store/dto/Seat").Seat) => s.id === seatId);
 
-            if (lockedSeat) {
-                console.log(
-                    "[SeatLockService] Selected seat locked by another user:",
-                    seatId,
-                );
-                useSeatSelectionStore.getState().removeSelectedSeat(seatId);
-            }
+            // if (lockedSeat) {
+            //     console.log(
+            //         "[SeatLockService] Selected seat locked by another user:",
+            //         seatId,
+            //     );
+            //     useSeatSelectionStore.getState().removeSelectedSeat(seatId);
+            // }
         } catch (error) {
             console.error(
                 "[SeatLockService] Error handling seat update:",
@@ -200,14 +201,6 @@ export class SeatLockService {
         userId: number,
     ): Promise<{ success: boolean; status: string }> {
         return new Promise((resolve, reject) => {
-            if (!this.client || !this.connected) {
-                const error = "WebSocket not connected";
-                console.error("[SeatLockService] Lock failed:", error);
-                useSeatSelectionStore.getState().setError("lock", error);
-                reject(new Error(error));
-                return;
-            }
-
             console.log(
                 `[SeatLockService] Locking seat: scheduleId=${scheduleId}, sectionId=${sectionId}, seatId=${seat.id}, userId=${userId}`,
             );
@@ -215,6 +208,13 @@ export class SeatLockService {
                 .then((data: string) => {
                     switch (data) {
                         case "LOCK":
+                            if (!this.client || !this.connected) {
+                                const error = "WebSocket not connected";
+                                console.error("[SeatLockService] Lock failed:", error);
+                                useSeatManagerStore.getState().setError(error)
+                                resolve({ success: true, status: "LOCK" });
+                                return;
+                            }
                             this.client?.publish({
                                 destination: `/app/${userId}/schedules/${scheduleId}/sections/${sectionId}/lock/${seat.id}`,
                             });

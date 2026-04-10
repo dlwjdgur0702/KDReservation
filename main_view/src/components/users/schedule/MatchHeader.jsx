@@ -10,9 +10,9 @@ const MatchHeader = ({ homeTeam, awayTeam, matchDate }) => {
     const getTeamLogo = (team) => {
         if (!team) return "/default-team-logo.png";
         // 백엔드 이미지 API: /api/images/{fileName}
-        if (team.logo?.url) {
-            return team.logo.url; // 이미 전체 URL이거나 /api/images/ 경로
-        }
+        // if (team.logo?.url) {
+        //     return team.logo.url; // 이미 전체 URL이거나 /api/images/ 경로
+        // }
         if (team.logo?.storedName) {
             return `/api/images/${team.logo.storedName}`;
         }

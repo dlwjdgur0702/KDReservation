@@ -61,7 +61,6 @@ public class SeatSection {
                 .floor(entity.getFloor())
                 .priceMultiplier(entity.getPriceMultiplier())
                 .price(entity.getPrice())
-                .capacity(entity.getCapacity())
                 .color(entity.getColor())
                 .sectionLayout(entity.getSectionLayout())
                 .seatStartDirection(entity.getSeatStartDirection())

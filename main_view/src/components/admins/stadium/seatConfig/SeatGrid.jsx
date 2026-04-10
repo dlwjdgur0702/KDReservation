@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { useSeatManagerSelectors, seatManagerActions } from '@/store';
 import { useNavigate } from 'react-router-dom';
 import Modal from '../../../common/Modal';
 import { CheckCircle2 } from 'lucide-react';
@@ -17,17 +16,6 @@ const SeatGrid = ({rows, loading, adminMode, onSeatClick }) => {
   //     </div>
   //   );
   // }
-
-  // 저장 로직
-  const onSave = async () => {
-    // const isSuccess = await seatManagerActions.saveLayout(Number(id), rows);
-
-    // if (isSuccess) {
-    //   setIsSuccessModalOpen(true);
-    // } else {
-    //   console.error("저장 실패");
-    // }
-  };
 
   // 모달 확인 버튼 클릭 시 실행
   const handleModalConfirm = async () => {

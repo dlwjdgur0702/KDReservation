@@ -42,7 +42,7 @@ public class MatchScheduleController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    // @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<MatchSchedule> findOne(@PathVariable("id") Long id) {
         return ResponseEntity.ok(matchScheduleService.findOne(id));
     }

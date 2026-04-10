@@ -48,7 +48,6 @@ public class SeatSectionServiceImpl implements SeatSectionService {
                 .floor(seatSection.getFloor())
                 .priceMultiplier(seatSection.getPriceMultiplier())
                 .price(seatSection.getPrice())
-                .capacity(seatSection.getCapacity())
                 .status(seatSection.getStatus())
                 .color(seatSection.getColor())
                 .sectionLayout(seatSection.getSectionLayout())
@@ -109,15 +108,16 @@ public class SeatSectionServiceImpl implements SeatSectionService {
     public SeatSection update(Long id, SeatSection seatSection) {
         SeatSectionEntity entity = getSection(id);
 
+        
+        
         SeatSectionEntity section = SeatSectionEntity.builder()
-                .id(id)
-                .name(seatSection.getName())
-                .properName(seatSection.getProperName())
-                .floor(seatSection.getFloor())
-                .priceMultiplier(seatSection.getPriceMultiplier())
-                .price(seatSection.getPrice())
-                .capacity(seatSection.getCapacity())
-                .color(seatSection.getColor())
+                .id(entity.getId())
+                .name(seatSection.getName() == null ? entity.getName() : seatSection.getName())
+                .properName(seatSection.getProperName() == null ? entity.getProperName() : seatSection.getProperName())
+                .floor(seatSection.getFloor() == null ? entity.getFloor() : seatSection.getFloor())
+                .priceMultiplier(seatSection.getPriceMultiplier() == null ? entity.getPriceMultiplier() : seatSection.getPriceMultiplier())
+                .price(seatSection.getPrice() == null ? entity.getPrice() : seatSection.getPrice())
+                .color(seatSection.getColor() == null ? entity.getColor() : seatSection.getColor())
                 .sectionLayout(seatSection.getSectionLayout())
                 .seatStartDirection(seatSection.getSeatStartDirection())
                 .status(seatSection.getStatus())

@@ -1,14 +1,14 @@
 import { SeatStatusGrid } from '@/components/users'
 import { ViewImageModal } from '@/components'
 import { useParams } from 'react-router-dom';
-import { useSeatManagerSelectors, seatManagerActions } from '@/store';
+import { seatManagerSelectors, seatManagerActions } from '@/store';
 import { useEffect, useState } from 'react';
 
 const StadiumSeatViewpointPage = () => {
     const { sectionId } = useParams()
     const [isOpen, setIsOpen] = useState(false)
-    const rows = useSeatManagerSelectors.useNewRows()
-    const viewpoints = useSeatManagerSelectors.useCurrentViewpoints()
+    const rows = seatManagerSelectors.useNewRows()
+    const viewpoints = seatManagerSelectors.useCurrentViewpoints()
 
     
     useEffect(() => {

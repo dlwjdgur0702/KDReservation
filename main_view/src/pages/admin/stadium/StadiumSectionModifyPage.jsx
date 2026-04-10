@@ -25,6 +25,17 @@ const sectionFields = [
     }
   },
   {
+    name: 'properName',
+    label: '구역 ID',
+    type: 'text',
+    required: true,
+    placeholder: '예: 310B',
+    validation: {
+      required: '구역 ID를 입력해주세요',
+      // maxLength: { value: 1, message: '층수는 한 자리만 입력 가능합니다' }
+    }
+  },
+  {
     name: 'price',
     label: '가격 (원)',
     type: 'number',
