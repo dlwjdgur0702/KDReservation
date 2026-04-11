@@ -11,10 +11,7 @@ const ScheduleDetail = lazy(
     () => import("../../pages/user/schedule/ScheduleDetailPage"),
 );
 const KakaoRedirect = lazy(() => import("../../pages/user/KakaoRedirectPage"));
-
-const GoogleRedirect = lazy(
-    () => import("../../pages/user/GoogleRedirectPage"),
-);
+const GoogleRedirect = lazy(() => import("../../pages/user/GoogleRedirectPage"));
 
 const userPublicRouter = [
     {
