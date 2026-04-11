@@ -1,5 +1,6 @@
 import React from "react";
 import { UserDefaultCard } from "@/components";
+import Icons from "@/components/common/Icons";
 
 const MatchSideCard = ({ date, team1, team2, logo1, logo2, role1, role2, venue }) => (
         <UserDefaultCard>
@@ -45,7 +46,7 @@ const MatchSideCard = ({ date, team1, team2, logo1, logo2, role1, role2, venue }
             <div className="mt-auto border-t border-stone-200 pt-5 flex justify-between items-center">
                 {/* 왼쪽: 장소 아이콘과 텍스트 */}
                 <div className="flex items-center gap-1 text-stone-500">
-                    <span className="material-symbols-outlined text-sm">경기장_</span>
+                    <Icons.stadium className="w-4 h-4" />
                     <span className="text-sm font-semibold tracking-wide font-headline-kr">{venue}</span>
                 </div>
 

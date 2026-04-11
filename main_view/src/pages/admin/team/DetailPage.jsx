@@ -131,7 +131,7 @@ const DetailPage = () => {
 
     const hasStadiums = team.stadiumTeams && team.stadiumTeams.length > 0;
     const existingStadiumIds = (team.stadiumTeams || []).map((st) => st.stadium?.id);
-    const logoUrl = team?.logo?.storedName ? `http://localhost:8080/api/images/${team.logo.storedName}` : null;
+    
 
     return (
         <div className="p-6 md:p-8 max-w-5xl mx-auto">
@@ -140,7 +140,7 @@ const DetailPage = () => {
                 <DetailHeader
                     title={team.name}
                     initial={team.name}
-                    logoUrl={logoUrl}
+                    logo={team.logo}
                     onLogoClick={handleLogoClick}
                     showHomeBadge={!!homeStadiumTeam}
                     badges={[{ icon: Icons.stadium, value: hasStadiums ? `경기장 ${team.stadiumTeams.length}개` : "등록된 경기장 없음" }]}

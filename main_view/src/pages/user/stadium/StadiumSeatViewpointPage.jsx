@@ -10,10 +10,9 @@ const StadiumSeatViewpointPage = () => {
     const rows = seatManagerSelectors.useNewRows()
     const viewpoints = seatManagerSelectors.useCurrentViewpoints()
 
-    
     useEffect(() => {
         seatManagerActions.getSeatAsGrid(sectionId)
-    }, [])
+    }, [sectionId])
 
     const onClick = (rowName, i, seat) => {
         seatManagerActions.getSeatViewpoints(seat.id).then(() => {
@@ -22,12 +21,9 @@ const StadiumSeatViewpointPage = () => {
     }
 
     const handleViewpointClose = () => {
-        
         setIsOpen(false)
     }
-
     
-    // ViewImageModal = ({ canEdit, onDelete, isOpen, onClose, viewpoints
     return (
         <div className="min-h-screen bg-gradient-to-br from-[#fefcf8] via-[#faf6f0] to-[#f5f1ea]">
             <SeatStatusGrid rows={rows} onSeatClick={onClick}>

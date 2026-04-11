@@ -11,6 +11,7 @@ import com.team_tree.urmole.application.service.image.ImageService;
 
 import lombok.RequiredArgsConstructor;
 
+
 @RestController
 @RequestMapping("/api/images")
 @RequiredArgsConstructor
@@ -21,6 +22,13 @@ public class ImageContoller {
     public ResponseEntity<Resource> getFile(@PathVariable("fileName") String fileName) {
         return imageService.getFile(fileName);
     }
+
+    @GetMapping("/{path}/{fileName}")
+    public ResponseEntity<Resource> getFileWithPath(@PathVariable("fileName") String fileName, @PathVariable("path") String path) {
+        return imageService.getFileWithPath(fileName, path);
+    }
+    
+    
 
     @GetMapping("/thumbnails/{fileName}")
     public ResponseEntity<Resource> getThumbnail(@PathVariable("fileName") String fileName) {

@@ -2,6 +2,7 @@
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
 import type { CalendarStore } from "./types";
+import { getUpcomingSchedules, getSchedulesByMonth } from "@/apis/schedule";
 
 const getCurrentDate = () => {
     const now = new Date();
@@ -50,8 +51,7 @@ export const useCalendarStore = create<CalendarStore>()(
             fetchByMonth: async (year, month) => {
                 try {
                     set({ loading: true, error: null });
-                    const { calendarActions } = await import('@/apis/schedule');
-                    const data = await calendarActions.getSchedulesByMonth(year, month);
+                    const data = await getSchedulesByMonth(year, month);
                     get().setSchedules(data);
                     set({ loading: false });
                 } catch (error) {
@@ -61,12 +61,10 @@ export const useCalendarStore = create<CalendarStore>()(
                     });
                 }
             },
-
             fetchUpcomingDays: async (days = 10) => {
                 try {
                     set({ loading: true, error: null });
-                    const { calendarActions } = await import('@/apis/schedule');
-                    const data = await calendarActions.getUpcomingSchedules(days);
+                    const data = await getUpcomingSchedules(days);
                     get().setSchedules(data);
                     set({ loading: false });
                 } catch (error) {

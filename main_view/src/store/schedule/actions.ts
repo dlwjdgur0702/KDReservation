@@ -6,6 +6,8 @@ import {
     deleteSchedule,
     updateSchedule,
     getSchedule,
+    getUpcomingSchedules,
+    getSchedulesByMonth,
     // @ts-expect-error - .js file import
 } from "../../apis/schedule.js";
 import { useScheduleStore } from "./index";
@@ -147,6 +149,50 @@ export const scheduleActions = {
                     ? err.message
                     : "알 수 없는 오류가 발생했습니다";
             console.error("경기 일정 상세 조회 실패:", message);
+            setError(message);
+        } finally {
+            setLoading(false);
+        }
+    },
+
+    /**
+     * 다가오는 N일간의 경기 일정 조회
+     */
+    fetchUpcomingSchedules: async (days = 10) => {
+        const { setLoading, setError, setSchedules } = useScheduleStore.getState();
+        try {
+            setLoading(true);
+            setError(null);
+            const data = await getUpcomingSchedules(days);
+            setSchedules(data.dtoList || data || []);
+        } catch (err) {
+            const message =
+                err instanceof Error
+                    ? err.message
+                    : "알 수 없는 오류가 발생했습니다";
+            console.error("다가오는 경기 일정 조회 실패:", message);
+            setError(message);
+        } finally {
+            setLoading(false);
+        }
+    },
+
+    /**
+     * 특정 달의 모든 경기 일정 조회
+     */
+    fetchSchedulesByMonth: async (year: number, month: number) => {
+        const { setLoading, setError, setSchedules } = useScheduleStore.getState();
+        try {
+            setLoading(true);
+            setError(null);
+            const data = await getSchedulesByMonth(year, month);
+            setSchedules(data.dtoList || data || []);
+        } catch (err) {
+            const message =
+                err instanceof Error
+                    ? err.message
+                    : "알 수 없는 오류가 발생했습니다";
+            console.error("월별 경기 일정 조회 실패:", message);
             setError(message);
         } finally {
             setLoading(false);

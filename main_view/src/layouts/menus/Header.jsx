@@ -19,7 +19,7 @@ const Header = () => {
 
     const navLinks = useMemo(() => [
         { label: "스케줄", path: "/schedule" },
-        { label: "예매하기", path: "/tickets" },
+        { label: "경기 일정", path: "/" },
         { label: "구장 정보", path: "/stadium" },
     ], [])
 

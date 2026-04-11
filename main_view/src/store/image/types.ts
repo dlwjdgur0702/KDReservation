@@ -4,9 +4,8 @@ export interface Image {
     id: number;
     originalName: string;
     storedName: string;
-    filePath: string;
-    fileSize: number;
-    fileType: string;
+    url: string;
+    size: number;
     createdAt: string;
 }
 

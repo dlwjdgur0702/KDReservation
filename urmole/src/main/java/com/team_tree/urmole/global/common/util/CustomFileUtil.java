@@ -32,13 +32,13 @@ public class CustomFileUtil {
 
     @PostConstruct
     public void init() {
-        File tempFolder = new File(uploadPath);
+        File rootFolder = new File(uploadPath);
 
-        if (!tempFolder.exists()) {
-            tempFolder.mkdirs();
+        if (!rootFolder.exists()) {
+            rootFolder.mkdirs();
         }
 
-        uploadPath = tempFolder.getAbsolutePath();
+        uploadPath = rootFolder.getAbsolutePath();
 
         log.info("-------------------------");
         log.info("파일 업로드 경로 : {}", uploadPath);
@@ -122,6 +122,32 @@ public class CustomFileUtil {
     public ResponseEntity<Resource> getFile(String fileName) {
         Resource resource = new FileSystemResource(uploadPath + File.separator + fileName);
 
+        if (!resource.isReadable()) {
+            log.warn("파일을 읽을 수 없습니다: {}", fileName);
+            return ResponseEntity.notFound().build();
+        }
+
+        HttpHeaders headers = new HttpHeaders();
+
+        try {
+            headers.add("Content-Type", Files.probeContentType(resource.getFile().toPath()));
+        } catch (Exception e) {
+            log.error("Content-Type 확인 중 에러 발생: {}", e.getMessage());
+            return ResponseEntity.internalServerError().build();
+        }
+
+        return ResponseEntity.ok().headers(headers).body(resource);
+    }
+
+    public ResponseEntity<Resource> getFile(String fileName, String path) {
+        if (path == null || path.isBlank()) {
+            return getFile(fileName);
+        }
+
+        String newUploadPath = uploadPath + File.separator + path;
+        Resource resource = new FileSystemResource(newUploadPath + File.separator + fileName);
+        log.info("newUploadPath : {}", newUploadPath);
+        log.info("fileName : {}", fileName);
         if (!resource.isReadable()) {
             log.warn("파일을 읽을 수 없습니다: {}", fileName);
             return ResponseEntity.notFound().build();

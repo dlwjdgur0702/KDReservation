@@ -2,6 +2,7 @@
 import { useNavigate } from 'react-router-dom';
 import PropTypes from 'prop-types';
 import { formatEstablishedDate } from '../../../../utils/dateUtil';
+import ImageView from '../../../common/ImageView'
 
 const getInitial = (name) => name?.charAt(0).toUpperCase() || '?';
 
@@ -9,14 +10,6 @@ const getHomeStadium = (stadiumTeams) => {
   if (!stadiumTeams || stadiumTeams.length === 0) return null;
   const homeTeam = stadiumTeams.find((st) => st.isHome);
   return homeTeam ? homeTeam.stadium : stadiumTeams[0].stadium;
-};
-
-// 로고 URL 생성
-const getLogoUrl = (team) => {
-  if (team?.logo?.storedName) {
-    return `http://localhost:8080/api/images/${team.logo.storedName}`;
-  }
-  return null;
 };
 
 export const TeamCard = ({ team, index, animating }) => {
@@ -27,8 +20,7 @@ export const TeamCard = ({ team, index, animating }) => {
   };
 
   const initial = getInitial(team.name);
-  const stadium = getHomeStadium(team.stadiumTeams);
-  const logoUrl = getLogoUrl(team);
+  const stadium = getHomeStadium(team.stadiumTeams)
 
   return (
     <div
@@ -40,12 +32,14 @@ export const TeamCard = ({ team, index, animating }) => {
 
       <div className="flex items-start justify-between mb-4">
         {/* 로고 또는 초기 문자 */}
-        {logoUrl ? (
+        {team.logo ? (
           <div className="w-14 h-14 rounded-xl overflow-hidden bg-gradient-to-br from-primary to-primary-hover shadow-lg shadow-primary/30 group-hover:scale-110 transition-transform duration-300">
-            <img
-              src={logoUrl}
+            <ImageView 
+              image={team.logo}
               alt={team.name}
               className="w-full h-full object-cover"
+              byURL={true}
+              // onError={() => setImageError(true)}
             />
           </div>
         ) : (

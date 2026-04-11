@@ -73,6 +73,11 @@ public class ImageService {
         return fileUtil.getFile(fileName);
     }
 
+    public ResponseEntity<Resource> getFileWithPath(String fileName, String path) {
+        log.info(fileName + " " + path);
+        return fileUtil.getFile(fileName, path);
+    }
+
     public ResponseEntity<Resource> getThumbnail(String fileName) {
         return fileUtil.getThumbnail(fileName);
     }

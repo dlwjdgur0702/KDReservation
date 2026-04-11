@@ -12,9 +12,12 @@ export interface Schedule {
         awayTeam: Team;
         stadium: Stadium;
     };
+    status: ScheduleStatus;
     homeTeamId?: number;
     awayTeamId?: number;
     stadiumId?: number;
     createdAt: string;
     updatedAt: string;
 }
+
+export type ScheduleStatus = 'cancel' | 'playBefore' | 'playing' | 'endPlaying'
