@@ -33,9 +33,9 @@ public class ReservationController {
 
     @GetMapping
     public ResponseEntity<List<Reservation>> getMyReservations(
-            @AuthenticationPrincipal Users user,
+            @RequestParam("userId") Long userId,
             @RequestParam(value = "status", required = false) ReservationStatus status) {
-        List<Reservation> reservations = reservationService.findByUserIdAndStatus(user.getId(), status);
+        List<Reservation> reservations = reservationService.findByUserIdAndStatus(userId, status);
         return ResponseEntity.ok(reservations);
     }
 
@@ -49,12 +49,12 @@ public class ReservationController {
 
     @PostMapping("/{id}/confirm")
     public ResponseEntity<Reservation> confirmPayment(
-            @AuthenticationPrincipal Users user,
             @PathVariable("id") Long id,
             @RequestBody PaymentConfirmRequestDTO request) {
+        // request에서 userId를 가져옵니다.
         Reservation confirmed = reservationService.confirmPayment(
             id,
-            user.getId(),
+            request.getUserId(),
             request.getImpUid(),
             request.getPayMethod()
         );
@@ -63,11 +63,12 @@ public class ReservationController {
 
     @PostMapping("/confirm-by-code")
     public ResponseEntity<Reservation> confirmPaymentByCode(
-            @AuthenticationPrincipal Users user,
             @RequestBody PaymentConfirmRequestDTO request) {
+        
+        // @AuthenticationPrincipal을 제거하고 request의 userId를 직접 사용
         Reservation confirmed = reservationService.confirmPaymentByCode(
-            request.getMerchantUid(), // Reservation Code
-            user.getId(),
+            request.getMerchantUid(),
+            request.getUserId(),
             request.getImpUid(),
             request.getPayMethod()
         );
@@ -76,9 +77,9 @@ public class ReservationController {
 
     @PostMapping("/{id}/cancel")
     public ResponseEntity<Reservation> cancelReservation(
-            @AuthenticationPrincipal Users user,
-            @PathVariable("id") Long id) {
-        Reservation cancelled = reservationService.cancelReservation(id, user.getId());
+            @PathVariable("id") Long id,
+            @RequestParam("userId") Long userId) {
+        Reservation cancelled = reservationService.cancelReservation(id, userId);
         return ResponseEntity.ok(cancelled);
     }
 

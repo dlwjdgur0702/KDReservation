@@ -9,15 +9,16 @@ import com.siot.IamportRestClient.IamportClient;
 @Configuration
 public class IamportConfig {
 
-    @Value("${portone.api.key}")
+    @Value("${PORTONE_API_KEY}")
     private String apiKey;
 
-    @Value("${portone.api.secret}")
+    @Value("${PORTONE_API_SECRET}")
     private String apiSecret;
 
     @Bean
     public IamportClient iamportClient() {
         
+        System.out.println("PortOne Key :" + apiKey);
         return new IamportClient(apiKey, apiSecret);
     }
 

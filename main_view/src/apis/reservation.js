@@ -23,11 +23,12 @@ export const reservationApi = {
     },
 
     // 4. 결제 확정 (예약 코드 기준 - 토스 등 리다이렉트용)
-    confirmPaymentByCode: async (reservationCode, impUid, payMethod) => {
+    confirmPaymentByCode: async (reservationCode, impUid, payMethod, userId) => {
         const response = await axios.post(`/reservations/confirm-by-code`, {
             merchantUid: reservationCode,
             impUid,
-            payMethod
+            payMethod,
+            userId
         });
         return response.data;
     },
