@@ -82,5 +82,23 @@ public class EmailService {
             log.error("Magic Link 이메일 발송 실패: to={}", to, e);
             throw new RuntimeException("이메일 발송에 실패했습니다.", e);
         }
-    }
+    };
+
+    //관리자용 안내 이메일 발송
+    public void sendGeneralEmail(String to, String subject, String content) {
+        try {
+            SimpleMailMessage message = new SimpleMailMessage();
+            message.setFrom(fromEmail); //@value로 가져온 설정값
+            message.setTo(to);
+            message.setSubject("[HIT3]" + subject);
+            message.setText(content);
+
+            mailSender.send(message);
+            log.info("관리자 안내 메일 발송 성공: to={}, subject ={}", to, subject);
+        } catch (Exception e) {
+            log.error("메일 발송 실패 : to= {}", to, e);
+            throw new RuntimeException("이메일 발송 중 서버 오류가 발생했습니다.");
+        }
+
+    };
 }

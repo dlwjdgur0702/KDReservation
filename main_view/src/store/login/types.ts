@@ -4,7 +4,9 @@ export interface User {
   email: string;
   name: string;
   phone: string;
+  phoneVerified: boolean;
   provider: string;
+  status: string;
 }
 
 export interface LoginParams {

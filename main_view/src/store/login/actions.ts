@@ -73,7 +73,7 @@ export const loginActions = {
             // Store 상태 업데이트
             setAuthentication(true);
             setUser(res);
-            // TODO: 어드민 설정, 롤 분리하여 Admin을 찾고 맞다면 어드민 IsAmin true로.
+            // TODO: 어드민 설정, 롤 분리하여 Admin을 찾고 맞다면 어드민 IsAdmin true로.
             setIsAdmin(true);
 
             // userInfo 쿠키는 백엔드에서 설정됨
