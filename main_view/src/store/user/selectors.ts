@@ -32,14 +32,13 @@ export const userSelectors = {
     useIsEditing: () => useUserStore((state) => state.isEditing),
     useKeyword: () => useUserStore((state) => state.filters.keyword),
 
-    //
     //          Pagination
     //
 
     useCurrentPage: () => useUserStore((state) => state.currentPage),
     useTotalPages: () => useUserStore((state) => state.totalPages),
     useTotalElements: () => useUserStore((state) => state.totalElements),
-    useLastPageNumber: () => useUserStore((state) => state.lastPageNumber)
+    useLastPageNumber: () => useUserStore((state) => state.lastPageNumber),
 }
 
 

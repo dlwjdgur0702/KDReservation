@@ -1,9 +1,12 @@
 import { useNavigate, useParams } from "react-router-dom";
 import { useUserStore } from "../../../store/user";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { userActions } from "../../../store/user/actions";
-import AdminContentHeader from "../../../components/common/header/AdminContentHeader";
 import Button from "../../../components/common/button/Button";
+import Modal from "../../../components/common/Modal";
+import { Mail } from "lucide-react";
+import BackButton from "../../../components/common/button/BackButton";
+import DetailHeader from "../../../components/admins/team/detail/DetailHeader"
 
 export default function UserDetailPage() {
 
@@ -11,15 +14,46 @@ export default function UserDetailPage() {
     const navigate = useNavigate();
     const { userDetail, loading, error } = useUserStore();
 
-    useEffect(() => {
-        if (id) {
-            userActions.fetchUserDetail(id);
-        }
+    //테스트 메일 모달창
+    const [isTestModalOpen, setIsTestModalOpen] = useState(false);
+    const [isSending, setIsSending] = useState(false);
+    const [testEmailContent, setTestEmailContent] = useState({ subject: "", content: "" });
 
-        return () => {
+
+    useEffect(() => {
+        if (id)
+            userActions.fetchUserDetail(id);
+        return () =>
             userActions.clearUserDetail();
-        }
+
     }, [id]);
+
+    const openTestModal = () => {
+        setTestEmailContent({
+            subject: `[KDReservation] ${userDetail.name}님, 시스템 테스트 메일입니다.`,
+            content: '본 메일은 KDReservation 시스템 테스트를 위해 발송되었습니다. 양해 좀...'
+        });
+        setIsTestModalOpen(true);
+    };
+
+    const handleSendTestEmail = async () => {
+        setIsSending(true);
+
+        const result = await userActions.sendGeneralEmail({
+            to: userDetail.email,
+            subject: testEmailContent.subject,
+            content: testEmailContent.content
+        });
+
+        setIsSending(false);
+
+        if (result.success) {
+            alert("테스트 메일이 성공적으로 발송됐다!🚀 퀘스트 완료!")
+            setIsTestModalOpen(false);
+        } else {
+            alert(`발송 실패 : ${result.error}`);
+        }
+    }
 
     const statusMap = {
         'ACTIVE': { text: "활동", color: 'text-green-500' },
@@ -45,24 +79,16 @@ export default function UserDetailPage() {
 
     return (
         <div className="p-8 max-w-5xl mx-auto min-h-screen text-white">
-
-            <AdminContentHeader
-                title={"회원"} // "홍길동 회원 관리"라고 표시됨
-                buttonName="목록으로" // 우측 상단 버튼 텍스트
-                onClick={() => navigate('/admin/users')} // 클릭 시 목록 이동
-                // 상세 페이지에서는 검색/필터가 필요 없으므로 아래 값들은 넘기지 않거나 null 처리
-
-                dropdownComponent={
-                    <Button
-                        variant="secondary"
-                        className="py-2.5 px-5 text-sm flex items-center gap-2 border border-white/10"
-                        onClick={() => alert(`[준비 중] ${userDetail.email}님께 안내 메일 보내시겠습니까?`)}
-                    >
-                        <span>📧</span> 이메일 전송
-                    </Button>
-                }
-                onSearchChange={null}
-            />
+             <div className="mb-8">
+                <BackButton onClick={() => navigate("/admin/users")} />
+                <DetailHeader
+                    title={userDetail.name}
+                    initial={userDetail.name}
+                    actions={[
+                        {label: "이메일 전송", icon : Mail, onClick: openTestModal},
+                        ]}
+                />
+            </div>
 
             {/* 정보 카드 영역 (기존 디자인 유지) */}
             <div className="bg-dark-surface/50 backdrop-blur-md shadow-xl rounded-2xl p-8 border border-dark-border/50 mb-10">
@@ -95,7 +121,7 @@ export default function UserDetailPage() {
                         </div>
                         <div>
                             <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mb-2">연락처</p>
-                            <p className="text-xl text-slate-200">{userDetail.phone}</p>
+                            <p className="text-xl text-slate-200">{userDetail.phone || "-"}</p>
                         </div>
                         <div>
                             <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mb-2">가입 정보</p>
@@ -110,85 +136,56 @@ export default function UserDetailPage() {
                 </div>
             </div>
 
-            
+            <Modal
+                isOpen={isTestModalOpen}
+                onClose={() => !isSending && setIsTestModalOpen(false)} // 전송 중에는 안 닫히게 방어
+                title="테스트 메일 발송 확인"
+                description="해당 유저에게 아래 내용으로 실제 이메일이 발송됩니다. 진행하시겠습니까?"
+                icon={Mail} // 
+                size="md"
+                footer={
+                    <>
+                        <Button
+                            variant="secondary"
+                            onClick={() => setIsTestModalOpen(false)}
+                            disabled={isSending}
+                        >
+                            취소
+                        </Button>
+                        <Button
+                            variant="primary"
+                            onClick={handleSendTestEmail}
+                            disabled={isSending}
+                            className="min-w-[100px]"
+                        >
+                            {isSending ? "발송 중..." : "확인 및 발송"}
+                        </Button>
+                    </>
+                }
+            >
+                {/* 모달 본문 (children) */}
+                <div className="space-y-4">
+                    <div className="bg-black/30 p-4 rounded-lg border border-white/5">
+                        <p className="text-sm text-slate-400 mb-1">수신자:</p>
+                        <p className="text-base font-medium text-white">{userDetail.email}</p>
+                    </div>
+
+                    <div className="bg-black/30 p-4 rounded-lg border border-white/5 space-y-2">
+                        <div>
+                            <p className="text-sm text-slate-400 mb-1">발송 제목:</p>
+                            <p className="text-sm text-slate-200 line-clamp-2">{testEmailContent.subject}</p>
+                        </div>
+                        <div className="pt-2 border-t border-white/10">
+                            <p className="text-sm text-slate-400 mb-1">발송 내용:</p>
+                            <p className="text-sm text-slate-200 whitespace-pre-wrap">{testEmailContent.content}</p>
+                        </div>
+                    </div>
+                </div>
+            </Modal>
+
 
 
             {/* 결제 내역 및 버튼 영역 생략 (이전과 동일) */}
         </div>
-
-        // <div className="p-8 max-w-4xl mx-auto">
-        //     <div className="flex justify-between items-center mb-6">
-        //         <h2 className="text-2xl font-bold text-gray-300">회원 상세 정보</h2>
-        //         <Button
-        //             onClick={() => alert(`[준비 중이야] ${userDetail.email}님께 이메일 보내기`)}
-        //             variant="ghost"
-        //             className="text-sm px-4 py-2"
-        //         >
-        //             ⚾ 이메일 보내기
-        //         </Button>
-        //     </div>
-
-        //     <div className="bg-white shadow-md rounded-xl p-8 border border-gray-100">
-        //         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        //             <div className="space-y-6">
-        //                 <div>
-        //                     <p className="text-sm text-gray-500 font-medium mb-1">회원번호</p>
-        //                     <p className="text-lg text-gray-900 font-semibold">{userDetail.id}</p>
-        //                 </div>
-        //                 <div>
-        //                     <p className="text-sm text-gray-500 font-medium mb-1">이름</p>
-        //                     <p className="text-lg text-gray-900">{userDetail.name}</p>
-        //                 </div>
-        //                 <div>
-        //                     <p className="text-sm text-gray-500 font-medium mb-1">계정 상태</p>
-        //                     <p className="mt-1">
-        //                         {/* ✨ 수정 3: currentStatus 존재 여부 체크 */}
-        //                         <span className={`${currentStatus?.color} font-bold bg-gray-50 border border-gray-100 px-3 py-1 rounded-full shadow-sm inline-block`}>
-        //                             {currentStatus?.text}
-        //                         </span>
-        //                     </p>
-        //                 </div>
-        //             </div>
-
-        //             <div className="space-y-6">
-        //                 <div>
-        //                     <p className="text-sm text-gray-500 font-medium mb-1">이메일</p>
-        //                     <p className="text-lg text-gray-900">{userDetail.email}</p>
-        //                 </div>
-        //                 <div>
-        //                     <p className="text-sm text-gray-500 font-medium mb-1">연락처</p>
-        //                     <p className="text-lg text-gray-900">{userDetail.phone}</p>
-        //                 </div>
-        //                 <div>
-        //                     <p className="text-sm text-gray-500 font-medium mb-1">가입일 / 경로</p>
-        //                     <p className="text-lg text-gray-900">
-        //                         {new Date(userDetail.createdAt).toLocaleDateString()}
-        //                         <span className="text-sm text-gray-400 ml-2">({userDetail.provider})</span>
-        //                     </p>
-        //                 </div>
-        //             </div>
-        //         </div>
-        //     </div>
-
-
-        //     <div className="bg-white shadow-md rounded-xl p-8 border border-gray-100">
-        //         <div className="flex justify-between items-center mb-6">
-        //             <h3 className="text-xl font-bold text-gray-800 flex items-center gap-2">
-        //                 💳 최근 결제 내역 <span className="text-sm font-normal text-gray-800">(최근 3건)</span>
-        //             </h3>
-        //         </div>
-
-        //         <div className="mt-8 flex gap-4">
-        //             <Button
-        //                 variant="primary"
-        //                 className="flex-1"
-        //                 onClick={() => navigate('/admin/users')}
-        //             >
-        //                 목록으로 돌아가기
-        //             </Button>
-
-        //         </div>
-        //     </div>
-        // </div>
     );
 }

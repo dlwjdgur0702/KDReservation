@@ -24,3 +24,10 @@ export const getUserDetail = async (id) => {
         throw error;
     }
 };
+
+//특정 회원 메일 송부
+export const sendGeneralEmail = async (emailData) => {
+    const res = await api.post("users/admin/send-email", emailData);
+    return res.data;
+}
+ 

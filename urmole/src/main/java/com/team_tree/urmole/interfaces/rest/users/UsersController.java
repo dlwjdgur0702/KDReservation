@@ -6,7 +6,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -21,6 +20,8 @@ import com.team_tree.urmole.domain.auth.exception.AuthErrorCode;
 import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.domain.user.service.UsersService;
 import com.team_tree.urmole.global.error.exception.BusinessException;
+import com.team_tree.urmole.infrastructure.external.notification.email.EmailService;
+import com.team_tree.urmole.infrastructure.external.notification.email.dto.AdminEmailSendRequestDTO;
 import com.team_tree.urmole.interfaces.dto.request.user.UserSearchDTO;
 import com.team_tree.urmole.interfaces.dto.request.user.UsersRegisterDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageRequestDTO;
@@ -31,8 +32,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
-
-
 @RestController
 @Log4j2
 @RequestMapping("/api/users")
@@ -40,6 +39,7 @@ import lombok.extern.log4j.Log4j2;
 public class UsersController {
 
     private final UsersService usersService;
+    private final EmailService emailService;
 
     @PostMapping("/register")
     public Map<String, String> register(@Valid @RequestBody UsersRegisterDTO usersRegisterDTO) {
@@ -81,11 +81,11 @@ public class UsersController {
         return ResponseEntity.ok(user);
     }
 
-    //관리자용 회원 목록 조회 (페이징+검색)
+    // 관리자용 회원 목록 조회 (페이징+검색)
     @GetMapping("/admin/list")
     // @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<PageResponseDTO<Users>> getUserList(
-    @ModelAttribute UserSearchDTO searchDTO, @ModelAttribute PageRequestDTO pageDTO) {
+            @ModelAttribute UserSearchDTO searchDTO, @ModelAttribute PageRequestDTO pageDTO) {
 
         log.info("전체 회원 정보를 조회합니다...");
 
@@ -96,16 +96,22 @@ public class UsersController {
     @GetMapping("/admin/{id}")
     // @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<UserDetailResponseDTO> getUserDetail(@PathVariable("id") Long id) {
-        log.info("회원 상세 정보를 조회합니다. ID : {}" , id);
+        log.info("회원 상세 정보를 조회합니다. ID : {}", id);
 
         UserDetailResponseDTO responseDTO = usersService.getUserDetail(id);
 
         return ResponseEntity.ok(responseDTO);
     }
 
-    // @DeleteMapping("/admin/{id}") 테스트용
-    // public ResponseEntity<Users> deleteUser(@PathVariable("id") Long id) {
-    //     usersService.deleteUser(id);
-    //     return ResponseEntity.ok().build();
-    // }
+    @PostMapping("/admin/send-email")
+    // @PreAuthorize("hasRole('ROLE_ADMIN')")
+    public ResponseEntity<String> sendEmail(@RequestBody AdminEmailSendRequestDTO request) {
+
+        emailService.sendGeneralEmail(
+                request.getTo(),
+                request.getSubject(),
+                request.getContent());
+        return ResponseEntity.ok("이메일 발송 성공");
+    }
+
 }

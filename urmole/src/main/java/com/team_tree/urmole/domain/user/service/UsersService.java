@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 
 import com.team_tree.urmole.domain.user.model.Users;
+import com.team_tree.urmole.infrastructure.external.notification.email.dto.AdminEmailSendRequestDTO;
 import com.team_tree.urmole.interfaces.dto.request.auth.GoogleUserInfo;
 import com.team_tree.urmole.interfaces.dto.request.auth.KakaoUserInfo;
 import com.team_tree.urmole.interfaces.dto.request.user.UserSearchDTO;
@@ -36,6 +37,9 @@ public interface UsersService {
 
     public UserDetailResponseDTO getUserDetail(Long id);
     //회원 상세 정보 조회 (정보+ 결제 내역 )
+
+    void adminEmailSend(AdminEmailSendRequestDTO dto);
+    //특정 회원에게 메일 송부 (정보)
 
     // public boolean resetPassword(UsersResetPasswordReqDTO dto);
 

@@ -1,3 +1,4 @@
+import { element } from 'prop-types';
 import { lazy, Suspense } from 'react';
 
 const ListPage = lazy(() => import('../../../pages/admin/users/UserListPage'));
@@ -12,5 +13,5 @@ export default [
     {
         path: ":id", //admin/users/{id} 접속
         element : <Suspense fallback={<LoadingFallback />}><DetailPage/></Suspense>
-    }
+    },
 ];

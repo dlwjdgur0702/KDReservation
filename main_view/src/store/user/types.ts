@@ -44,3 +44,7 @@ export interface UserState {
     lastPageNumber : number;
 
 }
+
+// 특정 회원에게 
+export const SET_EMAIL_LOADING = "SET_EMAIL_LOADING";
+export const SET_EMAIL_ERROR = "SET_EMAIL_ERROR";

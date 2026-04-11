@@ -24,6 +24,8 @@ import com.team_tree.urmole.domain.user.repository.UsersRepository;
 import com.team_tree.urmole.global.common.util.JWTUtil;
 import com.team_tree.urmole.global.error.exception.BusinessException;
 import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;
+import com.team_tree.urmole.infrastructure.external.notification.email.EmailService;
+import com.team_tree.urmole.infrastructure.external.notification.email.dto.AdminEmailSendRequestDTO;
 import com.team_tree.urmole.infrastructure.persistence.entity.UsersEntity;
 
 import com.team_tree.urmole.interfaces.dto.request.auth.GoogleUserInfo;
@@ -44,6 +46,8 @@ public class UsersServiceImpl implements UsersService {
 
     private final UsersRepository usersRepository;
     private final PasswordEncoder passwordEncoder;
+
+    private final EmailService emailService;
 
     // modelMapper 대신 fromEntity custom mapper 사용.
     // private final ModelMapper modelMapper;
@@ -240,6 +244,33 @@ public class UsersServiceImpl implements UsersService {
         Users user = Users.fromEntity(entity);
 
         return UserDetailResponseDTO.from(user);
+
+    }
+
+    @Override
+    @Transactional //메일 발송 로그를 DB에 남기거나 상태 변경
+    public void adminEmailSend(AdminEmailSendRequestDTO dto) {
+        log.info("관리자 이메일 발송 프로세스 시작 : 수신자 = {}", dto.getTo());
+
+        // 회원 존재 여부 확인 (특정 회원 확인)
+        UsersEntity entity = usersRepository.findByEmail(dto.getTo())
+            .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 회원입니다." + dto.getTo()));
+
+        //탈퇴 회원인지 확인    
+        if("WITHDRAWN".equals(entity.getStatus().name())) {
+            throw new IllegalStateException("탈퇴한 회원에게는 메일을 보낼 수 없습니다.");
+        }
+        
+        try {
+            emailService.sendGeneralEmail(
+                entity.getEmail(), 
+                dto.getSubject(), 
+                dto.getContent());
+            log.info("이메일 발송 명령 완료: 대상 = {}", entity.getEmail());
+        } catch(Exception e) {
+            log.error("이메일 발송 중 오류 발생 : " , e);
+            throw new RuntimeException("메일 발송 서버에 문제가 발생했습니다. 잠시 후 다시 시도해주세요.");
+        }
 
     }
 
