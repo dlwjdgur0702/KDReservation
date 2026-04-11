@@ -110,8 +110,9 @@ const PaymentPage = () => {
         }, async (rsp) => {
           if (rsp.success) {
             // 결제 성공 시 Success 페이지로 이동 (쿼리 파라미터 포함)
-            const successUrl = `/tickets/success?imp_uid=${rsp.imp_uid}&merchant_uid=${rsp.merchant_uid}&pay_method=${paymentMethod}`;
-            navigate(successUrl);
+            // navigate("/tickets/success", { replace: true }) 형태나 절대 경로 사용 확인
+            const successUrl = `${window.location.origin}/tickets/success?imp_uid=${rsp.imp_uid}&merchant_uid=${rsp.merchant_uid}&pay_method=${paymentMethod}`;
+            window.location.replace(successUrl);
           } else {
             alert(`결제 실패: ${rsp.error_msg}`);
           }
