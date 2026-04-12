@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { reservationApi } from '@/apis/reservation';
 import { UserDefaultCard } from "@/components/common/card";
@@ -12,17 +12,26 @@ const PaymentSuccessPage = () => {
   const [reservationData, setReservationData] = useState(null);
   const { user } = useLoginStore();
   const [matchData, setMatchData] = useState(null);
+  const isFetched = useRef(false);
 
-  // 토스(paymentKey, orderId)와 포트원(imp_uid, merchant_uid) 파라미터 대응
-  const paymentKey = searchParams.get('paymentKey') || searchParams.get('imp_uid');
-  const orderId = searchParams.get('orderId') || searchParams.get('merchant_uid');
-  const payMethod = searchParams.get('pay_method') || 'toss';
+  // 토스(paymentKey, orderId)와 포트원(imp_uid, merchant_uid, impuid, merchantuid) 파라미터 대응
+  const paymentKey = searchParams.get('paymentKey') || searchParams.get('imp_uid') || searchParams.get('impuid');
+  const orderId = searchParams.get('orderId') || searchParams.get('merchant_uid') || searchParams.get('merchantuid');
+
+  // imp_uid 또는 impuid가 있으면 무조건 portone, 아니면 전달받은 값 또는 toss
+  const rawPayMethod = searchParams.get('pay_method');
+  const isPortone = searchParams.get('imp_uid') || searchParams.get('impuid');
+  const payMethod = isPortone ? 'portone' : (rawPayMethod || 'toss');
+  
   // URL 파라미터에 없으면 스토어의 유저 정보를 사용
   const userId = searchParams.get('user_id') || searchParams.get('userId') || user?.id;
 
 
   useEffect(() => {
     const verifyAndFetch = async () => {
+      if (isFetched.current) return;
+      isFetched.current = true;
+
       try {
         setLoading(true);
         // 1. 백엔드 결제 검증 및 확정 호출
@@ -56,7 +65,7 @@ const PaymentSuccessPage = () => {
       // 파라미터가 없으면 메인으로
       navigate('/');
     }
-  }, [paymentKey, orderId, payMethod, navigate]);
+  }, [paymentKey, orderId, payMethod, navigate, userId]);
 
   if (loading) {
     return (

@@ -37,14 +37,16 @@ public class Reservation {
 
         List<String> seatNames = new java.util.ArrayList<>();
 
-        if (entity.getScheduleSeats() != null) {
-        seatNames = entity.getScheduleSeats().stream()
+        if (entity.getScheduleSeats() != null && !entity.getScheduleSeats().isEmpty()) {
+            seatNames = entity.getScheduleSeats().stream()
                 .map(ss -> {
                     var seat = ss.getSeat();
-                    return seat.getSection().getName() + " " + seat.getRowY() + "-" + seat.getColX();
+                    // Integer를 int로 언박싱 후 char로 캐스팅
+                    char rowChar = (char) (int) seat.getRowY();
+                    return seat.getSection().getName() + " " + rowChar + "-" + seat.getColX();
                 })
                 .collect(Collectors.toList());
-    }
+        }
 
         return Reservation.builder()
                 .id(entity.getId())

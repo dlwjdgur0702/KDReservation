@@ -4,22 +4,15 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import com.siot.IamportRestClient.IamportClient;
-
 @Configuration
 public class IamportConfig {
 
-    @Value("${PORTONE_API_KEY}")
-    private String apiKey;
+    @Value("${PORTONE_V2_SECRET:}")
+    private String v2Secret;
 
-    @Value("${PORTONE_API_SECRET}")
-    private String apiSecret;
-
-    @Bean
-    public IamportClient iamportClient() {
-        
-        System.out.println("PortOne Key :" + apiKey);
-        return new IamportClient(apiKey, apiSecret);
+    // V2 시크릿 키를 별도의 Bean으로 등록하여 서비스에서 주입받아 사용
+    @Bean(name = "portoneV2Secret")
+    public String portoneV2Secret() {
+        return v2Secret.trim();
     }
-
 }

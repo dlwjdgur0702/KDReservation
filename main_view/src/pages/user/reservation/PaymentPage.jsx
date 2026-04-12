@@ -83,40 +83,55 @@ const PaymentPage = () => {
         });
         
       } else {
-        const { IMP } = window;
-        if (!IMP) {
+        if (!window.PortOne) {
           alert('포트원 SDK가 로드되지 않았습니다.');
           return;
         }
 
-        IMP.init("imp65846414") 
-        
-        const pgMapping = {
-          card: 'html5_inicis', 
-          kakao: 'kakaopay.TC0ONETIME', 
-          vbank: 'html5_inicis',
+        const channelMapping = {
+          card: 'channel-key-1601b4b9-3169-48c3-98d1-a0a193f90b1f', // 새로운 KG이니시스 V2 채널 키
+          kakao: 'channel-key-1aec8dc9-a7f1-4dda-a59f-28501f15bad6', 
+          vbank: 'channel-key-1601b4b9-3169-48c3-98d1-a0a193f90b1f', // 가상계좌도 동일 채널 사용
         };
 
-        IMP.request_pay({
-          pg: pgMapping[paymentMethod],
-          pay_method: paymentMethod === 'vbank' ? 'vbank' : 'card', 
-          merchant_uid: reservation.reservation_code,
-          name: `${selectedSection?.name || '야구'} 좌석 예매`,
-          amount: paymentData.finalAmount,
-          buyer_email: userInfo.email,
-          buyer_name: userInfo.name,
-          buyer_tel: userInfo.phone,
-          vbank_due: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().split('T')[0].replace(/-/g, '') + '2359',
-        }, async (rsp) => {
-          if (rsp.success) {
-            // 결제 성공 시 Success 페이지로 이동 (쿼리 파라미터 포함)
-            // navigate("/tickets/success", { replace: true }) 형태나 절대 경로 사용 확인
-            const successUrl = `${window.location.origin}/tickets/success?imp_uid=${rsp.imp_uid}&merchant_uid=${rsp.merchant_uid}&pay_method=${paymentMethod}`;
-            window.location.replace(successUrl);
-          } else {
-            alert(`결제 실패: ${rsp.error_msg}`);
-          }
-        });
+        const paymentId = reservation.reservation_code;
+        const isVbank = paymentMethod === 'vbank';
+
+        const paymentConfig = {
+          storeId: 'store-18959e9f-6d82-4b42-89c1-14b2fc880d85', 
+          channelKey: channelMapping[paymentMethod],
+          paymentId: paymentId,
+          orderName: `${selectedSection?.name || '야구'} 좌석 예매`,
+          totalAmount: paymentData.finalAmount,
+          currency: 'CURRENCY_KRW',
+          payMethod: paymentMethod === 'kakao' ? 'EASY_PAY' : (isVbank ? 'VIRTUAL_ACCOUNT' : 'CARD'),
+          customer: {
+            fullName: userInfo.name || '구매자',
+            phoneNumber: userInfo.phone || '010-0000-0000', 
+            email: userInfo.email || 'test@example.com',
+          },
+        };
+
+        // 가상계좌일 경우 필수 파라미터 추가
+        if (isVbank) {
+          paymentConfig.virtualAccount = {
+            accountExpiry: {
+              dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(), // 24시간 후 만료
+            }
+          };
+        }
+
+        const response = await window.PortOne.requestPayment(paymentConfig);
+
+        if (response.code != null) {
+          // 결제 실패 시
+          alert(`결제 실패: ${response.message}`);
+          return;
+        }
+
+        // 결제 성공 시 Success 페이지로 이동
+        const successUrl = `${window.location.origin}/tickets/success?impuid=${response.paymentId}&merchantuid=${reservation.reservation_code}&pay_method=${paymentMethod}`;
+        window.location.replace(successUrl);
       }
     } catch (error) {
       console.error("결제 처리 중 오류 발생:", error);

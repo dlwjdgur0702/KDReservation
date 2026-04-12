@@ -3,15 +3,19 @@ package com.team_tree.urmole.domain.reservation.service;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestTemplate;
 
 import com.siot.IamportRestClient.IamportClient;
-import com.siot.IamportRestClient.exception.IamportResponseException;
-import com.siot.IamportRestClient.response.IamportResponse;
 import com.team_tree.urmole.domain.match.model.MatchScheduleStatus;
 import com.team_tree.urmole.domain.payment.model.PaymentStatus;
 import com.team_tree.urmole.domain.reservation.exception.ReservationRuntimeException;
@@ -44,67 +48,56 @@ public class ReservationServiceImpl implements ReservationService {
     private final MatchScheduleRepository matchScheduleRepository;
     private final ScheduleSeatRepository scheduleSeatRepository;
     private final PaymentRepository paymentRepository;
-    private final IamportClient iamportClient;
+    
+    @Qualifier("portoneV2Secret")
+    private final String portoneV2Secret;
 
 
-    private static final int MAX_TICKETS_PER_MATCH = 4; // 1인당 최대 4매 제한 *수정 가능*
+    private static final int MAX_TICKETS_PER_MATCH = 4;
 
     @Override
     @Transactional
     public Reservation create(ReservationRequestDTO request) {
-        // 1. 유저 및 스케줄 확인
         UsersEntity user = usersRepository.findById(request.getUserId())
                 .orElseThrow(() -> new RuntimeException("해당 유저를 찾을 수 없습니다."));
 
         MatchScheduleEntity matchSchedule = matchScheduleRepository.findById(request.getScheduleId())
                 .orElseThrow(() -> new RuntimeException("해당 매치 스케쥴을 찾을 수 없습니다."));
 
-        // 경기 일정 상태 체크 (예매 가능 상태인지)
         if (matchSchedule.getStatus() != MatchScheduleStatus.playBefore) {
             throw ReservationRuntimeException.INVALID_MATCH_STATUS();
         }
 
-        // 1인당 최대 예매 수량 체크
         long existingCount = scheduleSeatRepository.countByMatchScheduleIdAndUsersId(request.getScheduleId(), request.getUserId());
         if (existingCount + request.getSeatIds().size() > MAX_TICKETS_PER_MATCH) {
             throw ReservationRuntimeException.EXCEEDED_MAX_TICKETS();
         }
 
-        // 2. 해당 좌석들이 존재하는지 및 이미 예약되었는지 DB 확인 (Double Check)
         List<ScheduleSeatEntity> scheduleSeats = scheduleSeatRepository.findByMatchScheduleIdAndSeatIdIn(request.getScheduleId(), request.getSeatIds());
         
         if (scheduleSeats.size() != request.getSeatIds().size()) {
-            throw new RuntimeException("일부 좌석이 해당 경기 일정에 존재하지 않거나 찾을 수 없습니다.");
+            throw new RuntimeException("일부 좌석이 존재하지 않습니다.");
         }
 
         int totalAmount = 0;
         for (ScheduleSeatEntity ss : scheduleSeats) {
-            if (ss.getReservation() != null) {
-                throw ReservationRuntimeException.ALREADY_RESERVED();
-            }
-            // 가격 합산 (구역별 가격)
-            Integer seatPrice = ss.getSeat().getSection().getPrice();
-            if (seatPrice != null) {
-                totalAmount += seatPrice;
-            }
+            if (ss.getReservation() != null) throw ReservationRuntimeException.ALREADY_RESERVED();
+            totalAmount += ss.getSeat().getSection().getPrice();
         }
 
-        // 3. 예약 번호 생성
         String reservationCode = "KDHIT-" + UUID.randomUUID().toString().substring(0, 12).toUpperCase();
 
-        // 4. 예약 엔티티 생성
         ReservationEntity reservationEntity = ReservationEntity.builder()
                 .user(user)
                 .matchScheduleEntity(matchSchedule)
                 .reservation_code(reservationCode)
-                .status(ReservationStatus.pending) // 초기 상태: 예약됨(결제대기)
-                .expiresAt(LocalDateTime.now().plusMinutes(10)) // 10분 내 미결제 시 만료
+                .status(ReservationStatus.pending)
+                .expiresAt(LocalDateTime.now().plusMinutes(10))
                 .total_amount(totalAmount) 
                 .build();
 
         ReservationEntity savedReservation = reservationRepository.save(reservationEntity);
 
-        // 5. ScheduleSeatEntity에 예약 정보 업데이트
         for (ScheduleSeatEntity ss : scheduleSeats) {
             ss.setReservation(savedReservation);
             ss.setUsers(user);
@@ -113,27 +106,14 @@ public class ReservationServiceImpl implements ReservationService {
 
         PaymentEntity paymentEntity = PaymentEntity.builder()
         .paymentCode("PAY-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase())
-        .merchantUid(reservationCode) // 예약 코드와 동일하게 설정
+        .merchantUid(reservationCode)
         .amount(totalAmount)
-        .status(PaymentStatus.ready) // 아까 만든 Enum 사용
+        .status(PaymentStatus.ready)
         .reservation(savedReservation)
         .build();
 
         paymentRepository.save(paymentEntity);
-
-        // 6. 알림 전송 (Placeholder)
-        notifyReservation(Reservation.fromEntity(savedReservation));
-
         return Reservation.fromEntity(savedReservation);
-    }
-
-    @Override
-    @Transactional
-    public Reservation confirmPayment(Long reservationId, Long userId, String impUid, String payMethod) {
-        ReservationEntity reservation = reservationRepository.findById(reservationId)
-                .orElseThrow(ReservationRuntimeException::RESERVATION_NOT_FOUND);
-
-        return processConfirmPayment(reservation, userId, impUid, payMethod);
     }
 
     @Override
@@ -142,37 +122,58 @@ public class ReservationServiceImpl implements ReservationService {
         ReservationEntity reservation = reservationRepository.findByReservationCode(reservationCode)
                 .orElseThrow(ReservationRuntimeException::RESERVATION_NOT_FOUND);
 
-        return processConfirmPayment(reservation, userId, impUid, payMethod);
-    }
-
-    private Reservation processConfirmPayment(ReservationEntity reservation, Long userId, String impUid, String payMethod) {
         PaymentEntity payment = paymentRepository.findByReservation(reservation)
             .orElseThrow(() -> new RuntimeException("결제 정보를 찾을 수 없습니다."));
 
-        // 토스 결제(TossPayments 직접 연동)와 포트원 연동을 구분합니다.
-        if (payMethod.equals("toss")) {
-            // 토스 전용 검증 로직 (여기서는 간단히 처리하고, 실제로는 토스 API 호출 필요)
-            log.info("[Payment] 토스 결제 검증 시작 - OrderId: {}, Key: {}", reservation.getReservation_code(), impUid);
+        if ("toss".equals(payMethod)) {
             payment.completePayment(impUid, payMethod, LocalDateTime.now());
             reservation.setStatus(ReservationStatus.paid);
         } else {
-            // 포트원 검증
-            try {
-                IamportResponse<com.siot.IamportRestClient.response.Payment> paymentResponse = iamportClient.paymentByImpUid(impUid);
-                com.siot.IamportRestClient.response.Payment paymentInfo = paymentResponse.getResponse();
-                
-                if(paymentInfo.getAmount().intValue() != reservation.getTotal_amount()){
-                    throw new RuntimeException("결제 금액이 일치하지 않습니다.");
-                }
-
-                payment.completePayment(impUid, payMethod, LocalDateTime.now());
-                reservation.setStatus(ReservationStatus.paid);
-            } catch (IamportResponseException | IOException e) {
-                throw new RuntimeException("포트원 서버 통신 실패: " + e.getMessage());
-            }
+            // PortOne V2 검증
+            verifyPortOneV2(impUid, reservation.getTotal_amount());
+            payment.completePayment(impUid, payMethod, LocalDateTime.now());
+            reservation.setStatus(ReservationStatus.paid);
         }
 
         return Reservation.fromEntity(reservationRepository.save(reservation));
+    }
+
+    private void verifyPortOneV2(String paymentId, int expectedAmount) {
+        try {
+            RestTemplate restTemplate = new RestTemplate();
+            String url = "https://api.portone.io/payments/" + paymentId;
+            
+            HttpHeaders headers = new HttpHeaders();
+            headers.set("Authorization", "PortOne " + portoneV2Secret);
+
+            HttpEntity<String> entity = new HttpEntity<>(headers);
+            ResponseEntity<Map> response = restTemplate.exchange(url, HttpMethod.GET, entity, Map.class);
+
+            if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
+                Map<String, Object> body = response.getBody();
+                Map<String, Object> amountMap = (Map<String, Object>) body.get("amount");
+                int actualAmount = (int) amountMap.get("total");
+
+                if (actualAmount != expectedAmount) {
+                    log.error("[Payment] 금액 불일치 - 기대: {}, 실제: {}", expectedAmount, actualAmount);
+                    throw new RuntimeException("결제 금액이 일치하지 않습니다.");
+                }
+                log.info("[Payment] 결제 검증 성공 - PaymentId: {}", paymentId);
+            } else {
+                throw new RuntimeException("포트원 API 응답 오류");
+            }
+        } catch (Exception e) {
+            log.error("[Payment] 검증 실패: {}", e.getMessage());
+            throw new RuntimeException("결제 검증 중 오류가 발생했습니다.");
+        }
+    }
+
+    @Override
+    @Transactional
+    public Reservation confirmPayment(Long reservationId, Long userId, String impUid, String payMethod) {
+        ReservationEntity reservation = reservationRepository.findById(reservationId)
+                .orElseThrow(ReservationRuntimeException::RESERVATION_NOT_FOUND);
+        return confirmPaymentByCode(reservation.getReservation_code(), userId, impUid, payMethod);
     }
 
     @Override
