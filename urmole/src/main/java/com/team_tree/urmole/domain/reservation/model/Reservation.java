@@ -1,6 +1,8 @@
 package com.team_tree.urmole.domain.reservation.model;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import com.team_tree.urmole.domain.match.model.MatchSchedule;
 import com.team_tree.urmole.domain.user.model.Users;
@@ -24,6 +26,7 @@ public class Reservation {
     private String reservation_code;
     private Users user;
     private MatchSchedule matchSchedule;
+    private List<String> seatNames;
 
     @Builder.Default
     private LocalDateTime createdAt = LocalDateTime.now();
@@ -31,6 +34,17 @@ public class Reservation {
     private LocalDateTime updatedAt = LocalDateTime.now();
 
     public static Reservation fromEntity(ReservationEntity entity) {
+
+        List<String> seatNames = new java.util.ArrayList<>();
+
+        if (entity.getScheduleSeats() != null) {
+        seatNames = entity.getScheduleSeats().stream()
+                .map(ss -> {
+                    var seat = ss.getSeat();
+                    return seat.getSection().getName() + " " + seat.getRowY() + "-" + seat.getColX();
+                })
+                .collect(Collectors.toList());
+    }
 
         return Reservation.builder()
                 .id(entity.getId())
@@ -41,6 +55,7 @@ public class Reservation {
                 .total_amount(entity.getTotal_amount())
                 .expiresAt(entity.getExpiresAt())
                 .reservation_code(entity.getReservation_code())
+                .seatNames(seatNames)
                 .createdAt(entity.getCreatedAt() != null ? entity.getCreatedAt() : LocalDateTime.now())
                 .updatedAt(entity.getUpdatedAt() != null ? entity.getUpdatedAt() : LocalDateTime.now())
                 .build();
