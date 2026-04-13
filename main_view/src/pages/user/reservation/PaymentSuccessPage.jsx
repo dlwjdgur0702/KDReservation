@@ -39,6 +39,7 @@ const PaymentSuccessPage = () => {
         console.log("백엔드 응답 데이터 확인:", confirmed);
 
         const scheduleId = confirmed?.matchSchedule?.id;
+        console.log("추출된 스케줄 ID:", scheduleId);
 
         if (scheduleId) {
           const matchDetail = await matchScheduleApi.getScheduleDetail(scheduleId);

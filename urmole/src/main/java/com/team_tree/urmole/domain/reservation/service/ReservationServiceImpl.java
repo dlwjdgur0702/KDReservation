@@ -15,7 +15,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
-import com.siot.IamportRestClient.IamportClient;
 import com.team_tree.urmole.domain.match.model.MatchScheduleStatus;
 import com.team_tree.urmole.domain.payment.model.PaymentStatus;
 import com.team_tree.urmole.domain.reservation.exception.ReservationRuntimeException;
