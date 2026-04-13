@@ -79,7 +79,7 @@ public class MatchScheduleController {
      */
     @GetMapping("/upcoming-days")
     public ResponseEntity<List<MatchSchedule>> getUpcomingDays(
-            @RequestParam(defaultValue = "10") int days) {
+            @RequestParam(name = "days", defaultValue = "10") int days) {
 
         if (days < 1 || days > 30) {
             throw com.team_tree.urmole.domain.match.exception.MatchScheduleRuntimeException.INVALID_DAYS_PARAM();

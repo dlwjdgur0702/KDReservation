@@ -28,7 +28,16 @@ const MyPageSideBar = ({ children }) => {
 
                     {/*메뉴 영역*/}
                     <nav className="space-y-2">
+
                         <NavLink 
+                            to="/my/profile" 
+                            className={({ isActive }) => isActive ? activeClass : inactiveClass}
+                        >
+                            <Icons.users className="w-5 h-5" />
+                            <span>개인 정보</span>
+                        </NavLink>
+
+                         <NavLink 
                             to="/my/reservation" 
                             className={({ isActive }) => isActive ? activeClass : inactiveClass}
                         >
@@ -36,13 +45,6 @@ const MyPageSideBar = ({ children }) => {
                             <span>예매 내역</span>
                         </NavLink>
 
-                        <NavLink 
-                            to="/my/profile" 
-                            className={({ isActive }) => isActive ? activeClass : inactiveClass}
-                        >
-                            <Icons.user className="w-5 h-5" />
-                            <span>개인 정보</span>
-                        </NavLink>
                     </nav>
                 </div>
                 {/* 하단 추가 메뉴가 필요하면 여기에 작성 */}

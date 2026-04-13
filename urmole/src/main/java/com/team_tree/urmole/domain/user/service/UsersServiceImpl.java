@@ -80,7 +80,7 @@ public class UsersServiceImpl implements UsersService {
                 .roles(List.of(Role.USER))
                 .provider("LOCAL")
                 .status(UserStatus.ACTIVE)
-                .phone(null)
+                .phone(dto.getPhone())
                 .phoneVerified(false)
                 .createdAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
