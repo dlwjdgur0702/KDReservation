@@ -101,4 +101,9 @@ public class ReservationController {
         return ResponseEntity.ok(reservations);
     }
 
+    // @GetMapping("")
+    // public ResponseEntity<List<Reservation>> getReservationAll(){
+    //     List<Reservation> reservations = reservationService.findAll();
+    //     return ResponseEntity.ok(reservations);
+    // }
 }

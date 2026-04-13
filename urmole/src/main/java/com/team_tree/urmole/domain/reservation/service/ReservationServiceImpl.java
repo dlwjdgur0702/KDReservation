@@ -26,11 +26,13 @@ import com.team_tree.urmole.infrastructure.persistence.entity.PaymentEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.ReservationEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.ScheduleSeatEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.UsersEntity;
-import com.team_tree.urmole.infrastructure.persistence.repository.MatchScheduleRepository;
-import com.team_tree.urmole.infrastructure.persistence.repository.PaymentRepository;
+import com.team_tree.urmole.application.service.seat.MatchSeatLockService;
+import com.team_tree.urmole.domain.payment.service.interfaces.PaymentService;
 import com.team_tree.urmole.infrastructure.persistence.repository.ReservationRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.ScheduleSeatRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.UsersRepository;
+import com.team_tree.urmole.infrastructure.persistence.repository.MatchScheduleRepository;
+import com.team_tree.urmole.infrastructure.persistence.repository.PaymentRepository;
 import com.team_tree.urmole.interfaces.dto.request.reservation.ReservationRequestDTO;
 
 import lombok.RequiredArgsConstructor;
@@ -46,13 +48,15 @@ public class ReservationServiceImpl implements ReservationService {
     private final UsersRepository usersRepository;
     private final MatchScheduleRepository matchScheduleRepository;
     private final ScheduleSeatRepository scheduleSeatRepository;
+    private final PaymentService paymentService;
     private final PaymentRepository paymentRepository;
+    private final MatchSeatLockService matchSeatLockService;
     
     @Qualifier("portoneV2Secret")
     private final String portoneV2Secret;
 
 
-    private static final int MAX_TICKETS_PER_MATCH = 4;
+    // private static final int MAX_TICKETS_PER_MATCH = 4;
 
     @Override
     @Transactional
@@ -68,9 +72,9 @@ public class ReservationServiceImpl implements ReservationService {
         }
 
         long existingCount = scheduleSeatRepository.countByMatchScheduleIdAndUsersId(request.getScheduleId(), request.getUserId());
-        if (existingCount + request.getSeatIds().size() > MAX_TICKETS_PER_MATCH) {
-            throw ReservationRuntimeException.EXCEEDED_MAX_TICKETS();
-        }
+        // if (existingCount + request.getSeatIds().size() > MAX_TICKETS_PER_MATCH) {
+        //     throw ReservationRuntimeException.EXCEEDED_MAX_TICKETS();
+        // }
 
         List<ScheduleSeatEntity> scheduleSeats = scheduleSeatRepository.findByMatchScheduleIdAndSeatIdIn(request.getScheduleId(), request.getSeatIds());
         
@@ -103,15 +107,8 @@ public class ReservationServiceImpl implements ReservationService {
         }
         scheduleSeatRepository.saveAll(scheduleSeats);
 
-        PaymentEntity paymentEntity = PaymentEntity.builder()
-        .paymentCode("PAY-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase())
-        .merchantUid(reservationCode)
-        .amount(totalAmount)
-        .status(PaymentStatus.ready)
-        .reservation(savedReservation)
-        .build();
+        paymentService.createPayment(savedReservation, totalAmount);
 
-        paymentRepository.save(paymentEntity);
         return Reservation.fromEntity(savedReservation);
     }
 
@@ -133,6 +130,9 @@ public class ReservationServiceImpl implements ReservationService {
             payment.completePayment(impUid, payMethod, LocalDateTime.now());
             reservation.setStatus(ReservationStatus.paid);
         }
+
+        log.info("[Payment] 결제 성공 처리 완료: ReservationCode={}, PaymentCode={}, ImpUid={}, Status={}", 
+            reservation.getReservation_code(), payment.getPaymentCode(), payment.getImpUid(), payment.getStatus());
 
         return Reservation.fromEntity(reservationRepository.save(reservation));
     }

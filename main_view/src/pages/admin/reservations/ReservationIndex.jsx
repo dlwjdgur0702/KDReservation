@@ -29,7 +29,7 @@ const ReservationIndex = () => {
         setError(null);
         try {
             const params = {
-                page: currentPage - 1, // 백엔드 Pageable은 0부터 시작하는 경우가 많음
+                page: currentPage, // 백엔드 Pageable은 0부터 시작하는 경우가 많음
                 size: ITEMS_PER_PAGE,
                 category: searchCategory,
                 term: searchTerm,
