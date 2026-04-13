@@ -7,6 +7,8 @@ import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -236,6 +238,11 @@ public class ReservationServiceImpl implements ReservationService {
         return reservationRepository.findById(id).stream()
                 .map(Reservation::fromEntity)
                 .toList();
+    }
+
+    @Override
+    public Page<Reservation> findAll(Pageable pageable) {
+        return reservationRepository.findAll(pageable).map(Reservation::fromEntity);
     }
 
     @Override

@@ -2,8 +2,11 @@ package com.team_tree.urmole.interfaces.rest.reservation;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -14,11 +17,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.team_tree.urmole.domain.payment.model.Payment;
 import com.team_tree.urmole.domain.reservation.model.Reservation;
 import com.team_tree.urmole.domain.reservation.model.ReservationStatus;
 import com.team_tree.urmole.domain.reservation.service.interfaces.ReservationService;
-import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.interfaces.dto.request.PaymentConfirmRequestDTO;
 import com.team_tree.urmole.interfaces.dto.request.reservation.ReservationRequestDTO;
 
@@ -41,7 +42,6 @@ public class ReservationController {
 
     @PostMapping("/create")
     public ResponseEntity<Reservation> createReservation(
-            // @AuthenticationPrincipal Users user,
             @RequestBody ReservationRequestDTO request) {
         Reservation createdReservation = reservationService.create(request);
         return ResponseEntity.ok(createdReservation);
@@ -51,7 +51,6 @@ public class ReservationController {
     public ResponseEntity<Reservation> confirmPayment(
             @PathVariable("id") Long id,
             @RequestBody PaymentConfirmRequestDTO request) {
-        // request에서 userId를 가져옵니다.
         Reservation confirmed = reservationService.confirmPayment(
             id,
             request.getUserId(),
@@ -65,7 +64,6 @@ public class ReservationController {
     public ResponseEntity<Reservation> confirmPaymentByCode(
             @RequestBody PaymentConfirmRequestDTO request) {
         
-        // @AuthenticationPrincipal을 제거하고 request의 userId를 직접 사용
         Reservation confirmed = reservationService.confirmPaymentByCode(
             request.getMerchantUid(),
             request.getUserId(),
@@ -101,9 +99,10 @@ public class ReservationController {
         return ResponseEntity.ok(reservations);
     }
 
-    // @GetMapping("")
-    // public ResponseEntity<List<Reservation>> getReservationAll(){
-    //     List<Reservation> reservations = reservationService.findAll();
-    //     return ResponseEntity.ok(reservations);
-    // }
+    @GetMapping("/admin/all")
+    public ResponseEntity<Page<Reservation>> getAllReservations(
+            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
+        Page<Reservation> reservations = reservationService.findAll(pageable);
+        return ResponseEntity.ok(reservations);
+    }
 }

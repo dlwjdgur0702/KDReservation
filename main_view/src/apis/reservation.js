@@ -45,9 +45,9 @@ export const reservationApi = {
         return response.data;
     },
 
-    // 7. 관리자 전체 예약 조회 (추가된 부분)
+    // 7. 관리자 전체 예약 조회
     getAdminReservations: async (params) => {
-        const response = await axios.get('/admin/reservations', { params });
+        const response = await axios.get('/reservations/admin/all', { params });
         return response.data;
     }
 };

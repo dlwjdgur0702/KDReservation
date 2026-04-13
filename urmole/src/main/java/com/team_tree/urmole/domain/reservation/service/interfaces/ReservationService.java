@@ -2,6 +2,8 @@ package com.team_tree.urmole.domain.reservation.service.interfaces;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import com.team_tree.urmole.domain.reservation.model.Reservation;
 import com.team_tree.urmole.interfaces.dto.request.reservation.ReservationRequestDTO;
 
@@ -14,6 +16,8 @@ public interface ReservationService {
     Reservation update(Long id, Reservation reservation);
 
     List<Reservation> findById(Long id);
+
+    Page<Reservation> findAll(Pageable pageable);
 
     List<Reservation> findAll();
 

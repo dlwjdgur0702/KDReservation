@@ -7,10 +7,18 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import com.team_tree.urmole.domain.reservation.model.ReservationStatus;
 import com.team_tree.urmole.infrastructure.persistence.entity.ReservationEntity;
 
 public interface ReservationRepository extends JpaRepository<ReservationEntity, Long> {
+
+    // 관리자용 페이징 조회 (검색 조건 포함 가능하도록 추후 확장)
+    Page<ReservationEntity> findAll(Pageable pageable);
+
+    // 상태별 페이징 조회
+    Page<ReservationEntity> findByStatus(ReservationStatus status, Pageable pageable);
 
     List<ReservationEntity> findByUserIdOrderByCreatedAtDesc(Long userId);
 
