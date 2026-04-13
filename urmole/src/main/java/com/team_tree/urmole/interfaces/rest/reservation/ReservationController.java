@@ -87,9 +87,9 @@ public class ReservationController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<List<Reservation>> getReservationById(@PathVariable("id") Long id){
-        List<Reservation> reservations = reservationService.findById(id);
-        return ResponseEntity.ok(reservations);
+    public ResponseEntity<ReservationResponseDTO> getReservationById(@PathVariable("id") Long id){
+        ReservationResponseDTO reservation = reservationService.findByIdAsDTO(id);
+        return ResponseEntity.ok(reservation);
     }
 
     @GetMapping("/admin/all")

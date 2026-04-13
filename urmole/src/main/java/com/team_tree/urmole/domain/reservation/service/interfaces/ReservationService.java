@@ -18,6 +18,8 @@ public interface ReservationService {
 
     List<Reservation> findById(Long id);
 
+    ReservationResponseDTO findByIdAsDTO(Long id); // 추가
+
     Page<Reservation> findAll(Pageable pageable);
 
     Page<ReservationResponseDTO> findAllAsDTO(Pageable pageable); // 추가

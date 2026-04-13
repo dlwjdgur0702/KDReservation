@@ -13,9 +13,13 @@ public class ReservationResponseDTO {
     private String status;
     private String reservationCode;
     private String userEmail;
-    private String paymentCode;
+    private String userName;
     private int seatCount;
     private LocalDateTime createdAt;
+
+    private String paymentCode;
+    private String payMethod;
+    private LocalDateTime paidAt;
 
     public static ReservationResponseDTO fromEntity(ReservationEntity entity) {
         return ReservationResponseDTO.builder()
@@ -24,9 +28,12 @@ public class ReservationResponseDTO {
                 .status(entity.getStatus() != null ? entity.getStatus().name() : null)
                 .reservationCode(entity.getReservation_code())
                 .userEmail(entity.getUser() != null ? entity.getUser().getEmail() : null)
-                .paymentCode(entity.getPayment() != null ? entity.getPayment().getPaymentCode() : null)
+                .userName(entity.getUser() != null ? entity.getUser().getName() : null)
                 .seatCount(entity.getScheduleSeats() != null ? entity.getScheduleSeats().size() : 0)
                 .createdAt(entity.getCreatedAt())
+                .paymentCode(entity.getPayment() != null ? entity.getPayment().getPaymentCode() : null)
+                .payMethod(entity.getPayment() != null ? entity.getPayment().getPayMethod() : null)
+                .paidAt(entity.getPayment() != null ? entity.getPayment().getPaidAt() : null)
                 .build();
     }
 }

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { reservationApi } from '@/apis/reservation';
 
 const ReservationIndex = () => {
@@ -23,7 +24,7 @@ const ReservationIndex = () => {
         date: ''
     });
 
-    // API 호출 함수 (검색어 변경 시 디바운스 등을 적용할 수도 있음)
+    // API 호출 함수
     const fetchReservations = useCallback(async () => {
         setLoading(true);
         setError(null);
@@ -40,13 +41,6 @@ const ReservationIndex = () => {
             
             const data = await reservationApi.getAdminReservations(params);
             
-            console.log("백엔드 응답 전체 데이터:", data);
-            if (data.content && data.content.length > 0) {
-                console.log("첫 번째 예약 데이터 샘플:", data.content[0]);
-            }
-            
-            // 백엔드 Page 객체 구조에 맞춰 데이터 저장
-            // 예: { content: [], totalPages: 0, totalElements: 0 }
             setReservations(data.content || []);
             setTotalPages(data.totalPages || 0);
             setTotalElements(data.totalElements || 0);
@@ -63,13 +57,11 @@ const ReservationIndex = () => {
         fetchReservations();
     }, [fetchReservations]);
 
-    // 검색어 입력 시 첫 페이지로 리셋
     const handleSearchChange = (value) => {
         setSearchTerm(value);
         setCurrentPage(1);
     };
 
-    // 필터 초기화
     const resetFilters = () => {
         setSearchTerm('');
         setFilters({ team: '', stadium: '', date: '' });
@@ -82,7 +74,6 @@ const ReservationIndex = () => {
         }
     };
 
-    // 상태값에 따른 뱃지 스타일 설정
     const getStatusBadge = (status) => {
         const styles = {
             pending: "bg-yellow-500/10 text-yellow-500 border-yellow-500/20",
@@ -117,113 +108,10 @@ const ReservationIndex = () => {
                     <h1 className="text-3xl font-bold text-white tracking-tight">예약 관리</h1>
                     <p className="text-gray-400 mt-1">시스템의 모든 예약 및 결제 내역을 관리합니다.</p>
                 </div>
-                    <div className="flex items-center gap-3 bg-dark-surface/50 border border-dark-border/50 px-4 py-2 rounded-xl backdrop-blur-sm">
-                        <span className="text-sm text-gray-400 font-medium text-nowrap">전체 내역:</span>
-                        <span className="text-primary font-bold">{totalElements}건</span>
+                <div className="flex items-center gap-3 bg-dark-surface/50 border border-dark-border/50 px-4 py-2 rounded-xl backdrop-blur-sm">
+                    <span className="text-sm text-gray-400 font-medium text-nowrap">전체 내역:</span>
+                    <span className="text-primary font-bold">{totalElements}건</span>
                 </div>
-            </div>
-
-            {/* Search Bar Section */}
-            <div className="mb-6 space-y-4">
-                <div className="flex flex-wrap items-center gap-3 bg-dark-surface/40 p-4 rounded-2xl border border-dark-border/50 backdrop-blur-md shadow-xl">
-                    <select 
-                        value={searchCategory}
-                        onChange={(e) => {
-                            setSearchCategory(e.target.value);
-                            setCurrentPage(1);
-                        }}
-                        className="bg-dark-bg/50 border border-dark-border/50 text-gray-300 text-sm rounded-xl px-4 py-2.5 focus:ring-2 focus:ring-primary/50 outline-none transition-all cursor-pointer"
-                    >
-                        <option value="reservation_code">예약번호</option>
-                        <option value="payment_code">결제번호</option>
-                        <option value="user_id">유저ID</option>
-                    </select>
-
-                    <div className="flex-1 min-w-[200px] relative">
-                        <input 
-                            type="text" 
-                            placeholder="검색어를 입력하세요..."
-                            value={searchTerm}
-                            onChange={(e) => handleSearchChange(e.target.value)}
-                            className="w-full bg-dark-bg/50 border border-dark-border/50 text-white text-sm rounded-xl pl-10 pr-4 py-2.5 focus:ring-2 focus:ring-primary/50 outline-none transition-all placeholder:text-gray-600"
-                        />
-                        <svg className="w-4 h-4 text-gray-500 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                        </svg>
-                    </div>
-
-                    <button 
-                        onClick={() => setIsAdvancedSearchOpen(!isAdvancedSearchOpen)}
-                        className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold transition-all border ${
-                            isAdvancedSearchOpen 
-                            ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20' 
-                            : 'bg-dark-bg/50 text-gray-400 border-dark-border/50 hover:text-white hover:bg-white/5'
-                        }`}
-                    >
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-                        </svg>
-                        상세 검색
-                    </button>
-                    <button 
-                        onClick={resetFilters}
-                        className="p-2.5 rounded-xl text-gray-500 hover:text-red-400 hover:bg-red-400/10 transition-all border border-transparent hover:border-red-400/20"
-                        title="초기화"
-                    >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                        </svg>
-                    </button>
-                </div>
-
-                {isAdvancedSearchOpen && (
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-dark-surface/30 p-5 rounded-2xl border border-dark-border/30 backdrop-blur-md animate-in fade-in slide-in-from-top-2 duration-300">
-                        <div className="space-y-1.5">
-                            <label className="text-xs font-bold text-gray-500 ml-1">팀 선택</label>
-                            <select 
-                                value={filters.team}
-                                onChange={(e) => {
-                                    setFilters({...filters, team: e.target.value});
-                                    setCurrentPage(1);
-                                }}
-                                className="w-full bg-dark-bg/40 border border-dark-border/50 text-gray-300 text-sm rounded-xl px-4 py-2 focus:ring-2 focus:ring-primary/50 outline-none transition-all cursor-pointer"
-                            >
-                                <option value="">모든 팀</option>
-                                <option value="doosan">두산 베어스</option>
-                                <option value="lg">LG 트윈스</option>
-                                <option value="kia">KIA 타이거즈</option>
-                            </select>
-                        </div>
-                        <div className="space-y-1.5">
-                            <label className="text-xs font-bold text-gray-500 ml-1">구장 선택</label>
-                            <select 
-                                value={filters.stadium}
-                                onChange={(e) => {
-                                    setFilters({...filters, stadium: e.target.value});
-                                    setCurrentPage(1);
-                                }}
-                                className="w-full bg-dark-bg/40 border border-dark-border/50 text-gray-300 text-sm rounded-xl px-4 py-2 focus:ring-2 focus:ring-primary/50 outline-none transition-all cursor-pointer"
-                            >
-                                <option value="">모든 구장</option>
-                                <option value="seoul">잠실 야구장</option>
-                                <option value="daegu">대구 라이온즈 파크</option>
-                                <option value="gwangju">광주 챔피언스 필드</option>
-                            </select>
-                        </div>
-                        <div className="space-y-1.5">
-                            <label className="text-xs font-bold text-gray-500 ml-1">예약 날짜</label>
-                            <input 
-                                type="date" 
-                                value={filters.date}
-                                onChange={(e) => {
-                                    setFilters({...filters, date: e.target.value});
-                                    setCurrentPage(1);
-                                }}
-                                className="w-full bg-dark-bg/40 border border-dark-border/50 text-gray-300 text-sm rounded-xl px-4 py-2 focus:ring-2 focus:ring-primary/50 outline-none transition-all"
-                            />
-                        </div>
-                    </div>
-                )}
             </div>
 
             {/* Table Container */}
@@ -256,9 +144,12 @@ const ReservationIndex = () => {
                                     <tr key={res.id} className="group hover:bg-white/[0.03] transition-all duration-200">
                                         <td className="px-6 py-4 text-sm font-medium text-gray-500">#{res.id}</td>
                                         <td className="px-6 py-4">
-                                            <span className="font-mono text-sm text-primary-light group-hover:text-primary transition-colors">
-                                                {res.reservation_code || res.reservationCode}
-                                            </span>
+                                            <Link 
+                                                to={`/admin/reservations/${res.id}`}
+                                                className="font-mono text-sm text-primary-light hover:text-primary hover:underline transition-all cursor-pointer"
+                                            >
+                                                {res.reservationCode}
+                                            </Link>
                                         </td>
                                         <td className="px-6 py-4">
                                             {res.paymentCode ? (
