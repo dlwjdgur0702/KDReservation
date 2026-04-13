@@ -1,5 +1,5 @@
 import { Suspense, lazy } from "react";
-import UserIndexPage from "../../pages/user/UserIndexPage";
+import MyIndexPage from "../../pages/user/profile/MyIndexPage";
 import UserLayout from "../../layouts/UserLayout";
 import myRouter from "./children/myRouter";
 import { element } from "prop-types";
@@ -15,12 +15,11 @@ const userRouter = [
     {
         path: "/",
         element: <UserLayout />, //1차 통로
-        children : [
+        children : [    
             {
                 path:"my",
-                element:<UserIndexPage />,
-                children:myRouter()
-
+                element:<MyIndexPage />,
+                children: myRouter
             }
         ]
     },

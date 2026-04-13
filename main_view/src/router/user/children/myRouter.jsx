@@ -1,27 +1,21 @@
-import { element } from "prop-types";
 import { lazy, Suspense } from "react";
+import { Navigate } from "react-router-dom";
 
 const LoadingFallback = () => <div>Loading...</div>
 
-const MyPage = lazy(() => import("../../../pages/user/UserMyPage"))
+const MyReservation = lazy(() => import("../../../pages/user/profile/MyReservationPage"))
 // const MyProfile= lazy(() => import('../../../pages/user/UserMyProfilePage'))
 
-const myRouter = () => {
-    return [
-        {
-            element: (
-                <Suspense fallback={<LoadingFallback />}>
-                    <MyPage />
-                </Suspense>
-            ),
-            children : [
-                {
-                    index : true,
-                    element : <Suspense fallback={<LoadingFallback />}></Suspense>
-                }
-            ]
-        }
-    ];
-};
+const myRouter = [
+    {
+        path: '',
+        element: <Navigate replace to='reservation'></Navigate>
+    },
+    {   
+        path: "reservation",
+        element: (<Suspense fallback={<LoadingFallback />}><MyReservation /></Suspense>),
+    }
+];
+
 
 export default myRouter;
