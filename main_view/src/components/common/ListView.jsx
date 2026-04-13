@@ -6,7 +6,7 @@ const ListView = ({
     data = [],
     loading = false,
     emptyMessage = '데이터가 없습니다',
-    renderLoading,
+    renderLoading = false,
     renderEmpty
 }) => {
     // 로딩 상태

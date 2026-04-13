@@ -35,10 +35,16 @@ public class UsersRepositoryImpl implements UserCustomRepository {
                 .selectFrom(user)
                 .where(
                         StringUtils.hasText(dto.getKeyword())
-                                ? user.email.containsIgnoreCase(dto.getKeyword())
-                                    .or(user.name.containsIgnoreCase(dto.getKeyword()))
-                                    .or(user.phone.containsIgnoreCase(dto.getKeyword()))
-                                : null,
+                            ? user.email.containsIgnoreCase(dto.getKeyword())
+                                .or(user.name.containsIgnoreCase(dto.getKeyword()))
+                                .or(user.phone.containsIgnoreCase(dto.getKeyword()))
+                            : null,
+                        dto.getCreatedAfter() != null
+                            ? user.createdAt.goe(dto.getCreatedAfter())
+                            : null,
+                        dto.getCreatedBefore() != null
+                            ? user.createdAt.loe(dto.getCreatedBefore())
+                            : null,
                         // searchCondition(user, dto), // 검색 조건 (email, name, phone)
                         providerEq(user, dto.getProvider()), // 로그인 방식 필터 (구글, 카카오 등)
                         statusEq(user, dto.getStatus()) //상태 여부 필터
@@ -54,10 +60,16 @@ public class UsersRepositoryImpl implements UserCustomRepository {
                 .from(user)
                 .where( 
                         StringUtils.hasText(dto.getKeyword())
-                                ? user.email.containsIgnoreCase(dto.getKeyword())
-                                    .or(user.name.containsIgnoreCase(dto.getKeyword()))
-                                    .or(user.phone.containsIgnoreCase(dto.getKeyword()))
-                                : null,
+                            ? user.email.containsIgnoreCase(dto.getKeyword())
+                                .or(user.name.containsIgnoreCase(dto.getKeyword()))
+                                .or(user.phone.containsIgnoreCase(dto.getKeyword()))
+                            : null,
+                        dto.getCreatedAfter() != null
+                            ? user.createdAt.goe(dto.getCreatedAfter())
+                            : null,
+                        dto.getCreatedBefore() != null
+                            ? user.createdAt.loe(dto.getCreatedBefore())
+                            : null,
                         // searchCondition(user, dto),
                         providerEq(user, dto.getProvider()),
                         statusEq(user, dto.getStatus())
@@ -67,19 +79,19 @@ public class UsersRepositoryImpl implements UserCustomRepository {
         return PageableExecutionUtils.getPage(content, pageable, countQuery::fetchOne);
     }
 
-    private BooleanExpression searchCondition(QUsersEntity user, UserSearchDTO dto) {
-        String keyword = dto.getKeyword();
-        if (keyword == null || keyword.isBlank() || dto.getOptions() == null) {
-            return null; // 검색 조건이 없다면 무시
-        }
-        // DTO에 정의된 enum에 따라 분기 처리
-        switch (dto.getOptions()) {
-            case EMAIL: return user.email.containsIgnoreCase(keyword);
-            case NAME: return user.name.containsIgnoreCase(keyword);
-            case PHONE: return user.phone.containsIgnoreCase(keyword);
-            default : return null;
-        }
-    }
+    // private BooleanExpression searchCondition(QUsersEntity user, UserSearchDTO dto) {
+    //     String keyword = dto.getKeyword();
+    //     if (keyword == null || keyword.isBlank() || dto.getOptions() == null) {
+    //         return null; // 검색 조건이 없다면 무시
+    //     }
+    //     // DTO에 정의된 enum에 따라 분기 처리
+    //     switch (dto.getOptions()) {
+    //         case EMAIL: return user.email.containsIgnoreCase(keyword);
+    //         case NAME: return user.name.containsIgnoreCase(keyword);
+    //         case PHONE: return user.phone.containsIgnoreCase(keyword);
+    //         default : return null;
+    //     }
+    // }
 
     // [필터]로그인 방식 일치 여부 (일반, 카카오, 구글)
     private BooleanExpression providerEq(QUsersEntity user, String provider) {

@@ -1,5 +1,6 @@
 // src/store/schedule/actions.ts
 
+import { putPageResponseWithoutList } from "@/utils/paginationUtil.js";
 import {
     searchSchedules,
     createSchedule,
@@ -8,26 +9,26 @@ import {
     getSchedule,
     getUpcomingSchedules,
     getSchedulesByMonth,
-    // @ts-expect-error - .js file import
 } from "../../apis/schedule.js";
+import type { Schedule } from "../dto/Schedule.js";
 import { useScheduleStore } from "./index";
 import type { ScheduleSearchParams } from "./types";
 
-export interface ScheduleListResponse {
-    dtoList?: any[];
-    totalPage?: number;
-    totalElements?: number;
-    currentPage?: number;
-    content?: any[];
-    totalCount?: number;
-}
+// export interface ScheduleListResponse {
+//     dtoList?: any[];
+//     totalPage?: number;
+//     totalElements?: number;
+//     currentPage?: number;
+//     content?: any[];
+//     totalCount?: number;
+// }
 
 export const scheduleActions = {
     /**
      * 경기 일정 목록 조회
      */
     fetchSchedules: async (searchParams?: ScheduleSearchParams) => {
-        const { setLoading, setError, setSchedules, setCurrentPage, setTotalPages, setTotalElements } =
+        const { setLoading, setError, setSchedules, setPageResponse } =
             useScheduleStore.getState();
 
         try {
@@ -36,19 +37,14 @@ export const scheduleActions = {
             // 1-based 페이지 번호를 백엔드로 전송
             const page = searchParams?.page ?? 1;
             const params = { ...searchParams, page };
-            const data: ScheduleListResponse = await searchSchedules(params);
-
+            const data = await searchSchedules(params);
+            
             const schedules = data.dtoList || data.content || [];
             setSchedules(schedules);
-            setCurrentPage(page); // 1-based 그대로 사용
 
-            // 백엔드 PageResponseDTO는 totalCount 필드를 사용
-            const totalCount = data.totalCount ?? 0;
-            const pageSize = searchParams?.size ?? 10;
-            const totalPageCount = totalCount > 0 ? Math.ceil(totalCount / pageSize) : 0;
-
-            setTotalPages(totalPageCount);
-            setTotalElements(totalCount);
+            // setFilters(searchParams || initialFilters);
+            // new
+            setPageResponse(putPageResponseWithoutList(data));
 
             return data;
         } catch (err) {
@@ -67,7 +63,7 @@ export const scheduleActions = {
     /**
      * 경기 일정 생성
      */
-    create: async (scheduleData: any) => {
+    create: async (scheduleData: Schedule) => {
         const { setLoading, setError } = useScheduleStore.getState();
 
         try {
@@ -90,7 +86,7 @@ export const scheduleActions = {
     /**
      * 경기 일정 수정
      */
-    update: async (scheduleId: number, scheduleData: any) => {
+    update: async (scheduleId: number, scheduleData: Schedule) => {
         const { setLoading, setError } = useScheduleStore.getState();
 
         try {

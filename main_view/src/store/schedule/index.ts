@@ -3,6 +3,7 @@ import { create } from "zustand";
 import { devtools } from "zustand/middleware";
 import type { ScheduleState, ScheduleSearchParams } from "./types";
 import type { Schedule } from "../dto/Schedule";
+import { pageResponseInit, type PageResponse } from "../dto/PageResponse";
 
 interface ScheduleStateWithActions extends ScheduleState {
     // 데이터 액션
@@ -25,9 +26,10 @@ interface ScheduleStateWithActions extends ScheduleState {
     setCurrentSchedule: (schedule: Schedule | null) => void;
     resetCurrentSchedule: () => void;
     setIsEditing: (isEditing: boolean) => void;
+    setPageResponse: (pageResponse: PageResponse) => void;
 }
 
-const initialFilters: ScheduleSearchParams = {
+export const initialFilters: ScheduleSearchParams = {
     keyword: '',
     title: '',
     homeTeamId: undefined,
@@ -35,6 +37,8 @@ const initialFilters: ScheduleSearchParams = {
     stadiumId: undefined,
     createdAfter: undefined,
     createdBefore: undefined,
+    matchDateFrom: undefined,
+    matchDateTo: undefined,
     sort: 'createdAt',
     isDesc: true,
     page: 1,
@@ -45,15 +49,12 @@ const initialState: ScheduleState = {
     schedules: [],
     loading: false,
     error: null,
-    currentPage: 1,
-    totalPages: 0,
-    totalElements: 0,
-    pageSize: 10,
     filters: initialFilters,
     currentSchedule: null,
     detailLoading: false,
     detailError: null,
-    isEditing: false
+    isEditing: false,
+    pageResponse: pageResponseInit
 };
 
 export const useScheduleStore = create<ScheduleStateWithActions>()(
@@ -72,19 +73,13 @@ export const useScheduleStore = create<ScheduleStateWithActions>()(
                 detailError: null,
                 isEditing: false
             }),
-
+            setFilters: (filters) => set({ filters }),
             // 페이징 액션
-            setCurrentPage: (currentPage) => set({ currentPage }),
-            setTotalPages: (totalPages) => set({ totalPages }),
-            setTotalElements: (totalElements) => set({ totalElements }),
-
-            // 필터 액션
-            setFilters: (filters) => set({ filters, currentPage: 1 }),
             updateFilter: (key, value) => set((state) => ({
-                filters: { ...state.filters, [key]: value },
-                currentPage: 1
+                filters: { ...state.filters, [key]: value === '' || value == null ? null : value },
+                // pageResponse: pageResponseInit
             })),
-            resetFilters: () => set({ filters: initialFilters, currentPage: 1 }),
+            resetFilters: () => set({ filters: initialFilters }),
 
             // 상세페이지 액션
             setCurrentSchedule: (currentSchedule) => set({ currentSchedule }),
@@ -95,6 +90,9 @@ export const useScheduleStore = create<ScheduleStateWithActions>()(
                 isEditing: false
             }),
             setIsEditing: (isEditing) => set({ isEditing }),
+
+            // 페이징
+            setPageResponse: (pageResponse) => set({ pageResponse })
         }),
         { name: "ScheduleStore" },
     ),

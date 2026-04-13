@@ -6,6 +6,7 @@ import { ListView, ErrorMessage, AdminContentHeader } from '@/components';
 import { formatDateTime } from "@/utils/dateUtil"; // 경로 확인 필요
 import { useUserStore } from "../../../store/user";
 import Pagination from "../../../components/common/Pagination";
+import SearchFilterBar from "@/components/admins/users/SearchFilterBar";
 
 
 const UserListPage = () => {
@@ -19,30 +20,30 @@ const UserListPage = () => {
     // ✅ 필터창 열림/닫힘 상태
     const [isFilterOpen, setIsFilterOpen] = useState(false);
 
+    const keyword = userSelectors.useKeyword()
     const storeFilters = userSelectors.useFilters();
+    const { setFilters, updateFilters, resetFilters } = useUserStore.getState()
 
     //Seclector를 통해 스토어에서 필요한 데이터 가져오기
-    const searchKeyword = userSelectors.useKeyword()
     const loading = userSelectors.useLoading()
-    const totalElements = userSelectors.useTotalElements()
     const users = userSelectors.useUsers()
-    const currentPage = userSelectors.useCurrentPage()
-    const totalPages = userSelectors.useTotalPages()
+    const pagination = userSelectors.usePagination()
+    
 
-    //페이징 데이터 꺼내오기
-    const pageNumberList = useUserStore((state) => state.pageNumberList);
-    const prev = useUserStore((state) => state.prev);
-    const next = useUserStore((state) => state.next);
-    const prevPage = useUserStore((state) => state.prevPage);
-    const nextPage = useUserStore((state) => state.nextPage);
-    const lastPageNumber = userSelectors.useLastPageNumber()
-
-
-
+    //페이징 데이터 꺼내오기 -> Deprecated
+    // const totalElements = userSelectors.useTotalElements()
+    // const totalPages = userSelectors.useTotalPages()
+    // const currentPage = userSelectors.useCurrentPage()
+    // const pageNumberList = useUserStore((state) => state.pageNumberList);
+    // const prev = useUserStore((state) => state.prev);
+    // const next = useUserStore((state) => state.next);
+    // const prevPage = useUserStore((state) => state.prevPage);
+    // const nextPage = useUserStore((state) => state.nextPage);
+    // const lastPageNumber = userSelectors.useLastPageNumber()
 
     //초기 데이터 로드 및 필터/페이지 변경
     useEffect(() => {
-        userActions.fetchUser()
+        userActions.fetchUser({page: 1, size: 10})
     }, []);
 
     // const fetchUsers = async (keyword = null, filterParams = null) => {
@@ -58,28 +59,41 @@ const UserListPage = () => {
 
      //필터 변경 핸들러
     const handleFilterChange = (key, value) => {
+        console.log(key,value)
+        updateFilters(key, value)
         // setLocalFilters(prev => ({ ...prev, [key]: value }));
         // newFilter를 받도록 되어 있음
-        userActions.updateSearchFilter({[key]: value});
+        // userActions.updateSearchFilter({[key]: value});
     };
 
     // 검색/필터 핸들러 (적용 버튼 누른 후)
     const handleSearch = () => {
+        userActions.fetchUser(storeFilters)
         // userActions.updateSearchFilter('page',1); //검색 시 1페이지로
         // userActions.fetchUser();
-        userActions.changePage(1);
+        // userActions.changePage(1);
     };
+
+    // 키워드 변경
+    const handleKeywordChange = (value) => {
+        updateFilters('keyword', value)
+    }
   
     //필터 초기화
     const handleFilterReset = () => {
-        userActions.resetFilterAndFetch();
+        resetFilters()
+        userActions.fetchUser({page: 1, size: 10})
     }
-
 
     //페이지 변경 핸들러
     const handlePageChange = (newPage) => {
-        userActions.changePage(newPage) //changePage 호출
-        window.scrollTo({ top: 0, behavior: 'smooth' }); //화면 맨 위로 이동
+        const { filters } = useUserStore.getState();
+        filters.page = newPage
+        userActions.fetchUser(filters).then(() => {
+            window.scrollTo({ top: 0, behavior: 'smooth' }); //화면 맨 위로 이동
+        })
+        // userActions.changePage(newPage) //changePage 호출
+        
     };
 
     // ListView 컬럼 정의 (순번, 이메일, 이름, 로그인 방식, 가입일, 활동 상태)
@@ -89,7 +103,7 @@ const UserListPage = () => {
             lable : '',
             width : 'w-12',
             align : 'center',
-            render : (row) => (currentPage -1)*10 + users.indexOf(row) +1
+            render : (row) => (pagination.current -1)*10 + users.indexOf(row) +1
         },
 
         {
@@ -168,10 +182,7 @@ const UserListPage = () => {
                 return <span className={`${current.color} font-medium`}>{current.text}</span>
             }
         }
-
     ];
-
-
 
     return (
         <div className="p-6 md:p-8 max-w-7xl mx-auto animate-fade-in-up">
@@ -179,43 +190,49 @@ const UserListPage = () => {
 
             <AdminContentHeader
                 title={"회원"}
-                summery={`총 ${totalElements}명의 사용자를 관리 중입니다. ><`}
-                searchValue={searchKeyword}
-                onSearchChange={userActions.setKeyword}
+                summery={`총 ${pagination.totalCount}명의 사용자를 관리 중입니다.`}
+                searchValue={keyword}
+                onSearchChange={handleKeywordChange}
                 onSearch={handleSearch}
                 searchPlaceholder="검색어를 입력하세요"
                 isFilterOpen={isFilterOpen}
                 onFilterToggle={() => setIsFilterOpen(!isFilterOpen)}
                 filterContent={
-                    <div className="flex flex-wrap gap-4 p-4 bg-dark-surface rounded-lg border border-dark-border">
-                        {/* 검색 조건 선택 (EMAIL, NAME, PHONE) */}
-                        <select
-                            // storeFilter.options가 null이거나 비어있을 때 기본값으로 보여줌
-                            value={storeFilters.options || ''}
-                            onChange={(e) => handleFilterChange('options', e.target.value)}
-                            className="bg-dark-bg border border-dark-border rounded px-3 py-2 text-sm text-white"
-                        >
-                            <option value="">모든 방식</option>
-                            <option value="NAME">이름</option>
-                            <option value="EMAIL">이메일</option>
-                            <option value="PHONE">전화번호</option>
-                        </select>
+                    <SearchFilterBar 
+                        filters={storeFilters}
+                        onFilterChange={handleFilterChange}
+                        onSearch={handleSearch}
+                        onReset={handleFilterReset}
+                    />
+                    // <div className="flex flex-wrap gap-4 p-4 bg-dark-surface rounded-lg border border-dark-border">
+                    //     {/* 검색 조건 선택 (EMAIL, NAME, PHONE) */}
+                    //     <select
+                    //         // storeFilter.options가 null이거나 비어있을 때 기본값으로 보여줌
+                    //         value={storeFilters.options || ''}
+                    //         onChange={(e) => handleFilterChange('options', e.target.value)}
+                    //         className="bg-dark-bg border border-dark-border rounded px-3 py-2 text-sm text-white"
+                    //     >
+                    //         <option value="">모든 방식</option>
+                    //         <option value="NAME">이름</option>
+                    //         <option value="EMAIL">이메일</option>
+                    //         <option value="PHONE">전화번호</option>
+                    //     </select>
 
-                        {/* 로그인 방식 필터 */}
-                        <select
-                            value={storeFilters.provider || ''}
-                            onChange={(e) => handleFilterChange('provider', e.target.value)}
-                            className="bg-dark-bg border border-dark-border rounded px-3 py-2 text-sm text-white"
-                        >
-                            <option value="">모든 방식</option>
-                            <option value="LOCAL">일반</option>
-                            <option value="GOOGLE">구글</option>
-                            <option value="KAKAO">카카오</option>
-                        </select>
+                    //     {/* 로그인 방식 필터 */}
+                    //     <select
+                    //         value={storeFilters.provider || ''}
+                    //         onChange={(e) => handleFilterChange('provider', e.target.value)}
+                    //         className="bg-dark-bg border border-dark-border rounded px-3 py-2 text-sm text-white"
+                    //     >
+                    //         <option value="">모든 방식</option>
+                    //         <option value="LOCAL">일반</option>
+                    //         <option value="GOOGLE">구글</option>
+                    //         <option value="KAKAO">카카오</option>
+                    //     </select>
 
-                        <button onClick={handleSearch} className="btn-primary px-4 py-2 rounded text-sm">적용</button>
-                        <button onClick={handleFilterReset} className="btn-secondary px-4 py-2 rounded text-sm">초기화</button>
-                    </div>
+                    //     <button onClick={handleSearch} className="btn-primary px-4 py-2 rounded text-sm">적용</button>
+                    //     <button onClick={handleFilterReset} className="btn-secondary px-4 py-2 rounded text-sm">초기화</button>
+                    // </div>
                 }
             />
 
@@ -232,21 +249,11 @@ const UserListPage = () => {
             </div>
 
             <div className="text-gray-400">
-                현재 페이지: {currentPage} / 전체 페이지: {lastPageNumber}
+                현재 페이지: {pagination.current} / 전체 페이지: {pagination.lastPageNumber}
             </div>
             
             <div className="flex justify-center w-full mt-8 mb-4">
-            <Pagination
-                current={currentPage}
-                pageNumberList={pageNumberList}
-                prev={prev}
-                next={next}
-                prevPage={prevPage}
-                nextPage={nextPage}
-                onPageChange={handlePageChange}
-                >
-
-            </Pagination>
+                <Pagination pageData={pagination} onPageChange={handlePageChange} />
             </div>
 
         </div>

@@ -6,6 +6,7 @@ export type { Stadium } from "./dto/Stadium";
 export type { Schedule } from "./dto/Schedule";
 export type { SeatSection } from "./dto/SeatSection";
 export type { Seat, SeatType } from "./dto/Seat";
+export type { PageResponse, PageRequestDTO } from "./dto/PageResponse"
 
 // Calendar
 export { useCalendarStore } from "./calendar/index";

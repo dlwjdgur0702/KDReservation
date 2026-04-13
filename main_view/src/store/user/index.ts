@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { devtools } from "zustand/middleware";
 import type { User } from "../login/types";
 import type { UserDetail, UserSearchParams, UserState } from "./types";
+import { pageResponseInit, type PageResponse } from "../dto/PageResponse";
 
 // 1. 초기값 설정
 const initialFilters: UserSearchParams = {
@@ -17,20 +18,22 @@ const initialState: UserState = {
     users: [],
     loading: false,
     error: null,
-    currentPage: 1,
-    totalPages: 0,
-    totalElements: 0,
-    pageSize: 10,
+    // currentPage: 1,
+    // totalPages: 0,
+    // totalElements: 0,
+    // pageSize: 10,
     filters: initialFilters,
     isEditing: false,
     // 페이징 관련 상태 추가
-    pageNumberList : [],
-    prev : false,
-    next : false,
-    prevPage : 0,
-    nextPage : 0,
-    lastPageNumber : 0,
+    // pageNumberList : [],
+    // prev : false,
+    // next : false,
+    // prevPage : 0,
+    // nextPage : 0,
+    // lastPageNumber : 0,
     userDetail : null,
+
+    pageResponse: pageResponseInit
 };
 
 
@@ -41,29 +44,31 @@ interface UserStateWithActions extends UserState {
     setError: (error: string | null) => void;
 
     //페이징 액션
-    setCurrentPage: (page:number) => void;
-    setTotalPages: (totalPages:number) => void;
-    setTotalElements: (totalElements:number) => void; 
+    // setCurrentPage: (page:number) => void;
+    // setTotalPages: (totalPages:number) => void;
+    // setTotalElements: (totalElements:number) => void; 
 
     //필터 액션
     setFilters: (filters:UserSearchParams) => void;
     resetFilters : () => void;
 
-    updateFilter: (key: keyof UserSearchParams, value: UserSearchParams[keyof UserSearchParams]) => void;
+    updateFilters: (key: keyof UserSearchParams, value: UserSearchParams[keyof UserSearchParams]) => void;
 
     //상세 정보 액션
     setIsEditing : (isEditing : boolean) => void;
     reset : () =>  void;
 
     //페이징 액션 추가
-    setPageNumberList : (list : number[]) => void;
-    setPrev : (prev : boolean) => void;
-    setNext : (next : boolean) => void;
-    setPrevPage : (page : number) => void;
-    setNextPage : (page : number) => void;
-    setLastPageNumber : (page : number) => void;
+    // setPageNumberList : (list : number[]) => void;
+    // setPrev : (prev : boolean) => void;
+    // setNext : (next : boolean) => void;
+    // setPrevPage : (page : number) => void;
+    // setNextPage : (page : number) => void;
+    // setLastPageNumber : (page : number) => void;
 
     setUserDetail: (userDetail: UserDetail | null) => void;
+
+    setPageResponse: (pageResponse: PageResponse) => void;
 }
 
 //5. 스토어 생성
@@ -78,35 +83,32 @@ export const useUserStore = create<UserStateWithActions>()(
             setError:(error) => set({error}),
 
             //페이징 액션
-            setCurrentPage: (currentPage) => set({currentPage}),
-            setTotalPages: (totalPages) => set({totalPages}),
-            setTotalElements: (totalElements) => set({totalElements}),
+            // setCurrentPage: (currentPage) => set({currentPage}),
+            // setTotalPages: (totalPages) => set({totalPages}),
+            // setTotalElements: (totalElements) => set({totalElements}),
 
             //필터 액션
-            setFilters:(newFilters) => set((state) => ({
-                filters: {...state.filters, ...newFilters},
-                currentPage : 1
+            setFilters:(newFilters) => set((state) => ({filters: {...state.filters, ...newFilters}})),
+            resetFilters: () => set({filters: initialFilters}),
+            updateFilters: (key, value) => set((state) => ({
+                filters: {...state.filters, [key]: value === '' || value == null ? null : value }
             })),
-            resetFilters: () => set({filters:initialFilters, currentPage:1}),
-
-            updateFilter: (key, value) => set((state) => ({
-                filters: {...state.filters, [key]: value },
-                currentPage:1
-            })),
-
             //상세 & 초기화
             setIsEditing:(isEditing) => set({ isEditing }),
             reset: () => set(initialState),
 
             //페이징 상태 업데이트
-            setPageNumberList:(pageNumberList) =>set({pageNumberList}),
-            setPrev : (prev) => set({prev}),
-            setNext : (next) => set({next}),
-            setPrevPage : (prevPage) => set({prevPage}),
-            setNextPage : (nextPage) => set({nextPage}),
-            setLastPageNumber : (lastPageNumber) => set({lastPageNumber}),
+            // setPageNumberList:(pageNumberList) =>set({pageNumberList}),
+            // setPrev : (prev) => set({prev}),
+            // setNext : (next) => set({next}),
+            // setPrevPage : (prevPage) => set({prevPage}),
+            // setNextPage : (nextPage) => set({nextPage}),
+            // setLastPageNumber : (lastPageNumber) => set({lastPageNumber}),
 
             setUserDetail : (userDetail) => set({userDetail}),
+
+            // 페이징
+            setPageResponse: (pageResponse) => set({ pageResponse })
         }),
         {name:"UserStore"}
     )

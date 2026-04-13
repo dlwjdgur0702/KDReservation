@@ -88,7 +88,8 @@ public class UsersController {
             @ModelAttribute UserSearchDTO searchDTO, @ModelAttribute PageRequestDTO pageDTO) {
 
         log.info("전체 회원 정보를 조회합니다...");
-
+        log.info(searchDTO);
+        log.info(pageDTO);
         PageResponseDTO<Users> userPage = usersService.getAllUsers(searchDTO, pageDTO);
         return ResponseEntity.ok(userPage);
     }

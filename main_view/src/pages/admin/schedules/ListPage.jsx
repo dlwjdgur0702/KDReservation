@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { teamActions } from '../../../store/team/actions';
 import { stadiumActions } from '../../../store/stadium/actions';
 import { scheduleActions } from '../../../store/schedule/actions';
@@ -9,14 +9,19 @@ import { useStadiumStore } from '../../../store/stadium';
 import { formatDateTime } from '../../../utils/dateUtil';
 import ErrorMessage from '../../../components/common/ErrorMessage';
 import { ListView, SearchFilterBar, AdminContentHeader } from '@/components';
+import Pagination from '@/components/common/Pagination';
+import { scheduleSelectors } from '@/store';
 
 
 const ListPage = () => {
+    const [searchParams, setSearchParams] = useSearchParams();
     const navigate = useNavigate();
+    
 
     // Store
     const teams = useTeamStore((state) => state.teams);
     const stadiums = useStadiumStore((state) => state.stadiums);
+    const pagination = scheduleSelectors.usePagination()
 
     // 검색어 상태
     const [searchKeyword, setSearchKeyword] = useState('');
@@ -25,13 +30,15 @@ const ListPage = () => {
     const [isFilterOpen, setIsFilterOpen] = useState(false);
 
     // 필터 상태
-    const [filters, setFilters] = useState({
-        homeTeamId: '',
-        awayTeamId: '',
-        stadiumId: '',
-        matchDateFrom: '',
-        matchDateTo: ''
-    });
+    // const [filters, setFilters] = useState({
+    //     homeTeamId: '',
+    //     awayTeamId: '',
+    //     stadiumId: '',
+    //     matchDateFrom: '',
+    //     matchDateTo: ''
+    // });
+    const { setFilters, updateFilter, resetFilters } = useScheduleStore.getState();
+    const filters = scheduleSelectors.useFilters()
 
     // zustand store
     const {
@@ -39,8 +46,7 @@ const ListPage = () => {
         loading,
         error,
         currentPage,
-        totalPages,
-        totalElements
+
     } = useScheduleStore();
 
     // 경기 상태 계산
@@ -73,43 +79,46 @@ const ListPage = () => {
     }, []); // 마운트 시 한 번만 실행
 
     // 검색 API 호출
-    const fetchSchedules = async (keyword = null, filterParams = null) => {
-        try {
-            const params = {
-                page: currentPage, // 0-based로 변환
-                size: 10
-            };
-            if (keyword) {
-                params.keyword = keyword;
-            }
-            if (filterParams) {
-                Object.keys(filterParams).forEach(key => {
-                    if (filterParams[key]) {
-                        params[key] = filterParams[key];
-                    }
-                });
-            }
-            await scheduleActions.fetchSchedules(params);
-        } catch (err) {
-            // 에러는 store에서 처리됨
-        }
-    };
+    // const fetchSchedules = async (keyword = null, filterParams = null) => {
+    //     try {
+    //         const params = {
+    //             page: currentPage, // 0-based로 변환
+    //             size: 10
+    //         };
+    //         if (keyword) {
+    //             params.keyword = keyword;
+    //         }
+    //         if (filterParams) {
+    //             Object.keys(filterParams).forEach(key => {
+    //                 if (filterParams[key]) {
+    //                     params[key] = filterParams[key];
+    //                 }
+    //             });
+    //         }
+    //         await scheduleActions.fetchSchedules(params);
+    //     } catch (err) {
+    //         // 에러는 store에서 처리됨
+    //     }
+    // };
 
     // 검색어 변경 핸들러
     const handleSearchChange = (value) => {
-        setSearchKeyword(value);
+        updateFilter('keyword', value)
     };
 
     // 검색 실행 핸들러
     const handleSearch = () => {
-        useScheduleStore.getState().setCurrentPage(1);
-        fetchSchedules(searchKeyword, filters);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        // useScheduleStore.getState().setCurrentPage(1);
+        // fetchSchedules(searchKeyword, filters);
+        scheduleActions.fetchSchedules(filters).then(() => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        })
     };
 
     // 필터 변경 핸들러
     const handleFilterChange = (key, value) => {
-        setFilters(prev => ({ ...prev, [key]: value }));
+        updateFilter(key, value)
+        // setFilters(prev => ({ ...prev, [key]: value }));
     };
 
     // 필터 토글 핸들러
@@ -119,22 +128,28 @@ const ListPage = () => {
 
     // 필터 초기화 핸들러
     const handleFilterReset = () => {
-        setFilters({
-            homeTeamId: '',
-            awayTeamId: '',
-            stadiumId: '',
-            matchDateFrom: '',
-            matchDateTo: ''
-        });
-        setSearchKeyword('');
-        fetchSchedules();
+        resetFilters()
+        // setFilters({
+        //     homeTeamId: '',
+        //     awayTeamId: '',
+        //     stadiumId: '',
+        //     matchDateFrom: '',
+        //     matchDateTo: ''
+        // });
+        // setSearchKeyword('');
+        // fetchSchedules();
     };
 
     // 페이지 변경 핸들러
     const handlePageChange = (newPage) => {
-        useScheduleStore.getState().setCurrentPage(newPage);
-        fetchSchedules();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const {filters} = useScheduleStore.getState()
+        filters.page = newPage
+        scheduleActions.fetchSchedules(filters).then(() => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        })
+        // useScheduleStore.getState().setCurrentPage(newPage);
+        // fetchSchedules();
+        
     };
 
     // ListView 컬럼 정의
@@ -208,7 +223,7 @@ const ListPage = () => {
                 summery={"경기 일정을 검색하고 관리하세요"}
                 buttonName={"새 일정"}
                 onClick={() => navigate('/admin/schedules/new')}
-                searchValue={searchKeyword}
+                searchValue={filters.keyword}
                 onSearchChange={handleSearchChange}
                 onSearch={handleSearch}
                 searchPlaceholder="팀명 또는 경기장으로 검색"
@@ -222,7 +237,7 @@ const ListPage = () => {
                         onReset={handleFilterReset}
                         teams={teams}
                         stadiums={stadiums}
-                        inlineMode
+                        inlineMode={false}
                     />
                 }
             />
@@ -239,48 +254,17 @@ const ListPage = () => {
                     emptyMessage="경기 일정이 없습니다"
                 />
             </div>
-
+            
             {/* 페이징 */}
-            {totalPages > 1 && (
-                <div className="mt-6 flex items-center justify-center gap-2">
-                    <button
-                        onClick={() => handlePageChange(currentPage - 1)}
-                        disabled={currentPage === 1}
-                        className="px-4 py-2 border border-dark-border text-gray-300 rounded-lg hover:border-gray-500 hover:text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                        이전
-                    </button>
-
-                    <div className="flex items-center gap-1">
-                        {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
-                            <button
-                                key={pageNum}
-                                onClick={() => handlePageChange(pageNum)}
-                                className={`min-w-[40px] h-10 rounded-lg transition-all ${
-                                    currentPage === pageNum
-                                        ? 'bg-primary text-white'
-                                        : 'border border-dark-border text-gray-300 hover:border-gray-500 hover:text-white'
-                                }`}
-                            >
-                                {pageNum}
-                            </button>
-                        ))}
-                    </div>
-
-                    <button
-                        onClick={() => handlePageChange(currentPage + 1)}
-                        disabled={currentPage >= totalPages}
-                        className="px-4 py-2 border border-dark-border text-gray-300 rounded-lg hover:border-gray-500 hover:text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                        다음
-                    </button>
-                </div>
-            )}
+            <div className="flex justify-center w-full mt-8 mb-4">
+                <Pagination pageData={pagination} onPageChange={handlePageChange} />
+            </div>
+        
 
             {/* 결과 개수 */}
             {schedules.length > 0 && (
                 <div className="mt-4 text-center text-sm text-gray-400">
-                    총 {totalElements}개의 경기 일정
+                    총 {pagination.totalCount}개의 경기 일정
                 </div>
             )}
         </div>

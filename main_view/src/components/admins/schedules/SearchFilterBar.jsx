@@ -107,7 +107,7 @@ const SearchFilterBar = ({
     return (
         <div className="bg-dark-surface/50 border border-dark-border/50 rounded-xl p-6 space-y-5">
             {/* 키워드 검색 */}
-            <div className="space-y-2">
+            {/* <div className="space-y-2">
                 <label className="text-sm font-medium text-gray-300">키워드 검색</label>
                 <div className="relative">
                     <Icons.search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
@@ -120,7 +120,7 @@ const SearchFilterBar = ({
                         onKeyPress={(e) => e.key === 'Enter' && onSearch()}
                     />
                 </div>
-            </div>
+            </div> */}
 
             {/* 필터 옵션 */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -219,11 +219,11 @@ const SearchFilterBar = ({
                 <div className="flex gap-4">
                     {/* 정렬 필드 */}
                     <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-300">정렬</label>
+                        <label className="text-sm font-medium text-gray-300 mx-3">정렬</label>
                         <select
                             value={filters.sort}
                             onChange={(e) => onFilterChange('sort', e.target.value)}
-                            className="px-4 py-3 bg-dark-bg/50 border border-dark-border rounded-xl text-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all appearance-none"
+                            className="px-4 py-2 bg-dark-bg/50 border border-dark-border rounded-xl text-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all appearance-none"
                         >
                             <option value="createdAt">생성일</option>
                             <option value="matchDate">경기일</option>
@@ -232,11 +232,11 @@ const SearchFilterBar = ({
 
                     {/* 정렬 방향 */}
                     <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-300">순서</label>
+                        <label className="text-sm font-medium text-gray-300 mx-3">순서</label>
                         <button
                             type="button"
                             onClick={() => onFilterChange('isDesc', !filters.isDesc)}
-                            className={`px-4 py-3 border rounded-xl transition-all ${
+                            className={`px-4 py-2 border rounded-xl transition-all ${
                                 filters.isDesc
                                     ? 'bg-primary/20 border-primary text-primary'
                                     : 'bg-dark-bg/50 border-dark-border text-gray-400'

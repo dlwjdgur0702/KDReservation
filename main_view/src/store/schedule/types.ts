@@ -1,3 +1,4 @@
+import type { PageResponse } from "../dto/PageResponse";
 import type { Schedule } from "../dto/Schedule";
 
 /**
@@ -11,6 +12,8 @@ export interface ScheduleSearchParams {
     stadiumId?: number;
     createdAfter?: string;
     createdBefore?: string;
+    matchDateFrom?: string;
+    matchDateTo?: string;
     sort?: string;
     isDesc?: boolean;
     page?: number;
@@ -23,11 +26,6 @@ export interface ScheduleState {
     // 로딩/에러 상태
     loading: boolean;
     error: string | null;
-    // 페이징 상태
-    currentPage: number;
-    totalPages: number;
-    totalElements: number;
-    pageSize: number;
     // 검색 필터 상태
     filters: ScheduleSearchParams;
     // 상세페이지 상태
@@ -35,4 +33,7 @@ export interface ScheduleState {
     detailLoading: boolean;
     detailError: string | null;
     isEditing: boolean;
+
+    // 페이징
+    pageResponse?: PageResponse
 }

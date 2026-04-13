@@ -28,17 +28,18 @@ export const userSelectors = {
     useError: () => useUserStore((state) => state.error),
 
     useFilters: () => useUserStore((state) => state.filters),
-    useResetFilters: () => useUserStore((state) => state.resetFilters),
     useIsEditing: () => useUserStore((state) => state.isEditing),
     useKeyword: () => useUserStore((state) => state.filters.keyword),
 
     //          Pagination
     //
 
-    useCurrentPage: () => useUserStore((state) => state.currentPage),
-    useTotalPages: () => useUserStore((state) => state.totalPages),
-    useTotalElements: () => useUserStore((state) => state.totalElements),
-    useLastPageNumber: () => useUserStore((state) => state.lastPageNumber),
+    // useCurrentPage: () => useUserStore((state) => state.currentPage),
+    // useTotalPages: () => useUserStore((state) => state.totalPages),
+    // useTotalElements: () => useUserStore((state) => state.totalElements),
+    // useLastPageNumber: () => useUserStore((state) => state.lastPageNumber),
+
+    usePagination: () => useUserStore((state) => state.pageResponse),
 }
 
 
