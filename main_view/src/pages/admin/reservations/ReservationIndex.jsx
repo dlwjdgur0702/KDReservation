@@ -29,7 +29,7 @@ const ReservationIndex = () => {
         setError(null);
         try {
             const params = {
-                page: currentPage, // 백엔드 Pageable은 0부터 시작하는 경우가 많음
+                page: currentPage - 1, // 백엔드 Pageable은 0부터 시작
                 size: ITEMS_PER_PAGE,
                 category: searchCategory,
                 term: searchTerm,
@@ -39,6 +39,11 @@ const ReservationIndex = () => {
             };
             
             const data = await reservationApi.getAdminReservations(params);
+            
+            console.log("백엔드 응답 전체 데이터:", data);
+            if (data.content && data.content.length > 0) {
+                console.log("첫 번째 예약 데이터 샘플:", data.content[0]);
+            }
             
             // 백엔드 Page 객체 구조에 맞춰 데이터 저장
             // 예: { content: [], totalPages: 0, totalElements: 0 }
@@ -112,9 +117,9 @@ const ReservationIndex = () => {
                     <h1 className="text-3xl font-bold text-white tracking-tight">예약 관리</h1>
                     <p className="text-gray-400 mt-1">시스템의 모든 예약 및 결제 내역을 관리합니다.</p>
                 </div>
-                <div className="flex items-center gap-3 bg-dark-surface/50 border border-dark-border/50 px-4 py-2 rounded-xl backdrop-blur-sm">
-                    <span className="text-sm text-gray-400 font-medium text-nowrap">전체 내역:</span>
-                    <span className="text-primary font-bold">{totalElements}건</span>
+                    <div className="flex items-center gap-3 bg-dark-surface/50 border border-dark-border/50 px-4 py-2 rounded-xl backdrop-blur-sm">
+                        <span className="text-sm text-gray-400 font-medium text-nowrap">전체 내역:</span>
+                        <span className="text-primary font-bold">{totalElements}건</span>
                 </div>
             </div>
 
@@ -256,24 +261,19 @@ const ReservationIndex = () => {
                                             </span>
                                         </td>
                                         <td className="px-6 py-4">
-                                            {res.payment_code || res.paymentCode ? (
+                                            {res.paymentCode ? (
                                                 <span className="font-mono text-sm text-gray-300 bg-white/5 px-2 py-1 rounded">
-                                                    {res.payment_code || res.paymentCode}
+                                                    {res.paymentCode}
                                                 </span>
-                                            ) : (
-                                                <span className="text-gray-600 italic text-xs">결제 전</span>
-                                            )}
+                                            ) : null}
                                         </td>
                                         <td className="px-6 py-4">
-                                            <div className="flex items-center gap-2">
-                                                <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center text-[10px] text-primary font-bold">
-                                                    {(res.user_id || res.userId || 'U').substring(0, 1).toUpperCase()}
-                                                </div>
-                                                <span className="text-sm text-gray-300">{res.user_id || res.userId}</span>
+                                            <div className="flex items-center">
+                                                <span className="text-sm text-gray-300">{res.userEmail}</span>
                                             </div>
                                         </td>
                                         <td className="px-6 py-4 text-center">
-                                            <span className="text-sm font-semibold text-white">{res.seat_count || res.seatCount}</span>
+                                            <span className="text-sm font-semibold text-white">{res.seatCount}</span>
                                             <span className="text-xs text-gray-500 ml-1">매</span>
                                         </td>
                                         <td className="px-6 py-4 text-center">

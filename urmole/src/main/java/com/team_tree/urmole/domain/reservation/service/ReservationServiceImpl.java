@@ -36,6 +36,7 @@ import com.team_tree.urmole.infrastructure.persistence.repository.UsersRepositor
 import com.team_tree.urmole.infrastructure.persistence.repository.MatchScheduleRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.PaymentRepository;
 import com.team_tree.urmole.interfaces.dto.request.reservation.ReservationRequestDTO;
+import com.team_tree.urmole.interfaces.dto.response.reservation.ReservationResponseDTO;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -136,7 +137,11 @@ public class ReservationServiceImpl implements ReservationService {
         log.info("[Payment] 결제 성공 처리 완료: ReservationCode={}, PaymentCode={}, ImpUid={}, Status={}", 
             reservation.getReservation_code(), payment.getPaymentCode(), payment.getImpUid(), payment.getStatus());
 
-        return Reservation.fromEntity(reservationRepository.save(reservation));
+        ReservationEntity savedReservation = reservationRepository.save(reservation);
+        log.info("[Payment] DB 저장 완료: ID={}, Status={}, ReservationCode={}", 
+            savedReservation.getId(), savedReservation.getStatus(), savedReservation.getReservation_code());
+
+        return Reservation.fromEntity(savedReservation);
     }
 
     private void verifyPortOneV2(String paymentId, int expectedAmount) {
@@ -243,6 +248,11 @@ public class ReservationServiceImpl implements ReservationService {
     @Override
     public Page<Reservation> findAll(Pageable pageable) {
         return reservationRepository.findAll(pageable).map(Reservation::fromEntity);
+    }
+
+    @Override
+    public Page<ReservationResponseDTO> findAllAsDTO(Pageable pageable) {
+        return reservationRepository.findAll(pageable).map(ReservationResponseDTO::fromEntity);
     }
 
     @Override

@@ -3,6 +3,7 @@ package com.team_tree.urmole.infrastructure.persistence.repository;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -14,7 +15,7 @@ import com.team_tree.urmole.infrastructure.persistence.entity.ReservationEntity;
 
 public interface ReservationRepository extends JpaRepository<ReservationEntity, Long> {
 
-    // 관리자용 페이징 조회 (검색 조건 포함 가능하도록 추후 확장)
+    @EntityGraph(attributePaths = {"scheduleSeats", "user", "payment"})
     Page<ReservationEntity> findAll(Pageable pageable);
 
     // 상태별 페이징 조회

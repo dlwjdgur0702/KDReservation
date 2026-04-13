@@ -7,21 +7,14 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import com.team_tree.urmole.domain.reservation.model.Reservation;
 import com.team_tree.urmole.domain.reservation.model.ReservationStatus;
 import com.team_tree.urmole.domain.reservation.service.interfaces.ReservationService;
 import com.team_tree.urmole.interfaces.dto.request.PaymentConfirmRequestDTO;
 import com.team_tree.urmole.interfaces.dto.request.reservation.ReservationRequestDTO;
+import com.team_tree.urmole.interfaces.dto.response.reservation.ReservationResponseDTO;
 
 import lombok.RequiredArgsConstructor;
 
@@ -100,9 +93,9 @@ public class ReservationController {
     }
 
     @GetMapping("/admin/all")
-    public ResponseEntity<Page<Reservation>> getAllReservations(
+    public ResponseEntity<Page<ReservationResponseDTO>> getAllReservations(
             @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
-        Page<Reservation> reservations = reservationService.findAll(pageable);
+        Page<ReservationResponseDTO> reservations = reservationService.findAllAsDTO(pageable);
         return ResponseEntity.ok(reservations);
     }
 }

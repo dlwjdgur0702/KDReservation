@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import com.team_tree.urmole.domain.reservation.model.Reservation;
 import com.team_tree.urmole.interfaces.dto.request.reservation.ReservationRequestDTO;
+import com.team_tree.urmole.interfaces.dto.response.reservation.ReservationResponseDTO;
 
 import com.team_tree.urmole.domain.reservation.model.ReservationStatus;
 
@@ -18,6 +19,8 @@ public interface ReservationService {
     List<Reservation> findById(Long id);
 
     Page<Reservation> findAll(Pageable pageable);
+
+    Page<ReservationResponseDTO> findAllAsDTO(Pageable pageable); // 추가
 
     List<Reservation> findAll();
 
