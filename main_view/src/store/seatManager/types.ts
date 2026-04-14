@@ -1,14 +1,17 @@
 import type { Seat, SeatViewpoint } from "../dto/Seat";
 
+// export type SeatType = 'regular' | 'aisle' | 'pillar' | 'entrance';
 
+// export interface SeatManagerModel {
+//     id: number;
+//     seatType : SeatType;
+//     active: boolean;
+//     viewImage: string | null;
+//     obstructed: boolean;
+//     hasViewpoint: boolean;
+// }
 
-export interface SeatManagerModel {
-    id: number;
-    active: boolean;
-    viewImage: string | null;
-}
-
-export type SeatRows = Record<string, SeatManagerModel[]>;
+// export type SeatRows = Record<string, SeatManagerModel[]>;
 
 export type NewSeatRows = Record<string, Seat[]>;
 

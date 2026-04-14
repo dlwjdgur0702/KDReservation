@@ -16,6 +16,7 @@ export const seatManagerActions = {
             setLoading(true);
             setError(null);
             // saveSeatsToSection은 res.data를 직접 반환하므로, 성공하면 데이터가 있음
+            console.log("전송 데이터 확인:", layoutData);
             const result = await saveSeatsToSection(sectionId, layoutData);
             return result !== undefined && result !== null;
         } catch (err) {
@@ -176,14 +177,17 @@ const transformSeatListToRows = (seatList: any[]) => {
         const rowName = seat.rowName || 'A';
         if (!rows[rowName]) rows[rowName] = [];
 
-        const isActualSeat =
-            seat.seatNumber !== null &&
-            seat.seatNumber !== undefined &&
-            String(seat.seatNumber).trim() !== "";
+        const obstructedValue = seat.obstructed === true;
+
+        // const isActualSeat =
+        //     seat.seatNumber !== null &&
+        //     seat.seatNumber !== undefined &&
+        //     String(seat.seatNumber).trim() !== "";
 
         rows[rowName].push({
             ...seat,
-            active: isActualSeat
+            obstructed: obstructedValue,
+            active: seat.seatNumber !== null
         });
     });
     return rows;

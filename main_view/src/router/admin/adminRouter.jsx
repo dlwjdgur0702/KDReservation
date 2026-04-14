@@ -11,6 +11,8 @@ const TeamIndex = lazy(() => import('../../pages/admin/team/TeamIndex'));
 const ScheduleIndex = lazy(() => import('../../pages/admin/schedules/ScheduleIndex'));
 const StadiumIndex = lazy(() => import('../../pages/admin/stadium/StadiumIndex')); // This might be redundant if StadiumDetail covers list
 const UserIndex = lazy( () => import("../../pages/admin/users/IndexPage"))
+const ReservationIndex = lazy(() => import('../../pages/admin/reservations/ReservationIndex'));
+const ReservationDetailPage = lazy(() => import('../../pages/admin/reservations/ReservationDetailPage'));
 
 const LoadingFallback = () => <div>Loading...</div>;
 
@@ -22,6 +24,14 @@ export const adminRouter = [
     {
         path: '',
         element: <Navigate replace to='dash'></Navigate>
+    },
+    {
+        path: 'reservations',
+        element: <Suspense fallback={<LoadingFallback />}><ReservationIndex /></Suspense>
+    },
+    {
+        path: 'reservations/:id',
+        element: <Suspense fallback={<LoadingFallback />}><ReservationDetailPage /></Suspense>
     },
     {
         path: 'teams',

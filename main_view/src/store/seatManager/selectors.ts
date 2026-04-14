@@ -2,6 +2,7 @@ import { useSeatManagerStore } from "."
 
 export const seatManagerSelectors = {
     useLoading: () => useSeatManagerStore((state) => state.loading),
+    useCurrentType: () => useSeatManagerStore((state) => state.currentType),
     useError: () => useSeatManagerStore((state) => state.error),
     useAdminMode: () => useSeatManagerStore((state) => state.adminMode),
     useReset: () => useSeatManagerStore((state) => state.reset),

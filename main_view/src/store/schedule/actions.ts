@@ -138,6 +138,7 @@ export const scheduleActions = {
             setLoading(true);
             setError(null);
             const data = await getSchedule(scheduleId);
+            
             setCurrentSchedule(data)
         } catch (err) {
             const message =

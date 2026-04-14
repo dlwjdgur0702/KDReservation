@@ -163,7 +163,7 @@ const AdminLayout = ({ children }) => {
     const menuItems = [
         { path: "/admin/dash", label: "대시보드", icon: Icons.dashboard },
         { path: "/admin/users", label: "회원 관리", icon: Icons.users },
-        { path: "/admin/payments", label: "결제 관리", icon: Icons.payments },
+        { path: "/admin/reservations", label: "예약 관리", icon: Icons.reservations },
         { path: "/admin/teams", label: "팀 관리", icon: Icons.teams },
         { path: "/admin/stadiums", label: "구장 관리", icon: Icons.stadium },
         { path: "/admin/schedules", label: "경기 일정", icon: Icons.schedule },

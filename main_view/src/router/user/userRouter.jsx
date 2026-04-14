@@ -7,6 +7,8 @@ import { Suspense, lazy } from "react";
 const LoadingFallback = () => <div>Loading...</div>;
 const My = lazy( () => import("../../pages/user/UserMyPage"))
 const SelectSeat = lazy(() => import("../../pages/user/schedule/SelectSeatPage"))
+const PaymentPage = lazy(() => import("../../pages/user/reservation/PaymentPage"))
+const PaymentSuccessPage = lazy(() => import("../../pages/user/reservation/PaymentSuccessPage"))
 
 const userRouter = [
     {
@@ -17,6 +19,14 @@ const userRouter = [
         path: "seat-selection/:scheduleId",
         element: <Suspense fallback={<LoadingFallback />}><SelectSeat /></Suspense>,
     },
+    {
+        path: "tickets/payment",
+        element: <Suspense fallback={<LoadingFallback />}><PaymentPage /></Suspense>,
+    },
+    {
+        path: "tickets/success",
+        element: <Suspense fallback={<LoadingFallback />}><PaymentSuccessPage /></Suspense>,
+    }
 ];
 
 export default userRouter;

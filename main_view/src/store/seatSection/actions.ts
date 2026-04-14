@@ -42,6 +42,7 @@ export const seatSectionActions = {
             setLoading(true);
             setError(null);
             const data = await getSectionsByStadium(stadiumId);
+            
             setSections(data);
         } catch (err) {
             const message =
@@ -65,6 +66,7 @@ export const seatSectionActions = {
             setLoading(true);
             setError(null);
             const data = await getSectionDetail(sectionId);
+            
             setSection(data)
             return data
         } catch (err) {

@@ -60,7 +60,7 @@ const StadiumSectionDetailPage = () => {
             <StadiumAdminHeader
                 title={`${section?.name} 구역 상세`}
                 subtitle="구역의 상세 정보와 좌석 현황을 관리합니다."
-                onBack={() => navigate(-1)}
+                onBack={() => navigate("/admin/stadiums")}
                 actions={[
                     {
                         label: "좌석 관리",

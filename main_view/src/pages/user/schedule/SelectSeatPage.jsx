@@ -2,6 +2,10 @@
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import 'react-toastify/dist/ReactToastify.css';
+import { useSeatSelectionStore, useScheduleStore, useLoginStore, seatSelectionSelectors } from '@/store';
+import { reservationApi } from '@/apis/reservation';
+import { seatLockService } from '@/services/websocket/seatLockService';
+import { getLockedSeats, unlockSeat, unlockSeatsBatch } from '@/apis/seat';
 import SectionPanel from '@/components/users/seat-selection/SectionPanel';
 import SeatGridPanel from '@/components/users/seat-selection/SeatGridPanel';
 import SelectedSeatsBar from '@/components/users/seat-selection/SelectedSeatsBar';
@@ -81,16 +85,14 @@ const SelectSeatPage = () => {
       {/* WebSocket 연결 상태 인디케이터 */}
       <div className="fixed top-4 right-4 z-50">
         <div
-          className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium shadow-lg ${
-            wsConnected
+          className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium shadow-lg ${wsConnected
               ? 'bg-emerald-500 text-white'
               : 'bg-red-500 text-white animate-pulse'
-          }`}
+            }`}
         >
           <div
-            className={`w-2 h-2 rounded-full ${
-              wsConnected ? 'bg-white' : 'bg-white animate-ping'
-            }`}
+            className={`w-2 h-2 rounded-full ${wsConnected ? 'bg-white' : 'bg-white animate-ping'
+              }`}
           />
           <span>{wsConnected ? '실시간 연결됨' : '연결이 끊겼습니다.'}</span>
         </div>
@@ -117,24 +119,7 @@ const SelectSeatPage = () => {
       </div>
 
       {/* 하단: 선택한 좌석 바 */}
-      {splitView === 'split' ? (<SelectedSeatsBar onPayment={onClickCompletedSelection} />) : null}
-      
-
-      {/* 결제 모달 (TODO: 추후 구현) */}
-      {showPaymentModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md w-full">
-            <h2 className="text-2xl font-bold text-stone-800 mb-4">결제</h2>
-            <p className="text-stone-600 mb-6">결제 기능은 준비 중입니다.</p>
-            <button
-              onClick={() => setShowPaymentModal(false)}
-              className="w-full bg-[#4a7c59] text-white px-6 py-3 rounded-lg font-bold hover:bg-[#3a6346] transition-colors"
-            >
-              닫기
-            </button>
-          </div>
-        </div>
-      )}
+      {viewState === 'split' ? (<SelectedSeatsBar onPayment={handlePayment} />) : null}
     </div>
   );
 };

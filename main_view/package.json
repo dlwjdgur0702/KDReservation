@@ -17,6 +17,7 @@
     "@heroicons/react": "^2.1.5",
     "@hookform/error-message": "^2.0.1",
     "@stomp/stompjs": "^7.3.0",
+    "@tosspayments/tosspayments-sdk": "^2.6.0",
     "@types/stompjs": "^2.3.10",
     "axios": "^1.13.6",
     "date-fns": "^4.1.0",

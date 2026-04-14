@@ -43,5 +43,5 @@ out/
 ### Multipart ###
 .images/
 
-### 환경변수 ###
 .env
+.env.local

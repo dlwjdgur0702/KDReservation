@@ -5,7 +5,6 @@ import type { Seat, SeatStatus } from "../dto/Seat";
 
 export type SeatManagerStore = SeatManagerState & SeatManagerActions;
 
-
 const initialState: SeatManagerState = {
     adminMode: 'layout',
     
@@ -22,6 +21,7 @@ export const useSeatManagerStore = create<SeatManagerStore>()(
     devtools(
         (set, get) => ({
             ...initialState,
+            // setCurrentType: (type: SeatType) => set({ currentType: type }),
             setAdminMode: (adminMode) => set({ adminMode }),
             setLoading: (loading) => set({ loading }),
             setError: (error) => set({ error }),

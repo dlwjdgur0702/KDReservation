@@ -28,6 +28,9 @@ const SeatStatusGrid = ({ rows, onSeatClick }) => {
           </h3>
           <div className="flex gap-4 text-xs text-gray-400 font-medium uppercase tracking-wider flex-wrap">
             <div className="flex items-center gap-2">
+              <div className="w-3.5 h-3.5 bg-orange-500 rounded-sm shadow-[0_0_10px_rgba(249,115,22,0.3)]" /> 시야 방해석
+            </div>
+            <div className="flex items-center gap-2">
               <div className="w-3.5 h-3.5 bg-blue-600 rounded-sm shadow-[0_0_10px_rgba(59,130,246,0.3)]" /> 사진 있음 (클릭)
             </div>
             <div className="flex items-center gap-2">
@@ -65,7 +68,7 @@ const SeatStatusGrid = ({ rows, onSeatClick }) => {
                 <div className="flex items-center justify-center font-black text-gray-500 text-xl">
                   {rowName}
                 </div>
-                
+
                 {seats.map((seat, i) => {
                   const isPhotoAvailable = seat.viewpoints && seat.viewpoints.length > 0;
 
@@ -117,7 +120,6 @@ const SeatStatusGrid = ({ rows, onSeatClick }) => {
         </div>
       </div>
 
-      {/* StadiumInfoGrid 광원 효과 추가 */}
       <div className="absolute -right-20 -bottom-20 w-80 h-80 bg-primary/5 rounded-full blur-[100px] group-hover:bg-primary/10 transition-colors pointer-events-none" />
     </div>
   );

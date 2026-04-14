@@ -15,7 +15,7 @@ public interface SeatRepository extends JpaRepository<SeatEntity, Long> {
     @Query("SELECT s FROM SeatEntity s LEFT JOIN FETCH s.viewpoints WHERE s.id = :seatId")
     Optional<SeatEntity> findByIdWithViewpoints(@Param("seatId") Long seatId);
 
-    @EntityGraph(attributePaths = { "section", "section.stadium" })
+    @EntityGraph(attributePaths = { "section", "section.stadium", "viewpoints" })
     List<SeatEntity> findBySectionIdOrderByRowYAscColXAsc(Long sectionId);
 
     List<SeatEntity> findBySectionIdAndRowNameOrderByRowYAscColXAsc(Long sectionId, String rowName);
