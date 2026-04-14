@@ -95,38 +95,27 @@ const SelectSeatPage = () => {
         scheduleActions.fetchSchedule(scheduleId);
       }
 
-      // WebSocket 연결 (더미 처리를 위해 주석 처리)
-      // seatLockService.connect(id);
+      // WebSocket 연결 활성화
+      seatLockService.connect(id);
     }
 
-    // WebSocket 연결 상태 리스너 등록 (더미 연결 상태 유지)
-    setWsConnected(true);
-    /*
+    // WebSocket 연결 상태 리스너 등록
     const unsubscribe = seatLockService.onConnectionStateChange((connected) => {
       setWsConnected(connected);
       if (!connected) {
         toast.warning('실시간 연결이 끊어졌습니다. 좌석 정보가 최신이 아닐 수 있습니다.');
       }
     });
-    */
 
     // 컴포넌트 언마운트 시 정리
     return () => {
       console.log('[SelectSeatPage] Cleanup');
-      // unsubscribe();
-      // seatLockService.disconnect();
+      unsubscribe();
+      seatLockService.disconnect();
       reset();
       lastScheduleIdRef.current = null;
     };
   }, [scheduleId]);
-
-  // SeatSelection store 초기화 (scheduleId가 변경될 때만)
-  // useEffect(() => {
-  //   if (scheduleId) {
-  //     console.log('[SelectSeatPage] Setting scheduleId in seatSelection store:', Number(scheduleId));
-  //     setScheduleId(Number(scheduleId));
-  //   }
-  // }, [scheduleId]);
 
   // 스케줄이 로드된 후 store 업데이트 (같은 ID면 다시 설정하지 않음)
   useEffect(() => {
@@ -156,7 +145,7 @@ const SelectSeatPage = () => {
           seatId: seat.id,
           userId: user.id
         }));
-        // await unlockSeatsBatch(locks); // 주석 처리
+        await unlockSeatsBatch(locks);
         // 선택한 좌석 초기화
         currentState.clearSelectedSeats();
       } catch (error) {
@@ -166,20 +155,19 @@ const SelectSeatPage = () => {
 
     seatSectionActions.fetchById(selectedSection.id);
     setViewState('split');
-    // 해당 섹션에 대한 WebSocket 구독 (주석 처리)
-    // seatLockService.subscribeSection(selectedSection.id);
+    // 해당 섹션에 대한 WebSocket 구독 활성화
+    seatLockService.subscribeSection(selectedSection.id);
 
-    // 잠긴 좌석 정보 가져오기
+    // 잠긴 좌석 정보 가져오기 (실제 API 호출)
     try {
       const { setLockedSeats } = useSeatSelectionStore.getState();
-      /*
+      
       const locks = await getLockedSeats({
         scheduleId: Number(scheduleId),
         sectionId: selectedSection.id
       });
-      */
-      const locks = []; // 더미 데이터
-      console.log('잠긴 좌석 정보 (더미):', locks);
+      
+      console.log('잠긴 좌석 정보:', locks);
 
       // 다른 사용자가 잠근 좌석만 필터링
       const otherUserLockIds = locks
@@ -196,7 +184,7 @@ const SelectSeatPage = () => {
   // 좌석 토글 핸들러
   const handleSeatToggle = useCallback(
     async (seat) => {
-      const currentUserId = user?.id || 1; // 더미 유저 ID
+      const currentUserId = user?.id || 1; 
       if (!scheduleId) {
         console.error('Schedule not found');
         return;
@@ -207,31 +195,28 @@ const SelectSeatPage = () => {
       const isCurrentlySelected = currentState.selectedSeats.find((s) => s.id === seat.id);
 
       if (isCurrentlySelected) {
-        // 선택 해제 - 락 해제 API 호출 (주석 처리)
+        // 선택 해제 - 락 해제 API 호출 활성화
         try {
-          /*
           await unlockSeat({
             scheduleId: Number(scheduleId),
             sectionId: section.id,
             seatId: seat.id,
             userId: currentUserId
           });
-          */
           toggleSeat(seat);
         } catch (error) {
           console.error('좌석 락 해제 실패:', error);
           toast.error('좌석 선택 해제에 실패했습니다. 다시 시도해주세요.');
         }
       } else {
-        // 선택 (락 요청)
+        // 선택 (락 요청) 활성화
         if (!section) {
           console.error('섹션을 먼저 선택해주세요.');
           toast.error('섹션을 먼저 선택해주세요.');
           return;
         }
         try {
-          // const result = await seatLockService.lockSeat(seat, Number(scheduleId), section.id, currentUserId);
-          const result = { success: true }; // 시뮬레이션
+          const result = await seatLockService.lockSeat(seat, Number(scheduleId), section.id, currentUserId);
 
           if (result.success) {
             toggleSeat(seat);
