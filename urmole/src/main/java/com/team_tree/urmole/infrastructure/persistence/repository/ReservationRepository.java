@@ -32,4 +32,26 @@ public interface ReservationRepository extends JpaRepository<ReservationEntity, 
 
     @Query("SELECT r FROM ReservationEntity r WHERE r.reservation_code = :reservationCode")
     java.util.Optional<ReservationEntity> findByReservationCode(@Param("reservationCode") String reservationCode);
+
+    @EntityGraph(attributePaths = {
+        "scheduleSeats",
+        "user",
+        "payment",
+        "matchScheduleEntity",
+        "matchScheduleEntity.match",
+        "matchScheduleEntity.match.stadium"
+    })
+    @Query("""
+        SELECT r FROM ReservationEntity r
+        WHERE r.user.id = :userId
+        AND (:statuses IS NULL OR r.status IN :statuses)
+        AND (:cursor IS NULL OR r.createdAt < :cursor)
+        ORDER BY r.createdAt DESC
+    """)
+    List<ReservationEntity> findMyReservationsCursor(
+        @Param("userId") Long userId,
+        @Param("statuses") List<ReservationStatus> statuses,
+        @Param("cursor") LocalDateTime cursor,
+        Pageable pageable
+    );
 }
