@@ -330,8 +330,8 @@ public class ReservationServiceImpl implements ReservationService {
 
         // nextCursor 계산
         String nextCursor = null;
-        if (hasNext && !entities.isEmpty()) {
-            ReservationEntity lastEntity = entities.get(entities.size() - 1);
+        if (hasNext && !resultEntities.isEmpty()) {
+            ReservationEntity lastEntity = resultEntities.get(resultEntities.size() - 1);
             nextCursor = lastEntity.getCreatedAt().format(DateTimeFormatter.ISO_DATE_TIME);
         }
 

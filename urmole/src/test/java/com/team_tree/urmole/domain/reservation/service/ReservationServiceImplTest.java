@@ -361,5 +361,9 @@ class ReservationServiceImplTest {
         assertThat(response.getNextCursor()).isNotNull();
         // ISO-8601 형식 확인 (T 문자 포함)
         assertThat(response.getNextCursor()).contains("T");
+        // 중요: nextCursor는 마지막으로 반환된 항목의 createdAt이어야 함
+        // (entities의 마지막 항목이 아니라 resultEntities의 마지막 항목)
+        String expectedCursor = firstReservation.getCreatedAt().format(java.time.format.DateTimeFormatter.ISO_DATE_TIME);
+        assertThat(response.getNextCursor()).isEqualTo(expectedCursor);
     }
 }
