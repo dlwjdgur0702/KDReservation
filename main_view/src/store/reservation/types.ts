@@ -2,11 +2,11 @@
 
 export enum ReservationStatus {
     PENDING = "pending",
-    PAID = "Paid",
-    CANCELLED = "Cancelled",
-    REFUNDED = "Refunded",
-    EXPIRED = "Expired",
-    FAILED = "Failed"
+    PAID = "paid",
+    CANCELLED = "cancelled",
+    REFUNDED = "refunded",
+    EXPIRED = "expired",
+    FAILED = "failed"
 }
 
 export interface Reservation {
