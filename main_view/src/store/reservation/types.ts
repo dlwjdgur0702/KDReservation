@@ -1,12 +1,12 @@
 // main_view/src/store/reservation/types.ts
 
 export enum ReservationStatus {
-    PENDING = "PENDING",
-    PAID = "PAID",
-    CANCELLED = "CANCELLED",
-    REFUNDED = "REFUNDED",
-    EXPIRED = "EXPIRED",
-    FAILED = "FAILED"
+    PENDING = "pending",
+    PAID = "Paid",
+    CANCELLED = "Cancelled",
+    REFUNDED = "Refunded",
+    EXPIRED = "Expired",
+    FAILED = "Failed"
 }
 
 export interface Reservation {
