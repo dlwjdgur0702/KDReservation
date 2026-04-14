@@ -13,9 +13,9 @@ const RegisterPage = () => {
 
     const navigate = useNavigate();
 
-    const [formData, setFormData] = useState({ name: "", email: "", password: "", password2: "" });
+    const [formData, setFormData] = useState({ name: "", email: "", phone : "", password: "", password2: "" });
 
-    const [errors, setErrors] = useState({ name: "", email: "", password: "", password2: "" })
+    const [errors, setErrors] = useState({ name: "", email: "", phone : "", password: "", password2: "" })
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -35,10 +35,12 @@ const RegisterPage = () => {
     const isFormValid =
         formData.name &&
         formData.email &&
+        formData.phone &&
         formData.password &&
         formData.password2 &&
         !errors.name &&
         !errors.email &&
+        !errors.phone &&
         !errors.password &&
         !errors.password2;
 
@@ -88,6 +90,19 @@ const RegisterPage = () => {
                     onChange={handleChange}
                     icon={<Icons.atSymbol />}>
                 </InputFieldBox>
+
+                 {/* 이메일 입력칸 */}
+                <InputFieldBox
+                    label="Phone"
+                    id="user-phone"
+                    type="phone"
+                    name="phone"
+                    placeholder="010-0000-0000 형식으로 입력하세요."
+                    value={formData.phone}
+                    onChange={handleChange}
+                    icon={<Icons.phone />}>
+                </InputFieldBox>
+
 
                 {/* 비밀번호 입력칸 */}
                 <InputFieldBox

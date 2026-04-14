@@ -24,6 +24,8 @@ import com.team_tree.urmole.infrastructure.external.notification.email.EmailServ
 import com.team_tree.urmole.infrastructure.external.notification.email.dto.AdminEmailSendRequestDTO;
 import com.team_tree.urmole.interfaces.dto.request.user.UserSearchDTO;
 import com.team_tree.urmole.interfaces.dto.request.user.UsersRegisterDTO;
+import com.team_tree.urmole.interfaces.dto.request.user.UsersResetPasswordReqDTO;
+import com.team_tree.urmole.interfaces.dto.request.user.UsersSearPasswordReqDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageResponseDTO;
 import com.team_tree.urmole.interfaces.dto.response.user.UserDetailResponseDTO;
@@ -114,5 +116,30 @@ public class UsersController {
                 request.getContent());
         return ResponseEntity.ok("이메일 발송 성공");
     }
+
+    //1단계 : 비번 재설정 이메일 발송 요청
+    @PostMapping("/password-reset/request")
+    public ResponseEntity<String> requestPasswordReset(
+        @Valid @RequestBody UsersSearPasswordReqDTO searchDTO) {
+            log.info("비밀번호 재설정 요청 이메일 : {}", searchDTO.getEmail());
+            usersService.sendResetPasswordLink(searchDTO);
+
+            return ResponseEntity.ok("비밀번호 재설정 메일이 발송되었습니다. 메일함을 확인해주세요.");
+        }
+
+
+    //2단계 : 비번 변경 수행
+    @PostMapping("/password-reset/confirm")
+    public ResponseEntity<String> confirmReset(@Valid @RequestBody UsersResetPasswordReqDTO reqDTO) {
+
+        log.info("비밀번호 변경 수행 - 토큰 존재 여부 : {}", reqDTO.getToken() != null);
+        if(!reqDTO.getPassword().equals(reqDTO.getPassword2())) {
+            return ResponseEntity.badRequest().body("비밀번호가 일치하지 않습니다.");
+        }
+        usersService.resetPassword(reqDTO);
+      
+        return ResponseEntity.ok("비밀번호가 성공적으로 변경되었습니다.");
+    }        
+    
 
 }

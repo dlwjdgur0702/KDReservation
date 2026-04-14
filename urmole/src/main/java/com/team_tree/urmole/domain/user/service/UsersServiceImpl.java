@@ -1,5 +1,6 @@
 package com.team_tree.urmole.domain.user.service;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -7,9 +8,11 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -21,6 +24,7 @@ import com.team_tree.urmole.domain.user.model.Role;
 import com.team_tree.urmole.domain.user.model.UserStatus;
 import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.global.common.util.JWTUtil;
+import com.team_tree.urmole.global.error.code.ErrorCode;
 import com.team_tree.urmole.global.error.exception.BusinessException;
 import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;
 import com.team_tree.urmole.infrastructure.external.notification.email.EmailService;
@@ -31,6 +35,8 @@ import com.team_tree.urmole.interfaces.dto.request.auth.GoogleUserInfo;
 import com.team_tree.urmole.interfaces.dto.request.auth.KakaoUserInfo;
 import com.team_tree.urmole.interfaces.dto.request.user.UserSearchDTO;
 import com.team_tree.urmole.interfaces.dto.request.user.UsersRegisterDTO;
+import com.team_tree.urmole.interfaces.dto.request.user.UsersResetPasswordReqDTO;
+import com.team_tree.urmole.interfaces.dto.request.user.UsersSearPasswordReqDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageResponseDTO;
 import com.team_tree.urmole.interfaces.dto.response.user.UserDetailResponseDTO;
@@ -41,15 +47,22 @@ import lombok.extern.log4j.Log4j2;
 @Log4j2
 @Service
 @RequiredArgsConstructor
-public class UsersServiceImpl implements UsersService {
+public class UsersServiceImpl<UserEntity> implements UsersService {
 
     private final UsersRepository usersRepository;
     private final PasswordEncoder passwordEncoder;
 
     private final EmailService emailService;
 
+    private final StringRedisTemplate redisTemplate; 
+
     // modelMapper 대신 fromEntity custom mapper 사용.
     // private final ModelMapper modelMapper;
+
+    //REDIS 설정값
+    @Value("${app.frontend.url:http://localhost:5173}")
+    private String frontendUrl;
+    private static final String REDIS_PREFIX = "PW+RESET:";
 
     @Override
     @Transactional
@@ -79,7 +92,7 @@ public class UsersServiceImpl implements UsersService {
                 .roles(List.of(Role.USER))
                 .provider("LOCAL")
                 .status(UserStatus.ACTIVE)
-                .phone(null)
+                .phone(dto.getPhone())
                 .phoneVerified(false)
                 .createdAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
@@ -270,6 +283,62 @@ public class UsersServiceImpl implements UsersService {
             log.error("이메일 발송 중 오류 발생 : " , e);
             throw new RuntimeException("메일 발송 서버에 문제가 발생했습니다. 잠시 후 다시 시도해주세요.");
         }
+
+    }
+
+    @Override
+    @Transactional
+    public void sendResetPasswordLink(UsersSearPasswordReqDTO searchDTO) {
+
+        String email = searchDTO.getEmail();
+
+        if(!usersRepository.existsByEmail(email)) {
+            throw GlobalRuntimeException.ENTITY_NOT_FOUND();
+        }
+
+        Map<String, Object> valueMap = Map.of("email", email, "purpose", "password_reset");
+        String token = JWTUtil.generateToken(valueMap, 600);
+
+        redisTemplate.opsForValue().set(
+            REDIS_PREFIX + token,
+            email,
+            Duration.ofMinutes(10)
+        ); //(key : 토큰, value : 이메일, TTL : 10분)
+
+        String resetLink = frontendUrl + "/reset-password?token=" + token;
+        emailService.sendResetPasswordLink(email, resetLink);
+
+        log.info("비밀번호 재설정 링크 발송 완료 : email={}", email);
+
+    }
+
+    @Override
+    @Transactional
+    public void resetPassword(UsersResetPasswordReqDTO reqDTO) {
+
+        String token = reqDTO.getToken();
+
+        //JWT 기본 검증
+        JWTUtil.validateToken(token);
+
+        String storedEmail = redisTemplate.opsForValue().get(REDIS_PREFIX + token);
+
+        if(storedEmail == null) {
+            throw GlobalRuntimeException.ENTITY_NOT_FOUND();
+        }
+
+        if(!reqDTO.getPassword().equals(reqDTO.getPassword2())) {
+            throw new RuntimeException("비밀번호가 일치하지 않습니다.");
+        }
+
+        UsersEntity user = usersRepository.findByEmail(storedEmail)
+                        .orElseThrow(GlobalRuntimeException::ENTITY_NOT_FOUND);
+
+        user.updatePassword(passwordEncoder.encode(reqDTO.getPassword()));
+
+        redisTemplate.delete(REDIS_PREFIX + token);
+
+        log.info("비밀번호 변경 완료 및 Redis 토큰 삭제 : email={}, ", storedEmail);
 
     }
 

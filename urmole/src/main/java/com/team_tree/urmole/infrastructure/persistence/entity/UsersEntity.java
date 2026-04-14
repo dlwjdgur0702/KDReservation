@@ -75,6 +75,9 @@ public class UsersEntity {
     public void removeRole(Role role) {
         roles.remove(role);
     }
-
+    
+    public void updatePassword(String encodedPassword) {
+        this.password = encodedPassword;
+    }
 }
 
