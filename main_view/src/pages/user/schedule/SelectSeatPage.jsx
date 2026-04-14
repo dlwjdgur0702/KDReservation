@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import 'react-toastify/dist/ReactToastify.css';
-import { useSeatSelectionStore, useScheduleStore, useLoginStore, seatSelectionSelectors } from '@/store';
+import { useScheduleStore, useLoginStore } from '@/store';
 import { reservationApi } from '@/apis/reservation';
 import { seatLockService } from '@/services/websocket/seatLockService';
 import { getLockedSeats, unlockSeat, unlockSeatsBatch } from '@/apis/seat';
@@ -39,6 +39,11 @@ const SelectSeatPage = () => {
 
   // Payment modal state
   const [showPaymentModal, setShowPaymentModal] = useState(false);
+
+  const onPayment = async () => {
+    await onClickCompletedSelection()
+  }
+
 
 
   // 로딩 상태
@@ -119,7 +124,7 @@ const SelectSeatPage = () => {
       </div>
 
       {/* 하단: 선택한 좌석 바 */}
-      {viewState === 'split' ? (<SelectedSeatsBar onPayment={handlePayment} />) : null}
+      {splitView === 'split' ? (<SelectedSeatsBar onCompleted={onPayment} />) : null}
     </div>
   );
 };

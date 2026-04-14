@@ -1,6 +1,6 @@
 // src/pages/admin/stadium/StadiumSeatConfigPage.jsx
 import { useRef, useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { seatManagerActions, seatManagerSelectors } from '@/store';
 import SeatHeader from '../../../components/admins/stadium/seatConfig/SeatHeader';
 import SeatControlPanel from '../../../components/admins/stadium/seatConfig/SeatControlPanel';

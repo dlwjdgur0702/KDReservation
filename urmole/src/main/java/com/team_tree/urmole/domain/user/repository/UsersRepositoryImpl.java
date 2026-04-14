@@ -14,7 +14,6 @@ import com.querydsl.jpa.impl.JPAQueryFactory;
 import com.team_tree.urmole.domain.user.model.UserStatus;
 import com.team_tree.urmole.infrastructure.persistence.entity.QUsersEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.UsersEntity;
-import com.team_tree.urmole.infrastructure.persistence.repository.UserCustomRepository;
 import com.team_tree.urmole.interfaces.dto.request.user.UserSearchDTO;
 
 import lombok.RequiredArgsConstructor;

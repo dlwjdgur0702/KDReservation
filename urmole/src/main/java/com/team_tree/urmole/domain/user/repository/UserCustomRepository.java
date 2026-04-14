@@ -1,4 +1,4 @@
-package com.team_tree.urmole.infrastructure.persistence.repository;
+package com.team_tree.urmole.domain.user.repository;
 
 
 import org.springframework.data.domain.Page;

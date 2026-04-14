@@ -56,7 +56,7 @@ const SelectedSeatsBar = ({onCompleted}) => {
                       {seat.rowName}{seat.seatNumber}
                     </span>
                     <span className="text-stone-400">|</span>
-                    <span className="text-stone-600">{seat.section.name}</span>
+                    <span className="text-stone-600">{section.name}</span>
                   </div>
                 ))}
               </div>
