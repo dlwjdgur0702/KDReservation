@@ -28,6 +28,7 @@ import com.team_tree.urmole.infrastructure.persistence.entity.PaymentEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.ReservationEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.ScheduleSeatEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.UsersEntity;
+import com.team_tree.urmole.application.service.payment.TossPaymentService;
 import com.team_tree.urmole.application.service.seat.MatchSeatLockService;
 import com.team_tree.urmole.domain.payment.service.interfaces.PaymentService;
 import com.team_tree.urmole.infrastructure.persistence.repository.ReservationRepository;
@@ -53,7 +54,7 @@ public class ReservationServiceImpl implements ReservationService {
     private final ScheduleSeatRepository scheduleSeatRepository;
     private final PaymentService paymentService;
     private final PaymentRepository paymentRepository;
-    private final MatchSeatLockService matchSeatLockService;
+    private final TossPaymentService tossPaymentService;
     
     @Qualifier("portoneV2Secret")
     private final String portoneV2Secret;
@@ -127,6 +128,9 @@ public class ReservationServiceImpl implements ReservationService {
         String paymentCode = "HIT3-" + UUID.randomUUID().toString().substring(0, 12).toUpperCase();
 
         if ("toss".equals(payMethod)) {
+            // 토스 결제 승인 API 호출 (추가됨)
+            tossPaymentService.approvePayment(impUid, reservationCode, (long) reservation.getTotal_amount());
+            
             payment.completePayment(paymentCode, impUid, payMethod, LocalDateTime.now());
             reservation.setStatus(ReservationStatus.paid);
         } else {
@@ -257,6 +261,88 @@ public class ReservationServiceImpl implements ReservationService {
     @Override
     public Page<ReservationResponseDTO> findAllAsDTO(Pageable pageable) {
         return reservationRepository.findAll(pageable).map(ReservationResponseDTO::fromEntity);
+    }
+
+    @Override
+    public Page<ReservationResponseDTO> findAllWithFilters(String category, String term, String date, ReservationStatus status, Pageable pageable) {
+        // Q클래스들의 패키지 경로를 임포트 없이 명시적으로 사용하되, 가독성을 위해 변수 할당
+        com.team_tree.urmole.infrastructure.persistence.entity.QReservationEntity reservation = com.team_tree.urmole.infrastructure.persistence.entity.QReservationEntity.reservationEntity;
+        com.team_tree.urmole.infrastructure.persistence.entity.QUsersEntity user = com.team_tree.urmole.infrastructure.persistence.entity.QUsersEntity.usersEntity;
+        com.team_tree.urmole.infrastructure.persistence.entity.QPaymentEntity payment = com.team_tree.urmole.infrastructure.persistence.entity.QPaymentEntity.paymentEntity;
+        com.team_tree.urmole.infrastructure.persistence.entity.QMatchScheduleEntity matchSchedule = com.team_tree.urmole.infrastructure.persistence.entity.QMatchScheduleEntity.matchScheduleEntity;
+
+        com.querydsl.core.BooleanBuilder builder = new com.querydsl.core.BooleanBuilder();
+
+        // 1. 검색어 필터 (카테고리가 없으면 여러 필드에서 검색)
+        if (term != null && !term.trim().isEmpty()) {
+            com.querydsl.core.BooleanBuilder searchBuilder = new com.querydsl.core.BooleanBuilder();
+            
+            if (category != null && !category.isEmpty() && !"all".equalsIgnoreCase(category)) {
+                // 특정 카테고리가 지정된 경우
+                if ("reservation_code".equals(category)) {
+                    searchBuilder.and(reservation.reservation_code.containsIgnoreCase(term));
+                } else if ("payment_code".equals(category)) {
+                    searchBuilder.and(payment.paymentCode.containsIgnoreCase(term));
+                } else if ("user_name".equals(category)) {
+                    searchBuilder.and(user.name.containsIgnoreCase(term));
+                } else if ("user_email".equals(category)) {
+                    searchBuilder.and(user.email.containsIgnoreCase(term));
+                } else if ("user_phone".equals(category)) {
+                    searchBuilder.and(user.phone.containsIgnoreCase(term));
+                }
+            } else {
+                // 카테고리가 없거나 'all'인 경우 모든 필드에서 검색 (OR 조건)
+                searchBuilder.or(reservation.reservation_code.containsIgnoreCase(term));
+                searchBuilder.or(payment.paymentCode.containsIgnoreCase(term));
+                searchBuilder.or(user.name.containsIgnoreCase(term));
+                searchBuilder.or(user.email.containsIgnoreCase(term));
+                searchBuilder.or(user.phone.containsIgnoreCase(term));
+            }
+            builder.and(searchBuilder);
+        }
+
+        // 2. 경기 일자 필터
+        if (date != null && !date.isEmpty()) {
+            try {
+                java.time.LocalDate localDate = java.time.LocalDate.parse(date);
+                java.time.LocalDateTime startOfDay = localDate.atStartOfDay();
+                java.time.LocalDateTime endOfDay = localDate.atTime(23, 59, 59);
+                builder.and(matchSchedule.matchDate.between(startOfDay, endOfDay));
+            } catch (Exception e) {
+                log.error("날짜 파싱 실패: {}", date);
+            }
+        }
+
+        // 3. 상태 필터
+        if (status != null) {
+            builder.and(reservation.status.eq(status));
+        }
+
+        List<ReservationEntity> content = queryFactory
+                .selectFrom(reservation)
+                .leftJoin(reservation.user, user).fetchJoin()
+                .leftJoin(reservation.payment, payment).fetchJoin()
+                .leftJoin(reservation.matchScheduleEntity, matchSchedule).fetchJoin()
+                .where(builder)
+                .offset(pageable.getOffset())
+                .limit(pageable.getPageSize())
+                .orderBy(reservation.createdAt.desc())
+                .fetch();
+
+        long total = queryFactory
+                .select(reservation.count())
+                .from(reservation)
+                .leftJoin(reservation.user, user)
+                .leftJoin(reservation.payment, payment)
+                .leftJoin(reservation.matchScheduleEntity, matchSchedule)
+                .where(builder)
+                .fetchOne();
+
+        List<ReservationResponseDTO> dtos = content.stream()
+                .map(ReservationResponseDTO::fromEntity)
+                .toList();
+
+        return new org.springframework.data.domain.PageImpl<>(dtos, pageable, total);
     }
 
     @Override

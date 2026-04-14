@@ -94,8 +94,14 @@ public class ReservationController {
 
     @GetMapping("/admin/all")
     public ResponseEntity<Page<ReservationResponseDTO>> getAllReservations(
+            @RequestParam(value = "category", required = false) String category,
+            @RequestParam(value = "term", required = false) String term,
+            @RequestParam(value = "date", required = false) String date,
+            @RequestParam(value = "status", required = false) ReservationStatus status,
             @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
-        Page<ReservationResponseDTO> reservations = reservationService.findAllAsDTO(pageable);
+        
+        // 검색 필터 적용 (서비스 계층에 전달)
+        Page<ReservationResponseDTO> reservations = reservationService.findAllWithFilters(category, term, date, status, pageable);
         return ResponseEntity.ok(reservations);
     }
 }

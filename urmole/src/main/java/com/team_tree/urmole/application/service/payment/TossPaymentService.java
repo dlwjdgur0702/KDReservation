@@ -31,7 +31,18 @@ public class TossPaymentService {
         body.put("amount", amount);
 
         HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
-        restTemplate.postForObject(url, request, String.class);
+        
+        try {
+            log.info("토스 승인 요청 시작: orderId={}, amount={}", orderId, amount);
+            ResponseEntity<String> response = restTemplate.postForEntity(url, request, String.class);
+            log.info("토스 승인 성공: {}", response.getBody());
+        } catch (org.springframework.web.client.HttpClientErrorException e) {
+            log.error("토스 승인 API 상세 응답 (Client Error): {}", e.getResponseBodyAsString());
+            throw new RuntimeException("토스 결제 승인 실패: " + e.getResponseBodyAsString());
+        } catch (Exception e) {
+            log.error("토스 승인 API 호출 실패: {}", e.getMessage());
+            throw new RuntimeException("토스 결제 승인 실패: " + e.getMessage());
+        }
     }
 
     public void cancelPayment(String paymentKey, String cancelReason, int cancelAmount) {
