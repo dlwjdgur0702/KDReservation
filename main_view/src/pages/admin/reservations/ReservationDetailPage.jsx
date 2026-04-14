@@ -48,7 +48,16 @@ const ReservationDetailPage = () => {
                     </div>
                     <div className="space-y-1">
                         <p className="text-sm text-gray-400">예약 상태</p>
-                        <p className="text-lg text-white">{reservation.status}</p>
+                        <p className="text-lg text-white">
+                            {{
+                                pending: "결제대기",
+                                paid: "결제완료",
+                                refunded: "환불완료",
+                                cancelled: "취소완료",
+                                expired: "기간만료",
+                                failed: "결제실패"
+                            }[reservation.status] || reservation.status.toUpperCase()}
+                        </p>
                     </div>
                     <div className="space-y-1">
                         <p className="text-sm text-gray-400">예약자 이메일</p>

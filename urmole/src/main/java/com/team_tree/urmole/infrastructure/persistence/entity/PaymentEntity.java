@@ -39,7 +39,7 @@ public class PaymentEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(unique = true, nullable = false)
+    @Column(unique = true)
     private String paymentCode;    // 내부 관리용 결제 번호
 
     @Column(unique = true)
@@ -85,7 +85,13 @@ public class PaymentEntity {
     }
 
     // 결제 완료 시 상태 업데이트를 위한 메서드
-    public void completePayment(String impUid, String payMethod, LocalDateTime paidAt) {
+    public void completePayment(String paymentCode, String impUid, String payMethod, LocalDateTime paidAt) {
+
+        if (this.status == PaymentStatus.paid || this.paymentCode != null) {
+        return; 
+        }
+        
+        this.paymentCode = paymentCode;
         this.impUid = impUid;
         this.payMethod = payMethod;
         this.status = PaymentStatus.paid;

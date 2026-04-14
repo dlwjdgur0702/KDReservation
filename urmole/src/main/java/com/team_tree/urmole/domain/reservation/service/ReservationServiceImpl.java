@@ -124,23 +124,20 @@ public class ReservationServiceImpl implements ReservationService {
         PaymentEntity payment = paymentRepository.findByReservation(reservation)
             .orElseThrow(() -> new RuntimeException("결제 정보를 찾을 수 없습니다."));
 
+        String paymentCode = "HIT3-" + UUID.randomUUID().toString().substring(0, 12).toUpperCase();
+
         if ("toss".equals(payMethod)) {
-            payment.completePayment(impUid, payMethod, LocalDateTime.now());
+            payment.completePayment(paymentCode, impUid, payMethod, LocalDateTime.now());
             reservation.setStatus(ReservationStatus.paid);
         } else {
             // PortOne V2 검증
             verifyPortOneV2(impUid, reservation.getTotal_amount());
-            payment.completePayment(impUid, payMethod, LocalDateTime.now());
+            payment.completePayment(paymentCode, impUid, payMethod, LocalDateTime.now());
             reservation.setStatus(ReservationStatus.paid);
         }
 
-        log.info("[Payment] 결제 성공 처리 완료: ReservationCode={}, PaymentCode={}, ImpUid={}, Status={}", 
-            reservation.getReservation_code(), payment.getPaymentCode(), payment.getImpUid(), payment.getStatus());
-
         ReservationEntity savedReservation = reservationRepository.save(reservation);
-        log.info("[Payment] DB 저장 완료: ID={}, Status={}, ReservationCode={}", 
-            savedReservation.getId(), savedReservation.getStatus(), savedReservation.getReservation_code());
-
+        
         return Reservation.fromEntity(savedReservation);
     }
 
