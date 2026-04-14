@@ -49,5 +49,11 @@ export const reservationApi = {
     getAdminReservations: async (params) => {
         const response = await axios.get('/reservations/admin/all', { params });
         return response.data;
+    },
+
+    // 8. 내 예약 내역 조회 (마이페이지)
+    getMyReservationsForMypage: async (params = {}) => {
+        const response = await axios.get('/reservations/my', { params });
+        return response.data;
     }
 };
