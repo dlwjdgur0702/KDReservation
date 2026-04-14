@@ -1,9 +1,11 @@
 package com.team_tree.urmole.domain.reservation.service;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;
@@ -35,6 +37,8 @@ import com.team_tree.urmole.infrastructure.persistence.repository.MatchScheduleR
 import com.team_tree.urmole.infrastructure.persistence.repository.PaymentRepository;
 import com.team_tree.urmole.interfaces.dto.request.reservation.ReservationRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.reservation.ReservationResponseDTO;
+import com.team_tree.urmole.interfaces.dto.response.reservation.MyPageReservationListResponse;
+import org.springframework.data.domain.PageRequest;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -280,7 +284,7 @@ public class ReservationServiceImpl implements ReservationService {
         if(expiredReservations.isEmpty()) return;
 
         for(ReservationEntity reservation : expiredReservations) {
-            
+
             reservation.setStatus(ReservationStatus.expired);
 
             List<ScheduleSeatEntity> seats = scheduleSeatRepository.findByReservation(reservation);
@@ -288,9 +292,54 @@ public class ReservationServiceImpl implements ReservationService {
                 seat.setReservation(null);
                 seat.setUsers(null);
             }
-            
+
             log.info("[Scheduler] 만료된 예약 취소 및 좌석 해제 : {}", reservation.getReservation_code());
         }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public MyPageReservationListResponse findMyReservations(
+        Long userId,
+        List<ReservationStatus> statuses,
+        LocalDateTime cursor,
+        Integer limit
+    ) {
+        // limit 기본값 설정
+        int effectiveLimit = (limit != null) ? limit : 10;
+
+        // limit + 1개 조회하여 hasNext 판별
+        PageRequest pageRequest = PageRequest.of(0, effectiveLimit + 1);
+
+        List<ReservationEntity> entities = reservationRepository.findMyReservationsCursor(
+            userId, statuses, cursor, pageRequest
+        );
+
+        // hasNext 판별
+        boolean hasNext = entities.size() > effectiveLimit;
+
+        // 마지막 항목 제거 (hasNext 판별용으로 조회한 항목)
+        List<ReservationEntity> resultEntities = hasNext
+            ? entities.subList(0, effectiveLimit)
+            : entities;
+
+        // DTO 변환
+        List<ReservationResponseDTO> data = resultEntities.stream()
+            .map(ReservationResponseDTO::fromEntity)
+            .collect(Collectors.toList());
+
+        // nextCursor 계산
+        String nextCursor = null;
+        if (hasNext && !entities.isEmpty()) {
+            ReservationEntity lastEntity = entities.get(entities.size() - 1);
+            nextCursor = lastEntity.getCreatedAt().format(DateTimeFormatter.ISO_DATE_TIME);
+        }
+
+        return MyPageReservationListResponse.builder()
+            .data(data)
+            .nextCursor(nextCursor)
+            .hasNext(hasNext)
+            .build();
     }
 
 }
