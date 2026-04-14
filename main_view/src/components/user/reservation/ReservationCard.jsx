@@ -86,7 +86,7 @@ const ReservationCard = ({ reservation }) => {
                         </span>
                     </div>
                     {reservation.payMethod && (
-                        <div className="flex items-center 배gap-2">
+                        <div className="flex items-center gap-2">
                             <span className="text-gray-500">결제수단</span>
                             <span className="text-gray-300">{reservation.payMethod}</span>
                         </div>
