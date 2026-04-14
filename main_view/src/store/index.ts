@@ -50,4 +50,14 @@ export { seatManagerActions } from "./seatManager/actions";
 export { seatManagerSelectors } from "./seatManager/selectors";
 export type { SeatManagerState } from "./seatManager/types";
 
+// Reservation
+export { useReservationStore } from "./reservation/index";
+export { reservationActions } from "./reservation/actions";
+export { reservationSelectors } from "./reservation/selectors";
+export type {
+    ReservationState,
+    Reservation,
+    ReservationStatus,
+    MyReservationResponse,
+} from "./reservation/types";
 
