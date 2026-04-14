@@ -101,4 +101,28 @@ public class EmailService {
         }
 
     };
+    //비밀번호 재설정 전용 메일
+    public void sendResetPasswordLink(String to, String resetLink) {
+        try{
+            SimpleMailMessage message = new SimpleMailMessage();
+            message.setFrom(fromEmail);
+            message.setTo(to);
+            message.setSubject("[HIT3] 비밀번호 재설정 안내");
+
+            long ttlMinutes = codeTtlSeconds / 60;
+            String text = String.format(
+                "비밀번호를 재설정하려면 아래 링크를 클릭하세요.\n\n" +
+                "재설정 링크: %s\n\n" +
+                "유효 시간: %d분\n\n" +
+                "본인이 요청하지 않은 경우 이 이메일을 무시하세요.",
+                resetLink, ttlMinutes);
+                message.setText(text);
+
+                mailSender.send(message);
+                log.info("비밀번호 재설정 이메일 발송 성공 : to = {}", to);
+        } catch (Exception e) {
+            log.error("비밀번호 재설정 이메일 발송 실패 : to = {}", to, e);
+            throw new RuntimeException("이메일 발송에 실패했습니다.", e);
+        }
+    }
 }

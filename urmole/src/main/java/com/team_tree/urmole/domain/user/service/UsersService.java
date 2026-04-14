@@ -10,6 +10,8 @@ import com.team_tree.urmole.interfaces.dto.request.auth.GoogleUserInfo;
 import com.team_tree.urmole.interfaces.dto.request.auth.KakaoUserInfo;
 import com.team_tree.urmole.interfaces.dto.request.user.UserSearchDTO;
 import com.team_tree.urmole.interfaces.dto.request.user.UsersRegisterDTO;
+import com.team_tree.urmole.interfaces.dto.request.user.UsersResetPasswordReqDTO;
+import com.team_tree.urmole.interfaces.dto.request.user.UsersSearPasswordReqDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageResponseDTO;
 import com.team_tree.urmole.interfaces.dto.response.user.UserDetailResponseDTO;
@@ -41,7 +43,11 @@ public interface UsersService {
     void adminEmailSend(AdminEmailSendRequestDTO dto);
     //특정 회원에게 메일 송부 (정보)
 
-    // public boolean resetPassword(UsersResetPasswordReqDTO dto);
+    void sendResetPasswordLink(UsersSearPasswordReqDTO searchDTO);
+    //사용자가 비번 변경 요청했을 때 이메일을 발송
+
+    void resetPassword(UsersResetPasswordReqDTO resetDTO);
+    //실제 토큰을 검증하고 비밀번호를 변경
 
     // public boolean verifyPhoneNumber();
     // void deleteUser(Long id);

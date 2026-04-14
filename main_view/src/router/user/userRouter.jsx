@@ -10,6 +10,7 @@ import { element } from "prop-types";
 
 const LoadingFallback = () => <div>Loading...</div>;
 const SelectSeat = lazy(() => import("../../pages/user/schedule/SelectSeatPage"))
+const ResetPassword = lazy(() => import("../../pages/user/ResetPasswordPage"))
 
 const userRouter = [
     {
@@ -27,6 +28,10 @@ const userRouter = [
     {
         path: "seat-selection/:scheduleId",
         element: <Suspense fallback={<LoadingFallback />}><SelectSeat /></Suspense>,
+    },
+    {
+        path: "/reset-password",
+        element : <Suspense fallback={<LoadingFallback/>}><ResetPassword /></Suspense>
     },
  
 ];

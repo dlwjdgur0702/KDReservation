@@ -1,4 +1,4 @@
-package com.team_tree.urmole.domain.user.repository;
+package com.team_tree.urmole.infrastructure.persistence.repository;
 
 import java.util.Optional;
 
@@ -7,8 +7,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.team_tree.urmole.domain.user.model.Role;
+import com.team_tree.urmole.domain.user.repository.UserCustomRepository;
 import com.team_tree.urmole.infrastructure.persistence.entity.UsersEntity;
-import com.team_tree.urmole.infrastructure.persistence.repository.UserCustomRepository;
 
 
 

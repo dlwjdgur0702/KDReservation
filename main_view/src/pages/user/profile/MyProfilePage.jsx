@@ -13,6 +13,8 @@ const MyProfilePage = () => {
     });
 
     const [loading, setLoading] = useState(true);
+    const [isModalOpen, setIsModalOpen] = useState(false); //모달창 추가
+    const [sendingEmail, setSendingEmail] = useState(false); //메일 발송 로딩
 
     useEffect(() => {
         const fetchUserData = async () => {
@@ -27,6 +29,22 @@ const MyProfilePage = () => {
         };
         fetchUserData();
     }, []);
+
+    const handlePasswordResetRequest = async() => {
+        setSendingEmail(true);
+        try{
+            await axios.post('/api/users/password-reset/request',{
+                email: user.email
+            });
+            alert("비밀번호 재설정 메일이 발송되었습니다. 메일함을 확인해주세요.");
+            setIsModalOpen(false);
+        } catch (error) {
+            console.error(error);
+            alert("메일 발송 중 오류가 발생했습니다.");
+        } finally {
+            setSendingEmail(false);
+        }
+    };
 
 
     const handleSave = async () => {
@@ -72,7 +90,7 @@ const MyProfilePage = () => {
                                     </td>
                                 </tr>
 
-                                {/* Password 행 - 변경 버튼이 끝으로 가도록 설정 */}
+                                {/* Password 행 */}
                                 <tr className="hover:bg-slate-50/50 transition-colors">
                                     <th className="py-6 px-8 align-middle">
                                         <div className="flex items-center gap-3 text-[#3f6838]">
@@ -84,7 +102,8 @@ const MyProfilePage = () => {
                                         <div className="flex items-center justify-between gap-4">
                                             <span className="text-[16px] font-bold text-slate-300 tracking-[0.3em]">••••••••</span>
                                             <button
-                                                onClick={() => alert("비밀번호 변경 로직 연결")}
+                                                type="button"
+                                                onClick={() => setIsModalOpen(true)}
                                                 className="flex items-center gap-2 px-3 py-1.5 border border-[#3f6838]/20 rounded-lg text-[#3f6838] text-[11px] font-bold hover:bg-[#3f6838]/5 transition-all"
                                             >
                                                 <span>변경하기</span>
@@ -205,6 +224,44 @@ const MyProfilePage = () => {
                     </div>
                 </div>
             </main>
+            {/* 비밀번호 변경 확인 모달 */}
+            {isModalOpen && (
+                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 backdrop-blur-sm px-4">
+                    <div className="w-full max-w-sm p-8 bg-white rounded-3xl shadow-2xl border border-slate-100 animate-in fade-in zoom-in duration-300">
+                        <div className="flex justify-center mb-5">
+                            <div className="p-4 bg-[#3f6838]/10 rounded-full">
+                                <Icons.check className="w-8 h-8 text-[#3f6838]" />
+                            </div>
+                        </div>
+                        
+                        <h3 className="text-xl font-black text-center text-[#121c2a] mb-2">
+                            비밀번호 변경
+                        </h3>
+                        <p className="text-[14px] leading-relaxed text-center text-slate-500 font-medium mb-8">
+                            등록된 이메일(<span className="text-[#3f6838] font-bold">{user.email}</span>)로 <br />
+                            비밀번호 재설정 링크를 발송하시겠습니까?
+                        </p>
+
+                        <div className="flex gap-3">
+                            <button
+                                onClick={() => setIsModalOpen(false)}
+                                className="flex-1 py-3 text-[14px] font-bold text-slate-400 hover:text-slate-600 transition-colors"
+                            >
+                                취소
+                            </button>
+                            <Button
+                                onClick={handlePasswordResetRequest}
+                                variant="primary"
+                                className="flex-1 !py-3 !text-[14px]"
+                                disabled={sendingEmail}
+                            >
+                                {sendingEmail ? "발송 중..." : "링크 발송"}
+                            </Button>
+                        </div>
+                    </div>
+                </div>
+            )}                                    
+
         </div>
     );
 };
