@@ -4,7 +4,6 @@ import java.util.List;
 
 import org.springframework.web.multipart.MultipartFile;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.team_tree.urmole.domain.seat.model.SeatType;
 
 import lombok.AllArgsConstructor;

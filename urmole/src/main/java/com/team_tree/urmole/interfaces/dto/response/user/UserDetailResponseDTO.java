@@ -2,7 +2,6 @@ package com.team_tree.urmole.interfaces.dto.response.user;
 
 import java.time.LocalDateTime;
 
-import com.team_tree.urmole.domain.user.model.UserStatus;
 import com.team_tree.urmole.domain.user.model.Users;
 
 import lombok.Builder;

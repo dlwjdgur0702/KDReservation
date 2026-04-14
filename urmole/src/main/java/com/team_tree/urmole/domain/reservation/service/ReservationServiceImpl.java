@@ -1,6 +1,5 @@
 package com.team_tree.urmole.domain.reservation.service;
 
-import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -18,7 +17,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
 import com.team_tree.urmole.domain.match.model.MatchScheduleStatus;
-import com.team_tree.urmole.domain.payment.model.PaymentStatus;
 import com.team_tree.urmole.domain.reservation.exception.ReservationRuntimeException;
 import com.team_tree.urmole.domain.reservation.model.Reservation;
 import com.team_tree.urmole.domain.reservation.model.ReservationStatus;
@@ -215,7 +213,7 @@ public class ReservationServiceImpl implements ReservationService {
                 .map(Reservation::fromEntity)
                 .toList();
     }
-
+    
     private void notifyReservation(Reservation reservation) {
         // 알림 서비스 연동을 위한 데이터 전송 Placeholder
         log.info("[Notification] 예약 정보 전송 - 유저 ID: {}, 예약 코드: {}, 총 금액: {}", 

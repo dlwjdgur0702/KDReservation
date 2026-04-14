@@ -24,7 +24,6 @@ import com.team_tree.urmole.domain.user.model.Role;
 import com.team_tree.urmole.domain.user.model.UserStatus;
 import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.global.common.util.JWTUtil;
-import com.team_tree.urmole.global.error.code.ErrorCode;
 import com.team_tree.urmole.global.error.exception.BusinessException;
 import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;
 import com.team_tree.urmole.infrastructure.external.notification.email.EmailService;
