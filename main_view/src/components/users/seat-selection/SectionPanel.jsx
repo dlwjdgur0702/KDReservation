@@ -1,16 +1,11 @@
 // src/components/users/seat-selection/SectionPanel.jsx
 
 import { useEffect } from 'react';
-import { useSeatSelectionStore } from '@/store';
-import { seatSectionActions } from '@/store';
-import SeatSectionList from '@/components/users/schedule/SeatSectionList';
+// import SeatSectionList from '@/components/users/schedule/SeatSectionList';
+import { StadiumSectionSelectionView } from '@/components/common';
 import LoadingSpinner from '@/components/common/LoadingSpinner';
 import { ErrorState } from '@/components/common/ErrorState';
-import { scheduleSelectors, seatSectionSelectors } from '../../../store';
-
-// interface SectionPanelProps {
-//   onSectionSelect?: (section: import('@/store/seatSection/types').SeatSection) => void;
-// }
+import { scheduleSelectors, seatSectionSelectors, seatSectionActions } from '@/store';
 
 /**
  * 섹션 선택 패널 컴포넌트
@@ -21,8 +16,10 @@ import { scheduleSelectors, seatSectionSelectors } from '../../../store';
  */
 const SectionPanel = ({ onSectionSelect }) => {
   const selectedSection = seatSectionSelectors.useSection()
-  const loading = useSeatSelectionStore((state) => state.loading.sections);
-  const error = useSeatSelectionStore((state) => state.error.sections);
+  const sections = seatSectionSelectors.useSections()
+  const loading = seatSectionSelectors.useLoading()
+  const error = seatSectionSelectors.useError()
+
   const schedule = scheduleSelectors.useCurrentSchedule()
 
   // 스케줄의 구장 ID로 섹션 목록 조회
@@ -75,7 +72,7 @@ const SectionPanel = ({ onSectionSelect }) => {
 
       {/* 섹션 목록 (기존 컴포넌트 재사용) */}
       <div className="flex-1 overflow-y-auto">
-        <SeatSectionList onSectionSelect={handleSectionSelect} />
+        <StadiumSectionSelectionView sections={sections} onSectionClick={handleSectionSelect}/>
       </div>
     </div>
   );

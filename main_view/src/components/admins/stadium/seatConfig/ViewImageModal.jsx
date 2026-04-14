@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { getImageUrl, getThumbnailUrl } from '@/apis/common';
 
-const ViewImageModal = ({ isOpen, onClose, viewpoints }) => {
+const ViewImageModal = ({ canEdit, onDelete, isOpen, onClose, viewpoints }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [thumbnailErrors, setThumbnailErrors] = useState({});
 
@@ -113,7 +113,20 @@ const ViewImageModal = ({ isOpen, onClose, viewpoints }) => {
             {/* 썸네일 리스트 */}
             {hasImages && (
               <div className="flex flex-col gap-3">
-                <span className="text-xs text-gray-500 font-bold uppercase tracking-widest">All Views</span>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-gray-500 font-bold uppercase tracking-widest">All Views</span>
+                  <button
+                    onClick={() => onDelete(currentViewpoint.id)}
+                    disabled={!canEdit}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-widest transition-all ${
+                      canEdit
+                        ? 'bg-red-500/20 hover:bg-red-500/30 text-red-400 active:scale-95'
+                        : 'bg-white/5 text-gray-600 cursor-not-allowed'
+                    }`}
+                  >
+                    삭제
+                  </button>
+                </div>
                 <div className="flex gap-2 overflow-x-auto pb-2">
                   {viewpoints.map((vp, idx) => (
                     <button

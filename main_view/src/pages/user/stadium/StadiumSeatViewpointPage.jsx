@@ -1,0 +1,42 @@
+import { SeatStatusGrid } from '@/components/users'
+import { ViewImageModal } from '@/components'
+import { useParams } from 'react-router-dom';
+import { seatManagerSelectors, seatManagerActions } from '@/store';
+import { useEffect, useState } from 'react';
+
+const StadiumSeatViewpointPage = () => {
+    const { sectionId } = useParams()
+    const [isOpen, setIsOpen] = useState(false)
+    const rows = seatManagerSelectors.useNewRows()
+    const viewpoints = seatManagerSelectors.useCurrentViewpoints()
+
+    useEffect(() => {
+        seatManagerActions.getSeatAsGrid(sectionId)
+    }, [sectionId])
+
+    const onClick = (rowName, i, seat) => {
+        seatManagerActions.getSeatViewpoints(seat.id).then(() => {
+            setIsOpen(true)
+        })
+    }
+
+    const handleViewpointClose = () => {
+        setIsOpen(false)
+    }
+    
+    return (
+        <div className="min-h-screen bg-gradient-to-br from-[#fefcf8] via-[#faf6f0] to-[#f5f1ea]">
+            <SeatStatusGrid rows={rows} onSeatClick={onClick}>
+
+            </SeatStatusGrid>
+
+            <ViewImageModal 
+                isOpen={isOpen} 
+                onClose={handleViewpointClose} 
+                viewpoints={viewpoints} 
+                canEdit={false} />
+        </div>
+    )
+}
+
+export default StadiumSeatViewpointPage;

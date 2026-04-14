@@ -1,12 +1,6 @@
 // src/components/users/seat-selection/SeatCard.jsx
 
 import { memo } from 'react';
-// import type { SeatWithStatus } from '@/store/seatSelection';
-
-// interface SeatCardProps {
-//   seat: SeatWithStatus;
-//   onClick: () => void;
-// }
 
 /**
  * 개별 좌석 카드 컴포넌트
@@ -34,6 +28,7 @@ const SeatCard = ({ seat, onClick }) => {
       case 'locked':
         return 'bg-red-200 text-red-800 cursor-not-allowed';
       case 'available':
+        // return 'bg-stone-200 text-stone-700 hover:bg-stone-300 cursor-pointer';
       default:
         return 'bg-stone-200 text-stone-700 hover:bg-stone-300 cursor-pointer';
     }

@@ -22,8 +22,12 @@ export const seatSectionSelectors = {
     
     useSection: () => useSeatSectionStore((state) => state.section),
 
+    useSectionByStore: (id: number) => useSeatSectionStore((state) => {
+        return state.sections.find((section: SeatSection) => section.id === id)
+    }),
     /**
      * 활성화된 섹션만 필터링
+     * 
      */
     useActiveSections: () =>
         useSeatSectionStore((state) =>

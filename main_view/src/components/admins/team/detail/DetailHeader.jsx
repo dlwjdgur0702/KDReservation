@@ -1,5 +1,6 @@
 // main_view/src/components/team/detail/DetailHeader.jsx
 import {Icons} from "@/components";
+import ImageView from "@/components/common/ImageView";
 
 /**
  * 디테일 페이지 헤더 컴포넌트
@@ -16,7 +17,7 @@ import {Icons} from "@/components";
 const DetailHeader = ({
     title,
     initial,
-    logoUrl = null,
+    logo = null,
     onLogoClick = null,
     badges = [],
     actions = [],
@@ -38,12 +39,22 @@ const DetailHeader = ({
                         onClick={onLogoClick}
                         title={onLogoClick ? "로고 수정" : ""}
                     >
-                        {logoUrl ? (
-                            <img
-                                src={logoUrl}
+                        {logo ? (
+                            <ImageView 
+                                image={logo}
                                 alt={title}
                                 className="w-full h-full object-contain rounded-xl"
+                                byURL={true}
+                                onError={(e) => {
+
+                                }}
                             />
+                            // <img
+                            //     src={logoUrl}
+                            //     alt={title}
+                            //     className="w-full h-full object-contain rounded-xl"
+                                
+                            // />
                         ) : (
                             <span className="text-4xl font-black text-primary tracking-tight">
                                 {initial?.charAt(0)?.toUpperCase() || "?"}

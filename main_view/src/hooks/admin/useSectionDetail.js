@@ -5,7 +5,7 @@ import {
   seatSectionActions,
   seatSectionSelectors,
   useSeatSectionStore,
-  useSeatManagerSelectors,
+  seatManagerSelectors,
   useSeatManagerStore } from '@/store';
 
 export const useSectionDetail = (sectionId) => {
@@ -16,10 +16,10 @@ export const useSectionDetail = (sectionId) => {
   const { reset: resetSection } = useSeatSectionStore();
 
   // seat
-  const seatLoading = useSeatManagerSelectors.useLoading();
-  const seatError = useSeatManagerSelectors.useError();
-  const rows = useSeatManagerSelectors.useNewRows();
-  const viewpoints = useSeatManagerSelectors.useCurrentViewpoints();
+  const seatLoading = seatManagerSelectors.useLoading();
+  const seatError = seatManagerSelectors.useError();
+  const rows = seatManagerSelectors.useNewRows();
+  const viewpoints = seatManagerSelectors.useCurrentViewpoints();
   const { reset: resetSeats } = useSeatManagerStore();
 
   const [isModalOpen, setIsModalOpen] = useState(false);

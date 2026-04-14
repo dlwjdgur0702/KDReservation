@@ -1,7 +1,7 @@
 // src/pages/admin/stadium/StadiumSeatConfigPage.jsx
-import React, { useRef, useEffect, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { useSeatManagerStore, seatManagerActions, useSeatManagerSelectors } from '@/store';
+import { useRef, useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { seatManagerActions, seatManagerSelectors } from '@/store';
 import SeatHeader from '../../../components/admins/stadium/seatConfig/SeatHeader';
 import SeatControlPanel from '../../../components/admins/stadium/seatConfig/SeatControlPanel';
 import SeatGrid from '../../../components/admins/stadium/seatConfig/SeatGrid';
@@ -12,10 +12,10 @@ const SeatAdminView = () => {
   const fileInputRef = useRef(null);
   const [currentSeatId, setCurrentSeatId] = useState(null);
 
-  const rows = useSeatManagerSelectors.useNewRows();
-  const adminMode = useSeatManagerSelectors.useAdminMode();
-  const loading = useSeatManagerSelectors.useLoading();
-  const reset = useSeatManagerSelectors.useReset();
+  const rows = seatManagerSelectors.useNewRows();
+  const adminMode = seatManagerSelectors.useAdminMode();
+  const loading = seatManagerSelectors.useLoading();
+  const reset = seatManagerSelectors.useReset();
 
   // const { rows, adminMode, selectedSeat, setSelectedSeat, toggleSeatActive, updateViewImage, reset } = useSeatManagerStore();
   

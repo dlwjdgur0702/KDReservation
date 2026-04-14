@@ -8,13 +8,13 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 
 import com.team_tree.urmole.domain.user.model.Role;
+import com.team_tree.urmole.domain.user.model.UserStatus;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -44,13 +44,12 @@ public class UsersEntity {
     private String phone;
 
     @Builder.Default
-    
     private boolean phoneVerified = false;
 
     private String provider; //oauth 구글, 카카오, 네이버
     private String providerId; //oauth 구글, 카카오, 네이버
 
-    @ElementCollection(fetch = FetchType.LAZY)
+    @ElementCollection
     @Enumerated(EnumType.STRING) //Enum을 문자열로 저장
     @Builder.Default
     private List<Role> roles = new ArrayList<>();
@@ -62,6 +61,13 @@ public class UsersEntity {
     @LastModifiedDate
     private LocalDateTime updatedAt;
 
+    //TODO : 추후 enum으로 변경 (활동/휴먼/탈퇴)
+    private Boolean delFlag;
+
+    @Enumerated(EnumType.STRING)
+    private UserStatus status;
+
+
     public void addRole(Role role) {
         roles.add(role);
     }
@@ -69,5 +75,6 @@ public class UsersEntity {
     public void removeRole(Role role) {
         roles.remove(role);
     }
+
 }
 

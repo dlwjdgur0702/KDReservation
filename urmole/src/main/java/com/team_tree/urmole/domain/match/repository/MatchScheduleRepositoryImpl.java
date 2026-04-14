@@ -73,6 +73,12 @@ public class MatchScheduleRepositoryImpl implements MatchScheduleCustomRepositor
                                 : null,
                         searchDTO.getCreatedBefore() != null
                                 ? schedule.createdAt.loe(searchDTO.getCreatedBefore())
+                                : null,
+                        searchDTO.getMatchDateFrom() != null
+                                ? schedule.matchDate.goe(searchDTO.getMatchDateFrom())
+                                : null,
+                        searchDTO.getMatchDateTo() != null
+                                ? schedule.matchDate.loe(searchDTO.getMatchDateTo())
                                 : null)
                 .orderBy(getOrderSpecifier(pageable.getSort()))
                 .offset(pageable.getOffset())

@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom"
 import React from "react";
-import logo from "../../../assets/Gemini_Generated_logo22.png"
+import logo from "../../../assets/Headerlogo333.png"
 
 const LogoBrand = () => {
     const navigate = useNavigate();

@@ -44,29 +44,25 @@ export const deleteSchedule = async (id) => {
     const response = await api.delete(`/matches/schedules/${id}`);
     return response.data;
 };
+/**
+ * 다가오는 N일간의 경기 일정 조회
+ * @param {number} days - 조회할 일수 (기본값: 10)
+ */
+export const getUpcomingSchedules = async (days = 10) => {
+    const response = await api.get('/matches/schedules/upcoming-days', {
+        params: { days }
+    });
+    return response.data;
+}
 
-// Calendar API actions
-export const calendarActions = {
-    /**
-     * 다가오는 N일간의 경기 일정 조회
-     * @param {number} days - 조회할 일수 (기본값: 10)
-     */
-    getUpcomingSchedules: async (days = 10) => {
-        const response = await api.get('/matches/schedules/upcoming-days', {
-            params: { days }
-        });
-        return response.data;
-    },
-
-    /**
-     * 특정 달의 모든 경기 일정 조회
-     * @param {number} year - 연도
-     * @param {number} month - 월 (1-12)
-     */
-    getSchedulesByMonth: async (year, month) => {
-        const response = await api.get('/matches/schedules/by-month', {
-            params: { year, month }
-        });
-        return response.data;
-    },
-};
+/**
+ * 특정 달의 모든 경기 일정 조회
+ * @param {number} year - 연도
+ * @param {number} month - 월 (1-12)
+ */
+export const getSchedulesByMonth = async (year, month) => {
+    const response = await api.get('/matches/schedules/by-month', {
+        params: { year, month }
+    });
+    return response.data;
+}

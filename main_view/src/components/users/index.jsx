@@ -1,0 +1,1 @@
+export { default as SeatStatusGrid } from "./viewpoint/seats/SeatStatusGrid"

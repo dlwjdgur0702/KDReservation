@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useSeatManagerSelectors, seatManagerActions, useSeatManagerStore } from '@/store';
+import { seatManagerActions, useSeatManagerStore } from '@/store';
 import { useNavigate } from 'react-router-dom';
 import Modal from '../../../common/Modal';
 import { CheckCircle2, ImageIcon, EyeOff } from 'lucide-react';
@@ -8,90 +8,18 @@ const SeatGrid = ({rows, loading, adminMode, onSeatClick }) => {
   const navigate = useNavigate();
   const [isSuccessModalOpen, setIsSuccessModalOpen] = useState(false);
 
-  const isObstructedMode = useSeatManagerStore(state => state.isObstructedMode);
-  const setObstructedMode = useSeatManagerStore(state => state.setObstructedMode);
-
-  // 데이터 로딩 중 처리
-  // if (!rows || Object.keys(rows).length === 0) {
-  // if (loading) {
-  //   return (
-  //     <div className="xl:col-span-9 flex items-center justify-center bg-slate-800/40 rounded-3xl min-h-[600px] border border-slate-700/50">
-  //       <div className="text-white text-lg animate-pulse">좌석 데이터를 불러오는 중입니다...</div>
-  //     </div>
-  //   );
-  // }
-
-  // 저장 로직
-  const onSave = async () => {
-    // const isSuccess = await seatManagerActions.saveLayout(Number(id), rows);
-
-    // if (isSuccess) {
-    //   setIsSuccessModalOpen(true);
-    // } else {
-    //   console.error("저장 실패");
-    // }
-  };
-
   // 모달 확인 버튼 클릭 시 실행
   const handleModalConfirm = async () => {
     setIsSuccessModalOpen(false);
     navigate(-1);
   };
 
-  const ViewModePalette = () => (
-    <div className="flex gap-2 mb-4 p-2 bg-slate-900/50 rounded-2xl border border-slate-700 w-fit">
-      <button
-        onClick={() => setObstructedMode(false)}
-        className={`px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 ${!isObstructedMode ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-500 hover:bg-slate-800'
-          }`}
-      >
-        <ImageIcon size={16} /> 이미지 등록
-      </button>
-      <button
-        onClick={() => setObstructedMode(true)}
-        className={`px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 ${isObstructedMode ? 'bg-orange-600 text-white shadow-lg' : 'text-slate-500 hover:bg-slate-800'
-          }`}
-      >
-        <EyeOff size={16} /> 시야 방해석 지정
-      </button>
-    </div>
-  );
-
-  const SeatTypePalette = () => {
-    const currentType = useSeatManagerSelectors.useCurrentType();
-    const setCurrentType = useSeatManagerStore(state => state.setCurrentType);
-
-    const typeConfig = [
-      { id: 'regular', label: '좌석', color: 'bg-[#82b44a]', icon: '💺' },
-      { id: 'aisle', label: '통로', color: 'bg-slate-700', icon: '🧹' },
-      { id: 'pillar', label: '기둥', color: 'bg-orange-600', icon: '🏗️' },
-      { id: 'entrance', label: '출입구', color: 'bg-red-600', icon: '🚪' },
-    ];
-
-    return (
-      <div className="flex gap-2 mb-4 p-3 bg-slate-800 rounded-2xl border border-slate-700">
-        {typeConfig.map((t) => (
-          <button
-            key={t.id}
-            onClick={() => setCurrentType(t.id)}
-            className={`px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-2 ${currentType === t.id
-                ? `${t.color} text-white shadow-lg scale-105`
-                : 'bg-slate-900 text-slate-500 hover:bg-slate-700'
-              }`}
-          >
-            <span>{t.icon}</span> {t.label}
-          </button>
-        ))}
-      </div>
-    );
-  }
-
   const currentMax = Math.max(...Object.values(rows).map(seats => Array.isArray(seats) ? seats.length : 0), 1);
 
   return (
     <div className="xl:col-span-9">
       <div className="bg-slate-800/40 backdrop-blur-md p-10 rounded-3xl border border-slate-700/50 shadow-2xl min-h-[600px] flex flex-col">
-        {adminMode === 'layout' ? <SeatTypePalette /> : <ViewModePalette />}
+        {/* {adminMode === 'layout' ? <SeatTypePalette /> : <ViewModePalette />} */}
 
         {/* 헤더 섹션 */}
         <div className="mb-10 border-b border-slate-700/50 pb-6">
@@ -107,7 +35,7 @@ const SeatGrid = ({rows, loading, adminMode, onSeatClick }) => {
         <div className="flex-1 flex items-center justify-center overflow-auto py-4 custom-scrollbar">
           <div className="grid gap-4 p-4" style={{ gridTemplateColumns: `60px repeat(${currentMax}, 42px)`, width: 'max-content' }}>
             {Object.entries(rows).map(([rowName, seats]) => {
-              let displayNum = 0;
+              // let displayNum = 0;
 
               return (
                 <React.Fragment key={rowName}>
@@ -139,8 +67,8 @@ const SeatGrid = ({rows, loading, adminMode, onSeatClick }) => {
                     };
 
                     const isActiveSeat = seat.seatType === 'regular';
-                    if (isActiveSeat) displayNum++;
-                    const currentSeatNumber = isActiveSeat ? displayNum : null;
+                    // if (isActiveSeat) displayNum++;
+                    const currentSeatNumber = isActiveSeat ? seat.seatNumber : null;
 
                     const baseClasses = "w-10 h-10 rounded-xl flex items-center justify-center text-xs font-bold border transition-all duration-300 relative ";
 

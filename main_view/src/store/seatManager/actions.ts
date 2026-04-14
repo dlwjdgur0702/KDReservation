@@ -3,9 +3,11 @@ import { useSeatManagerStore } from ".";
 // @ts-expect-error - .js file import
 import { saveSeatsToSection } from "../../apis/section";
 // @ts-expect-error - .js file import
+import { getLockedSeats } from "../../apis/seat";
+// @ts-expect-error - .js file import
 import { getSeatsBySection, createSeatsInRow as createSeatsInRowApi, updateSeatsInRow as updateSeatsInRowApi, deleteSeatsInRow as deleteSeatsInRowApi, getSeatWithViewpoints, addSeatViewpoints, removeSeatViewpoints, updateSeatType as updateSeatTypeApi, updateSeatsTypes, getSeatAsGrid, findBySectionIdAndRowName } from "../../apis/seat";
 import type { SeatRows, NewSeatRows } from "./types";
-import type { Seat, SeatType } from "../dto/Seat";
+import type { SeatType } from "../dto/Seat";
 
 export const seatManagerActions = {
     saveLayout: async (sectionId: number, layoutData: SeatRows) => {
@@ -73,10 +75,28 @@ export const seatManagerActions = {
         await seatManagerTryActionController(async () => {
             const seatGridDTOList = await getSeatAsGrid(sectionId);
             const { setNewRows } = useSeatManagerStore.getState();
+            
             // List<SeatGridDTO>를 Record<string, Seat[]>로 변환
             const transformedRows = transformSeatGridDTOToNewRows(seatGridDTOList);
             setNewRows(transformedRows);
         });
+    },
+    getSeatsInGridWithLock: async (scheduleId: number, sectionId: number, userId: number) => {
+        await seatManagerTryActionController(async () => {
+            
+            const seatGridDTOList = await getSeatAsGrid(sectionId);
+            
+            const locks = await getLockedSeats({
+                scheduleId: scheduleId,
+                sectionId: sectionId
+            });
+            
+            const { setNewRows } = useSeatManagerStore.getState();
+
+            // put DTO data into Rows
+            const transformedRows = transformSeatGridDTOToNewRowsWithLock(seatGridDTOList, locks, userId);
+            setNewRows(transformedRows);
+        })
     },
     getSeatsInRow: async (sectionId: number, rowName: string) => {
         await seatManagerTryActionController(async () => {
@@ -197,6 +217,34 @@ const transformSeatGridDTOToNewRows = (seatGridDTOList: any[]): NewSeatRows => {
         const rowName = gridDTO.rowName;
         if (rowName && gridDTO.seats) {
             newRows[rowName] = gridDTO.seats;
+        }
+    });
+    return newRows;
+};
+
+// List<SeatGridDTO>를 Record<string, Seat[]>로 변환하면서 잠긴 좌석 상태 적용 (불변성 유지)
+// 현재 사용자의 잠금은 제외하고 다른 사용자의 잠금만 적용
+const transformSeatGridDTOToNewRowsWithLock = (
+    seatGridDTOList: any[],
+    locks: any[],
+    currentUserId: number
+): NewSeatRows => {
+    if (!Array.isArray(seatGridDTOList)) return {};
+    
+    const newRows: NewSeatRows = {};
+    seatGridDTOList.forEach((gridDTO) => {
+        const rowName = gridDTO.rowName;
+        if (rowName && gridDTO.seats) {
+
+            // 좌석 배열의 깊은 복사본 생성 후 잠금 상태 적용
+            // 현재 사용자의 잠금은 제외
+            newRows[rowName] = gridDTO.seats.map((seat: any) => {
+                const lock = locks.find((l) => l.seatId === seat.id);
+                const isLockedByOther = lock && lock.userId !== currentUserId;
+                return isLockedByOther
+                    ? { ...seat, status: 'locked' as const }
+                    : seat;
+            });
         }
     });
     return newRows;

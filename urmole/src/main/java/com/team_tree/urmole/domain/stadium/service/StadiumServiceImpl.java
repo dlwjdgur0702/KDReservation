@@ -45,7 +45,7 @@ public class StadiumServiceImpl implements StadiumService {
 
     @Override
     public List<Stadium> getAllStadiums() {
-        return stadiumRepository.findAllByIsDeletedFalse().stream()
+        return stadiumRepository.findAllByDelFlagFalse().stream()
             .map(entity -> {
                 // 1. 먼저 엔티티로부터 기본 정보를 가져옵니다.
                 Stadium stadium = Stadium.fromEntity(entity);
@@ -62,7 +62,7 @@ public class StadiumServiceImpl implements StadiumService {
                         .totalSeats(actualSeatCount) // 👈 여기서 실제 값을 꽂아줍니다!
                         .createdAt(stadium.getCreatedAt())
                         .updatedAt(stadium.getUpdatedAt())
-                        .isDeleted(stadium.isDeleted())
+                        .delFlag(stadium.isDelFlag())
                         .build();
             })
             .collect(Collectors.toList());
@@ -70,7 +70,7 @@ public class StadiumServiceImpl implements StadiumService {
 
     @Override
     public Stadium getStadiumById(Long id) {
-        StadiumEntity entity = stadiumRepository.findByIdAndIsDeletedFalse(id)
+        StadiumEntity entity = stadiumRepository.findByIdAndDelFlagFalse(id)
                 .orElseThrow(() -> new IllegalArgumentException("해당 구장을 찾을 수 없습니다."));
 
         Stadium domain = Stadium.fromEntity(entity);
@@ -84,14 +84,14 @@ public class StadiumServiceImpl implements StadiumService {
                 .totalSeats(realCount)
                 .createdAt(domain.getCreatedAt())
                 .updatedAt(domain.getUpdatedAt())
-                .isDeleted(domain.isDeleted())
+                .delFlag(domain.isDelFlag())
                 .build();
     }
 
     @Override
     @Transactional
     public void updateStadium(Long id, Stadium stadium) {
-        StadiumEntity entity = stadiumRepository.findByIdAndIsDeletedFalse(id)
+        StadiumEntity entity = stadiumRepository.findByIdAndDelFlagFalse(id)
                 .orElseThrow(() -> new IllegalArgumentException("수정할 구장이 없습니다."));
 
         // 엔티티의 비즈니스 로직 메서드 호출
@@ -101,7 +101,7 @@ public class StadiumServiceImpl implements StadiumService {
     @Override
     @Transactional
     public void deleteStadium(Long id) {
-        StadiumEntity entity = stadiumRepository.findByIdAndIsDeletedFalse(id)
+        StadiumEntity entity = stadiumRepository.findByIdAndDelFlagFalse(id)
                 .orElseThrow(() -> new IllegalArgumentException("삭제할 구장이 없습니다."));
         entity.markAsDeleted(); // Soft Delete 처리
     }
@@ -125,7 +125,9 @@ public class StadiumServiceImpl implements StadiumService {
         return myTeam.getStadiumTeams().stream()
                 .filter(st -> st.getPriority() != null && st.getPriority() == 1)
                 .map(st -> {
+                    Integer count = stadiumRepository.findTotalSeatCount(st.getId());
                     Stadium stadium = Stadium.fromEntity(st.getStadium());
+                    stadium.setTotalSeats(count);
                     return StadiumResponseDTO.fromDomain(stadium, st.getPriority());
                 })
                 .findFirst()

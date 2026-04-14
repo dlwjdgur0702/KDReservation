@@ -12,12 +12,14 @@ export interface Seat {
   rowY: number;
   seatType: SeatType;
   section: SeatSection;
+  status: SeatStatus;
   createdAt?: string;
   updatedAt?: string;
   viewpoints?: SeatViewpoint[];
 }
 
 export type SeatType = 'regular' | 'aisle' | 'pillar' | 'entrance';
+export type SeatStatus = 'available' | 'locked' | 'selected';
 
 export interface SeatViewpoint {
     id: number;

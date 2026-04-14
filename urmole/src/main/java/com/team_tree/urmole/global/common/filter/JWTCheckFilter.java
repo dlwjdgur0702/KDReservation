@@ -80,7 +80,7 @@ public class JWTCheckFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
             FilterChain filterChain) throws ServletException, IOException {
         log.debug("---------------------");
-        log.debug("JWTCheckFilter");
+        log.debug("JWTCheckFilter 실행");
         log.debug("---------------------");
 
         try {

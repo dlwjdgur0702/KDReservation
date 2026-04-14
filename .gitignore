@@ -11,7 +11,9 @@ skills-lock.json
 previewConfig.json
 node_modules/
 
-images/
+# 이미지 폴더 위치
+# images/
+
 
 ### SuperPowers ###
 docs/superpowers/

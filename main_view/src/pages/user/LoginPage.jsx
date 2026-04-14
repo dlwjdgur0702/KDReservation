@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import logo from "../../assets/Gemini_Generated_logo22.png";
+import logo from "../../assets/Headerlogo333.png";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import LogoBrand from "../../components/users/login/UserLogoBrand";
 import { loginActions, loginSelectors } from "@/store";
@@ -23,11 +23,11 @@ const LoginPage = () => {
         }
     })
 
-    useEffect(() => {
-        if (isAuthenticated) {
-            window.location.href = "/";
-        }
-    }, [isAuthenticated]);
+    // useEffect(() => {
+    //     if (isAuthenticated) {
+    //         window.location.href = "/";
+    //     }
+    // }, [isAuthenticated]);
     
     const navigate = useNavigate();
 
@@ -98,6 +98,7 @@ const LoginPage = () => {
 
                             <button
                                 type="submit"
+                                onClick={() => navigate('/')}
                                 className="w-full bg-green-500 hover:bg-green-700 text-white font-bold 
                             py-3 rounded-lg transition">
                                 로그인

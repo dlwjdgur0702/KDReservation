@@ -1,6 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { UserDefaultCard } from "@/components";
+import Icons from "@/components/common/Icons";
 
 const MatchSideCard = ({ date, team1, team2, logo1, logo2, role1, role2, venue, scheduleId, isHomeGame, onClick }) => {
     const navigate = useNavigate();

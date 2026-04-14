@@ -1,6 +1,6 @@
 import api from "./axios";
 
-//env 파일 생성후 import 변경
+//TODO : env 파일 생성후 import 변경
 const Kakao = {
     rest_api_key : `b2737983974b0cbfd21cdf3d35001b22`,
     redirect_uri : `http://localhost:5173/user/kakao`,

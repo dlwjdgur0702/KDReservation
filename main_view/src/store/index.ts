@@ -6,6 +6,7 @@ export type { Stadium } from "./dto/Stadium";
 export type { Schedule } from "./dto/Schedule";
 export type { SeatSection } from "./dto/SeatSection";
 export type { Seat, SeatType } from "./dto/Seat";
+export type { PageResponse, PageRequestDTO } from "./dto/PageResponse"
 
 // Calendar
 export { useCalendarStore } from "./calendar/index";
@@ -43,24 +44,10 @@ export { seatSectionActions } from "./seatSection/actions";
 export { seatSectionSelectors } from "./seatSection/selectors";
 export type { SeatSectionState } from "./seatSection/types";
 
-// SeatSelection
-export { useSeatSelectionStore } from "./seatSelection/index";
-export type { SeatSelectionStore } from "./seatSelection/index";
-export { seatSelectionActions } from "./seatSelection/actions";
-export { seatSelectionSelectors } from "./seatSelection/selectors";
-export { seatSelectionUtils } from "./seatSelection/selectors";
-export type {
-    SeatStatus,
-    SeatWithStatus,
-    ScheduleSeatMessage,
-    SeatSelectionState,
-    SeatSelectionActions,
-} from "./seatSelection/types";
-
 // Seat Manager
 export { useSeatManagerStore } from "./seatManager/index";
 export { seatManagerActions } from "./seatManager/actions";
-export { useSeatManagerSelectors } from "./seatManager/selectors";
+export { seatManagerSelectors } from "./seatManager/selectors";
 export type { SeatManagerState } from "./seatManager/types";
 
 

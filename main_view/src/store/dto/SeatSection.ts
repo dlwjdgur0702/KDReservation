@@ -11,7 +11,13 @@ export interface SeatSection {
     capacity: number;
     status: string;
     color?: string;         // 섹션 색상
+    sectionLayout?: string;
+    seatStartDirection?: SeatStartDirection;
+    createdAt: string;
+    updatedAt: string;
     stadium?: Stadium;
 }
 
 export type SeatSectionStatus = 'Available' | 'Construction';
+
+export type SeatStartDirection = "LEFT" | "RIGHT"

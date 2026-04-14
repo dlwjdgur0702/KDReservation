@@ -42,6 +42,7 @@ public class SeatSectionController {
     // 이 부분이 저장 핵심입니다. 경로를 명확히 합니다.
     @PostMapping("/{sectionId}/seats")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @Deprecated
     public ResponseEntity<Void> saveSeatsToSection(
             @PathVariable(value = "sectionId") Long sectionId, 
             @RequestBody SeatLayoutRequestDTO request) {
