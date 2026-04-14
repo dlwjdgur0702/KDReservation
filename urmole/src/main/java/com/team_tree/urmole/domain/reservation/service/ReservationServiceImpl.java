@@ -244,7 +244,7 @@ public class ReservationServiceImpl implements ReservationService {
 
     @Override
     public ReservationResponseDTO findByIdAsDTO(Long id) {
-        return reservationRepository.findById(id)
+        return reservationRepository.findWithDetailsById(id)
                 .map(ReservationResponseDTO::fromEntity)
                 .orElseThrow(() -> new RuntimeException("예약을 찾을 수 없습니다."));
     }

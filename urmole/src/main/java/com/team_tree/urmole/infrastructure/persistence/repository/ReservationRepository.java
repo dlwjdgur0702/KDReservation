@@ -15,7 +15,10 @@ import com.team_tree.urmole.infrastructure.persistence.entity.ReservationEntity;
 
 public interface ReservationRepository extends JpaRepository<ReservationEntity, Long> {
 
-    @EntityGraph(attributePaths = {"scheduleSeats", "user", "payment"})
+    @EntityGraph(attributePaths = {"scheduleSeats", "user", "payment", "matchScheduleEntity", "matchScheduleEntity.match", "matchScheduleEntity.match.stadium"})
+    java.util.Optional<ReservationEntity> findWithDetailsById(Long id);
+
+    @EntityGraph(attributePaths = {"scheduleSeats", "user", "payment", "matchScheduleEntity", "matchScheduleEntity.match", "matchScheduleEntity.match.stadium"})
     Page<ReservationEntity> findAll(Pageable pageable);
 
     // 상태별 페이징 조회

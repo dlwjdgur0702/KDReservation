@@ -47,6 +47,26 @@ const ReservationDetailPage = () => {
                         <p className="text-lg font-mono text-blue-400">{reservation.reservationCode}</p>
                     </div>
                     <div className="space-y-1">
+                        <p className="text-sm text-gray-400">경기 제목</p>
+                        <p className="text-lg text-white">{reservation.matchTitle} </p>
+                    </div>
+                    <div className="space-y-1">
+                        <p className="text-sm text-gray-400">경기장</p>
+                        <p className="text-lg text-white">{reservation.stadium}</p>
+                    </div>
+                    <div className="space-y-1">
+                        <p className="text-sm text-gray-400">경기 일자</p>
+                        <p className="text-lg text-white">{reservation.matchTime ? new Date(reservation.matchTime).toLocaleString() : '-'}</p>
+                    </div>
+                    <div className="space-y-1">
+                        <p className="text-sm text-gray-400">좌석 매수</p>
+                        <p className="text-lg text-white">{reservation.seatCount || 0} 매</p>
+                    </div>
+                    <div className="space-y-1">
+                        <p className="text-sm text-gray-400">총 결제 금액</p>
+                        <p className="text-lg font-bold text-white">{(reservation.totalAmount || 0).toLocaleString()} 원</p>
+                    </div>
+                    <div className="space-y-1">
                         <p className="text-sm text-gray-400">예약 상태</p>
                         <p className="text-lg text-white">
                             {{
@@ -60,18 +80,6 @@ const ReservationDetailPage = () => {
                         </p>
                     </div>
                     <div className="space-y-1">
-                        <p className="text-sm text-gray-400">예약자 이메일</p>
-                        <p className="text-lg text-white">{reservation.userEmail}</p>
-                    </div>
-                    <div className="space-y-1">
-                        <p className="text-sm text-gray-400">좌석 매수</p>
-                        <p className="text-lg text-white">{reservation.seatCount || 0} 매</p>
-                    </div>
-                    <div className="space-y-1">
-                        <p className="text-sm text-gray-400">총 결제 금액</p>
-                        <p className="text-lg font-bold text-white">{(reservation.totalAmount || 0).toLocaleString()} 원</p>
-                    </div>
-                    <div className="space-y-1">
                         <p className="text-sm text-gray-400">예약 일시</p>
                         <p className="text-lg text-white">{reservation.createdAt ? new Date(reservation.createdAt).toLocaleString() : '-'}</p>
                     </div>
@@ -80,8 +88,13 @@ const ReservationDetailPage = () => {
 
             {/* 결제 정보 카드 */}
             {reservation.status === 'paid' && (
-                <div className="bg-gray-800 p-8 rounded-2xl border border-gray-700 mt-8 shadow-xl relative">
-                    <h2 className="text-xl font-semibold text-white mb-6 border-b border-gray-600 pb-4">결제 내역</h2>
+                <div className="bg-gray-800 p-8 rounded-2xl border border-gray-700 mt-8 shadow-xl">
+                    <div className="flex justify-between items-center mb-6 border-b border-gray-600 pb-4">
+                        <h2 className="text-xl font-semibold text-white">결제 내역</h2>
+                        <button className="px-6 py-2 bg-red-900/30 border border-red-500/50 text-red-400 rounded-lg hover:bg-red-900/50 transition-all font-bold text-sm">
+                            예매 취소
+                        </button>
+                    </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-12">
                         <div className="space-y-1">
                             <p className="text-sm text-gray-400">결제 승인 번호</p>
@@ -96,16 +109,17 @@ const ReservationDetailPage = () => {
                             <p className="text-lg text-white">{reservation.userName || '정보 없음'}</p>
                         </div>
                         <div className="space-y-1">
+                            <p className="text-sm text-gray-400">예약자 이메일</p>
+                            <p className="text-lg text-white">{reservation.userEmail}</p>
+                        </div>
+                        <div className="space-y-1">
+                            <p className="text-sm text-gray-400">예약자 전화번호</p>
+                            <p className="text-lg text-white">{reservation.userPhone}</p>
+                        </div>
+                        <div className="space-y-1">
                             <p className="text-sm text-gray-400">결제 일시</p>
                             <p className="text-lg text-white">{reservation.paidAt ? new Date(reservation.paidAt).toLocaleString() : '-'}</p>
                         </div>
-                    </div>
-                    
-                    {/* 우측 하단 환불 버튼 */}
-                    <div className="absolute bottom-8 right-8">
-                        <button className="px-6 py-2 bg-red-900/30 border border-red-500/50 text-red-400 rounded-lg hover:bg-red-900/50 transition-all font-bold">
-                            환불
-                        </button>
                     </div>
                 </div>
             )}
