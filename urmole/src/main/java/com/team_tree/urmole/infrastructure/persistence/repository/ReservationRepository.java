@@ -30,6 +30,8 @@ public interface ReservationRepository extends JpaRepository<ReservationEntity, 
 
     List<ReservationEntity> findByUserIdAndStatus(@Param("userId") Long userId, @Param("status") ReservationStatus status);
 
+    List<ReservationEntity> findByMatchScheduleEntityIdAndStatus(Long matchScheduleId, ReservationStatus status);
+
     @Query("SELECT r FROM ReservationEntity r WHERE r.reservation_code = :reservationCode")
     java.util.Optional<ReservationEntity> findByReservationCode(@Param("reservationCode") String reservationCode);
 }

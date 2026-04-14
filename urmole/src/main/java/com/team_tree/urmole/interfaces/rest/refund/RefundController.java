@@ -50,4 +50,13 @@ public class RefundController {
         refundService.refund(reservationId, userIdFromRequest, reason);
         return ResponseEntity.ok(Map.of("message", "환불이 성공적으로 처리되었습니다."));
     }
+
+    /**
+     * 경기 취소 시 일괄 환불 실행 (관리자용)
+     */
+    @PostMapping("/bulk/{matchScheduleId}")
+    public ResponseEntity<Map<String, String>> bulkRefund(@PathVariable Long matchScheduleId) {
+        refundService.refundByMatchCancellation(matchScheduleId);
+        return ResponseEntity.ok(Map.of("message", "해당 경기의 모든 예약이 일괄 환불 처리되었습니다."));
+    }
 }

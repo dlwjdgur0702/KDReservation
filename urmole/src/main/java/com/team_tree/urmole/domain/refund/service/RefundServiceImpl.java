@@ -103,7 +103,58 @@ public class RefundServiceImpl implements RefundService {
 
     @Override
     @Transactional
-    public void refundByMatchCancellation(Long matchScheduleId) { }
+    public void refundByMatchCancellation(Long matchScheduleId) {
+        log.info("[Bulk Refund] 경기 취소로 인한 일괄 환불 시작: MatchScheduleId={}", matchScheduleId);
+        
+        List<ReservationEntity> paidReservations = reservationRepository.findByMatchScheduleEntityIdAndStatus(matchScheduleId, ReservationStatus.paid);
+        
+        if (paidReservations.isEmpty()) {
+            log.info("[Bulk Refund] 환불 대상 예약이 없습니다.");
+            return;
+        }
+
+        String reason = "경기 취소로 인한 일괄 환불";
+        int successCount = 0;
+        int failureCount = 0;
+
+        for (ReservationEntity reservation : paidReservations) {
+            try {
+                String payMethod = reservation.getPayment() != null ? reservation.getPayment().getPayMethod() : "NULL";
+                int refundAmount = reservation.getTotal_amount(); // 100% 환불
+
+                if (payMethod != null && payMethod.toLowerCase().contains("toss")) {
+                    tossPaymentService.cancelPayment(reservation.getPayment().getImpUid(), reason, refundAmount);
+                } else {
+                    portOneV2Client.cancelPayment(reservation.getPayment().getImpUid(), reason);
+                }
+
+                RefundEntity refundEntity = RefundEntity.builder()
+                        .payment(reservation.getPayment())
+                        .originalAmount(refundAmount)
+                        .feeAmount(0)
+                        .refundAmount(refundAmount)
+                        .appliedFeeRate(0.0)
+                        .refundReason(reason)
+                        .status(RefundStatus.COMPLETED)
+                        .category(RefundCategory.RAIN) // 우천/경기 취소 카테고리
+                        .type(RefundType.FULL)
+                        .refundedAt(LocalDateTime.now())
+                        .build();
+
+                reservation.setStatus(ReservationStatus.refunded);
+                reservation.getPayment().setStatus(PaymentStatus.refunded);
+                reservation.releaseSeats();
+                
+                refundRepository.save(refundEntity);
+                successCount++;
+            } catch (Exception e) {
+                log.error("[Bulk Refund] 예약 ID {} 환불 실패: {}", reservation.getId(), e.getMessage());
+                failureCount++;
+            }
+        }
+        
+        log.info("[Bulk Refund] 일괄 환불 완료: 성공 {}, 실패 {}", successCount, failureCount);
+    }
 
     @Override
     public List<RefundEntity> getRefundHistory(Long paymentId) {
