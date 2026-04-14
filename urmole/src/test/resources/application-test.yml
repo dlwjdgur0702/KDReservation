@@ -14,6 +14,7 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.H2Dialect
+    defer-datasource-initialization: false
 
   # H2 Database for testing
   datasource:
@@ -22,12 +23,30 @@ spring:
     username: sa
     password:
 
+  # Disable SQL initialization for tests
+  sql:
+    init:
+      mode: never
+
   # Kafka Configuration for testing
   kafka:
     bootstrap-servers: localhost:9092
     consumer:
       group-id: seat-lock-consumer-group
       auto-offset-reset: earliest
+
+  # Mail Configuration for testing
+  mail:
+    host: smtp.test.com
+    port: 587
+    username: test@test.com
+    password: testpassword
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
 
 # Seat Lock Configuration
 com:
@@ -38,9 +57,19 @@ com:
           timeout:
             seconds: 1800
 
+# Environment variables for testing
+TOSS_CLIENT_KEY: test_client_key
+TOSS_SECRET_KEY: test_secret_key
+PORTONE_V2_SECRET: test_portone_secret
+KAKAO_REST_API_KEY: test_kakao_key
+GOOGLE_CLIENT_ID: test_google_client_id
+GOOGLE_CLIENT_SECRET: test_google_secret
+
 # Logging
 logging:
   level:
     com.team_tree.urmole: DEBUG
     org.springframework.web.socket: DEBUG
     org.springframework.messaging: DEBUG
+
+
