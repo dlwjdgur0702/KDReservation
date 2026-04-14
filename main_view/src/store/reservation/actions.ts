@@ -3,6 +3,11 @@ import { reservationApi } from "../../apis/reservation";
 import { useReservationStore } from "./index";
 import type { MyReservationResponse, ReservationStatus } from "./types";
 
+interface GetMyReservationsParams {
+    cursor?: string;
+    statuses?: string;
+}
+
 export const reservationActions = {
     /**
      * 첫 페이지 로드 (필터 변경 시 호출)
@@ -24,7 +29,7 @@ export const reservationActions = {
             setIsLoading(true);
             setError(null);
 
-            const params: any = {};
+            const params: GetMyReservationsParams = {};
             if (statuses && statuses.length > 0) {
                 params.statuses = statuses.join(",");
             }
@@ -73,7 +78,7 @@ export const reservationActions = {
             setIsFetchingNextPage(true);
             setError(null);
 
-            const params: any = {
+            const params: GetMyReservationsParams = {
                 cursor: nextCursor,
             };
             if (currentFilter && currentFilter.length > 0) {
