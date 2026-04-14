@@ -57,7 +57,6 @@ export const reservationActions = {
      */
     fetchNextPage: async () => {
         const {
-            reservations,
             nextCursor,
             hasNext,
             isFetchingNextPage,

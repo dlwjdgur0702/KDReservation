@@ -11,9 +11,9 @@ const TAB_KEYS = {
 
 const tabs = [
     { key: TAB_KEYS.ALL, label: "전체", statuses: null },
-    { key: TAB_KEYS.PAID, label: "결제완료", statuses: ["PAID"] },
-    { key: TAB_KEYS.CANCELLED, label: "취소", statuses: ["CANCELLED"] },
-    { key: TAB_KEYS.REFUNDED, label: "환불", statuses: ["REFUNDED"] },
+    { key: TAB_KEYS.PAID, label: "결제완료", statuses: ["paid"] },
+    { key: TAB_KEYS.CANCELLED, label: "취소", statuses: ["cancelled"] },
+    { key: TAB_KEYS.REFUNDED, label: "환불", statuses: ["refunded"] },
 ];
 
 const ReservationFilterTab = ({ activeTab, onTabChange }) => {

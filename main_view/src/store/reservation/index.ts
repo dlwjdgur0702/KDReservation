@@ -1,7 +1,7 @@
 // main_view/src/store/reservation/index.ts
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
-import type { ReservationState } from "./types";
+import type { ReservationState, Reservation, ReservationStatus } from "./types";
 
 interface ReservationStateWithActions extends ReservationState {
     // 데이터 관리
