@@ -1,21 +1,28 @@
 package com.team_tree.urmole.interfaces.rest.reservation;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import com.team_tree.urmole.domain.reservation.model.Reservation;
 import com.team_tree.urmole.domain.reservation.model.ReservationStatus;
 import com.team_tree.urmole.domain.reservation.service.interfaces.ReservationService;
+import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.interfaces.dto.request.PaymentConfirmRequestDTO;
 import com.team_tree.urmole.interfaces.dto.request.reservation.ReservationRequestDTO;
+import com.team_tree.urmole.interfaces.dto.response.reservation.MyPageReservationListResponse;
 import com.team_tree.urmole.interfaces.dto.response.reservation.ReservationResponseDTO;
 
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Max;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -97,5 +104,25 @@ public class ReservationController {
             @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
         Page<ReservationResponseDTO> reservations = reservationService.findAllAsDTO(pageable);
         return ResponseEntity.ok(reservations);
+    }
+
+    @GetMapping("/my")
+    public ResponseEntity<MyPageReservationListResponse> getMyReservations(
+            @RequestParam(required = false) List<ReservationStatus> statuses,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime cursor,
+            @RequestParam(required = false) @Min(1) @Max(50) Integer limit) {
+
+        // SecurityContext에서 인증된 사용자 추출
+        Users authenticatedUser = (Users) SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getPrincipal();
+
+        Long userId = authenticatedUser.getId();
+
+        MyPageReservationListResponse response = reservationService.findMyReservations(
+                userId, statuses, cursor, limit
+        );
+
+        return ResponseEntity.ok(response);
     }
 }

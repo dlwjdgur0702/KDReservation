@@ -72,6 +72,11 @@ public class JWTCheckFilter extends OncePerRequestFilter {
             return true;
         }
 
+        // 마이페이지 예약 내역은 인증 필요 (필터 적용)
+        if (path.startsWith("/api/reservations/my")) {
+            return false;
+        }
+
         return false;
         // return true;
     } // 경로 나중에 더 추가할 것
