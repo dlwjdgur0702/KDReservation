@@ -35,18 +35,19 @@ public class ScheduleSeatController {
     public ResponseEntity<List<ScheduleSeatResponse>> getSeatsStatus(
             @PathVariable("scheduleId") Long scheduleId,
             @PathVariable("sectionId") Long sectionId) {
-        
-        var seats = scheduleSeatRepository.findByMatchScheduleIdAndSectionId(scheduleId, sectionId);
-        
+
+        var seats = scheduleSeatRepository.findSeatsWithPaymentStatus(scheduleId, sectionId);
+
         List<ScheduleSeatResponse> result = seats.stream().map(ss -> {
-            String status = (ss.getReservation() == null) ? "available" : "sold";
+            // 결제 완료(paid)만 sold, 나머지는 available
+            String status = "paid".equals(ss.getPaymentStatus()) ? "sold" : "available";
             return new ScheduleSeatResponse(
                 ss.getId(),
-                ss.getSeat().getId(),
-                ss.getSeat().getRowName(),
-                ss.getSeat().getSeatNumber(),
+                ss.getSeatId(),
+                ss.getRowName(),
+                ss.getSeatNumber(),
                 status,
-                ss.getSeat().getSection().getPrice()
+                ss.getPrice()
             );
         }).collect(Collectors.toList());
 
