@@ -77,20 +77,18 @@ export const useSeatManagerStore = create<SeatManagerStore>()(
             },
             setReservedSeats: (seatIds) => {
                 const { newRows } = get()
-                const updatedRows: NewSeatRows = {}
+                
+                const updatedRows = handleSeatsStatus(newRows, seatIds, 'reserved')
+                set({ newRows: updatedRows, reservedSeats: seatIds })
+                // const updatedRows: NewSeatRows = {}
 
-                Object.entries(newRows).forEach(([rowName, seats]) => {
-                    updatedRows[rowName] = seats.map((seat) =>
-                        seatIds.has(seat.id)
-                            ? { ...seat, status: 'reserved' as SeatStatus }
-                            : seat
-                    )
-                })
-
-                set({
-                    newRows: updatedRows,
-                    reservedSeats: seatIds
-                })
+                // Object.entries(newRows).forEach(([rowName, seats]) => {
+                //     updatedRows[rowName] = seats.map((seat) =>
+                //         seatIds.has(seat.id)
+                //             ? { ...seat, status: 'reserved' as SeatStatus }
+                //             : seat
+                //     )
+                // })
             },
             setCurrentViewpoints: (currentViewpoints) => set({ currentViewpoints }),
             resetViewpoints: () => set({ currentViewpoints: [] }),
@@ -115,4 +113,18 @@ const handleSeatStatus = (rows: NewSeatRows, seat: Seat, status: SeatStatus) : S
     const index = seat.colX - 1
     newSeats[index].status = status
     return newSeats
+}
+
+const handleSeatsStatus = (rows: NewSeatRows, seatIds: Set<number>, status: SeatStatus) : NewSeatRows => {
+    const updatedRows: NewSeatRows = {}
+
+    Object.entries(rows).forEach(([rowName, seats]) => {
+        updatedRows[rowName] = seats.map((seat) =>
+            seatIds.has(seat.id)
+                ? { ...seat, status: status }
+                : seat
+        )
+    })
+
+    return updatedRows
 }

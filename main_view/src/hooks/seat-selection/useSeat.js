@@ -9,7 +9,7 @@ import {
     useSeatManagerStore,
 } from "@/store";
 import { seatLockService } from "@/services/websocket/seatLockService";
-import { getLockedSeats, unlockSeat, unlockSeatsBatch } from "@/apis/seat";
+import { getLockedSeats, unlockSeat, unlockSeatsBatch, getSeatAsGrid } from "@/apis/seat";
 import { scheduleSeatApi } from "@/apis/scheduleSeat";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { toast } from "react-toastify";
@@ -52,10 +52,6 @@ export const useSeat = (scheduleId) => {
 
     // 초기 데이터 로딩
     useEffect(() => {
-        console.log("[SelectSeatPage] useEffect triggered", {
-            scheduleId,
-            schedule,
-        });
         if (scheduleId) {
             const id = Number(scheduleId);
 
@@ -188,59 +184,20 @@ export const useSeat = (scheduleId) => {
                         userId: user.id,
                     }));
                     await unlockSeatsBatch(locks);
-                    // 선택한 좌석 초기화
-
-                    // Deprecated :
-                    // currentState.clearSelectedSeats();
+                    
                 } catch (error) {
                     console.error("이전 섹션 좌석 락 해제 실패:", error);
                 }
             }
 
-            seatSectionActions.fetchById(Number(selectedSection.id));
-            setSplitView("split");
-
-            // 해당 섹션에 대한 WebSocket 구독
+            // 해당 섹션에 대한 WebSocket 구독 (먼저 구독하여 실시간 메시지 수신 준비)
             seatLockService.subscribeSection(selectedSection.id);
 
-            // 최신 상태 조회
-            try {
-                const response = await scheduleSeatApi.getSeatsStatus(
-                    Number(scheduleId),
-                    selectedSection.id
-                );
+            // 섹션 데이터 로드
+            await seatSectionActions.fetchById(Number(selectedSection.id));
 
-                const reservedSeatIds = response
-                    .filter(seat => seat.status === 'sold')
-                    .map(seat => seat.seatId);
-
-                const { setReservedSeats } = useSeatManagerStore.getState();
-                setReservedSeats(new Set(reservedSeatIds));
-            } catch (error) {
-                console.error('Failed to fetch initial seat status:', error);
-            }
-
-            // 잠긴 좌석 정보 가져오기
-            try {
-                const locks = await getLockedSeats({
-                    scheduleId: Number(scheduleId),
-                    sectionId: selectedSection.id,
-                });
-                console.log("잠긴 좌석 정보:", locks);
-
-                // 다른 사용자가 잠근 좌석만 필터링
-                const otherUserLockIds = locks
-                    .filter((lock) => lock.userId !== user?.id)
-                    .map((lock) => lock.seatId);
-                console.log("다른 사용자가 잠근 좌석 ID:", otherUserLockIds);
-
-                // deprecated
-                // setLockedSeats(otherUserLockIds);
-                setLockSeats(new Set(otherUserLockIds));
-            } catch (error) {
-                console.error("Failed to fetch locked seats:", error);
-                toast.error("잠긴 좌석 정보를 불러오지 못했습니다.");
-            }
+            // 데이터가 준비된 후 뷰 변경
+            setSplitView("split");
         },
         [scheduleId, user],
     );
@@ -294,9 +251,7 @@ export const useSeat = (scheduleId) => {
                         // deprecated
                         // toggleSeat(seat);
                     } else {
-                        console.error(
-                            "좌석이 다른 사용자에 의해 잠겨 있습니다.",
-                        );
+                        console.error("좌석이 다른 사용자에 의해 잠겨 있습니다.");
                         toast.error("이미 다른 사용자가 선택한 좌석입니다.");
                     }
                 } catch (error) {

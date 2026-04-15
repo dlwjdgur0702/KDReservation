@@ -5,7 +5,6 @@ import { Client } from "@stomp/stompjs";
 import type { StompSubscription, Message } from "@stomp/stompjs";
 import { toast } from "react-toastify";
 import { useLoginStore } from "@/store/login";
-// @ts-expect-error - .js file import
 import { lockSeat as lock } from "../../apis/seat.js";
 import { useSeatManagerStore, useSeatSectionStore, type Seat } from "@/store";
 
@@ -180,6 +179,7 @@ export class SeatLockService {
             }
 
             console.log("[SeatLockService] Received seat update:", data);
+            
             useSeatManagerStore.getState().setLockSeats(new Set([seatId]))
 
             // !!!!!!!!!!! Deprecated !!!!!!!!!!!!
@@ -218,7 +218,7 @@ export class SeatLockService {
         if (currentSection?.id !== sectionId) {
             return;
         }
-
+        
         // store의 setReservedSeats 메서드 사용
         const { setReservedSeats, reservedSeats } = useSeatManagerStore.getState();
         const currentReserved = reservedSeats || new Set();
@@ -237,9 +237,6 @@ export class SeatLockService {
         userId: number,
     ): Promise<{ success: boolean; status: string }> {
         return new Promise((resolve, reject) => {
-            console.log(
-                `[SeatLockService] Locking seat: scheduleId=${scheduleId}, sectionId=${sectionId}, seatId=${seat.id}, userId=${userId}`,
-            );
             lock({ scheduleId, sectionId, seatId: seat.id, userId })
                 .then((data: string) => {
                     switch (data) {

@@ -17,11 +17,11 @@ const api = axios.create({
 // 요청 인터셉터
 api.interceptors.request.use(
     (config) => {
-        console.log('[API Request]', config.method?.toUpperCase(), config.url, config.params);
+        // console.log('[API Request]', config.method?.toUpperCase(), config.url, config.params);
         return config;
     },
     (error) => {
-        console.error('[API Request Error]', error);
+        // console.error('[API Request Error]', error);
         return Promise.reject(error);
     }
 );
@@ -29,14 +29,14 @@ api.interceptors.request.use(
 // 응답 인터셉터
 api.interceptors.response.use(
     (response) => {
-        console.log('[API Response]', response.config.url, 'status:', response.status);
-        console.log('[API Response Data]', response.data);
+        // console.log('[API Response]', response.config.url, 'status:', response.status);
+        // console.log('[API Response Data]', response.data);
         return response;
     },
     (error) => {
-        console.error('[API Error]', error.config?.url, 'status:', error.response?.status);
-        console.error('[API Error Data]', error.response?.data);
-        console.error('[API Error Message]', error.message);
+        // console.error('[API Error]', error.config?.url, 'status:', error.response?.status);
+        // console.error('[API Error Data]', error.response?.data);
+        // console.error('[API Error Message]', error.message);
         return Promise.reject(error);
     }
 );
