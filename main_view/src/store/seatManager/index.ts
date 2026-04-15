@@ -7,7 +7,7 @@ export type SeatManagerStore = SeatManagerState & SeatManagerActions;
 
 const initialState: SeatManagerState = {
     adminMode: 'layout',
-    
+
     loading: false,
     error: null,
 
@@ -15,6 +15,7 @@ const initialState: SeatManagerState = {
     newRows: {},
     splitView: 'initial',
     currentViewpoints: [],
+    reservedSeats: new Set(),
 };
 
 export const useSeatManagerStore = create<SeatManagerStore>()(
@@ -73,6 +74,23 @@ export const useSeatManagerStore = create<SeatManagerStore>()(
                 })
 
                 set({ newRows: updatedRows })
+            },
+            setReservedSeats: (seatIds) => {
+                const { newRows } = get()
+                const updatedRows: NewSeatRows = {}
+
+                Object.entries(newRows).forEach(([rowName, seats]) => {
+                    updatedRows[rowName] = seats.map((seat) =>
+                        seatIds.has(seat.id)
+                            ? { ...seat, status: 'reserved' as SeatStatus }
+                            : seat
+                    )
+                })
+
+                set({
+                    newRows: updatedRows,
+                    reservedSeats: seatIds
+                })
             },
             setCurrentViewpoints: (currentViewpoints) => set({ currentViewpoints }),
             resetViewpoints: () => set({ currentViewpoints: [] }),
