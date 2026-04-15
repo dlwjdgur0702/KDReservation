@@ -31,4 +31,5 @@ export const seatManagerSelectors = {
         const seat = Object.values(rows).flat().find((s) => s.id === seatId);
         return seat || null;
     }),
+    useReservedSeats: () => useSeatManagerStore((state) => state.reservedSeats),
 }
