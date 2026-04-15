@@ -17,7 +17,7 @@ export type NewSeatRows = Record<string, Seat[]>;
 
 export interface SeatManagerState {
     adminMode: 'layout' | 'view';
-    
+
     // selectedSeat: { rowName: string; index: number } | null;
     loading: boolean;
     error: string | null;
@@ -26,6 +26,7 @@ export interface SeatManagerState {
     newRows: NewSeatRows;
     splitView: 'initial' | 'split';
     currentViewpoints: SeatViewpoint[];
+    reservedSeats: Set<number>;
 }   
 
 
@@ -39,5 +40,6 @@ export interface SeatManagerActions {
     setNewRows: (rows: NewSeatRows) => void;
     setCurrentViewpoints: (viewpoints: SeatViewpoint[]) => void;
     resetViewpoints: () => void;
+    setReservedSeats: (seatIds: Set<number>) => void;
 
 }
