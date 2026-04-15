@@ -10,13 +10,9 @@ import org.springframework.transaction.annotation.Transactional;
 import com.team_tree.urmole.domain.payment.model.Payment;
 import com.team_tree.urmole.domain.payment.model.PaymentStatus;
 import com.team_tree.urmole.domain.payment.service.interfaces.PaymentService;
-import com.team_tree.urmole.domain.reservation.model.ReservationStatus;
-import com.team_tree.urmole.infrastructure.messaging.producer.PaymentSoldEventProducer;
 import com.team_tree.urmole.infrastructure.persistence.entity.PaymentEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.ReservationEntity;
-import com.team_tree.urmole.infrastructure.persistence.entity.ScheduleSeatEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.PaymentRepository;
-import com.team_tree.urmole.infrastructure.persistence.repository.ScheduleSeatRepository;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,8 +24,6 @@ import lombok.extern.slf4j.Slf4j;
 public class PaymentServiceImpl implements PaymentService {
 
     private final PaymentRepository paymentRepository;
-    private final ScheduleSeatRepository scheduleSeatRepository;
-    private final PaymentSoldEventProducer paymentSoldEventProducer;
     
     @Transactional
     public void createPayment(ReservationEntity reservation, int amount){
@@ -68,36 +62,17 @@ public class PaymentServiceImpl implements PaymentService {
         if("paid".equalsIgnoreCase(status)){
             String newPaymentCode = "HIT3-" + UUID.randomUUID().toString().substring(0, 12).toUpperCase();
             paymentEntity.completePayment(newPaymentCode, impUid, payMethod, LocalDateTime.now());
-
-            // 결제 완료 상태인 경우 Kafka 이벤트 발행
-            if (paymentEntity.getStatus() == PaymentStatus.paid) {
-                publishPaymentSoldEvents(paymentEntity.getReservation());
-            }
         } else if ("failed".equalsIgnoreCase(status)){
             paymentEntity.setStatus(PaymentStatus.failed);
         } else if ("cancelled".equalsIgnoreCase(status)){
             paymentEntity.setStatus(PaymentStatus.cancelled);
-        } 
+        }
     }
 
     @Transactional
     public void refund(Long reservationId){
 
 
-    }
-
-    private void publishPaymentSoldEvents(ReservationEntity reservation) {
-        List<ScheduleSeatEntity> scheduleSeats = scheduleSeatRepository
-            .findByReservation(reservation);
-
-        for (ScheduleSeatEntity ss : scheduleSeats) {
-            paymentSoldEventProducer.sendPaymentSoldEvent(
-                reservation.getId(),
-                ss.getMatchSchedule().getId(),
-                ss.getSeat().getSection().getId(),
-                ss.getSeat().getId()
-            );
-        }
     }
 
 }

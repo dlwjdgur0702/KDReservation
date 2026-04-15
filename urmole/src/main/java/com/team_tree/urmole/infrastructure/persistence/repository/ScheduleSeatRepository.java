@@ -14,6 +14,8 @@ public interface ScheduleSeatRepository extends JpaRepository<ScheduleSeatEntity
 
     List<ScheduleSeatEntity> findByReservation(ReservationEntity reservation);
 
+    List<ScheduleSeatEntity> findByReservationId(Long reservationId);
+
     @org.springframework.data.jpa.repository.Query("SELECT ss FROM ScheduleSeatEntity ss JOIN FETCH ss.seat s WHERE ss.matchSchedule.id = :scheduleId AND s.section.id = :sectionId")
     List<ScheduleSeatEntity> findByMatchScheduleIdAndSectionId(@Param("scheduleId") Long scheduleId, @Param("sectionId") Long sectionId);
 

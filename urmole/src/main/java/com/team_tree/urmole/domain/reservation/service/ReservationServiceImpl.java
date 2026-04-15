@@ -35,6 +35,7 @@ import com.team_tree.urmole.infrastructure.persistence.repository.ScheduleSeatRe
 import com.team_tree.urmole.infrastructure.persistence.repository.UsersRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.MatchScheduleRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.PaymentRepository;
+import com.team_tree.urmole.infrastructure.messaging.producer.PaymentSoldEventProducer;
 import com.team_tree.urmole.interfaces.dto.request.reservation.ReservationRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.reservation.ReservationResponseDTO;
 import com.team_tree.urmole.interfaces.dto.response.reservation.MyPageReservationListResponse;
@@ -56,6 +57,7 @@ public class ReservationServiceImpl implements ReservationService {
     private final PaymentService paymentService;
     private final PaymentRepository paymentRepository;
     private final MatchSeatLockService matchSeatLockService;
+    private final PaymentSoldEventProducer paymentSoldEventProducer;
     
     @Qualifier("portoneV2Secret")
     private final String portoneV2Secret;
@@ -139,7 +141,10 @@ public class ReservationServiceImpl implements ReservationService {
         }
 
         ReservationEntity savedReservation = reservationRepository.save(reservation);
-        
+
+        // 결제 완료 후 Kafka 이벤트 발행
+        publishPaymentSoldEvents(savedReservation);
+
         return Reservation.fromEntity(savedReservation);
     }
 
@@ -340,6 +345,20 @@ public class ReservationServiceImpl implements ReservationService {
             .nextCursor(nextCursor)
             .hasNext(hasNext)
             .build();
+    }
+
+    private void publishPaymentSoldEvents(ReservationEntity reservation) {
+        List<ScheduleSeatEntity> scheduleSeats = scheduleSeatRepository
+            .findByReservationId(reservation.getId());
+
+        for (ScheduleSeatEntity ss : scheduleSeats) {
+            paymentSoldEventProducer.sendPaymentSoldEvent(
+                reservation.getId(),
+                ss.getMatchSchedule().getId(),
+                ss.getSeat().getSection().getId(),
+                ss.getSeat().getId()
+            );
+        }
     }
 
 }
