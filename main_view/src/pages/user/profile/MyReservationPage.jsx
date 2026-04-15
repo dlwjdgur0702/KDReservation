@@ -18,8 +18,22 @@ const MyReservationPage = () => {
 
     // 초기 로드
     useEffect(() => {
+        console.log("[MyReservationPage] 컴포넌트 마운트, 초기 데이터 로드 시작");
         reservationActions.fetchMyReservations(null);
     }, []);
+
+    // 상태 로깅
+    useEffect(() => {
+        console.log("[MyReservationPage] 상태 변경:", {
+            reservationsLength: reservations.length,
+            isLoading,
+            isFetchingNextPage,
+            hasNext,
+            error,
+            currentFilter,
+            activeTab,
+        });
+    }, [reservations, isLoading, isFetchingNextPage, hasNext, error, currentFilter, activeTab]);
 
     // 필터 변경 핸들러
     const handleTabChange = useCallback((tabKey, statuses) => {
