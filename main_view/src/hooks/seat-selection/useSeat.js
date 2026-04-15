@@ -10,6 +10,7 @@ import {
 } from "@/store";
 import { seatLockService } from "@/services/websocket/seatLockService";
 import { getLockedSeats, unlockSeat, unlockSeatsBatch } from "@/apis/seat";
+import { scheduleSeatApi } from "@/apis/scheduleSeat";
 import { useEffect, useRef, useState, useCallback } from "react";
 import { toast } from "react-toastify";
 import { reservationApi } from "@/apis/reservation";
@@ -121,6 +122,35 @@ export const useSeat = (scheduleId) => {
         };
     }, [scheduleId]);
 
+    // 주기적 상태 조회 (30초 간격)
+    useEffect(() => {
+        if (!section || !scheduleId) return;
+
+        const intervalId = setInterval(async () => {
+            try {
+                const response = await scheduleSeatApi.getSeatsStatus(
+                    Number(scheduleId),
+                    section.id
+                );
+
+                // reserved 상태 좌석 필터링
+                const reservedSeatIds = response
+                    .filter(seat => seat.status === 'sold')
+                    .map(seat => seat.seatId);
+
+                // store 업데이트
+                const { setReservedSeats } = useSeatManagerStore.getState();
+                setReservedSeats(new Set(reservedSeatIds));
+
+                console.log('[Polling] Updated reserved seats:', reservedSeatIds);
+            } catch (error) {
+                console.error('[Polling] Failed to fetch seat status:', error);
+            }
+        }, 30000);  // 30초 간격
+
+        return () => clearInterval(intervalId);
+    }, [scheduleId, section?.id]);
+
     // 스케줄이 로드된 후 store 업데이트 (같은 ID면 다시 설정하지 않음)
     useEffect(() => {
         if (schedule && schedule.id === Number(scheduleId)) {
@@ -172,6 +202,23 @@ export const useSeat = (scheduleId) => {
 
             // 해당 섹션에 대한 WebSocket 구독
             seatLockService.subscribeSection(selectedSection.id);
+
+            // 최신 상태 조회
+            try {
+                const response = await scheduleSeatApi.getSeatsStatus(
+                    Number(scheduleId),
+                    selectedSection.id
+                );
+
+                const reservedSeatIds = response
+                    .filter(seat => seat.status === 'sold')
+                    .map(seat => seat.seatId);
+
+                const { setReservedSeats } = useSeatManagerStore.getState();
+                setReservedSeats(new Set(reservedSeatIds));
+            } catch (error) {
+                console.error('Failed to fetch initial seat status:', error);
+            }
 
             // 잠긴 좌석 정보 가져오기
             try {
