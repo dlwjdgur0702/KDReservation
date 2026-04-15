@@ -15,6 +15,17 @@ import com.team_tree.urmole.infrastructure.persistence.entity.ReservationEntity;
 
 public interface ReservationRepository extends JpaRepository<ReservationEntity, Long> {
 
+    @Query("SELECT r FROM ReservationEntity r WHERE " +
+           "(:status IS NULL OR r.status = :status) AND " +
+           "(:term IS NULL OR " +
+           "(:category = 'reservation_code' AND r.reservation_code LIKE %:term%) OR " +
+           "(:category = 'email' AND r.user.email LIKE %:term%))")
+    @EntityGraph(attributePaths = {"scheduleSeats", "user", "payment", "matchScheduleEntity", "matchScheduleEntity.match", "matchScheduleEntity.match.stadium"})
+    Page<ReservationEntity> searchReservations(@Param("category") String category, 
+                                               @Param("term") String term, 
+                                               @Param("status") ReservationStatus status, 
+                                               Pageable pageable);
+
     @EntityGraph(attributePaths = {"scheduleSeats", "user", "payment", "matchScheduleEntity", "matchScheduleEntity.match", "matchScheduleEntity.match.stadium"})
     java.util.Optional<ReservationEntity> findWithDetailsById(Long id);
 

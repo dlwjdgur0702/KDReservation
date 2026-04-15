@@ -68,12 +68,12 @@ const ReservationDetailPage = () => {
                         <p className="text-lg text-white">{reservation.matchTitle} </p>
                     </div>
                     <div className="space-y-1">
-                        <p className="text-sm text-gray-400">경기장</p>
-                        <p className="text-lg text-white">{reservation.stadium}</p>
-                    </div>
-                    <div className="space-y-1">
                         <p className="text-sm text-gray-400">경기 일자</p>
                         <p className="text-lg text-white">{reservation.matchTime ? new Date(reservation.matchTime).toLocaleString() : '-'}</p>
+                    </div>
+                    <div className="space-y-1">
+                        <p className="text-sm text-gray-400">예약된 좌석</p>
+                        <p className="text-lg text-white font-semibold text-blue-300">{reservation.seats || '-'}</p>
                     </div>
                     <div className="space-y-1">
                         <p className="text-sm text-gray-400">좌석 매수</p>

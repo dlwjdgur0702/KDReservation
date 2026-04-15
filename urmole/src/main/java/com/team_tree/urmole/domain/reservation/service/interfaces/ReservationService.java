@@ -24,8 +24,6 @@ public interface ReservationService {
 
     Page<ReservationResponseDTO> findAllAsDTO(Pageable pageable); // 추가
 
-    Page<ReservationResponseDTO> findAllWithFilters(String category, String term, String date, ReservationStatus status, Pageable pageable);
-
     List<Reservation> findAll();
 
     void delete (Long id);
