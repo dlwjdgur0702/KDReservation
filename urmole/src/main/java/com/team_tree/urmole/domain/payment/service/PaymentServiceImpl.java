@@ -1,7 +1,6 @@
 package com.team_tree.urmole.domain.payment.service;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -66,13 +65,14 @@ public class PaymentServiceImpl implements PaymentService {
             paymentEntity.setStatus(PaymentStatus.failed);
         } else if ("cancelled".equalsIgnoreCase(status)){
             paymentEntity.setStatus(PaymentStatus.cancelled);
-        }
+        } 
     }
 
     @Transactional
     public void refund(Long reservationId){
-
+        
 
     }
 
+    
 }
