@@ -19,7 +19,7 @@ export interface Seat {
 }
 
 export type SeatType = 'regular' | 'aisle' | 'pillar' | 'entrance';
-export type SeatStatus = 'available' | 'locked' | 'selected';
+export type SeatStatus = 'available' | 'locked' | 'selected' | 'reserved';
 
 export interface SeatViewpoint {
     id: number;
