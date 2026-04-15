@@ -3,7 +3,6 @@ package com.team_tree.urmole.domain.seat.service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -27,8 +26,6 @@ import com.team_tree.urmole.infrastructure.persistence.repository.SeatRepository
 import com.team_tree.urmole.infrastructure.persistence.repository.SeatSectionRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.SeatViewpointRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.StadiumRepository;
-import com.team_tree.urmole.interfaces.dto.request.seat.SeatDTO;
-import com.team_tree.urmole.interfaces.dto.request.seat.SeatLayoutRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.seat.SeatGridDTO;
 
 import lombok.RequiredArgsConstructor;
@@ -66,71 +63,71 @@ public class SeatServiceImpl implements SeatService {
         return seatRepository.findAll().stream().map(Seat::safeFromEntity).toList();
     }
     
-    @Override
-    @Transactional
-    public void saveSeats(Long sectionId, SeatLayoutRequestDTO request) {
-        try {
-            log.info(">>> [SeatService] 저장 시작! SectionId: {}", sectionId);
+    // @Override
+    // @Transactional
+    // public void saveSeats(Long sectionId, SeatLayoutRequestDTO request) {
+    //     try {
+    //         log.info(">>> [SeatService] 저장 시작! SectionId: {}", sectionId);
 
-            if (request == null || request.getRows() == null) {
-                throw new RuntimeException("요청 데이터가 유효하지 않습니다.");
-            }
+    //         if (request == null || request.getRows() == null) {
+    //             throw new RuntimeException("요청 데이터가 유효하지 않습니다.");
+    //         }
 
-            // 1. 구역 정보 로드
-            SeatSectionEntity section = seatSectionRepository.findById(sectionId)
-                    .orElseThrow(() -> new RuntimeException("해당 구역을 찾을 수 없습니다."));
+    //         // 1. 구역 정보 로드
+    //         SeatSectionEntity section = seatSectionRepository.findById(sectionId)
+    //                 .orElseThrow(() -> new RuntimeException("해당 구역을 찾을 수 없습니다."));
 
-            // 2. 기존 좌석 삭제
-            log.info(">>> [SeatService] 기존 좌석 삭제 중...");
-            seatRepository.deleteBySectionId(sectionId);
-            seatRepository.flush();
+    //         // 2. 기존 좌석 삭제
+    //         log.info(">>> [SeatService] 기존 좌석 삭제 중...");
+    //         seatRepository.deleteBySectionId(sectionId);
+    //         seatRepository.flush();
 
-            List<SeatEntity> seatsToSave = new ArrayList<>();
+    //         List<SeatEntity> seatsToSave = new ArrayList<>();
 
-            // 3. 요청 데이터 순회 및 매핑
-            for (Map.Entry<String, List<SeatDTO>> entry : request.getRows().entrySet()) {
-                String rowName = entry.getKey();
-                List<SeatDTO> rowSeats = entry.getValue();
-                int rowYValue = (int) rowName.toUpperCase().charAt(0);
+    //         // 3. 요청 데이터 순회 및 매핑
+    //         for (Map.Entry<String, List<SeatDTO>> entry : request.getRows().entrySet()) {
+    //             String rowName = entry.getKey();
+    //             List<SeatDTO> rowSeats = entry.getValue();
+    //             int rowYValue = (int) rowName.toUpperCase().charAt(0);
 
-                int actualSeatNumber = 1;
-                for (int i = 0; i < rowSeats.size(); i++) {
-                    SeatDTO dto = rowSeats.get(i);
-                    int colX = i + 1;
+    //             int actualSeatNumber = 1;
+    //             for (int i = 0; i < rowSeats.size(); i++) {
+    //                 SeatDTO dto = rowSeats.get(i);
+    //                 int colX = i + 1;
 
-                    SeatEntity seat = SeatEntity.builder()
-                            .section(section)
-                            .rowName(rowName)
-                            .rowY(rowYValue)
-                            .colX(colX)
-                            .seatType(dto.getSeatType() != null ? dto.getSeatType() : SeatType.regular)
-                            .interruptedSight(false) // SeatDTO에 필드가 없으므로 기본값 설정
-                            .build();
+    //                 SeatEntity seat = SeatEntity.builder()
+    //                         .section(section)
+    //                         .rowName(rowName)
+    //                         .rowY(rowYValue)
+    //                         .colX(colX)
+    //                         .seatType(dto.getSeatType() != null ? dto.getSeatType() : SeatType.regular)
+    //                         .interruptedSight(false) // SeatDTO에 필드가 없으므로 기본값 설정
+    //                         .build();
 
-                    // 좌석 번호 부여 로직
-                    if (seat.getSeatType() == SeatType.regular) {
-                        seat.setSeatNumber(actualSeatNumber++);
-                    } else {
-                        seat.setSeatNumber(null);
-                    }
+    //                 // 좌석 번호 부여 로직
+    //                 if (seat.getSeatType() == SeatType.regular) {
+    //                     seat.setSeatNumber(actualSeatNumber++);
+    //                 } else {
+    //                     seat.setSeatNumber(null);
+    //                 }
 
-                    seatsToSave.add(seat);
-                }
-            }
+    //                 seatsToSave.add(seat);
+    //             }
+    //         }
 
-            // 4. 최종 저장
-            log.info(">>> [SeatService] {}개 좌석 저장 시도...", seatsToSave.size());
-            seatRepository.saveAll(seatsToSave);
+    //         // 4. 최종 저장
+    //         log.info(">>> [SeatService] {}개 좌석 저장 시도...", seatsToSave.size());
+    //         seatRepository.saveAll(seatsToSave);
 
-            // 5. 구장 수용 인원 업데이트
-            updateStadiumCapacity(sectionId);
-            log.info(">>> [SeatService] 모든 작업 완료!");
+    //         // 5. 구장 수용 인원 업데이트
+    //         updateStadiumCapacity(sectionId);
+    //         log.info(">>> [SeatService] 모든 작업 완료!");
 
-        } catch (Exception e) {
-            log.error("!!! [SeatService] 저장 중 치명적 오류 발생 !!!", e);
-            throw e;
-        }
-    }
+    //     } catch (Exception e) {
+    //         log.error("!!! [SeatService] 저장 중 치명적 오류 발생 !!!", e);
+    //         throw e;
+    //     }
+    // }
 
     @Override
     @Transactional(readOnly = true)

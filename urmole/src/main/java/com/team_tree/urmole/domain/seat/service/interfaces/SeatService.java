@@ -6,7 +6,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.team_tree.urmole.domain.seat.model.Seat;
 import com.team_tree.urmole.domain.seat.model.SeatType;
-import com.team_tree.urmole.interfaces.dto.request.seat.SeatLayoutRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.seat.SeatGridDTO;
 
 public interface SeatService {
@@ -21,7 +20,7 @@ public interface SeatService {
     List<SeatGridDTO> getSeatAsGrid(Long sectionId);
     List<Seat> findBySectionIdAndRowName(Long sectionId, String rowName);
 
-    void saveSeats(Long sectionId, SeatLayoutRequestDTO request);
+    // void saveSeats(Long sectionId, SeatLayoutRequestDTO request);
 
 
     SeatGridDTO createSeatsInRow(Long sectionId, Integer seatCount);

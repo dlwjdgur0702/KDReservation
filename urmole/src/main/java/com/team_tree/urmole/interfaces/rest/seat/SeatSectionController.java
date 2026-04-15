@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.team_tree.urmole.domain.seat.model.SeatSection;
 import com.team_tree.urmole.domain.seat.service.interfaces.SeatSectionService;
 import com.team_tree.urmole.domain.seat.service.interfaces.SeatService;
-import com.team_tree.urmole.interfaces.dto.request.seat.SeatLayoutRequestDTO;
 
 import lombok.RequiredArgsConstructor;
 
@@ -40,19 +39,19 @@ public class SeatSectionController {
     }
 
     // 이 부분이 저장 핵심입니다. 경로를 명확히 합니다.
-    @PostMapping("/{sectionId}/seats")
-    @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @Deprecated
-    public ResponseEntity<Void> saveSeatsToSection(
-            @PathVariable(value = "sectionId") Long sectionId, 
-            @RequestBody SeatLayoutRequestDTO request) {
+    // @PostMapping("/{sectionId}/seats")
+    // @PreAuthorize("hasRole('ROLE_ADMIN')")
+    // @Deprecated
+    // public ResponseEntity<Void> saveSeatsToSection(
+    //         @PathVariable(value = "sectionId") Long sectionId, 
+    //         @RequestBody SeatLayoutRequestDTO request) {
         
-        System.out.println(">>> [DEBUG] SeatSectionController.saveSeatsToSection 호출됨!");
-        System.out.println(">>> [DEBUG] Section ID: " + sectionId);
+    //     System.out.println(">>> [DEBUG] SeatSectionController.saveSeatsToSection 호출됨!");
+    //     System.out.println(">>> [DEBUG] Section ID: " + sectionId);
         
-        seatService.saveSeats(sectionId, request);
-        return ResponseEntity.ok().build();
-    }
+    //     seatService.saveSeats(sectionId, request);
+    //     return ResponseEntity.ok().build();
+    // }
 
     @PostMapping
     // @PreAuthorize("hasRole('ROLE_ADMIN')")
