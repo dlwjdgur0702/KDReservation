@@ -19,7 +19,8 @@ const SeatGrid = ({
   legends = [
     { color: 'bg-stone-200', text: '선택 가능' },
     { color: 'bg-emerald-500', text: '선택한 좌석' },
-    { color: 'bg-red-200', text: '이미 선택됨' }
+    { color: 'bg-red-200', text: '선택 중' },
+    { color: 'bg-amber-200', text: '이미 예매됨' }
 ] }) => {
   if (seatRows.length === 0) {
     return (
