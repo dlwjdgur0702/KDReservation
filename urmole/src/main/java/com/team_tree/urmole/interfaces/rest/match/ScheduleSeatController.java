@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.team_tree.urmole.domain.payment.model.PaymentStatus;
 import com.team_tree.urmole.infrastructure.persistence.repository.ScheduleSeatRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -40,7 +41,7 @@ public class ScheduleSeatController {
 
         List<ScheduleSeatResponse> result = seats.stream().map(ss -> {
             // 결제 완료(paid)만 sold, 나머지는 available
-            String status = "paid".equals(ss.getPaymentStatus()) ? "sold" : "available";
+            String status = PaymentStatus.paid.name().equals(ss.getPaymentStatus()) ? "sold" : "available";
             return new ScheduleSeatResponse(
                 ss.getId(),
                 ss.getSeatId(),
