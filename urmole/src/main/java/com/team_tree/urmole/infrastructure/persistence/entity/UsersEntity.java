@@ -42,9 +42,7 @@ public class UsersEntity {
     private String name;
     private String password; //암호화된 비번이 저장
     private String phone;
-
-    @Builder.Default
-    private boolean phoneVerified = false;
+    private Boolean phoneVerified;
 
     private String provider; //oauth 구글, 카카오, 네이버
     private String providerId; //oauth 구글, 카카오, 네이버

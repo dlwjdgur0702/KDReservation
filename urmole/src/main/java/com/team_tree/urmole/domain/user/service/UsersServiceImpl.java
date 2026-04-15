@@ -18,6 +18,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.team_tree.urmole.application.service.auth.IdentityService;
 import com.team_tree.urmole.domain.auth.exception.AuthErrorCode;
 import com.team_tree.urmole.domain.user.exception.UsersRuntimeException;
 import com.team_tree.urmole.domain.user.model.Role;
@@ -55,6 +56,7 @@ public class UsersServiceImpl<UserEntity> implements UsersService {
     private final EmailService emailService;
 
     private final StringRedisTemplate redisTemplate; 
+    private final IdentityService identityService; // 추가 
 
     // modelMapper 대신 fromEntity custom mapper 사용.
     // private final ModelMapper modelMapper;
@@ -67,6 +69,13 @@ public class UsersServiceImpl<UserEntity> implements UsersService {
     @Override
     @Transactional
     public Users register(UsersRegisterDTO dto) { // Id 생성
+
+        Map<String, Object> identityData = identityService.getVerifiedIdentity(dto.getImpUid());
+        String verifiedPhone = (String) identityData.get("phone");
+
+        if (!dto.getPhone().equals(verifiedPhone)) {
+            throw new RuntimeException("본인인증 정보와 입력한 전화번호가 일치하지 않습니다.");
+        }
 
         if (usersRepository.existsByEmail(dto.getEmail())) {
             throw UsersRuntimeException.USER_ALREADY_EXISTS();
@@ -93,7 +102,7 @@ public class UsersServiceImpl<UserEntity> implements UsersService {
                 .provider("LOCAL")
                 .status(UserStatus.ACTIVE)
                 .phone(dto.getPhone())
-                .phoneVerified(false)
+                .phoneVerified(true)
                 .createdAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())
                 .build();

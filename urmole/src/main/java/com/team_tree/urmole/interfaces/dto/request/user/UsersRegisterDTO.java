@@ -35,5 +35,6 @@ public class UsersRegisterDTO { // 일반 회원 등록
     @NotBlank(message = "비밀번호 확인은 필수 입력 항목입니다.")
     private String password2; // 비번 재확인
 
-
-}
+    @NotBlank(message = "본인인증이 필요합니다.")
+    private String impUid; // 본인인증 완료 후 받은 impUid
+    }

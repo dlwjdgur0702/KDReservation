@@ -17,6 +17,7 @@ public class UserDetailResponseDTO {
     private String phone;
     private String provider;
     private String status;
+    private Boolean phoneVerified;
     private LocalDateTime createdAt;
 
 
@@ -29,6 +30,7 @@ public class UserDetailResponseDTO {
             .name(user.getName())
             .phone(user.getPhone()) 
             .provider(user.getProvider())
+            .phoneVerified(user.isPhoneVerified())
             .status(user.getStatus() != null ? user.getStatus().name() : "ACTIVE")
             .createdAt(user.getCreatedAt())
             .build();
