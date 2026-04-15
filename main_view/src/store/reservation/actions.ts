@@ -13,7 +13,6 @@ export const reservationActions = {
      * 첫 페이지 로드 (필터 변경 시 호출)
      */
     fetchMyReservations: async (statuses?: ReservationStatus[] | null) => {
-        console.log("[fetchMyReservations] 시작, statuses:", statuses);
         const {
             setReservations,
             setNextCursor,
@@ -35,23 +34,14 @@ export const reservationActions = {
                 params.statuses = statuses.join(",");
             }
 
-            console.log("[fetchMyReservations] API 호출 params:", params);
             const response: MyReservationResponse =
                 await reservationApi.getMyReservations(params);
-
-            console.log("[fetchMyReservations] API 응답:", response);
-            console.log("[fetchMyReservations] 예약 데이터 수:", response.data?.length);
-            console.log("[fetchMyReservations] nextCursor:", response.nextCursor);
-            console.log("[fetchMyReservations] hasNext:", response.hasNext);
 
             setReservations(response.data);
             setNextCursor(response.nextCursor);
             setHasNext(response.hasNext);
 
-            console.log("[fetchMyReservations] Store 상태 업데이트 완료");
         } catch (err) {
-            console.error("[fetchMyReservations] 에러 발생:", err);
-            console.error("[fetchMyReservations] 에러 상세:", JSON.stringify(err, null, 2));
             const message =
                 err instanceof Error
                     ? err.message
@@ -60,7 +50,6 @@ export const reservationActions = {
             console.error("예약 내역 조회 실패:", err);
         } finally {
             setIsLoading(false);
-            console.log("[fetchMyReservations] 로딩 상태 false로 설정");
         }
     },
 

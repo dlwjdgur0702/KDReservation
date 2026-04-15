@@ -34,7 +34,6 @@ public interface ReservationRepository extends JpaRepository<ReservationEntity, 
     java.util.Optional<ReservationEntity> findByReservationCode(@Param("reservationCode") String reservationCode);
 
     @EntityGraph(attributePaths = {
-        "scheduleSeats",
         "user",
         "payment",
         "matchScheduleEntity",

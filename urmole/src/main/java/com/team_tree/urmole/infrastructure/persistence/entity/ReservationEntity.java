@@ -22,6 +22,8 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+
+import org.hibernate.annotations.BatchSize;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -67,6 +69,7 @@ public class ReservationEntity {
     @ManyToOne
     private MatchScheduleEntity matchScheduleEntity;
 
+    @BatchSize(size = 100)
     @OneToMany(mappedBy = "reservation")
     private List<ScheduleSeatEntity> scheduleSeats;
 
