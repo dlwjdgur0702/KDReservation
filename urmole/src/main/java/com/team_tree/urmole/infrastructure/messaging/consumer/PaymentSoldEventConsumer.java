@@ -48,7 +48,7 @@ public class PaymentSoldEventConsumer {
                 .build();
 
             messagingTemplate.convertAndSend(
-                "/topic/seats/" + event.getScheduleId(),
+                "/topic/stadium/" + event.getScheduleId() + "/section/" + event.getSectionId(),
                 message
             );
 
