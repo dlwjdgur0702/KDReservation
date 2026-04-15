@@ -21,4 +21,33 @@ public interface ScheduleSeatRepository extends JpaRepository<ScheduleSeatEntity
     long countByMatchScheduleIdAndUsersId(@Param("scheduleId") Long scheduleId, @Param("userId") Long userId);
 
     long countByMatchScheduleId(Long scheduleId);
+
+    interface ScheduleSeatWithPaymentProjection {
+        Long getId();
+        Long getSeatId();
+        String getRowName();
+        Integer getSeatNumber();
+        Integer getPrice();
+        String getPaymentStatus();
+    }
+
+    @org.springframework.data.jpa.repository.Query("""
+        SELECT ss.id as id,
+               s.id as seatId,
+               s.rowName as rowName,
+               s.seatNumber as seatNumber,
+               sec.price as price,
+               p.status as paymentStatus
+        FROM ScheduleSeatEntity ss
+        JOIN ss.seat s
+        JOIN s.section sec
+        LEFT JOIN ss.reservation r
+        LEFT JOIN r.payment p
+        WHERE ss.matchSchedule.id = :scheduleId
+          AND sec.id = :sectionId
+    """)
+    List<ScheduleSeatWithPaymentProjection> findSeatsWithPaymentStatus(
+        @Param("scheduleId") Long scheduleId,
+        @Param("sectionId") Long sectionId
+    );
 }
