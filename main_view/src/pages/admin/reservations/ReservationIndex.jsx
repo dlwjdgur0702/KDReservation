@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { reservationApi } from '@/apis/reservation';
+import SearchFilterBar from '@/components/admins/reservations/SearchFilterBar';
 
 const ReservationIndex = () => {
     // 상태 관리
@@ -15,13 +16,12 @@ const ReservationIndex = () => {
     const ITEMS_PER_PAGE = 15;
 
     // 검색 및 필터 상태
-    const [isAdvancedSearchOpen, setIsAdvancedSearchOpen] = useState(false);
-    const [searchCategory, setSearchCategory] = useState('reservation_code');
-    const [searchTerm, setSearchTerm] = useState('');
     const [filters, setFilters] = useState({
-        team: '',
-        stadium: '',
-        date: ''
+        keyword: '',
+        status: '',
+        teamId: '',
+        startDate: '',
+        endDate: ''
     });
 
     // API 호출 함수
@@ -29,14 +29,15 @@ const ReservationIndex = () => {
         setLoading(true);
         setError(null);
         try {
+            // 필터 값 중 비어있는 항목을 제외
+            const cleanFilters = Object.fromEntries(
+                Object.entries(filters).filter(([_, value]) => value !== '' && value !== null)
+            );
+
             const params = {
                 page: currentPage - 1, // 백엔드 Pageable은 0부터 시작
                 size: ITEMS_PER_PAGE,
-                category: searchCategory,
-                term: searchTerm,
-                team: filters.team,
-                stadium: filters.stadium,
-                date: filters.date
+                ...cleanFilters
             };
             
             const data = await reservationApi.getAdminReservations(params);
@@ -50,21 +51,24 @@ const ReservationIndex = () => {
         } finally {
             setLoading(false);
         }
-    }, [currentPage, searchCategory, searchTerm, filters]);
+    }, [currentPage, filters]);
 
     // 필터/검색/페이지 변경 시 데이터 재호출
     useEffect(() => {
         fetchReservations();
     }, [fetchReservations]);
 
-    const handleSearchChange = (value) => {
-        setSearchTerm(value);
+    const handleFilterChange = (key, value) => {
+        setFilters(prev => ({ ...prev, [key]: value }));
+    };
+
+    const handleSearch = () => {
         setCurrentPage(1);
+        fetchReservations();
     };
 
     const resetFilters = () => {
-        setSearchTerm('');
-        setFilters({ team: '', stadium: '', date: '' });
+        setFilters({ keyword: '', status: '', teamId: '', startDate: '', endDate: '' });
         setCurrentPage(1);
     };
 
@@ -112,6 +116,15 @@ const ReservationIndex = () => {
                     <span className="text-sm text-gray-400 font-medium text-nowrap">전체 내역:</span>
                     <span className="text-primary font-bold">{totalElements}건</span>
                 </div>
+            </div>
+
+            <div className="mb-8">
+                <SearchFilterBar 
+                    filters={filters}
+                    onFilterChange={handleFilterChange}
+                    onSearch={handleSearch}
+                    onReset={resetFilters}
+                />
             </div>
 
             {/* Table Container */}

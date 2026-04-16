@@ -259,6 +259,12 @@ public class ReservationServiceImpl implements ReservationService {
     }
 
     @Override
+    public Page<ReservationResponseDTO> searchReservations(com.team_tree.urmole.interfaces.dto.request.reservation.ReservationSearchDTO dto, Pageable pageable) {
+        return reservationRepository.search(dto, pageable)
+                .map(ReservationResponseDTO::fromEntity);
+    }
+
+    @Override
     public Page<ReservationResponseDTO> findAllAsDTO(Pageable pageable) {
         return reservationRepository.findAll(pageable).map(ReservationResponseDTO::fromEntity);
     }

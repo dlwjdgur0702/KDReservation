@@ -68,6 +68,7 @@ public class ReservationEntity {
     private MatchScheduleEntity matchScheduleEntity;
 
     @OneToMany(mappedBy = "reservation")
+    @org.hibernate.annotations.BatchSize(size = 100)
     private List<ScheduleSeatEntity> scheduleSeats;
 
     @OneToOne(mappedBy = "reservation")

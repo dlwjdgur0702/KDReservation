@@ -13,25 +13,24 @@ import org.springframework.data.domain.Pageable;
 import com.team_tree.urmole.domain.reservation.model.ReservationStatus;
 import com.team_tree.urmole.infrastructure.persistence.entity.ReservationEntity;
 
-public interface ReservationRepository extends JpaRepository<ReservationEntity, Long> {
+public interface ReservationRepository extends JpaRepository<ReservationEntity, Long>, com.team_tree.urmole.domain.reservation.repository.ReservationCustomRepository {
 
     @Query("SELECT r FROM ReservationEntity r WHERE " +
            "(:status IS NULL OR r.status = :status) AND " +
            "(:term IS NULL OR " +
            "(:category = 'reservation_code' AND r.reservation_code LIKE %:term%) OR " +
            "(:category = 'email' AND r.user.email LIKE %:term%))")
-    @EntityGraph(attributePaths = {"scheduleSeats", "user", "payment", "matchScheduleEntity", "matchScheduleEntity.match", "matchScheduleEntity.match.stadium"})
-    Page<ReservationEntity> searchReservations(@Param("category") String category, 
-                                               @Param("term") String term, 
-                                               @Param("status") ReservationStatus status, 
+    @EntityGraph(attributePaths = {"user", "payment", "matchScheduleEntity", "matchScheduleEntity.match", "matchScheduleEntity.match.stadium"})
+    Page<ReservationEntity> searchReservations(@Param("category") String category,
+                                               @Param("term") String term,
+                                               @Param("status") ReservationStatus status,
                                                Pageable pageable);
 
     @EntityGraph(attributePaths = {"scheduleSeats", "user", "payment", "matchScheduleEntity", "matchScheduleEntity.match", "matchScheduleEntity.match.stadium"})
     java.util.Optional<ReservationEntity> findWithDetailsById(Long id);
 
-    @EntityGraph(attributePaths = {"scheduleSeats", "user", "payment", "matchScheduleEntity", "matchScheduleEntity.match", "matchScheduleEntity.match.stadium"})
+    @EntityGraph(attributePaths = {"user", "payment", "matchScheduleEntity", "matchScheduleEntity.match", "matchScheduleEntity.match.stadium"})
     Page<ReservationEntity> findAll(Pageable pageable);
-
     // 상태별 페이징 조회
     Page<ReservationEntity> findByStatus(ReservationStatus status, Pageable pageable);
 
