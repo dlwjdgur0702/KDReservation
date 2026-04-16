@@ -55,4 +55,13 @@ class TossPaymentHealthCheckerTest {
         assertThat(result.status()).isEqualTo("DOWN");
         assertThat(result.error()).contains("Connection refused");
     }
+
+    @Test
+    void getName_returnsTossPayment() {
+        // Act
+        String name = checker.getName();
+
+        // Assert
+        assertThat(name).isEqualTo("tossPayment");
+    }
 }

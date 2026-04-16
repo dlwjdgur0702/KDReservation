@@ -14,7 +14,6 @@ public class TossPaymentHealthChecker implements ServiceHealthChecker {
 
     private final RestTemplate restTemplate;
     private static final String TOSS_API_URL = "https://api.tosspayments.com/v1/health";
-    private static final long TIMEOUT_MS = 5000;
 
     @Override
     public String getName() {
