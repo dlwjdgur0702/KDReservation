@@ -23,8 +23,8 @@ public class UsersRegisterDTO { // 일반 회원 등록
 
     @NotBlank(message = "번호는 필수 입력 항목입니다.")
     @Pattern(
-        regexp = "^01(?:0|1|[6-9])-(?:\\d{3}|\\d{4})-\\d{4}$",
-        message = "휴대폰 번호는 하이픈(-)을 포함한 올바른 형식이어야 합니다. (예: 010-1234-5678)")
+        regexp = "^01[016789]\\d{7,8}$",
+        message = "휴대폰 번호는 숫자만 입력 가능하며 올바른 형식이어야 합니다.")
     private String phone;
 
     @Pattern(regexp = "^(?=.*[A-Za-z])(?=.*\\d)(?=.*[$@$!%*#?&])[A-Za-z\\d$@$!%*#?&]{8,}$", message = "비밀번호는 8자 이상, 영문, 숫자, 특수문자를 포함해야 합니다.")

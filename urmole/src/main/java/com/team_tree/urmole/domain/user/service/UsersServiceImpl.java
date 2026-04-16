@@ -73,7 +73,11 @@ public class UsersServiceImpl<UserEntity> implements UsersService {
         Map<String, Object> identityData = identityService.getVerifiedIdentity(dto.getImpUid());
         String verifiedPhone = (String) identityData.get("phone");
 
-        if (!dto.getPhone().equals(verifiedPhone)) {
+        // 하이픈 제거 후 숫자만 비교
+        String inputPhone = dto.getPhone().replaceAll("[^0-9]", "");
+        String normalizedVerifiedPhone = verifiedPhone != null ? verifiedPhone.replaceAll("[^0-9]", "") : "";
+
+        if (!inputPhone.equals(normalizedVerifiedPhone)) {
             throw new RuntimeException("본인인증 정보와 입력한 전화번호가 일치하지 않습니다.");
         }
 

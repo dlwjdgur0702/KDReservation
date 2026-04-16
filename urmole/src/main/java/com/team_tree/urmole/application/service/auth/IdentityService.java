@@ -5,6 +5,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+
+import com.team_tree.urmole.domain.user.exception.UsersRuntimeException;
+import com.team_tree.urmole.infrastructure.persistence.repository.UsersRepository;
+
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
@@ -19,6 +23,8 @@ public class IdentityService {
 
     @Qualifier("portoneV2Secret")
     private final String portoneV2Secret;
+
+    private final UsersRepository usersRepository;
 
     public Map<String, Object> getVerifiedIdentity(String impUid) {
         try {
@@ -40,9 +46,20 @@ public class IdentityService {
                 
                 log.info("[Identity] verifiedCustomer: {}", verifiedCustomer);
 
+                String name = verifiedCustomer != null ? String.valueOf(verifiedCustomer.get("name")) : null;
+                String phone = verifiedCustomer != null ? String.valueOf(verifiedCustomer.get("phoneNumber")) : null;
+
+                // DB 중복 체크 (이름과 전화번호 기준)
+                if (name != null && phone != null) {
+                    if (usersRepository.existsByNameAndPhone(name, phone)) {
+                        log.warn("[Identity] 중복 가입 시도 감지 - Name: {}, Phone: {}", name, phone);
+                        throw UsersRuntimeException.USER_ALREADY_EXISTS();
+                    }
+                }
+
                 Map<String, Object> result = new java.util.HashMap<>();
-                result.put("name", verifiedCustomer != null ? String.valueOf(verifiedCustomer.get("name")) : null);
-                result.put("phone", verifiedCustomer != null ? String.valueOf(verifiedCustomer.get("phoneNumber")) : null);
+                result.put("name", name);
+                result.put("phone", phone);
 
                 log.info("[Identity] 최종 추출 결과 - Name: {}, Phone: {}", result.get("name"), result.get("phone"));
                 

@@ -5,7 +5,7 @@ import LogoBrand from "../../components/users/login/UserLogoBrand";
 import logo from "../../assets/Headerlogo333.png";
 import InputFieldBox from "../../components/users/login/InputFieldBox";
 import UserButton from "../../components/users/login/UserButton";
-import { Icons } from "@/components";
+import { Icons, Modal } from "@/components";
 import { useNavigate } from "react-router-dom";
 import { register } from "../../apis/auth";
 import api from "../../apis/axios";
@@ -15,6 +15,7 @@ const RegisterPage = () => {
     const [formData, setFormData] = useState({ name: "", email: "", phone: "", password: "", password2: "" });
     const [isVerified, setIsVerified] = useState(false);
     const [verificationId, setVerificationId] = useState("");
+    const [isDuplicate, setIsDuplicate] = useState(false);
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -55,8 +56,12 @@ const RegisterPage = () => {
                 setIsVerified(true);
                 alert("본인인증이 완료되었습니다.");
             } catch (err) {
-                console.error("서버 검증 에러:", err);
-                alert("인증 정보 서버 검증에 실패했습니다.");
+                if (err.response?.data?.message?.includes("이미 가입된")) {
+                    setIsDuplicate(true);
+                } else {
+                    console.error("서버 검증 에러:", err);
+                    alert(err.response?.data?.message || "인증 정보 서버 검증에 실패했습니다.");
+                }
             }
         } catch (e) {
             console.error("인증 창 호출 에러:", e);
@@ -68,11 +73,20 @@ const RegisterPage = () => {
 
     const handleRegister = async () => {
         try {
-            // impUid 대신 vId(verificationId) 사용
-            await register({ ...formData, verificationId });
+            // 휴대폰 번호에서 숫자가 아닌 문자 제거 (데이터베이스에는 숫자만 저장)
+            const cleanedPhone = formData.phone.replace(/[^0-9]/g, "");
+
+            // 백엔드 DTO 규격(impUid)에 맞춰 데이터 전송
+            await register({ 
+                ...formData, 
+                phone: cleanedPhone,
+                impUid: verificationId 
+            });
+            
             alert("회원가입 성공!");
             navigate("/login");
         } catch (error) {
+            console.error("회원가입 상세 에러:", error.response?.data);
             alert(error.response?.data?.message || "회원가입 실패");
         }
     };
@@ -184,6 +198,38 @@ const RegisterPage = () => {
                     </div>
                 )}
             </FormContainer>
+
+            {/* 중복 가입 안내 모달 */}
+            <Modal
+                isOpen={isDuplicate}
+                onClose={() => setIsDuplicate(false)}
+                title="이미 가입된 계정이 있습니다"
+                description="입력하신 정보로 등록된 회원이 이미 존재합니다."
+            >
+                <div className="flex flex-col items-center py-4">
+                    <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mb-4">
+                        <Icons.users className="w-8 h-8 text-amber-600" />
+                    </div>
+                    <p className="text-center text-gray-600 text-sm leading-relaxed mb-8">
+                        해당 이름과 전화번호로 이미 가입된 계정이 있습니다.<br/>
+                        비밀번호 찾기를 이용하시거나 기존 계정으로 로그인해주세요.
+                    </p>
+                    <div className="flex gap-3 w-full">
+                        <button 
+                            onClick={() => setIsDuplicate(false)}
+                            className="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-xl transition-colors"
+                        >
+                            닫기
+                        </button>
+                        <button 
+                            onClick={() => navigate("/login")}
+                            className="flex-1 py-3 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl transition-all shadow-lg shadow-green-100"
+                        >
+                            로그인하러 가기
+                        </button>
+                    </div>
+                </div>
+            </Modal>
         </div>
     );
 };
