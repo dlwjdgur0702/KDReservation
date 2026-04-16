@@ -1,5 +1,7 @@
 package com.team_tree.urmole.application.service.admin.health;
 
+import java.time.Duration;
+
 import org.springframework.data.redis.connection.RedisConnection;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -12,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 public class RedisHealthChecker implements ServiceHealthChecker {
 
     private final RedisTemplate<String, String> redisTemplate;
+    private static final Duration TIMEOUT = Duration.ofSeconds(5);
 
     @Override
     public String getName() {
