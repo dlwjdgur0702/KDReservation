@@ -23,6 +23,7 @@ import com.team_tree.urmole.domain.reservation.exception.ReservationRuntimeExcep
 import com.team_tree.urmole.domain.reservation.model.Reservation;
 import com.team_tree.urmole.domain.reservation.model.ReservationStatus;
 import com.team_tree.urmole.domain.reservation.service.interfaces.ReservationService;
+import com.team_tree.urmole.domain.ticket.service.TicketService;
 import com.team_tree.urmole.infrastructure.persistence.entity.MatchScheduleEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.PaymentEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.ReservationEntity;
@@ -36,6 +37,7 @@ import com.team_tree.urmole.infrastructure.persistence.repository.UsersRepositor
 import com.team_tree.urmole.infrastructure.persistence.repository.MatchScheduleRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.PaymentRepository;
 import com.team_tree.urmole.interfaces.dto.request.reservation.ReservationRequestDTO;
+import com.team_tree.urmole.interfaces.dto.request.ticket.CreateTicketDTO;
 import com.team_tree.urmole.interfaces.dto.response.reservation.ReservationResponseDTO;
 import com.team_tree.urmole.interfaces.dto.response.reservation.MyPageReservationListResponse;
 import org.springframework.data.domain.PageRequest;
@@ -55,6 +57,7 @@ public class ReservationServiceImpl implements ReservationService {
     private final ScheduleSeatRepository scheduleSeatRepository;
     private final PaymentService paymentService;
     private final PaymentRepository paymentRepository;
+    private final TicketService ticketService;
     private final MatchSeatLockService matchSeatLockService;
     
     @Qualifier("portoneV2Secret")
@@ -140,6 +143,18 @@ public class ReservationServiceImpl implements ReservationService {
 
         ReservationEntity savedReservation = reservationRepository.save(reservation);
         
+
+        // TODO: create ScheduleSeat Entities For Reservation and Ticket
+        // Create Tickets and QRs
+        // Completed
+        List<Long> ss = scheduleSeatRepository.findByReservation(savedReservation)
+            .stream()
+            .map(data -> data.getId())
+            .toList();
+
+        CreateTicketDTO dto = new CreateTicketDTO(ss);
+        ticketService.createTicket(dto);
+
         return Reservation.fromEntity(savedReservation);
     }
 
