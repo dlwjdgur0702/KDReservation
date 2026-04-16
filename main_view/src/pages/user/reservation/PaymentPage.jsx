@@ -7,8 +7,8 @@ import { paymentApi } from '@/apis/payment';
 
 
 // 아이콘 이미지 import
-import KakaoPayIcon from '@/assets/payment_icon_yellow_large.png';
-import TossLogoIcon from '@/assets/Toss_Logo_Simple.png';
+import KakaoPayBtn from '@/assets/kakao_pay_btn.png';
+import TossPayBtn from '@/assets/toss_pay_btn.png';
 import CreditCardIcon from '@/assets/free-icon-creadit-card-17383439.png'
 import VirtualAccountIcon from '@/assets/free-icon-bank-account-3398016.png'
 
@@ -240,8 +240,8 @@ const PaymentPage = () => {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   {[
                     { id: 'card', name: '신용카드', iconSrc: CreditCardIcon, iconClassName: "w-10 h-12"},
-                    { id: 'kakao', name: '카카오페이', iconSrc: KakaoPayIcon, iconClassName: "w-12 h-12" },
-                    { id: 'toss', name: '토스', iconSrc: TossLogoIcon, iconClassName: "w-24 h-12" },
+                    { id: 'kakao', name: '카카오페이', iconSrc: KakaoPayBtn, iconClassName: "w-12 h-12" },
+                    { id: 'toss', name: '토스', iconSrc: TossPayBtn, iconClassName: "w-24 h-12" },
                     { id: 'vbank', name: '가상 계좌', iconSrc: VirtualAccountIcon, iconClassName: "w-10 h-12" }
                   ].map((method) => (
                     <button
@@ -252,14 +252,19 @@ const PaymentPage = () => {
                           ? 'border-[#4a7c59] bg-[#4a7c59]/5' 
                           : 'border-stone-100 bg-stone-50 hover:border-stone-200'}`}
                     >
-                      {method.icon ? (
-                        <span className="material-symbols-outlined text-stone-400">{method.icon}</span>
-                      ) : method.iconSrc ? (
-                        <img src={method.iconSrc} alt={method.name} className={`${method.iconClassName || "w-10 h-10"} object-contain`} />
-                      ) : (
-                        <div className={`w-10 h-10 rounded-md ${method.color}`}></div>
-                      )}
-                      <span className="text-xs font-bold tracking-tighter">{method.name}</span>
+                      {/* 아이콘 영역: 고정 높이 내에서 중앙 정렬 */}
+                      <div className="w-full h-20 flex items-center justify-center mb-2">
+                        <img 
+                          src={method.iconSrc} 
+                          alt={method.name} 
+                          className={`${method.iconClassName} object-contain`} 
+                        />
+                      </div>
+                      
+                      {/* 텍스트 영역: mt-auto로 항상 버튼 하단 동일 위치에 고정 */}
+                      <div className="mt-auto">
+                        <span className="text-xs font-bold tracking-tighter text-stone-700">{method.name}</span>
+                      </div>
                     </button>
                   ))}
                 </div>
