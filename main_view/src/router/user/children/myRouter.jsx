@@ -4,7 +4,8 @@ import { Navigate } from "react-router-dom";
 const LoadingFallback = () => <div>Loading...</div>
 
 const MyReservation = lazy(() => import("../../../pages/user/profile/MyReservationPage"))
-const MyProfile= lazy(() => import('../../../pages/user/profile/MyProfilePage'))
+const MyProfile = lazy(() => import('../../../pages/user/profile/MyProfilePage'))
+const MyReservationDetail = lazy(() => import('../../../pages/user/profile/MyReservationDetailPage'))
 
 const myRouter = [
     {
@@ -14,6 +15,10 @@ const myRouter = [
     {   
         path: "reservation",
         element: (<Suspense fallback={<LoadingFallback />}><MyReservation /></Suspense>),
+    },
+    {
+        path: "reservation/:reservationId",
+        element: (<Suspense fallback={<LoadingFallback />}><MyReservationDetail /></Suspense>),
     },
     {
         path: "profile",
