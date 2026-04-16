@@ -3,9 +3,11 @@ import { reservationActions, reservationSelectors } from "@/store";
 import ReservationCard from "@/components/user/reservation/ReservationCard";
 import ReservationFilterTab from "@/components/user/reservation/ReservationFilterTab";
 import InfiniteScrollContainer from "@/components/user/reservation/InfiniteScrollContainer";
+import { useNavigate } from "react-router-dom";
 
 const MyReservationPage = () => {
     // Store 상태
+    const navigate = useNavigate()
     const reservations = reservationSelectors.useReservations();
     const isLoading = reservationSelectors.useIsLoading();
     const isFetchingNextPage = reservationSelectors.useIsFetchingNextPage();
@@ -18,22 +20,22 @@ const MyReservationPage = () => {
 
     // 초기 로드
     useEffect(() => {
-        console.log("[MyReservationPage] 컴포넌트 마운트, 초기 데이터 로드 시작");
+        // console.log("[MyReservationPage] 컴포넌트 마운트, 초기 데이터 로드 시작");
         reservationActions.fetchMyReservations(null);
     }, []);
 
     // 상태 로깅
-    useEffect(() => {
-        console.log("[MyReservationPage] 상태 변경:", {
-            reservationsLength: reservations.length,
-            isLoading,
-            isFetchingNextPage,
-            hasNext,
-            error,
-            currentFilter,
-            activeTab,
-        });
-    }, [reservations, isLoading, isFetchingNextPage, hasNext, error, currentFilter, activeTab]);
+    // useEffect(() => {
+        // console.log("[MyReservationPage] 상태 변경:", {
+        //     reservationsLength: reservations.length,
+        //     isLoading,
+        //     isFetchingNextPage,
+        //     hasNext,
+        //     error,
+        //     currentFilter,
+        //     activeTab,
+        // });
+    // }, [reservations, isLoading, isFetchingNextPage, hasNext, error, currentFilter, activeTab]);
 
     // 필터 변경 핸들러
     const handleTabChange = useCallback((tabKey, statuses) => {
@@ -45,6 +47,10 @@ const MyReservationPage = () => {
     const handleLoadMore = useCallback(() => {
         reservationActions.fetchNextPage();
     }, []);
+
+    const handleDetailPage = useCallback((reservation) => {
+        navigate(`${reservation.id}`, { state : reservation })
+    }, [])
 
     // 빈 상태 렌더링
     if (!isLoading && reservations.length === 0) {
@@ -180,6 +186,7 @@ const MyReservationPage = () => {
                             <ReservationCard
                                 key={reservation.id}
                                 reservation={reservation}
+                                onClick={handleDetailPage}
                             />
                         ))}
                     </div>
