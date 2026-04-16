@@ -1,6 +1,9 @@
 package com.team_tree.urmole.domain.ticket.service;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -26,46 +29,72 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class TicketServiceImpl implements TicketService {
-    private TicketRepository ticketRepository;
-    private ScheduleSeatRepository scheduleSeatRepository;
-    private RedisRepository redisRepository;
-
+    private final TicketRepository ticketRepository;
+    private final ScheduleSeatRepository scheduleSeatRepository;
+    private final RedisRepository redisRepository;
 
     @Value("${com.team_tree.base.url}")
-    private String backendURL;
+    private String baseURL;
 
     @Transactional
     public void createTicket(CreateTicketDTO dto) {
         String ticketId = UUID.randomUUID().toString();
+        List<ScheduleSeatEntity> scheduleSeats = scheduleSeatRepository.findAllById(dto.getScheduleSeatIds());
 
-        ScheduleSeatEntity scheduleSeat = scheduleSeatRepository.findById(dto.getScheduleSeatId()).orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
+        List<TicketEntity> ticketEntities = new ArrayList<>();
+        for (ScheduleSeatEntity scheduleSeat : scheduleSeats) {
 
-        if (scheduleSeat.getReservation().getPayment().getStatus() != PaymentStatus.paid) {
-            throw TicketRuntimeException.NOT_PAID_TICKET();
+            if (scheduleSeat.getReservation().getPayment().getStatus() != PaymentStatus.paid) {
+                throw TicketRuntimeException.NOT_PAID_TICKET();
+            }
+
+            // Map<String, Object> claims = Ticket.getClaims(scheduleSeat);
+            LocalDateTime now = LocalDateTime.now();
+            // LocalDateTime matchDate = scheduleSeat.getMatchSchedule().getMatchDate();
+            // Long seconds = Duration.between(now, matchDate).getSeconds();
+
+            // if (seconds < 0) { throw TicketRuntimeException.DATE_PASSED(); }
+            // String token = JWTUtil.generateToken(claims, seconds);
+
+            TicketEntity ticket = TicketEntity.builder()
+                    .id(ticketId)
+                    .scheduleSeat(scheduleSeat)
+                    // .verifyToken(token)
+                    .createdAt(now)
+                    .updatedAt(now)
+                    .build();
+
+            ticketEntities.add(ticket);
         }
-
-        Map<String, Object> claims = Ticket.getClaims(scheduleSeat);
-        
-        String token = JWTUtil.generateToken(claims, 300);
-        
-        String redirectUrl = backendURL + "/api/tickets/qr/verify?token=" + token;
-
-        LocalDateTime now = LocalDateTime.now();
-        TicketEntity ticket = TicketEntity.builder()
-            .id(ticketId)
-            .scheduleSeat(scheduleSeat)
-            .redirectUrl(redirectUrl)
-            .createdAt(now)
-            .updatedAt(now)
-            .build();
-
-        ticketRepository.save(ticket);
+        ticketRepository.saveAll(ticketEntities);
     }
 
+    public List<Ticket> findTicketByReservationIdAndUserEmail(Long reservationId, String email) {
+        return ticketRepository.findAllByReservationIdAndUserEmail(reservationId, email).stream()
+                .map(Ticket::fromEntity).toList();
+    }
+
+    @Transactional
     public Object getQR(String ticketId, String currentUserEmail) {
         try {
-            TicketEntity entity = ticketRepository.findById(ticketId).orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
-            return QRGenerator.createQR(entity.getRedirectUrl());
+            TicketEntity entity = ticketRepository.findById(ticketId)
+                    .orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
+            if (!entity.getScheduleSeat().getUsers().getEmail().equals(currentUserEmail))
+                throw TicketRuntimeException.CAN_NOT_CREATE_QR();
+            ScheduleSeatEntity scheduleSeat = entity.getScheduleSeat();
+            Map<String, Object> claims = Ticket.getClaims(ticketId, scheduleSeat);
+            LocalDateTime now = LocalDateTime.now();
+            LocalDateTime matchDate = scheduleSeat.getMatchSchedule().getMatchDate();
+            Long seconds = Duration.between(now, matchDate).getSeconds();
+
+            if (seconds < 0) {
+                throw TicketRuntimeException.DATE_PASSED();
+            }
+            String token = JWTUtil.generateToken(claims, seconds);
+            entity.setVerifyToken(token);
+            ticketRepository.save(entity);
+            String url = baseURL + "/api/tickets/qr/verify?token=" + token;
+            return QRGenerator.createQR(url);
         } catch (Exception e) {
             throw TicketRuntimeException.CAN_NOT_CREATE_QR();
         }
@@ -73,16 +102,31 @@ public class TicketServiceImpl implements TicketService {
 
     public boolean verifyQR(String token) {
         Map<String, Object> claims = JWTUtil.validateToken(token);
-        Long ticketId = (Long) claims.get("id");
-        Long scheduleSeatId = (Long) claims.get("seatId");
-        Long reservationId = (Long) claims.get("reservationId");
-        Long paymentId = (Long) claims.get("paymentId");
-        String email = (String) claims.get("email");
-        String matchScheduleId = (String) claims.get("matchScheduleId");
-        String seatId = (String) claims.get("seatId");
-        String sectionId = (String) claims.get("sectionId");
+        String ticketId = (String) claims.get("ticketId");
 
-        String key = "ticket:" + ticketId + ":" + scheduleSeatId + ":" + reservationId + ":" + paymentId + ":" + email + ":" + matchScheduleId + ":" + ":" + sectionId + seatId;;
+        Number reservationIdNum = (Number) claims.get("reservationId");
+        Long reservationId = reservationIdNum.longValue();
+
+        Number paymentIdNum = (Number) claims.get("paymentId");
+        Long paymentId = paymentIdNum.longValue();
+
+        Number matchScheduleIdNum = (Number) claims.get("matchScheduleId");
+        Long matchScheduleId = matchScheduleIdNum.longValue();
+
+        Number seatIdNum = (Number) claims.get("seatId");
+        Long seatId = seatIdNum.longValue();
+
+        Number sectionIdNum = (Number) claims.get("sectionId");
+        Long sectionId = sectionIdNum.longValue();
+
+        Number scheduleSeatIdNum = (Number) claims.get("sectionId");
+        Long scheduleSeatId = scheduleSeatIdNum.longValue();
+        
+        String email = (String) claims.get("email");
+        
+        String key = "ticket:" + ticketId + ":" + scheduleSeatId + ":" + reservationId + ":" + paymentId + ":" + email
+                + ":" + matchScheduleId + ":" + sectionId + ":" + seatId;
+        ;
         Long expired = 3600L * 24L;
 
         if (redisRepository.exists(key)) {

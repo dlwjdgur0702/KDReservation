@@ -1,5 +1,7 @@
 package com.team_tree.urmole.interfaces.dto.request.ticket;
 
+import java.util.List;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -8,5 +10,5 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CreateTicketDTO {
-    private Long scheduleSeatId;
+    private List<Long> scheduleSeatIds;
 }

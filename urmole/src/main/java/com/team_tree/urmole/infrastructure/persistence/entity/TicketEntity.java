@@ -28,7 +28,8 @@ public class TicketEntity {
     @ManyToOne
     private ScheduleSeatEntity scheduleSeat;
 
-    private String redirectUrl;
+    @Column(unique = true, length = 1000)
+    private String verifyToken;
 
     @CreatedDate
     @Column(updatable = false)
@@ -38,4 +39,8 @@ public class TicketEntity {
     @LastModifiedDate
     @Builder.Default
     private LocalDateTime updatedAt = LocalDateTime.now();
+
+    public void setVerifyToken(String verifyToken) {
+        this.verifyToken = verifyToken;
+    }
 }

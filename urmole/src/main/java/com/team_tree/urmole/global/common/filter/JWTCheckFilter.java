@@ -72,6 +72,8 @@ public class JWTCheckFilter extends OncePerRequestFilter {
             return true;
         }
 
+        if (path.startsWith("/api/tickets/qr/verify")) return true;
+
         // 마이페이지 예약 내역은 인증 필요 (필터 적용)
         if (path.startsWith("/api/reservations/my")) {
             return false;

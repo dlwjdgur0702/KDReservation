@@ -26,4 +26,8 @@ public class TicketRuntimeException extends RuntimeException {
     public static TicketRuntimeException NOT_PAID_TICKET() {
         return new TicketRuntimeException(TicketErrorCode.NOT_PAID_TICKET);
     }
+
+    public static TicketRuntimeException DATE_PASSED() {
+        return new TicketRuntimeException(TicketErrorCode.DATE_PASSED);
+    }
 }
