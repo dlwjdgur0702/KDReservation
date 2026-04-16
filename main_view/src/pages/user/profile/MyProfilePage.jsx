@@ -176,7 +176,7 @@ const MyProfilePage = () => {
                                                     className={`w-7 h-7 rounded-lg ${user.provider !== 'KAKAO' && 'grayscale'}`}
                                                 />
                                                 <span className="text-sm font-bold">Kakao</span>
-                                                {user.provider === 'KAKAO' && <span className="material-symbols-outlined text-base">check_circle</span>}
+                                                {user.provider === 'KAKAO'}
                                             </div>
 
                                             {/* 구글 */}
@@ -190,7 +190,7 @@ const MyProfilePage = () => {
                                                     className={`w-4 h-4 ${user.provider !== 'GOOGLE' && 'grayscale'}`}
                                                 />
                                                 <span className="text-sm font-bold">Google</span>
-                                                {user.provider === 'GOOGLE' && <span className="material-symbols-outlined text-[#3f6838] text-base">check_circle</span>}
+                                                {user.provider === 'GOOGLE'}
                                             </div>
                                             {user.provider === 'LOCAL' && (
                                                 <span className="text-lg text-slate-400 font-bold self-center italic">일반 계정으로 이용 중</span>

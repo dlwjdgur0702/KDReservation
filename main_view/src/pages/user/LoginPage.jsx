@@ -2,12 +2,14 @@ import React, { useEffect, useState } from "react";
 import logo from "../../assets/Headerlogo333.png";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import LogoBrand from "../../components/users/login/UserLogoBrand";
-import { loginActions, loginSelectors } from "@/store";
+import { loginActions, loginSelectors, useLoginStore } from "@/store";
 import { useForm } from "react-hook-form";
+import { ErrorMessage } from "@/components";
 
 
 const LoginPage = () => {
     const [showPassword, setShowPassword] = useState(false);
+    const serverError = loginSelectors.useError()
     const isAuthenticated = loginSelectors.useIsAuthenticated();
 
     const {
@@ -15,19 +17,29 @@ const LoginPage = () => {
         handleSubmit,
         formState: { errors },
         setError,
-        clearErrors
+        clearErrors,
+        watch
     } = useForm({
-        initState: {
+        defaultValues: {
             email: "",
             password: ""
         }
     })
 
-    // useEffect(() => {
-    //     if (isAuthenticated) {
-    //         window.location.href = "/";
-    //     }
-    // }, [isAuthenticated]);
+    const watchAllFields = watch()
+
+    useEffect(() => {
+        if (isAuthenticated) {
+            window.location.href = "/";
+        }
+    }, [isAuthenticated]);
+
+    useEffect(() => {
+        
+        if (serverError) {
+            setError("email", { type: "manual", message: serverError })
+        }
+    }, [serverError]);
     
     const navigate = useNavigate();
 
@@ -42,15 +54,17 @@ const LoginPage = () => {
     const handleGoogleLogin = () => {
         loginActions.googleAuthorize()
     }
-
+    // console.log(error)
     return (
         <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 relative overflow-hidden">
+           
             {/* 배경 흐림 효과 요소 */}
             <div className="absolute top-0 right-0 w-96 h-96 bg-green-200/30 rounded-full -mr-48 -mt-24 blur-3xl" />
             <div className="absolute bottom-0 left-0 w-64 h-64 bg-lime-200/30 rounded-full -ml-32 -mb-16 blur-3xl" />
 
             {/* 메인 로그인 박스 영역 (main 태그가 내용물을 감싸도록 수정) */}
             <main className="flex flex-1 items-center justify-center px-6 py-12 z-10">
+                
                 <div className="w-full max-w-md">
                     <div className="bg-white rounded-2xl shadow-lg p-8 md:p-10">
                         
@@ -74,7 +88,10 @@ const LoginPage = () => {
                                 <div className="relative">
                                     <input
                                         type={showPassword ? "text" : "password"}
-                                        {...register("password", {required: "비밀번호를 입력해주세요."})}
+                                        {...register("password", {
+                                            required: "비밀번호를 입력해주세요.",
+                                            minLength: { value: 8, message: "최소 8자 이상 입력해주세요." }
+                                        })}
                                         className="w-full px-4 py-3 rounded-lg
                                     bg-slate-100 focus:outline-none focus:ring-2 focus:ring-green-400">
                                     </input>
@@ -89,6 +106,17 @@ const LoginPage = () => {
                                 </div>
                             </div>
 
+                            {/* 에러 메시지 출력부: 우선순위 조정 */}
+                            <div className="min-h-[24px]"> {/* 에러 메시지 유무에 따른 덜컹거림 방지 */}
+                                {errors.email ? (
+                                    <ErrorMessage message={errors.email.message} />
+                                ) : errors.password ? (
+                                    <ErrorMessage message={errors.password.message} />
+                                ) : serverError ? (
+                                    <ErrorMessage message={serverError} />
+                                ) : null}
+                            </div>
+                            {/* {errors.password && (<ErrorMessage message={errors.password.message} />)} */}
                             <div className="flex justify-between items-center text-sm">
                                 <label className="flex items-center gap-2">
                                     <input type="checkbox" />Remember me
@@ -98,7 +126,7 @@ const LoginPage = () => {
 
                             <button
                                 type="submit"
-                                onClick={() => navigate('/')}
+                                // onClick={() => navigate('/')}
                                 className="w-full bg-green-500 hover:bg-green-700 text-white font-bold 
                             py-3 rounded-lg transition">
                                 로그인

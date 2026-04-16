@@ -18,6 +18,8 @@ import com.team_tree.urmole.interfaces.dto.response.user.UserDetailResponseDTO;
 
 public interface UsersService {
 
+    // public Users login(String email, String password);
+
     public Users findById(Long id);
 
     public Page<Users> findAll(Pageable pageable);
