@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.team_tree.urmole.domain.payment.model.PaymentStatus;
 import com.team_tree.urmole.domain.ticket.exception.TicketRuntimeException;
 import com.team_tree.urmole.domain.ticket.model.Ticket;
 import com.team_tree.urmole.global.common.util.JWTUtil;
@@ -36,17 +37,17 @@ public class TicketServiceImpl implements TicketService {
     @Transactional
     public void createTicket(CreateTicketDTO dto) {
         String ticketId = UUID.randomUUID().toString();
+
         ScheduleSeatEntity scheduleSeat = scheduleSeatRepository.findById(dto.getScheduleSeatId()).orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
 
-        // TODO: Schedule Seat 안에 있는 예약 -> 결제 entity로 가서 결제 검증.
+        if (scheduleSeat.getReservation().getPayment().getStatus() != PaymentStatus.paid) {
+            throw TicketRuntimeException.NOT_PAID_TICKET();
+        }
 
-        // TODO: JWT 발급 클레임 설정하기
         Map<String, Object> claims = Ticket.getClaims(scheduleSeat);
         
-        // TODO: expireDate 계산.
-        String token = JWTUtil.generateToken(claims, 0);
+        String token = JWTUtil.generateToken(claims, 300);
         
-        // TODO: QRCode 생성 url 만들기
         String redirectUrl = backendURL + "/api/tickets/qr/verify?token=" + token;
 
         LocalDateTime now = LocalDateTime.now();
@@ -68,16 +69,22 @@ public class TicketServiceImpl implements TicketService {
         } catch (Exception e) {
             throw TicketRuntimeException.CAN_NOT_CREATE_QR();
         }
-        
     }
 
     public boolean verifyQR(String token) {
         Map<String, Object> claims = JWTUtil.validateToken(token);
+        Long ticketId = (Long) claims.get("id");
+        Long scheduleSeatId = (Long) claims.get("seatId");
+        Long reservationId = (Long) claims.get("reservationId");
+        Long paymentId = (Long) claims.get("paymentId");
+        String email = (String) claims.get("email");
+        String matchScheduleId = (String) claims.get("matchScheduleId");
+        String seatId = (String) claims.get("seatId");
+        String sectionId = (String) claims.get("sectionId");
 
-        // TODO: 클레임으로 Key 만들기.
-        String key = "temp";
-        Long expired = 1L;
-        // TODO: redis 처리 -> 캐시된 정보가 존재하다면 이미 사용된 티켓 -> 사용하지 않았다면 캐시
+        String key = "ticket:" + ticketId + ":" + scheduleSeatId + ":" + reservationId + ":" + paymentId + ":" + email + ":" + matchScheduleId + ":" + ":" + sectionId + seatId;;
+        Long expired = 3600L * 24L;
+
         if (redisRepository.exists(key)) {
             throw TicketRuntimeException.ALREADY_USED_TICKET();
         }

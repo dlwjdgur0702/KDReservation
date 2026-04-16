@@ -297,6 +297,10 @@ public class ReservationServiceImpl implements ReservationService {
         }
     }
 
+
+    /**
+     * 내 예약 목록 조회
+     */
     @Override
     @Transactional(readOnly = true)
     public MyPageReservationListResponse findMyReservations(

@@ -23,7 +23,13 @@ public class Ticket {
 
     public static Map<String, Object> getClaims(ScheduleSeatEntity entity) {
         Map<String, Object> claims = new HashMap<>();
-        // TODO: 클레임 값 설정하기.
+        claims.put("id", entity.getId());
+        claims.put("reservationId", entity.getReservation().getId());
+        claims.put("paymentId", entity.getReservation().getPayment().getId());
+        claims.put("email", entity.getUsers().getEmail());
+        claims.put("matchScheduleId", entity.getMatchSchedule().getId());
+        claims.put("seatId", entity.getSeat().getId());
+        claims.put("sectionId", entity.getSeat().getSection().getId());
         return claims;
     }
 }

@@ -21,5 +21,9 @@ public class TicketRuntimeException extends RuntimeException {
 
     public static TicketRuntimeException ALREADY_USED_TICKET() {
         return new TicketRuntimeException(TicketErrorCode.ALREADY_USED_TICKET);
-    }   
+    }
+
+    public static TicketRuntimeException NOT_PAID_TICKET() {
+        return new TicketRuntimeException(TicketErrorCode.NOT_PAID_TICKET);
+    }
 }

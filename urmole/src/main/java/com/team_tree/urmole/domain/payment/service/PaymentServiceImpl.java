@@ -9,7 +9,6 @@ import org.springframework.transaction.annotation.Transactional;
 import com.team_tree.urmole.domain.payment.model.Payment;
 import com.team_tree.urmole.domain.payment.model.PaymentStatus;
 import com.team_tree.urmole.domain.payment.service.interfaces.PaymentService;
-import com.team_tree.urmole.domain.reservation.model.ReservationStatus;
 import com.team_tree.urmole.infrastructure.persistence.entity.PaymentEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.ReservationEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.PaymentRepository;
