@@ -3,6 +3,7 @@ package com.team_tree.urmole.application.service.admin.health;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
 import org.springframework.stereotype.Component;
@@ -13,9 +14,10 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Component
 @RequiredArgsConstructor
+@ConditionalOnBean(KafkaTemplate.class)
 public class KafkaHealthChecker implements ServiceHealthChecker {
 
-    private final KafkaTemplate<String, String> kafkaTemplate;
+    private final KafkaTemplate<String, Object> kafkaTemplate;
     private static final String HEALTH_CHECK_TOPIC = "health-check-topic";
     private static final long TIMEOUT_SECONDS = 5;
 
@@ -30,8 +32,9 @@ public class KafkaHealthChecker implements ServiceHealthChecker {
 
         try {
             // Try to send a test message to check Kafka connectivity
-            CompletableFuture<SendResult<String, String>> future =
-                kafkaTemplate.send(HEALTH_CHECK_TOPIC, "health-check-ping");
+            @SuppressWarnings("unchecked")
+            CompletableFuture<SendResult<String, Object>> future =
+                (CompletableFuture<SendResult<String, Object>>) kafkaTemplate.send(HEALTH_CHECK_TOPIC, "health-check-ping");
 
             // Wait for the send operation with timeout
             future.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);

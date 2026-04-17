@@ -19,7 +19,7 @@ import org.springframework.kafka.support.SendResult;
 class KafkaHealthCheckerTest {
 
     @Mock
-    private KafkaTemplate<String, String> kafkaTemplate;
+    private KafkaTemplate<String, Object> kafkaTemplate;
 
     private KafkaHealthChecker checker;
 
@@ -32,8 +32,8 @@ class KafkaHealthCheckerTest {
     void check_returnsUp_whenKafkaIsConnected() throws Exception {
         // Arrange
         @SuppressWarnings("unchecked")
-        SendResult<String, String> sendResult = mock(SendResult.class);
-        CompletableFuture<SendResult<String, String>> future = CompletableFuture.completedFuture(sendResult);
+        SendResult<String, Object> sendResult = mock(SendResult.class);
+        CompletableFuture<SendResult<String, Object>> future = CompletableFuture.completedFuture(sendResult);
         when(kafkaTemplate.send(anyString(), anyString())).thenReturn(future);
 
         // Act
@@ -48,7 +48,7 @@ class KafkaHealthCheckerTest {
     @Test
     void check_returnsDown_whenKafkaConnectionFails() throws Exception {
         // Arrange
-        CompletableFuture<SendResult<String, String>> future = new CompletableFuture<>();
+        CompletableFuture<SendResult<String, Object>> future = new CompletableFuture<>();
         future.completeExceptionally(new RuntimeException("Connection refused"));
         when(kafkaTemplate.send(anyString(), anyString())).thenReturn(future);
 
@@ -63,7 +63,7 @@ class KafkaHealthCheckerTest {
     @Test
     void check_returnsDown_whenKafkaTimesOut() throws Exception {
         // Arrange
-        CompletableFuture<SendResult<String, String>> future = new CompletableFuture<>();
+        CompletableFuture<SendResult<String, Object>> future = new CompletableFuture<>();
         // Do not complete the future to simulate timeout
         when(kafkaTemplate.send(anyString(), anyString())).thenReturn(future);
 
