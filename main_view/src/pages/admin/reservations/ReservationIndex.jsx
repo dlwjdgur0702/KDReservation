@@ -99,7 +99,7 @@ const ReservationIndex = () => {
     return (
         <div className="p-6 md:p-8 max-w-7xl mx-auto animate-fade-in-up">
             <AdminContentHeader
-                title="예약 관리"
+                title="예약"
                 summery={`총 ${totalElements}건의 예약 내역을 관리합니다.`}
                 searchValue={filters.keyword}
                 onSearchChange={(val) => handleFilterChange('keyword', val)}
