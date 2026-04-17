@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import com.team_tree.urmole.infrastructure.persistence.repository.ReservationRepository;
 import com.team_tree.urmole.interfaces.dto.response.dash.ReservationCountDTO;
 import com.team_tree.urmole.interfaces.dto.response.dash.ReservationTotalRevenueDTO;
+import com.team_tree.urmole.interfaces.dto.response.health.HealthResponse;
 
 import lombok.RequiredArgsConstructor;
 
@@ -14,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class DashboardService {
     private final ReservationRepository reservationRepository;
+    private final HealthCheckService healthCheckService;
 
     /**
      * Calculates reservation count comparison between current month and previous month.
@@ -59,5 +61,14 @@ public class DashboardService {
         }
 
         return new ReservationTotalRevenueDTO(thisMonthRevenue, prevMonthRevenue, growthRate);
+    }
+
+    /**
+     * Checks the health of all registered services.
+     *
+     * @return HealthResponse containing overall status and individual service statuses
+     */
+    public HealthResponse checkHealth() {
+        return healthCheckService.checkAll();
     }
 }

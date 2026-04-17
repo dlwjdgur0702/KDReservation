@@ -29,4 +29,10 @@ public class AdminDashController {
     public ResponseEntity<?> findTotalRevenueOnMonth() {
         return ResponseEntity.ok(dashboardService.findTotalRevenueOnMonth());
     }
+
+    @GetMapping("health")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    public ResponseEntity<?> checkHealth() {
+        return ResponseEntity.ok(dashboardService.checkHealth());
+    }
 }
