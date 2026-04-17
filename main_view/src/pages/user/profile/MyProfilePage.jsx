@@ -2,6 +2,8 @@ import { Button, Icons } from "@/components";
 import axios from "axios";
 import { useEffect, useState } from "react";
 
+import kakao_small_logo from "../../../assets/kakao_small_logo.png"
+
 const MyProfilePage = () => {
     const [user, setUser] = useState({
         email: '',
@@ -171,7 +173,7 @@ const MyProfilePage = () => {
                                                 : 'bg-white border-slate-100 text-slate-300 opacity-40'
                                                 }`}>
                                                 <img
-                                                    src="https://developers.kakao.com/assets/img/about/logos/kakaolink/kakaolink_btn_medium.png"
+                                                    src={kakao_small_logo}
                                                     alt="kakao"
                                                     className={`w-7 h-7 rounded-lg ${user.provider !== 'KAKAO' && 'grayscale'}`}
                                                 />
