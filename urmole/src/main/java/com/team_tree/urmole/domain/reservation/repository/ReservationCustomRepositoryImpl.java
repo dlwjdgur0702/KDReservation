@@ -20,12 +20,13 @@ public class ReservationCustomRepositoryImpl implements ReservationCustomReposit
         LocalDateTime startOfMonth = LocalDateTime.of(year, month, 1, 0, 0);
         LocalDateTime endOfMonth = startOfMonth.plusMonths(1);
 
-        return queryFactory
+        Long result = queryFactory
                 .select(reservation.id.count())
                 .from(reservation)
                 .where(reservation.createdAt.goe(startOfMonth)
                         .and(reservation.createdAt.lt(endOfMonth)))
                 .fetchOne();
+        return result != null ? result : 0L;
     }
 
     public long findTotalRevenueOnMonth(int year, int month) {
@@ -33,12 +34,13 @@ public class ReservationCustomRepositoryImpl implements ReservationCustomReposit
         LocalDateTime startOfMonth = LocalDateTime.of(year, month, 1, 0, 0);
         LocalDateTime endOfMonth = startOfMonth.plusMonths(1);
 
-        return queryFactory
+        Integer result = queryFactory
                 .select(reservation.total_amount.sum())
                 .from(reservation)
                 .where(reservation.createdAt.goe(startOfMonth)
                         .and(reservation.createdAt.lt(endOfMonth)))
                 .fetchOne();
+        return result != null ? result.longValue() : 0L;
     }
 
 

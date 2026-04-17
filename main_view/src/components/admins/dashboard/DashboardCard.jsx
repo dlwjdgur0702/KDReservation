@@ -9,6 +9,7 @@ const DashboardCard = ({
     accentColor = 'primary', // primary, emerald, amber, blue
     size = 'default', // default, compact
     className = '',
+    onClick,
 }) => {
     // 색상별 클래스 매핑
     const colorClasses = {
@@ -51,7 +52,7 @@ const DashboardCard = ({
     };
 
     return (
-        <div className={`relative group overflow-hidden h-full ${className}`}>
+        <div className={`relative group overflow-hidden h-full ${className}`} onClick={onClick}>
             {/* Animated background */}
             <div className="absolute inset-0 bg-dark-surface/80 backdrop-blur-sm transition-all duration-500 rounded-2xl" />
 
@@ -81,6 +82,7 @@ DashboardCard.propTypes = {
     accentColor: PropTypes.oneOf(['primary', 'emerald', 'amber', 'blue']),
     size: PropTypes.oneOf(['default', 'compact']),
     className: PropTypes.string,
+    onClick: PropTypes.func,
 };
 
 export default DashboardCard;
