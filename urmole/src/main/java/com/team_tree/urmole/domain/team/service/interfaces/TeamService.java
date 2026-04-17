@@ -13,6 +13,8 @@ public interface TeamService {
 
     public Team findById(Long id);
 
+    public Team findMyTeam();
+
     public List<Team> findAll();
 
     public Team update(Long id, TeamRequestDTO dto);

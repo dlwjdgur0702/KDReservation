@@ -15,6 +15,12 @@ export const getTeam = async (teamId) => {
     return response.data;
 };
 
+// 내 팀 조회
+export const getMyTeam = async () => {
+    const response = await api.get('/teams/my');
+    return response.data;
+};
+
 // 팀 생성
 export const createTeam = async (teamData) => {
     const response = await api.post('/teams', teamData);
