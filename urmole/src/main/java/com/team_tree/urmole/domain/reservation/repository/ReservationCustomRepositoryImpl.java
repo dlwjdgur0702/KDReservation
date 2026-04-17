@@ -12,7 +12,7 @@ import lombok.RequiredArgsConstructor;
 
 @Repository
 @RequiredArgsConstructor
-public class ReservationCustomRepositoryImpl {
+public class ReservationCustomRepositoryImpl implements ReservationCustomRepository {
     private final JPAQueryFactory queryFactory;
 
     public long findReservationCountOnMonth(int year, int month) {
