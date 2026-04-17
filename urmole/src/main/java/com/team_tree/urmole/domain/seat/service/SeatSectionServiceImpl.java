@@ -123,7 +123,7 @@ public class SeatSectionServiceImpl implements SeatSectionService {
                 .status(seatSection.getStatus() == null ? entity.getStatus() : seatSection.getStatus())
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(LocalDateTime.now())
-                .stadium(entity.getStadium() == null ? entity.getStadium() : seatSection.getStadium().toEntity())
+                .stadium(seatSection.getStadium() == null ? entity.getStadium() : seatSection.getStadium().toEntity())
                 .build();
 
         SeatSectionEntity updateSeatSection = seatSectionRepository.save(section);
