@@ -9,7 +9,6 @@ import {
     addTeamLogo,
     updateTeamLogo,
     deleteTeamLogo,
-    // @ts-expect-error - .js file import
 } from "../../apis/team.js";
 import { useTeamStore } from "./index";
 import type { TeamRequest } from "./types.js";
