@@ -3,7 +3,7 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import { reservationApi } from '@/apis/reservation';
 import { UserDefaultCard } from "@/components/common/card";
 import { useLoginStore } from '@/store/login';
-import { matchScheduleApi } from '@/apis/matchSchedule';
+import { getSchedule } from '@/apis/schedule';
 
 const PaymentSuccessPage = () => {
   const [searchParams] = useSearchParams();
@@ -42,7 +42,7 @@ const PaymentSuccessPage = () => {
         console.log("추출된 스케줄 ID:", scheduleId);
 
         if (scheduleId) {
-          const matchDetail = await matchScheduleApi.getScheduleDetail(scheduleId);
+          const matchDetail = await getSchedule(scheduleId);
           setMatchData(matchDetail);
           setReservationData(confirmed);
         } else {

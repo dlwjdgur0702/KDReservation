@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import org.springframework.stereotype.Repository;
 
 import com.querydsl.jpa.impl.JPAQueryFactory;
+import com.team_tree.urmole.domain.reservation.model.ReservationStatus;
 import com.team_tree.urmole.infrastructure.persistence.entity.QReservationEntity;
 
 import lombok.RequiredArgsConstructor;
@@ -24,7 +25,8 @@ public class ReservationCustomRepositoryImpl implements ReservationCustomReposit
                 .select(reservation.id.count())
                 .from(reservation)
                 .where(reservation.createdAt.goe(startOfMonth)
-                        .and(reservation.createdAt.lt(endOfMonth)))
+                        .and(reservation.createdAt.lt(endOfMonth))
+                        .and(reservation.status.eq(ReservationStatus.paid)))
                 .fetchOne();
         return result != null ? result : 0L;
     }
@@ -38,7 +40,8 @@ public class ReservationCustomRepositoryImpl implements ReservationCustomReposit
                 .select(reservation.total_amount.sum())
                 .from(reservation)
                 .where(reservation.createdAt.goe(startOfMonth)
-                        .and(reservation.createdAt.lt(endOfMonth)))
+                        .and(reservation.createdAt.lt(endOfMonth))
+                        .and(reservation.status.eq(ReservationStatus.paid)))
                 .fetchOne();
         return result != null ? result.longValue() : 0L;
     }

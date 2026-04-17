@@ -118,12 +118,12 @@ public class SeatSectionServiceImpl implements SeatSectionService {
                 .priceMultiplier(seatSection.getPriceMultiplier() == null ? entity.getPriceMultiplier() : seatSection.getPriceMultiplier())
                 .price(seatSection.getPrice() == null ? entity.getPrice() : seatSection.getPrice())
                 .color(seatSection.getColor() == null ? entity.getColor() : seatSection.getColor())
-                .sectionLayout(seatSection.getSectionLayout())
-                .seatStartDirection(seatSection.getSeatStartDirection())
-                .status(seatSection.getStatus())
+                .sectionLayout(seatSection.getSectionLayout() == null ? entity.getSectionLayout() : seatSection.getSectionLayout())
+                .seatStartDirection(seatSection.getSeatStartDirection() == null ? entity.getSeatStartDirection() : seatSection.getSeatStartDirection())
+                .status(seatSection.getStatus() == null ? entity.getStatus() : seatSection.getStatus())
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(LocalDateTime.now())
-                .stadium(entity.getStadium())
+                .stadium(entity.getStadium() == null ? entity.getStadium() : seatSection.getStadium().toEntity())
                 .build();
 
         SeatSectionEntity updateSeatSection = seatSectionRepository.save(section);
