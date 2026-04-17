@@ -1,6 +1,7 @@
 package com.team_tree.urmole.domain.reservation.repository;
 
 import com.querydsl.core.types.dsl.BooleanExpression;
+import com.querydsl.core.types.dsl.Expressions;
 import com.querydsl.jpa.impl.JPAQuery;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import com.team_tree.urmole.domain.reservation.model.ReservationStatus;
@@ -30,12 +31,13 @@ public class ReservationRepositoryImpl implements ReservationCustomRepository {
                 .selectFrom(reservation)
                 .leftJoin(reservation.user).fetchJoin()
                 .leftJoin(reservation.matchScheduleEntity).fetchJoin()
-                // scheduleSeats는 @BatchSize로 처리되므로 여기서 fetchJoin 하지 않음
+                .leftJoin(reservation.payment).fetchJoin()
                 .where(
                         keywordEq(reservation, dto.getKeyword()),
                         statusEq(reservation, dto.getStatus()),
-                        teamIdEq(reservation, dto.getTeamId()),
-                        dateBetween(reservation, dto.getStartDate(), dto.getEndDate())
+                        reservationDateEq(reservation, dto.getReservationDate()),
+                        matchDateEq(reservation, dto.getMatchDate()),
+                        paymentDateEq(reservation, dto.getPaymentDate())
                 )
                 .offset(pageable.getOffset())
                 .limit(pageable.getPageSize())
@@ -45,11 +47,13 @@ public class ReservationRepositoryImpl implements ReservationCustomRepository {
         JPAQuery<Long> countQuery = queryFactory
                 .select(reservation.count())
                 .from(reservation)
+                .leftJoin(reservation.payment)
                 .where(
                         keywordEq(reservation, dto.getKeyword()),
                         statusEq(reservation, dto.getStatus()),
-                        teamIdEq(reservation, dto.getTeamId()),
-                        dateBetween(reservation, dto.getStartDate(), dto.getEndDate())
+                        reservationDateEq(reservation, dto.getReservationDate()),
+                        matchDateEq(reservation, dto.getMatchDate()),
+                        paymentDateEq(reservation, dto.getPaymentDate())
                 );
 
         return PageableExecutionUtils.getPage(content, pageable, countQuery::fetchOne);
@@ -57,27 +61,27 @@ public class ReservationRepositoryImpl implements ReservationCustomRepository {
 
     private BooleanExpression keywordEq(QReservationEntity r, String keyword) {
         return StringUtils.hasText(keyword) 
-                ? r.reservation_code.containsIgnoreCase(keyword).or(r.user.name.containsIgnoreCase(keyword)) 
+                ? r.reservation_code.containsIgnoreCase(keyword)
+                  .or(r.payment.paymentCode.containsIgnoreCase(keyword))
+                  .or(r.user.name.containsIgnoreCase(keyword))
+                  .or(r.user.phone.containsIgnoreCase(keyword))
+                  .or(r.user.email.containsIgnoreCase(keyword))
                 : null;
     }
 
     private BooleanExpression statusEq(QReservationEntity r, String status) {
-        return StringUtils.hasText(status) 
-                ? r.status.eq(ReservationStatus.valueOf(status)) 
-                : null;
+        return StringUtils.hasText(status) ? r.status.eq(ReservationStatus.valueOf(status)) : null;
     }
 
-    private BooleanExpression teamIdEq(QReservationEntity r, Long teamId) {
-        return teamId != null 
-                ? r.matchScheduleEntity.match.homeTeam.id.eq(teamId)
-                  .or(r.matchScheduleEntity.match.awayTeam.id.eq(teamId))
-                : null;
+    private BooleanExpression reservationDateEq(QReservationEntity r, java.time.LocalDate date) {
+        return date != null ? r.createdAt.between(date.atStartOfDay(), date.atTime(23, 59, 59)) : null;
     }
 
-    private BooleanExpression dateBetween(QReservationEntity r, java.time.LocalDate start, java.time.LocalDate end) {
-        if (start == null && end == null) return null;
-        if (start != null && end != null) return r.createdAt.goe(start.atStartOfDay()).and(r.createdAt.loe(end.atTime(23, 59, 59)));
-        if (start != null) return r.createdAt.goe(start.atStartOfDay());
-        return r.createdAt.loe(end.atTime(23, 59, 59));
+    private BooleanExpression matchDateEq(QReservationEntity r, java.time.LocalDate date) {
+        return date != null ? Expressions.dateTemplate(java.time.LocalDate.class, "DATE({0})", r.matchScheduleEntity.matchDate).eq(date) : null;
+    }
+
+    private BooleanExpression paymentDateEq(QReservationEntity r, java.time.LocalDate date) {
+        return date != null ? Expressions.dateTemplate(java.time.LocalDate.class, "DATE({0})", r.payment.paidAt).eq(date) : null;
     }
 }

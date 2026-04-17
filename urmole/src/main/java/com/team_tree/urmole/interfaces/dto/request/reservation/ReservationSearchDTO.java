@@ -7,7 +7,7 @@ import java.time.LocalDate;
 public class ReservationSearchDTO {
     private String keyword;
     private String status;
-    private Long teamId;
-    private LocalDate startDate;
-    private LocalDate endDate;
+    private LocalDate reservationDate;
+    private LocalDate matchDate;
+    private LocalDate paymentDate;
 }
