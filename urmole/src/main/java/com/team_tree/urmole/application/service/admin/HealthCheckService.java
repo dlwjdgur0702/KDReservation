@@ -3,7 +3,7 @@ package com.team_tree.urmole.application.service.admin;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutorService;
+import java.util.concurrent.ForkJoinPool;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
@@ -18,7 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * Service that aggregates health check results from multiple service health checkers.
- * Uses parallel execution via CompletableFuture and ExecutorService for efficient health checking.
+ * Uses parallel execution via CompletableFuture and ForkJoinPool for efficient health checking.
  */
 @Slf4j
 @Service
@@ -26,7 +26,6 @@ import lombok.extern.slf4j.Slf4j;
 public class HealthCheckService {
 
     private final List<ServiceHealthChecker> healthCheckers;
-    private final ExecutorService executorService;
 
     /**
      * Checks the health of all registered services in parallel.
@@ -40,7 +39,7 @@ public class HealthCheckService {
         List<CompletableFuture<ServiceHealthStatus>> futures = healthCheckers.stream()
                 .map(checker -> CompletableFuture.supplyAsync(
                         () -> checkService(checker),
-                        executorService
+                        ForkJoinPool.commonPool()
                 ))
                 .toList();
 

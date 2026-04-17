@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
     TeamInfoCard,
     ReservationCountCard,
@@ -6,9 +6,20 @@ import {
     MatchScheduleCard,
     ServerStatusCard
 } from '@/components/admins/dashboard';
+import { healthSelectors } from '@/store/health-monitoring/selectors';
+import { healthActions } from '@/store/health-monitoring/action';
 
 const DashboardPage = () => {
     const [searchQuery, setSearchQuery] = useState('');
+
+    // HEALTH CHECK STATES
+    const health = healthSelectors.useHealth();
+    const healthLoading = healthSelectors.useLoading();
+    const healthError = healthSelectors.useError();
+
+    useEffect(() => {
+        healthActions.getHealthData()
+    }, [])
 
     // Mock team data
     const teamData = {
@@ -53,7 +64,7 @@ const DashboardPage = () => {
             stadium: { name: 'Incheon Football Arena' }
         }
     ]);
-
+    console.log(health)
     return (
         <div className="min-h-screen bg-dark-bg">
             {/* Page header */}

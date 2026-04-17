@@ -5,11 +5,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -20,22 +16,6 @@ import com.team_tree.urmole.interfaces.dto.response.health.HealthResponse;
 
 @DisplayName("HealthCheckService Unit Tests")
 class HealthCheckServiceTest {
-
-    private List<ServiceHealthChecker> mockCheckers;
-    private ExecutorService executorService;
-    private HealthCheckService healthCheckService;
-
-    @BeforeEach
-    void setUp() {
-        executorService = Executors.newFixedThreadPool(10);
-    }
-
-    @AfterEach
-    void tearDown() {
-        if (executorService != null) {
-            executorService.shutdown();
-        }
-    }
 
     @Nested
     @DisplayName("checkAll() method")
@@ -58,8 +38,8 @@ class HealthCheckServiceTest {
             when(checker3.getName()).thenReturn("kafka");
             when(checker3.check()).thenReturn(HealthCheckResult.up(10));
 
-            mockCheckers = List.of(checker1, checker2, checker3);
-            healthCheckService = new HealthCheckService(mockCheckers, executorService);
+            List<ServiceHealthChecker> mockCheckers = List.of(checker1, checker2, checker3);
+            HealthCheckService healthCheckService = new HealthCheckService(mockCheckers);
 
             // Act
             HealthResponse response = healthCheckService.checkAll();
@@ -88,8 +68,8 @@ class HealthCheckServiceTest {
             when(checker3.getName()).thenReturn("kafka");
             when(checker3.check()).thenReturn(HealthCheckResult.up(10));
 
-            mockCheckers = List.of(checker1, checker2, checker3);
-            healthCheckService = new HealthCheckService(mockCheckers, executorService);
+            List<ServiceHealthChecker> mockCheckers = List.of(checker1, checker2, checker3);
+            HealthCheckService healthCheckService = new HealthCheckService(mockCheckers);
 
             // Act
             HealthResponse response = healthCheckService.checkAll();
@@ -114,8 +94,8 @@ class HealthCheckServiceTest {
             when(checker2.getName()).thenReturn("redis");
             when(checker2.check()).thenReturn(HealthCheckResult.down(50, "Service unavailable"));
 
-            mockCheckers = List.of(checker1, checker2);
-            healthCheckService = new HealthCheckService(mockCheckers, executorService);
+            List<ServiceHealthChecker> mockCheckers = List.of(checker1, checker2);
+            HealthCheckService healthCheckService = new HealthCheckService(mockCheckers);
 
             // Act
             HealthResponse response = healthCheckService.checkAll();
@@ -130,8 +110,8 @@ class HealthCheckServiceTest {
         @DisplayName("returns HEALTHY status with empty checker list")
         void checkAll_emptyCheckers_returnsHealthy() {
             // Arrange
-            mockCheckers = List.of();
-            healthCheckService = new HealthCheckService(mockCheckers, executorService);
+            List<ServiceHealthChecker> mockCheckers = List.of();
+            HealthCheckService healthCheckService = new HealthCheckService(mockCheckers);
 
             // Act
             HealthResponse response = healthCheckService.checkAll();
@@ -150,8 +130,8 @@ class HealthCheckServiceTest {
             when(checker.getName()).thenReturn("database");
             when(checker.check()).thenReturn(HealthCheckResult.up(42));
 
-            mockCheckers = List.of(checker);
-            healthCheckService = new HealthCheckService(mockCheckers, executorService);
+            List<ServiceHealthChecker> mockCheckers = List.of(checker);
+            HealthCheckService healthCheckService = new HealthCheckService(mockCheckers);
 
             // Act
             HealthResponse response = healthCheckService.checkAll();
@@ -173,8 +153,8 @@ class HealthCheckServiceTest {
             when(checker.getName()).thenReturn("redis");
             when(checker.check()).thenReturn(HealthCheckResult.down(15, "Connection refused"));
 
-            mockCheckers = List.of(checker);
-            healthCheckService = new HealthCheckService(mockCheckers, executorService);
+            List<ServiceHealthChecker> mockCheckers = List.of(checker);
+            HealthCheckService healthCheckService = new HealthCheckService(mockCheckers);
 
             // Act
             HealthResponse response = healthCheckService.checkAll();
@@ -189,7 +169,7 @@ class HealthCheckServiceTest {
         }
 
         @Test
-        @DisplayName("executes health checks in parallel using ExecutorService")
+        @DisplayName("executes health checks in parallel using ForkJoinPool")
         void checkAll_executesChecksInParallel() throws InterruptedException {
             // Arrange
             ServiceHealthChecker slowChecker = mock(ServiceHealthChecker.class);
@@ -204,8 +184,8 @@ class HealthCheckServiceTest {
             when(fastChecker.getName()).thenReturn("fast-service");
             when(fastChecker.check()).thenReturn(HealthCheckResult.up(5));
 
-            mockCheckers = List.of(slowChecker, fastChecker);
-            healthCheckService = new HealthCheckService(mockCheckers, executorService);
+            List<ServiceHealthChecker> mockCheckers = List.of(slowChecker, fastChecker);
+            HealthCheckService healthCheckService = new HealthCheckService(mockCheckers);
 
             long startTime = System.currentTimeMillis();
 

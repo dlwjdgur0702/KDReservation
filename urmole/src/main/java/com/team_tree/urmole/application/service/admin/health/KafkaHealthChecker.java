@@ -3,23 +3,25 @@ package com.team_tree.urmole.application.service.admin.health;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.SendResult;
 import org.springframework.stereotype.Component;
 
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Component
-@RequiredArgsConstructor
-@ConditionalOnBean(KafkaTemplate.class)
 public class KafkaHealthChecker implements ServiceHealthChecker {
 
     private final KafkaTemplate<String, Object> kafkaTemplate;
     private static final String HEALTH_CHECK_TOPIC = "health-check-topic";
     private static final long TIMEOUT_SECONDS = 5;
+
+    @Autowired(required = false)
+    public KafkaHealthChecker(KafkaTemplate<String, Object> kafkaTemplate) {
+        this.kafkaTemplate = kafkaTemplate;
+    }
 
     @Override
     public String getName() {
@@ -30,9 +32,15 @@ public class KafkaHealthChecker implements ServiceHealthChecker {
     public HealthCheckResult check() {
         long startTime = System.currentTimeMillis();
 
+        // If KafkaTemplate is not available, return DOWN
+        if (kafkaTemplate == null) {
+            long latency = System.currentTimeMillis() - startTime;
+            log.warn("KafkaTemplate is not configured");
+            return HealthCheckResult.down(latency, "KafkaTemplate is not configured");
+        }
+
         try {
             // Try to send a test message to check Kafka connectivity
-            @SuppressWarnings("unchecked")
             CompletableFuture<SendResult<String, Object>> future =
                 (CompletableFuture<SendResult<String, Object>>) kafkaTemplate.send(HEALTH_CHECK_TOPIC, "health-check-ping");
 
