@@ -6,7 +6,6 @@ import { loginActions, loginSelectors, useLoginStore } from "@/store";
 import { useForm } from "react-hook-form";
 import { ErrorMessage } from "@/components";
 
-import google_login_large_wide from "../../assets/google_login_large_wide.png"
 import kakao_login_large_wide_han from "../../assets/kakao_login_large_wide_han.png"
 
 
