@@ -11,9 +11,10 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import com.team_tree.urmole.domain.reservation.model.ReservationStatus;
+import com.team_tree.urmole.domain.reservation.repository.ReservationCustomRepository;
 import com.team_tree.urmole.infrastructure.persistence.entity.ReservationEntity;
 
-public interface ReservationRepository extends JpaRepository<ReservationEntity, Long> {
+public interface ReservationRepository extends JpaRepository<ReservationEntity, Long>, ReservationCustomRepository {
 
     @EntityGraph(attributePaths = {"scheduleSeats", "user", "payment", "matchScheduleEntity", "matchScheduleEntity.match", "matchScheduleEntity.match.stadium"})
     java.util.Optional<ReservationEntity> findWithDetailsById(Long id);
@@ -33,6 +34,8 @@ public interface ReservationRepository extends JpaRepository<ReservationEntity, 
     @Query("SELECT r FROM ReservationEntity r WHERE r.reservation_code = :reservationCode")
     java.util.Optional<ReservationEntity> findByReservationCode(@Param("reservationCode") String reservationCode);
 
+
+    // 내 예약을 조회
     @EntityGraph(attributePaths = {
         "user",
         "payment",

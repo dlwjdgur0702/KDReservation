@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import com.team_tree.urmole.domain.match.model.MatchSchedule;
-import com.team_tree.urmole.domain.payment.model.Payment;
 import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.infrastructure.persistence.entity.ReservationEntity;
 

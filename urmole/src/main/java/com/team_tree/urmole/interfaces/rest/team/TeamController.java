@@ -93,4 +93,10 @@ public class TeamController {
         Team team = teamService.deleteLogo(id);
         return ResponseEntity.ok(team);
     }
+
+    @GetMapping("my")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    public ResponseEntity<Team> getMyTeam() {
+        return ResponseEntity.ok(teamService.findMyTeam());
+    }
 }

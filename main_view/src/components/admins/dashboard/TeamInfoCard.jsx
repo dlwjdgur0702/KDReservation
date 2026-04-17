@@ -1,9 +1,17 @@
+import { useNavigate } from 'react-router-dom';
 import PropTypes from 'prop-types';
 import DashboardCard from './DashboardCard';
+import ImageView from '@/components/common/ImageView';
 
-const TeamInfoCard = ({ teamName, stadiumName, logoUrl, teamColor }) => {
+const TeamInfoCard = ({ teamName, stadiumName, logo, teamColor }) => {
+    const navigate = useNavigate();
+
+    const handleClick = () => {
+        navigate('/admin/stadiums');
+    };
+
     return (
-        <DashboardCard accentColor="primary">
+        <DashboardCard accentColor="primary" className="cursor-pointer hover:scale-[1.02] transition-transform duration-200" onClick={handleClick}>
             <div className="flex items-center h-full">
                 {/* Logo container with animated ring */}
                 <div className="relative flex-shrink-0">
@@ -13,10 +21,11 @@ const TeamInfoCard = ({ teamName, stadiumName, logoUrl, teamColor }) => {
 
                     {/* Logo or fallback */}
                     <div className="relative w-16 h-16 rounded-xl overflow-hidden bg-dark-bg border-2 border-dark-border/50 group-hover:border-primary/50 transition-all duration-300 flex items-center justify-center">
-                        {logoUrl ? (
-                            <img
-                                src={logoUrl}
+                        {logo ? (
+                            <ImageView
+                                image={logo}
                                 alt={teamName}
+                                byURL={true}
                                 className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                             />
                         ) : (

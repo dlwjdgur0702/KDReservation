@@ -14,26 +14,26 @@ const ServerStatusCard = ({ servers = [] }) => {
     }, [servers.length]);
 
     const defaultServers = servers.length > 0 ? servers : [
-        { name: 'API Server', status: 'healthy', uptime: '99.9%', responseTime: 45 },
-        { name: 'Database', status: 'healthy', uptime: '99.95%', responseTime: 12 },
-        { name: 'Redis Cache', status: 'healthy', uptime: '99.8%', responseTime: 2 },
-        { name: 'Kafka Broker', status: 'healthy', uptime: '99.7%', responseTime: 8 },
+        { name: 'API Server', status: 'healthy', uptime: '99.9%', latencyMs: 45 },
+        { name: 'Database', status: 'healthy', uptime: '99.95%', latencyMs: 12 },
+        { name: 'Redis Cache', status: 'healthy', uptime: '99.8%', latencyMs: 2 },
+        { name: 'Kafka Broker', status: 'healthy', uptime: '99.7%', latencyMs: 8 },
     ];
 
     const getStatusColor = (status) => {
         switch (status) {
-            case 'healthy': return 'from-emerald-500/20 to-emerald-600/20 border-emerald-500/30';
-            case 'warning': return 'from-amber-500/20 to-amber-600/20 border-amber-500/30';
-            case 'error': return 'from-red-500/20 to-red-600/20 border-red-500/30';
+            case 'UP': return 'from-emerald-500/20 to-emerald-600/20 border-emerald-500/30';
+            // case '': return 'from-amber-500/20 to-amber-600/20 border-amber-500/30';
+            case 'DOWN': return 'from-red-500/20 to-red-600/20 border-red-500/30';
             default: return 'from-gray-500/20 to-gray-600/20 border-gray-500/30';
         }
     };
 
     const getStatusIndicator = (status) => {
         switch (status) {
-            case 'healthy': return 'bg-emerald-500 shadow-lg shadow-emerald-500/50';
-            case 'warning': return 'bg-amber-500 shadow-lg shadow-amber-500/50';
-            case 'error': return 'bg-red-500 shadow-lg shadow-red-500/50';
+            case 'UP': return 'bg-emerald-500 shadow-lg shadow-emerald-500/50';
+            // case 'warning': return 'bg-amber-500 shadow-lg shadow-amber-500/50';
+            case 'DOWN': return 'bg-red-500 shadow-lg shadow-red-500/50';
             default: return 'bg-gray-500';
         }
     };
@@ -119,12 +119,12 @@ const ServerStatusCard = ({ servers = [] }) => {
                             <div className="flex items-center gap-4">
                                 <div className="text-right">
                                     <p className="text-xs text-gray-500">응답시간</p>
-                                    <p className="text-sm font-bold text-white tabular-nums">{server.responseTime}<span className="text-xs text-gray-500 ml-0.5">ms</span></p>
+                                    <p className="text-sm font-bold text-white tabular-nums">{server.latencyMs}<span className="text-xs text-gray-500 ml-0.5">ms</span></p>
                                 </div>
                                 <div className="w-px h-8 bg-gray-700/50" />
                                 <div className="text-right">
                                     <p className="text-xs text-gray-500">가동률</p>
-                                    <p className="text-sm font-bold text-emerald-400 tabular-nums">{server.uptime}</p>
+                                    <p className="text-sm font-bold text-emerald-400 tabular-nums">{server.uptime ?? '100%'}</p>
                                 </div>
                             </div>
                         </div>
@@ -133,8 +133,8 @@ const ServerStatusCard = ({ servers = [] }) => {
                         <div className="mt-2.5 h-1 bg-dark-bg/30 rounded-full overflow-hidden">
                             <div
                                 className={`h-full rounded-full transition-all duration-500 ${
-                                    server.status === 'healthy' ? 'bg-gradient-to-r from-emerald-500 to-emerald-400 w-full' :
-                                    server.status === 'warning' ? 'bg-gradient-to-r from-amber-500 to-amber-400 w-3/4' :
+                                    server.status === 'UP' ? 'bg-gradient-to-r from-emerald-500 to-emerald-400 w-full' :
+                                    // server.status === 'warning' ? 'bg-gradient-to-r from-amber-500 to-amber-400 w-3/4' :
                                     'bg-gradient-to-r from-red-500 to-red-400 w-1/2'
                                 }`}
                             >

@@ -3,10 +3,10 @@
 import SockJS from "sockjs-client";
 import { Client } from "@stomp/stompjs";
 import type { StompSubscription, Message } from "@stomp/stompjs";
+import { toast } from "react-toastify";
 import { useLoginStore } from "@/store/login";
-// @ts-expect-error - .js file import
 import { lockSeat as lock } from "../../apis/seat.js";
-import { useSeatManagerStore, type Seat } from "@/store";
+import { useSeatManagerStore, useSeatSectionStore, type Seat } from "@/store";
 
 /**
  * 좌석 락 WebSocket 서비스 (STOMP)
@@ -15,6 +15,13 @@ import { useSeatManagerStore, type Seat } from "@/store";
  * - 구독: /topic/stadium/{scheduleId}/section/{sectionId}
  * - 발행: /app/{userId}/schedules/{scheduleId}/sections/{sectionId}/lock/{seatId}
  */
+
+interface SeatReservedMessage {
+    scheduleId: number;
+    sectionId: number;
+    seatId: number;
+    status: 'reserved';
+}
 
 export class SeatLockService {
     private client: Client | null = null;
@@ -152,7 +159,13 @@ export class SeatLockService {
         try {
             const data = JSON.parse(message.body);
             // 실시간 업데이트: 단일 객체
-            const { scheduleId, sectionId, seatId, userId } = data;
+            const { scheduleId, sectionId, seatId, userId, status } = data;
+
+            // 결제 완료 메시지 처리
+            if (status === 'reserved' && seatId) {
+                this.handleReservedMessage(data);
+                return;
+            }
 
             const currentUser = useLoginStore.getState();
             const currentUserId = currentUser.user?.id;
@@ -166,6 +179,7 @@ export class SeatLockService {
             }
 
             console.log("[SeatLockService] Received seat update:", data);
+            
             useSeatManagerStore.getState().setLockSeats(new Set([seatId]))
 
             // !!!!!!!!!!! Deprecated !!!!!!!!!!!!
@@ -192,6 +206,28 @@ export class SeatLockService {
     }
 
     /**
+     * 좌석 예매 완료 메시지 처리
+     */
+    private handleReservedMessage(message: SeatReservedMessage) {
+        const { seatId, scheduleId, sectionId } = message;
+
+        console.log('[WebSocket] Received seat reserved:', message);
+
+        // 현재 보고 있는 섹션과 같은 섹션인 경우에만 처리
+        const currentSection = useSeatSectionStore.getState().section;
+        if (currentSection?.id !== sectionId) {
+            return;
+        }
+        
+        // store의 setReservedSeats 메서드 사용
+        const { setReservedSeats, reservedSeats } = useSeatManagerStore.getState();
+        const currentReserved = reservedSeats || new Set();
+        setReservedSeats(new Set([...currentReserved, seatId]));
+
+        toast.info('다른 사용자가 예매를 완료한 좌석입니다.');
+    }
+
+    /**
      * 좌석 락 요청
      */
     lockSeat(
@@ -201,9 +237,6 @@ export class SeatLockService {
         userId: number,
     ): Promise<{ success: boolean; status: string }> {
         return new Promise((resolve, reject) => {
-            console.log(
-                `[SeatLockService] Locking seat: scheduleId=${scheduleId}, sectionId=${sectionId}, seatId=${seat.id}, userId=${userId}`,
-            );
             lock({ scheduleId, sectionId, seatId: seat.id, userId })
                 .then((data: string) => {
                     switch (data) {

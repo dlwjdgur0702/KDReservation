@@ -49,5 +49,17 @@ export const reservationApi = {
     getMyReservations: async (params = {}) => {
         const response = await axios.get('/reservations/my', { params });
         return response.data;
-    }
+    },
+
+    // 이번 달 예약 현황
+    getReservationCountOnMonth: async () => {
+        const response = await axios.get('/admin/dash/reservation/count');
+        return response.data;
+    },
+
+    // 이번 달 INCOME 현황
+    getTotalRevenueOnMonth: async () => {
+        const response = await axios.get('/admin/dash/reservation/total-revenue');
+        return response.data;
+    },
 };

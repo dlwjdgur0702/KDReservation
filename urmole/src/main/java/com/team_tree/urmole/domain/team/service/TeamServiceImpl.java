@@ -62,6 +62,13 @@ public class TeamServiceImpl implements TeamService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public Team findMyTeam() {
+        TeamEntity team = teamRepository.findByMyTeamTrue().orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
+        return Team.fromEntity(team);
+    }
+
+    @Override
     @Transactional
     public List<Team> findAll() {
         List<TeamEntity> result = teamRepository.findAllWithStadiums();

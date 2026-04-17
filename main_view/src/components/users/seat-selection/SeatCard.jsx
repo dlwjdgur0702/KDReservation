@@ -8,6 +8,7 @@ import { memo } from 'react';
  * 상태별 색상:
  * - available: bg-stone-200 hover:bg-stone-300 (선택 가능)
  * - locked: bg-red-200 cursor-not-allowed (다른 사용자 락)
+ * - reserved: bg-amber-200 cursor-not-allowed (예약 완료)
  * - selected: bg-emerald-500 (내 선택)
  */
 const SeatCard = ({ seat, onClick }) => {
@@ -27,8 +28,9 @@ const SeatCard = ({ seat, onClick }) => {
         return 'bg-emerald-500 text-white hover:bg-emerald-600 cursor-pointer';
       case 'locked':
         return 'bg-red-200 text-red-800 cursor-not-allowed';
+      case 'reserved':
+        return 'bg-amber-200 text-amber-800 cursor-not-allowed';
       case 'available':
-        // return 'bg-stone-200 text-stone-700 hover:bg-stone-300 cursor-pointer';
       default:
         return 'bg-stone-200 text-stone-700 hover:bg-stone-300 cursor-pointer';
     }
@@ -52,7 +54,8 @@ const SeatCard = ({ seat, onClick }) => {
   };
 
   const handleClick = () => {
-    if (!isNonSeat && status !== 'locked') {
+    // locked와 reserved 모두 클릭 불가
+    if (!isNonSeat && status !== 'locked' && status !== 'reserved') {
       onClick();
     }
   };
@@ -67,7 +70,7 @@ const SeatCard = ({ seat, onClick }) => {
         select-none
         ${getStatusStyles()}
       `}
-      disabled={status === 'locked' || isNonSeat}
+      disabled={status === 'locked' || status === 'reserved' || isNonSeat}
       title={`${rowName}${seatNumber} - ${status}`}
     >
       {getDisplayText()}

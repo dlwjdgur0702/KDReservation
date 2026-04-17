@@ -21,7 +21,7 @@ api.interceptors.request.use(
         return config;
     },
     (error) => {
-        console.error('[API Request Error]', error);
+        // console.error('[API Request Error]', error);
         return Promise.reject(error);
     }
 );
@@ -34,9 +34,9 @@ api.interceptors.response.use(
         return response;
     },
     (error) => {
-        console.error('[API Error]', error.config?.url, 'status:', error.response?.status);
-        console.error('[API Error Data]', error.response?.data);
-        console.error('[API Error Message]', error.message);
+        // console.error('[API Error]', error.config?.url, 'status:', error.response?.status);
+        // console.error('[API Error Data]', error.response?.data);
+        // console.error('[API Error Message]', error.message);
         return Promise.reject(error);
     }
 );
