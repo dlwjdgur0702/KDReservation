@@ -37,10 +37,14 @@ public class UsersEntity {
     @Id
     private Long id;
 
-    @Column(unique = true, nullable = false) //이메일은 중복 방지, 필수값
+    @Column(unique = true, nullable = false) //중복 방지, 필수값
     private String email; //우리가 생각하는 id로 사용
+
+    @Column(unique = true, nullable = false) 
     private String name;
     private String password; //암호화된 비번이 저장
+
+    @Column(unique = true, nullable = false)
     private String phone;
 
     @Builder.Default

@@ -6,13 +6,12 @@ import {
     getUserInfo,
     refreshAccessToken,
     logout as logoutApi,
-    // @ts-expect-error - .js file import
+     // @ts-expect-error - .js file import
 } from "../../apis/auth.js";
 
 import {
     getKakaoLoginLink,
     kakaoLogin,
-    // @ts-expect-error - .js file import
  } from "../../apis/oauthApi.js";
 
 import { useLoginStore } from "./index";
@@ -21,7 +20,6 @@ import type { LoginParams } from "./types";
 import {
     getGoogleLoginLink,
     googleLogin,
-    // @ts-expect-error - .js file import
 } from "../../apis/oauthApi.js";
 
 
@@ -88,25 +86,64 @@ export const loginActions = {
             setSigning(false);
         }
     },
-    login: async (email: string, password: string) => {
-        const { setAuthentication, setError, setUser, setSigning, setPhoneVerified } = useLoginStore.getState();
 
-        try {
-            setSigning(true);
-            setError(null);
-            const res = await login(email, password);
+    login: async (email: string, password: string) => {
+        const { signing, setAuthentication, setError, setUser, setSigning, setPhoneVerified } = useLoginStore.getState();
+        if (signing) { return; }
+
+        login(email, password)
+            .then((data) => {
+                            setSigning(true);
+
+            // if(!res || !res.email) {
+            //     throw new Error("사용자 정보를 확인할 수 없습니다.")
+            // }
+            //데이터가 있을 때면 상태를 true로 변경
+            console.log("일반 로그인 성공 데이터", data);
+            setUser(data);
+            setPhoneVerified(data.phoneVerified);
             setAuthentication(true);
-            setUser(res);
-            setPhoneVerified(res.phoneVerified);
-        } catch (err) {
-            const message = err instanceof Error
-                ? err.message
-                : "알 수 없는 오류가 발생했습니다";
-            setError(message)
-        } finally {
-            setSigning(false);
-        }
+            })
+            .catch((err) => {
+                setAuthentication(false);
+                setError(err.message);
+            })
+            .finally(() => {
+                setSigning(false);
+            })
+        // try {
+        //     setSigning(true);
+        //     //백엔드에 로그인 요청
+        //     const res = await login(email, password);
+
+        //     // if(!res || !res.email) {
+        //     //     throw new Error("사용자 정보를 확인할 수 없습니다.")
+        //     // }
+        //     //데이터가 있을 때면 상태를 true로 변경
+        //     console.log("일반 로그인 성공 데이터", res);
+        //     setUser(res);
+        //     setPhoneVerified(res.phoneVerified);
+        //     setAuthentication(true);
+        // } catch (err : any) {
+        //     //실패 시 인증 상태를 확실히 false로 초기화
+        //     setAuthentication(false);
+            
+        //     // const serverMessage = err.response?.data?.message || "";
+
+        //     // if(serverMessage.includes("social")) {
+        //     //     setSocialModal(true, serverMessage)
+        //     // } else {
+        //     console.log(err)
+        //     const message = err instanceof Error ? err.message : "비밀번호를 다시 확인해보세요.";
+        //     setError(message);
+        //     return message
+        //     // }
+            
+        // } finally {
+        //     setSigning(false);
+        // }
     },
+
     logout: async () => {
         const { reset, isAdmin } = useLoginStore.getState();
         try {
@@ -136,11 +173,10 @@ export const loginActions = {
             setIsAdmin,
             setPhoneVerified,
             signing,
+            isAuthenticated,
             setInitialized
         } = useLoginStore.getState();
-        if (signing) {
-            return;
-        }
+        if (signing) { return; }
         try {
             setAuthentication(false);
             setError(null);
@@ -157,7 +193,8 @@ export const loginActions = {
                 err instanceof Error
                     ? err.message
                     : "알 수 없는 오류가 발생했습니다";
-            setError(message);
+            if (isAuthenticated) {setError(message);}
+            
         } finally {
             setSigning(false);
             setInitialized(true); // 무한 루프 방지

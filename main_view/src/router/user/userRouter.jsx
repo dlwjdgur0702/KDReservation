@@ -18,10 +18,10 @@ const userRouter = [
     {
         path: "/",
         element: <UserLayout />, //1차 통로
-        children : [    
+        children: [
             {
-                path:"my",
-                element:<MyIndexPage />,
+                path: "my",
+                element: <MyIndexPage />,
                 children: myRouter
             }
         ]
@@ -41,9 +41,8 @@ const userRouter = [
     },
     {
         path: "/reset-password",
-        element : <Suspense fallback={<LoadingFallback/>}><ResetPassword /></Suspense>
-    },
- 
+        element: <Suspense fallback={<LoadingFallback />}><ResetPassword /></Suspense>
+    }
 ];
 
 export default userRouter;

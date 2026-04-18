@@ -36,12 +36,17 @@ export const register = async (formData) => {
 } //User 회원가입 API
 
 export const login = async (email, password) => {
-    const formData = new FormData()
-    formData.append("email", email)
-    formData.append("password", password)
-    const headers = {headers:{"Content-Type": "x-www-form-urlencoded"}}
-    const response = await api.post(`/users/login`, formData, headers);
-    return response.data;
+    try {
+        const formData = new FormData()
+        formData.append("email", email)
+        formData.append("password", password)
+        const headers = {headers:{"Content-Type": "x-www-form-urlencoded"}}
+        const response = await api.post(`/users/login`, formData, headers);
+        return response.data;
+    } catch (e) {
+        throw e.response.data
+    }
+    
 } //User 로그인 API
 
 export const logout = async () => {

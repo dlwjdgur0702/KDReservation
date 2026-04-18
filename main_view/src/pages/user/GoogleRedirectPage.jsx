@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { loginActions } from "../../store";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
@@ -10,14 +10,26 @@ const GoogleRedirectPage = () => {
     //주소창에서 ?code부분 가져오기
     const code = searchParams.get(`code`);
 
+    //요청 중복 방지, 실행 여부를 기억하는 변수
+    const hasReqeusted = useRef(false);
+
     useEffect(() => {
-        // console.log(code)
-        if (code) { //zustand 상태 
+        if (code && !hasReqeusted.current) { //zustand 상태 
+            hasReqeusted.current = true; //잠금
+
+            console.log("🚀 구글 로그인 시도 중... 코드:", code);
+
             loginActions.googleLogin(code).then((result) => {
                 if (result) {
-                    navigate("/")
+                    //성공 시 메인으로 이동 (뒤로가기 방지)
+                    navigate("/", {replace : true});
+                } else {
+                    navigate("/login")
                 }
-            })
+            }).catch((error) => {
+                console.error("구글 로그인 에러 : " , error);
+                navigate("/login");
+            });
         }
     }, [code, navigate])
 

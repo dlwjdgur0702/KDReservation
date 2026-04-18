@@ -19,10 +19,12 @@ import org.springframework.web.bind.annotation.RestController;
 import com.team_tree.urmole.domain.auth.exception.AuthErrorCode;
 import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.domain.user.service.UsersService;
+import com.team_tree.urmole.global.common.util.JWTUtil;
 import com.team_tree.urmole.global.error.exception.BusinessException;
 import com.team_tree.urmole.infrastructure.external.notification.email.EmailService;
 import com.team_tree.urmole.infrastructure.external.notification.email.dto.AdminEmailSendRequestDTO;
 import com.team_tree.urmole.interfaces.dto.request.user.UserSearchDTO;
+import com.team_tree.urmole.interfaces.dto.request.user.UsersLoginDTO;
 import com.team_tree.urmole.interfaces.dto.request.user.UsersRegisterDTO;
 import com.team_tree.urmole.interfaces.dto.request.user.UsersResetPasswordReqDTO;
 import com.team_tree.urmole.interfaces.dto.request.user.UsersSearPasswordReqDTO;
@@ -30,6 +32,8 @@ import com.team_tree.urmole.interfaces.dto.response.PageRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageResponseDTO;
 import com.team_tree.urmole.interfaces.dto.response.user.UserDetailResponseDTO;
 
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -72,7 +76,7 @@ public class UsersController {
         // JWTCheckFilter가 이미 토큰을 검증하고 SecurityContextHolder에 설정함
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-        if (authentication == null || !authentication.isAuthenticated()) {
+         if (authentication == null || !authentication.isAuthenticated()) {
             throw new BusinessException(AuthErrorCode.AUTHENTICATION_FAILED);
         }
 
@@ -140,6 +144,30 @@ public class UsersController {
       
         return ResponseEntity.ok("비밀번호가 성공적으로 변경되었습니다.");
     }        
+
+//     @PostMapping("/login")
+//     public ResponseEntity<Users> login(@RequestBody UsersLoginDTO loginDTO, HttpServletResponse response) {
     
+//     Users user = usersService.login(loginDTO.getEmail(), loginDTO.getPassword());
+
+//     Map<String, Object> claims = Map.of(
+//         "email", user.getEmail(),
+//         "roles", user.getRoles()
+//     );
+//     String accessToken = JWTUtil.generateToken(claims, 600);
+
+//     //쿠키 생성 및 설정
+//     Cookie cookie = new Cookie("access_token", accessToken);
+//     cookie.setHttpOnly(true); //보안
+//     cookie.setPath("/"); //서비스 전체 경로에서 쿠키 유지
+//     cookie.setMaxAge(60*60); //한시간 동안 쿠키 유지
+
+//     cookie.setSecure(true); //HTTPS 환경에서만 전송
+
+//     response.addCookie(cookie);
+
+//     log.info("로그인 성공 및 쿠키 발급 완료 : {}", user.getEmail());
+//     return ResponseEntity.ok(user);
+// }
 
 }

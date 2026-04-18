@@ -2,6 +2,8 @@ import { Button, Icons } from "@/components";
 import axios from "axios";
 import { useEffect, useState } from "react";
 
+import kakao_small_logo from "../../../assets/kakao_small_logo.png"
+
 const MyProfilePage = () => {
     const [user, setUser] = useState({
         email: '',
@@ -171,12 +173,12 @@ const MyProfilePage = () => {
                                                 : 'bg-white border-slate-100 text-slate-300 opacity-40'
                                                 }`}>
                                                 <img
-                                                    src="https://developers.kakao.com/assets/img/about/logos/kakaolink/kakaolink_btn_medium.png"
+                                                    src={kakao_small_logo}
                                                     alt="kakao"
                                                     className={`w-7 h-7 rounded-lg ${user.provider !== 'KAKAO' && 'grayscale'}`}
                                                 />
                                                 <span className="text-sm font-bold">Kakao</span>
-                                                {user.provider === 'KAKAO' && <span className="material-symbols-outlined text-base">check_circle</span>}
+                                                {user.provider === 'KAKAO'}
                                             </div>
 
                                             {/* 구글 */}
@@ -190,7 +192,7 @@ const MyProfilePage = () => {
                                                     className={`w-4 h-4 ${user.provider !== 'GOOGLE' && 'grayscale'}`}
                                                 />
                                                 <span className="text-sm font-bold">Google</span>
-                                                {user.provider === 'GOOGLE' && <span className="material-symbols-outlined text-[#3f6838] text-base">check_circle</span>}
+                                                {user.provider === 'GOOGLE'}
                                             </div>
                                             {user.provider === 'LOCAL' && (
                                                 <span className="text-lg text-slate-400 font-bold self-center italic">일반 계정으로 이용 중</span>
