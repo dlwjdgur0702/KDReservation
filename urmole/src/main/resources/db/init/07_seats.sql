@@ -33,5 +33,73 @@ VALUES
     (28, 'F', 3, 3, 70, false, 'REGULAR', 1, NOW(), NOW()),
     (29, 'F', 2, 4, 70, false, 'REGULAR', 1, NOW(), NOW()),
     (30, 'F', 1, 5, 70, false, 'REGULAR', 1, NOW(), NOW());
-    
-    
+
+-- Section 2: 10 columns grid, empty = aisle, red = interrupted_sight
+INSERT IGNORE INTO tbl_seat (id, row_name, seat_number, col_x, row_y, interrupted_sight, seat_type, section_id, created_at, updated_at)
+VALUES
+    -- Row A: 8 seats, aisles at col 1-2
+    (32, 'A', NULL, 2, 65, false, 'aisle', 2, NOW(), NOW()),
+    (31, 'A', NULL, 1, 65, false, 'aisle', 2, NOW(), NOW()),
+    (33, 'A', 8, 3, 65, false, 'REGULAR', 2, NOW(), NOW()),
+    (34, 'A', 7, 4, 65, false, 'REGULAR', 2, NOW(), NOW()),
+    (35, 'A', 6, 5, 65, false, 'REGULAR', 2, NOW(), NOW()),
+    (36, 'A', 5, 6, 65, false, 'REGULAR', 2, NOW(), NOW()),
+    (37, 'A', 4, 7, 65, false, 'REGULAR', 2, NOW(), NOW()),
+    (38, 'A', 3, 8, 65, false, 'REGULAR', 2, NOW(), NOW()),
+    (39, 'A', 2, 9, 65, false, 'REGULAR', 2, NOW(), NOW()),
+    (40, 'A', 1, 10, 65, false, 'REGULAR', 2, NOW(), NOW()),
+    -- Row B: 10 seats, interrupted_sight at col 1, 4, 8
+    (41, 'B', NULL, 1, 66, false, 'aisle', 2, NOW(), NOW()),
+    (42, 'B', NULL, 2, 66, false, 'aisle', 2, NOW(), NOW()),
+    (43, 'B', 8, 3, 66, true, 'REGULAR', 2, NOW(), NOW()),
+    (44, 'B', 7, 4, 66, false, 'REGULAR', 2, NOW(), NOW()),
+    (45, 'B', 6, 5, 66, false, 'REGULAR', 2, NOW(), NOW()),
+    (46, 'B', 5, 6, 66, false, 'REGULAR', 2, NOW(), NOW()),
+    (47, 'B', 4, 7, 66, false, 'REGULAR', 2, NOW(), NOW()),
+    (48, 'B', 3, 8, 66, true, 'REGULAR', 2, NOW(), NOW()),
+    (49, 'B', 2, 9, 66, false, 'REGULAR', 2, NOW(), NOW()),
+    (50, 'B', 1, 10, 66, false, 'REGULAR', 2, NOW(), NOW()),
+    -- Row C: 10 seats, interrupted_sight at col 10
+    (51, 'C', NULL, 1, 67, false, 'aisle', 2, NOW(), NOW()),
+    (52, 'C', NULL, 2, 67, false, 'aisle', 2, NOW(), NOW()),
+    (53, 'C', 8, 3, 67, false, 'REGULAR', 2, NOW(), NOW()),
+    (54, 'C', 7, 4, 67, false, 'REGULAR', 2, NOW(), NOW()),
+    (55, 'C', 6, 5, 67, false, 'REGULAR', 2, NOW(), NOW()),
+    (56, 'C', 5, 6, 67, false, 'REGULAR', 2, NOW(), NOW()),
+    (57, 'C', 4, 7, 67, false, 'REGULAR', 2, NOW(), NOW()),
+    (58, 'C', 3, 8, 67, false, 'REGULAR', 2, NOW(), NOW()),
+    (59, 'C', 2, 9, 67, false, 'REGULAR', 2, NOW(), NOW()),
+    (60, 'C', 1, 10, 67, true, 'REGULAR', 2, NOW(), NOW()),
+    -- Row D: 7 seats, aisles at col 1, 5, 8, interrupted_sight at col 10
+    (61, 'D', NULL, 1, 68, false, 'aisle', 2, NOW(), NOW()),
+    (62, 'D', 9, 2, 68, false, 'REGULAR', 2, NOW(), NOW()),
+    (63, 'D', 8, 3, 68, false, 'REGULAR', 2, NOW(), NOW()),
+    (64, 'D', 7, 4, 68, false, 'REGULAR', 2, NOW(), NOW()),
+    (65, 'D', 6, 5, 68, false, 'REGULAR', 2, NOW(), NOW()),
+    (66, 'D', 5, 6, 68, false, 'REGULAR', 2, NOW(), NOW()),
+    (67, 'D', 4, 7, 68, false, 'REGULAR', 2, NOW(), NOW()),
+    (68, 'D', 3, 8, 68, false, 'REGULAR', 2, NOW(), NOW()),
+    (69, 'D', 2, 9, 68, false, 'REGULAR', 2, NOW(), NOW()),
+    (70, 'D', 1, 10, 68, true, 'REGULAR', 2, NOW(), NOW()),
+    -- Row E: 10 seats, interrupted_sight at col 10
+    (71, 'E', NULL, 1, 69, false, 'aisle', 2, NOW(), NOW()),
+    (72, 'E', 9, 2, 69, false, 'REGULAR', 2, NOW(), NOW()),
+    (73, 'E', 8, 3, 69, false, 'REGULAR', 2, NOW(), NOW()),
+    (74, 'E', 7, 4, 69, false, 'REGULAR', 2, NOW(), NOW()),
+    (75, 'E', 6, 5, 69, false, 'REGULAR', 2, NOW(), NOW()),
+    (76, 'E', 5, 6, 69, false, 'REGULAR', 2, NOW(), NOW()),
+    (77, 'E', 4, 7, 69, false, 'REGULAR', 2, NOW(), NOW()),
+    (78, 'E', 3, 8, 69, false, 'REGULAR', 2, NOW(), NOW()),
+    (79, 'E', 2, 9, 69, false, 'REGULAR', 2, NOW(), NOW()),
+    (80, 'E', 1, 10, 69, true, 'REGULAR', 2, NOW(), NOW()),
+    -- Row F: 7 seats, aisles at col 1, 5, 8, interrupted_sight at col 10
+    (81, 'F', 10, 1, 69, false, 'REGULAR', 2, NOW(), NOW()),
+    (82, 'F', 9, 2, 69, false, 'REGULAR', 2, NOW(), NOW()),
+    (83, 'F', 8, 3, 69, false, 'REGULAR', 2, NOW(), NOW()),
+    (84, 'F', 7, 4, 69, false, 'REGULAR', 2, NOW(), NOW()),
+    (85, 'F', 6, 5, 69, false, 'REGULAR', 2, NOW(), NOW()),
+    (86, 'F', 5, 6, 69, false, 'REGULAR', 2, NOW(), NOW()),
+    (87, 'F', 4, 7, 69, false, 'REGULAR', 2, NOW(), NOW()),
+    (88, 'F', 3, 8, 69, false, 'REGULAR', 2, NOW(), NOW()),
+    (89, 'F', 2, 9, 69, false, 'REGULAR', 2, NOW(), NOW()),
+    (90, 'F', 1, 10, 69, true, 'REGULAR', 2, NOW(), NOW());
