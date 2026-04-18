@@ -72,7 +72,7 @@ public class SeatSectionEntity {
 
     @OneToMany(mappedBy = "section")
     @Builder.Default
-    private List<SeatEntity> seats = new ArrayList<>();
+    private final List<SeatEntity> seats = new ArrayList<>();
 
     @Column(name = "section_layout", columnDefinition = "LONGTEXT")
     private String sectionLayout;
