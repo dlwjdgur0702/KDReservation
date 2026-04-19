@@ -92,9 +92,9 @@ public class ReservationServiceImpl implements ReservationService {
         // }
 
         List<ScheduleSeatEntity> checkList = scheduleSeatRepository.findByMatchScheduleIdAndSeatIdIn(request.getScheduleId(), request.getSeatIds());
-        
+        log.info("Check List Size: {}", checkList.size());
         // 1. 좌석의 존재 여부 체크
-        if (checkList.size() != 0) {
+        if (!checkList.isEmpty()) {
             // 1-1. 좌석이 존재함. 누군가가 이미 좌석을 선점. 그러므로 예외 처리
             throw ReservationRuntimeException.ALREADY_RESERVED();
         }
