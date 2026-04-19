@@ -2,8 +2,13 @@
 import api, { url } from "./axios";
 
 export const adminLogin = async (params) => {
-    const response = await api.post(`/admin/auth/login`, params);
+    try {
+        const response = await api.post(`/admin/auth/login`, params);
     return response.data;
+    } catch (e) {
+        throw e.response.data
+    }
+    
 };
 
 export const sendMagicLink = async (email) => {

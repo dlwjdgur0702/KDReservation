@@ -2,7 +2,7 @@
 import { useForm } from "react-hook-form";
 import LabelTextInput from "@/components/common/input/LabelTextInput";
 import { LockClosedIcon, ShieldCheckIcon } from "@heroicons/react/24/outline";
-import { Icons } from "@/components/common";
+import { ErrorMessage, Icons } from "@/components/common";
 
 import useAuthMove from "../../hooks/navigate/useAuthMove";
 import { loginSelectors } from "../../store"
@@ -14,6 +14,7 @@ import { loginSelectors } from "../../store"
 const LoginForm = ({onSubmit}) => {
     const { moveToAdminLogin } = useAuthMove();
     const isSigning = loginSelectors.useSigning();
+    const error = loginSelectors.useError();
 
     const {
         register,
@@ -47,7 +48,7 @@ const LoginForm = ({onSubmit}) => {
                     KD Reservation 관리자 시스템
                 </p>
             </div>
-
+            {   error && <ErrorMessage message={error} /> }
             {/* Form */}
             <form onSubmit={handleSubmit(onSubmit)} className="admin-login-form-element">
                 {/* Email Input */}
