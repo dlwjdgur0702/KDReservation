@@ -36,10 +36,10 @@ const PaymentSuccessPage = () => {
         setLoading(true);
         // 1. 백엔드 결제 검증 및 확정 호출
         const confirmed = await reservationApi.confirmPaymentByCode(orderId, paymentKey, payMethod, userId);
-        console.log("백엔드 응답 데이터 확인:", confirmed);
+        // console.log("백엔드 응답 데이터 확인:", confirmed);
 
         const scheduleId = confirmed?.matchSchedule?.id;
-        console.log("추출된 스케줄 ID:", scheduleId);
+        // console.log("추출된 스케줄 ID:", scheduleId);
 
         if (scheduleId) {
           const matchDetail = await getSchedule(scheduleId);

@@ -27,7 +27,9 @@ import com.team_tree.urmole.interfaces.dto.request.ticket.CreateTicketDTO;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
 
+@Log4j2
 @Service
 @RequiredArgsConstructor
 public class TicketServiceImpl implements TicketService {
@@ -41,16 +43,15 @@ public class TicketServiceImpl implements TicketService {
     @Override
     @Transactional
     public void createTicket(CreateTicketDTO dto) {
-        String ticketId = UUID.randomUUID().toString();
+        
         List<ScheduleSeatEntity> scheduleSeats = scheduleSeatRepository.findAllById(dto.getScheduleSeatIds());
 
         List<TicketEntity> ticketEntities = new ArrayList<>();
         for (ScheduleSeatEntity scheduleSeat : scheduleSeats) {
-            
             if (scheduleSeat.getReservation().getPayment().getStatus() != PaymentStatus.paid) {
                 throw TicketRuntimeException.NOT_PAID_TICKET();
             }
-
+            String ticketId = UUID.randomUUID().toString();
             // Map<String, Object> claims = Ticket.getClaims(scheduleSeat);
             LocalDateTime now = LocalDateTime.now();
             // LocalDateTime matchDate = scheduleSeat.getMatchSchedule().getMatchDate();
@@ -74,8 +75,8 @@ public class TicketServiceImpl implements TicketService {
 
     @Override
     public List<Ticket> findTicketByReservationIdAndUserEmail(Long reservationId, String email) {
-        return ticketRepository.findAllByReservationIdAndUserEmail(reservationId, email).stream()
-                .map(Ticket::fromEntity).toList();
+        List<TicketEntity> ticketEntities = ticketRepository.findAllByReservationIdAndUserEmail(reservationId, email);
+        return ticketEntities.stream().map(Ticket::fromEntity).toList();
     }
 
     @Override

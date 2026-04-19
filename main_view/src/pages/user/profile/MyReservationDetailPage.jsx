@@ -31,7 +31,7 @@ const MyReservationDetailPage = () => {
             </div>
         );
     }
-
+    
     // 상태별 컬러 매핑
     const statusStyles = {
         CONFIRMED: "bg-emerald-100 text-emerald-700 border-emerald-200",

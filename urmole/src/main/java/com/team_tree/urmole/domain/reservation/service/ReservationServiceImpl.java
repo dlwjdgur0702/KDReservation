@@ -109,6 +109,9 @@ public class ReservationServiceImpl implements ReservationService {
 
         // 3. 스케줄 좌석을 만들기 전 좌석 엔티티를 조회.
         List<SeatEntity> seats = seatRepository.findAllById(request.getSeatIds());
+        if (seats.size() != request.getSeatIds().size()) {
+            throw new RuntimeException("일부 좌석이 존재하지 않습니다.");
+        }
 
         // 4. 스케줄 좌석들이 없고, 좌석 락과 요청 좌석들이 일치할 때, 유저를 위한 새 스케줄 좌석을 생성.
         List<ScheduleSeatEntity> scheduleSeats = seats.stream()
@@ -118,7 +121,7 @@ public class ReservationServiceImpl implements ReservationService {
                 .seat(seat)
                 .build())
                 .toList();
-
+        
         // if (scheduleSeats.size() != request.getSeatIds().size()) {
             // throw new RuntimeException("일부 좌석이 존재하지 않습니다.");
         // }
@@ -138,6 +141,7 @@ public class ReservationServiceImpl implements ReservationService {
                 .status(ReservationStatus.pending)
                 .expiresAt(LocalDateTime.now().plusMinutes(10))
                 .total_amount(totalAmount)
+                // .scheduleSeats(scheduleSeats)
                 .build();
 
         ReservationEntity savedReservation = reservationRepository.save(reservationEntity);
@@ -145,6 +149,7 @@ public class ReservationServiceImpl implements ReservationService {
         for (ScheduleSeatEntity ss : scheduleSeats) {
             ss.assignToReservation(savedReservation, user);
         }
+
         scheduleSeatRepository.saveAll(scheduleSeats);
 
         paymentService.createPayment(savedReservation, totalAmount);
@@ -177,7 +182,6 @@ public class ReservationServiceImpl implements ReservationService {
         }
 
         ReservationEntity savedReservation = reservationRepository.save(reservation);
-        
 
         // TODO: create ScheduleSeat Entities For Reservation and Ticket
         // Create Tickets and QRs
@@ -187,7 +191,6 @@ public class ReservationServiceImpl implements ReservationService {
             .map(data -> data.getId())
             .toList();
             
-
         CreateTicketDTO dto = new CreateTicketDTO(ss);
         ticketService.createTicket(dto);
 
