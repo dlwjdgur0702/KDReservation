@@ -113,8 +113,9 @@ public class ReservationController {
 
     @GetMapping("/admin/all")
     public ResponseEntity<Page<ReservationResponseDTO>> getAllReservations(
+            @ModelAttribute com.team_tree.urmole.interfaces.dto.request.reservation.ReservationSearchDTO dto,
             @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
-        Page<ReservationResponseDTO> reservations = reservationService.findAllAsDTO(pageable);
+        Page<ReservationResponseDTO> reservations = reservationService.searchReservations(dto, pageable);
         return ResponseEntity.ok(reservations);
     }
 

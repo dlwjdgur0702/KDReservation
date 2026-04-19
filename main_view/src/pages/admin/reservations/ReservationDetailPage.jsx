@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import { reservationApi } from '@/apis/reservation';
+import { paymentApi } from '@/apis/payment';
 
 const ReservationDetailPage = () => {
     const { id } = useParams();
@@ -8,21 +10,36 @@ const ReservationDetailPage = () => {
     const [reservation, setReservation] = useState(null);
     const [loading, setLoading] = useState(true);
 
+    const fetchDetail = async () => {
+        try {
+            const data = await reservationApi.getReservationById(id);
+            setReservation(data);
+        } catch (err) {
+            console.error("상세 정보 조회 실패:", err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     useEffect(() => {
-        const fetchDetail = async () => {
-            try {
-                const data = await reservationApi.getReservationById(id);
-                console.log("상세 데이터:", data);
-                // API 응답 DTO 구조에 맞춰 데이터 설정
-                setReservation(data);
-            } catch (err) {
-                console.error("상세 정보 조회 실패:", err);
-            } finally {
-                setLoading(false);
-            }
-        };
         fetchDetail();
     }, [id]);
+
+    const handleRefund = async () => {
+        if (!window.confirm("정말로 이 예약을 환불 처리하시겠습니까?")) return;
+
+        try {
+            setLoading(true);
+            await paymentApi.refundReservation(id, reservation.userId);
+            toast.success("환불이 완료되었습니다.");
+            await fetchDetail();
+        } catch (err) {
+            console.error("환불 실패:", err);
+            toast.error(err.response?.data?.message || "환불 처리 중 오류가 발생했습니다.");
+        } finally {
+            setLoading(false);
+        }
+    };
 
     if (loading) return <div className="p-10 text-white">로딩 중...</div>;
     if (!reservation) return <div className="p-10 text-white">데이터를 찾을 수 없습니다.</div>;
@@ -51,12 +68,12 @@ const ReservationDetailPage = () => {
                         <p className="text-lg text-white">{reservation.matchTitle} </p>
                     </div>
                     <div className="space-y-1">
-                        <p className="text-sm text-gray-400">경기장</p>
-                        <p className="text-lg text-white">{reservation.stadium}</p>
-                    </div>
-                    <div className="space-y-1">
                         <p className="text-sm text-gray-400">경기 일자</p>
                         <p className="text-lg text-white">{reservation.matchTime ? new Date(reservation.matchTime).toLocaleString() : '-'}</p>
+                    </div>
+                    <div className="space-y-1">
+                        <p className="text-sm text-gray-400">예약된 좌석</p>
+                        <p className="text-lg text-white font-semibold text-blue-300">{reservation.seats || '-'}</p>
                     </div>
                     <div className="space-y-1">
                         <p className="text-sm text-gray-400">좌석 매수</p>
@@ -91,8 +108,11 @@ const ReservationDetailPage = () => {
                 <div className="bg-gray-800 p-8 rounded-2xl border border-gray-700 mt-8 shadow-xl">
                     <div className="flex justify-between items-center mb-6 border-b border-gray-600 pb-4">
                         <h2 className="text-xl font-semibold text-white">결제 내역</h2>
-                        <button className="px-6 py-2 bg-red-900/30 border border-red-500/50 text-red-400 rounded-lg hover:bg-red-900/50 transition-all font-bold text-sm">
-                            예매 취소
+                        <button 
+                            onClick={handleRefund}
+                            className="px-6 py-2 bg-red-900/30 border border-red-500/50 text-red-400 rounded-lg hover:bg-red-900/50 transition-all font-bold text-sm"
+                        >
+                            환불
                         </button>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-12">

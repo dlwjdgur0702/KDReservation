@@ -36,6 +36,7 @@ public class TicketServiceImpl implements TicketService {
     @Value("${com.team_tree.base.url}")
     private String baseURL;
 
+    @Override
     @Transactional
     public void createTicket(CreateTicketDTO dto) {
         String ticketId = UUID.randomUUID().toString();
@@ -69,11 +70,13 @@ public class TicketServiceImpl implements TicketService {
         ticketRepository.saveAll(ticketEntities);
     }
 
+    @Override
     public List<Ticket> findTicketByReservationIdAndUserEmail(Long reservationId, String email) {
         return ticketRepository.findAllByReservationIdAndUserEmail(reservationId, email).stream()
                 .map(Ticket::fromEntity).toList();
     }
 
+    @Override
     @Transactional
     public Object getQR(String ticketId, String currentUserEmail) {
         try {
@@ -100,6 +103,7 @@ public class TicketServiceImpl implements TicketService {
         }
     }
 
+    @Override
     public boolean verifyQR(String token) {
         Map<String, Object> claims = JWTUtil.validateToken(token);
         String ticketId = (String) claims.get("ticketId");

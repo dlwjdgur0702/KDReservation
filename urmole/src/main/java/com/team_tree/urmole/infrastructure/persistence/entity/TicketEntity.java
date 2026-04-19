@@ -34,11 +34,11 @@ public class TicketEntity {
     @CreatedDate
     @Column(updatable = false)
     @Builder.Default
-    private LocalDateTime createdAt = LocalDateTime.now();
+    private final LocalDateTime createdAt = LocalDateTime.now();
 
     @LastModifiedDate
     @Builder.Default
-    private LocalDateTime updatedAt = LocalDateTime.now();
+    private final LocalDateTime updatedAt = LocalDateTime.now();
 
     public void setVerifyToken(String verifyToken) {
         this.verifyToken = verifyToken;

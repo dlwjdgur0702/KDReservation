@@ -9,7 +9,8 @@ const InputFieldBox = ({
     onChange,
     placeholder,
     error, //에러메세지(문자열)
-    icon
+    icon,
+    readOnly
 }) => {
 
     //비번 보기/숨기기 상태 관리
@@ -38,11 +39,13 @@ const InputFieldBox = ({
                     id={id}
                     name={name}
                     type={inputType}
-                    value={value}
+                    value={value || ""}
                     onChange={onChange}
+                    readOnly={readOnly}
                     placeholder={placeholder}
                     className={`w-full px-4 py-3 rounded-lg bg-slate-100 border-2 outline-none transition-all 
             ${icon ? 'pl-11 pr-4' : 'px-4'}
+            ${readOnly ? 'cursor-not-allowed text-gray-500' : ''}
             ${error ? 'border-red-500' : 'border-transparent focus:ring-2 focus:ring-green-400'}`}>
                 </input>
 

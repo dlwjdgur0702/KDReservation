@@ -46,9 +46,7 @@ public class UsersEntity {
 
     @Column(unique = true, nullable = false)
     private String phone;
-
-    @Builder.Default
-    private boolean phoneVerified = false;
+    private Boolean phoneVerified;
 
     private String provider; //oauth 구글, 카카오, 네이버
     private String providerId; //oauth 구글, 카카오, 네이버

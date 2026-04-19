@@ -24,6 +24,8 @@ public interface ReservationService {
 
     Page<Reservation> findAll(Pageable pageable);
 
+    Page<ReservationResponseDTO> searchReservations(com.team_tree.urmole.interfaces.dto.request.reservation.ReservationSearchDTO dto, Pageable pageable);
+
     Page<ReservationResponseDTO> findAllAsDTO(Pageable pageable); // 추가
 
     List<Reservation> findAll();

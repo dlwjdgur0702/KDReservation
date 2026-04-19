@@ -181,12 +181,20 @@ const LoginPage = () => {
 
                             
                         </div>
+<<<<<<< HEAD
 
 
 
                         <div className="mt-8 text-center text-m">
                             아직 HIT3 회원이 아니신가요???
                             <Link to="/register" className="ml-1 text-green-900 font-bold">회원가입</Link>
+=======
+                    
+                        
+                        <div className="mt-8 text-center text-sm">
+                            HIT3에 가입해주세요!!!
+                            <Link to="/signup" className="ml-1 text-green-900 font-bold">회원가입</Link>
+>>>>>>> ljh
                         </div>
 
                     </div>

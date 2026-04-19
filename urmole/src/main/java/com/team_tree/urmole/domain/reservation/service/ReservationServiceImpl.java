@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -18,30 +19,30 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
+import com.team_tree.urmole.application.service.payment.TossPaymentService;
+import com.team_tree.urmole.application.service.seat.MatchSeatLockService;
 import com.team_tree.urmole.domain.match.model.MatchScheduleStatus;
+import com.team_tree.urmole.domain.payment.service.interfaces.PaymentService;
 import com.team_tree.urmole.domain.reservation.exception.ReservationRuntimeException;
 import com.team_tree.urmole.domain.reservation.model.Reservation;
 import com.team_tree.urmole.domain.reservation.model.ReservationStatus;
 import com.team_tree.urmole.domain.reservation.service.interfaces.ReservationService;
 import com.team_tree.urmole.domain.ticket.service.TicketService;
+import com.team_tree.urmole.infrastructure.messaging.producer.PaymentSoldEventProducer;
 import com.team_tree.urmole.infrastructure.persistence.entity.MatchScheduleEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.PaymentEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.ReservationEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.ScheduleSeatEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.UsersEntity;
-import com.team_tree.urmole.application.service.seat.MatchSeatLockService;
-import com.team_tree.urmole.domain.payment.service.interfaces.PaymentService;
+import com.team_tree.urmole.infrastructure.persistence.repository.MatchScheduleRepository;
+import com.team_tree.urmole.infrastructure.persistence.repository.PaymentRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.ReservationRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.ScheduleSeatRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.UsersRepository;
-import com.team_tree.urmole.infrastructure.persistence.repository.MatchScheduleRepository;
-import com.team_tree.urmole.infrastructure.persistence.repository.PaymentRepository;
-import com.team_tree.urmole.infrastructure.messaging.producer.PaymentSoldEventProducer;
 import com.team_tree.urmole.interfaces.dto.request.reservation.ReservationRequestDTO;
 import com.team_tree.urmole.interfaces.dto.request.ticket.CreateTicketDTO;
-import com.team_tree.urmole.interfaces.dto.response.reservation.ReservationResponseDTO;
 import com.team_tree.urmole.interfaces.dto.response.reservation.MyPageReservationListResponse;
-import org.springframework.data.domain.PageRequest;
+import com.team_tree.urmole.interfaces.dto.response.reservation.ReservationResponseDTO;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -61,6 +62,7 @@ public class ReservationServiceImpl implements ReservationService {
     private final TicketService ticketService;
     private final MatchSeatLockService matchSeatLockService;
     private final PaymentSoldEventProducer paymentSoldEventProducer;
+    private final TossPaymentService tossPaymentService;
     
     @Qualifier("portoneV2Secret")
     private final String portoneV2Secret;
@@ -112,8 +114,7 @@ public class ReservationServiceImpl implements ReservationService {
         ReservationEntity savedReservation = reservationRepository.save(reservationEntity);
 
         for (ScheduleSeatEntity ss : scheduleSeats) {
-            ss.setReservation(savedReservation);
-            ss.setUsers(user);
+            ss.assignToReservation(savedReservation, user);
         }
         scheduleSeatRepository.saveAll(scheduleSeats);
 
@@ -134,6 +135,9 @@ public class ReservationServiceImpl implements ReservationService {
         String paymentCode = "HIT3-" + UUID.randomUUID().toString().substring(0, 12).toUpperCase();
 
         if ("toss".equals(payMethod)) {
+            // 토스 결제 승인 API 호출 (추가됨)
+            tossPaymentService.approvePayment(impUid, reservationCode, (long) reservation.getTotal_amount());
+            
             payment.completePayment(paymentCode, impUid, payMethod, LocalDateTime.now());
             reservation.setStatus(ReservationStatus.paid);
         } else {
@@ -153,6 +157,7 @@ public class ReservationServiceImpl implements ReservationService {
             .stream()
             .map(data -> data.getId())
             .toList();
+            
 
         CreateTicketDTO dto = new CreateTicketDTO(ss);
         ticketService.createTicket(dto);
@@ -219,14 +224,13 @@ public class ReservationServiceImpl implements ReservationService {
 
         // 1. 예약 상태 변경
         reservation.setStatus(ReservationStatus.cancelled);
-        reservation.setUpdatedAt(LocalDateTime.now());
 
         // 2. 연결된 좌석 해제
         List<ScheduleSeatEntity> linkedSeats = scheduleSeatRepository.findByReservation(reservation);
         for (ScheduleSeatEntity ss : linkedSeats) {
-            ss.setReservation(null);
-            ss.setUsers(null);
+            ss.cancelReservation();
         }
+        
         scheduleSeatRepository.saveAll(linkedSeats);
 
         return Reservation.fromEntity(reservationRepository.save(reservation));
@@ -253,7 +257,6 @@ public class ReservationServiceImpl implements ReservationService {
         
         existing.setStatus(reservation.getStatus());
         existing.setTotal_amount(reservation.getTotal_amount());
-        existing.setUpdatedAt(LocalDateTime.now());
         
         return Reservation.fromEntity(reservationRepository.save(existing));
     }
@@ -278,6 +281,12 @@ public class ReservationServiceImpl implements ReservationService {
     }
 
     @Override
+    public Page<ReservationResponseDTO> searchReservations(com.team_tree.urmole.interfaces.dto.request.reservation.ReservationSearchDTO dto, Pageable pageable) {
+        return reservationRepository.search(dto, pageable)
+                .map(ReservationResponseDTO::fromEntity);
+    }
+
+    @Override
     public Page<ReservationResponseDTO> findAllAsDTO(Pageable pageable) {
         return reservationRepository.findAll(pageable).map(ReservationResponseDTO::fromEntity);
     }
@@ -297,6 +306,7 @@ public class ReservationServiceImpl implements ReservationService {
         reservationRepository.delete(reservation);
     }
 
+    @Override
     @Transactional
     public void cleanupExpiredReservations() {
         LocalDateTime now = LocalDateTime.now();
@@ -306,12 +316,11 @@ public class ReservationServiceImpl implements ReservationService {
 
         for(ReservationEntity reservation : expiredReservations) {
 
-            reservation.setStatus(ReservationStatus.expired);
+            reservation.expire();
 
             List<ScheduleSeatEntity> seats = scheduleSeatRepository.findByReservation(reservation);
             for(ScheduleSeatEntity seat : seats) {
-                seat.setReservation(null);
-                seat.setUsers(null);
+                seat.cancelReservation();
             }
 
             log.info("[Scheduler] 만료된 예약 취소 및 좌석 해제 : {}", reservation.getReservation_code());

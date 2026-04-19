@@ -3,6 +3,7 @@ package com.team_tree.urmole.infrastructure.persistence.entity;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.hibernate.annotations.BatchSize;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -22,8 +23,6 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
-
-import org.hibernate.annotations.BatchSize;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -71,6 +70,7 @@ public class ReservationEntity {
 
     @BatchSize(size = 100)
     @OneToMany(mappedBy = "reservation")
+    // @org.hibernate.annotations.BatchSize(size = 100)
     private List<ScheduleSeatEntity> scheduleSeats;
 
     @OneToOne(mappedBy = "reservation")

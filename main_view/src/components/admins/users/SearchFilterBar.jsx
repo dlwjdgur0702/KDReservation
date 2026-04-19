@@ -82,7 +82,7 @@ const SearchFilterBar = ({
             </div>
 
             {/* 버튼 */}
-            <div className="flex gap-3">
+            <div className="flex gap-3 justify-end md:col-start-2">
                 <button
                     type="button"
                     onClick={onReset}

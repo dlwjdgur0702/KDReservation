@@ -38,7 +38,7 @@ public class Users extends User {
     private String email; //우리가 생각하는 id로 사용
     private String name;
     private String phone;
-    private Boolean phoneVerified = false;
+    private boolean phoneVerified;
     private String provider; //oauth 구글, 카카오, 네이버
     private String providerId; //oauth 구글, 카카오, 네이버
 
@@ -73,7 +73,7 @@ public class Users extends User {
         user.setId(entity.getId());
         user.setName(entity.getName());
         user.setPhone(entity.getPhone());
-        user.setPhoneVerified(entity.isPhoneVerified());
+        user.setPhoneVerified(entity.getPhoneVerified());
         user.setProvider(entity.getProvider());
         user.setProviderId(entity.getProviderId());
         user.setCreatedAt(entity.getCreatedAt());
@@ -89,7 +89,7 @@ public class Users extends User {
         claims.put("email", this.getEmail());
         claims.put("name", this.getName());
         claims.put("phone", this.getPhone());
-        claims.put("phoneVerified", this.getPhoneVerified());
+        claims.put("phoneVerified", this.phoneVerified);
         claims.put("provider", this.getProvider());
         claims.put("providerId", this.getProviderId());
         claims.put("roles", roles);
