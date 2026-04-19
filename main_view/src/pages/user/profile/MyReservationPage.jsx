@@ -9,7 +9,7 @@ const MyReservationPage = () => {
     // Store 상태
     const navigate = useNavigate()
     const reservations = reservationSelectors.useReservations();
-    const isLoading = reservationSelectors.useIsLoading();
+    const loading = reservationSelectors.useLoading();
     const isFetchingNextPage = reservationSelectors.useIsFetchingNextPage();
     const hasNext = reservationSelectors.useHasNext();
     const error = reservationSelectors.useError();
@@ -53,7 +53,7 @@ const MyReservationPage = () => {
     }, [])
 
     // 빈 상태 렌더링
-    if (!isLoading && reservations.length === 0) {
+    if (!loading && reservations.length === 0) {
         return (
             <div className="p-6 min-h-screen bg-transparent">
                 {/* 헤더 */}
@@ -165,7 +165,7 @@ const MyReservationPage = () => {
             />
 
             {/* 초기 로딩 */}
-            {isLoading && reservations.length === 0 && (
+            {loading && reservations.length === 0 && (
                 <div className="flex flex-col items-center justify-center py-20">
                     <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mb-4"></div>
                     <span className="text-gray-400">
@@ -175,7 +175,7 @@ const MyReservationPage = () => {
             )}
 
             {/* 예약 리스트 */}
-            {!isLoading || reservations.length > 0 ? (
+            {!loading || reservations.length > 0 ? (
                 <InfiniteScrollContainer
                     hasNext={hasNext}
                     isLoading={isFetchingNextPage}
