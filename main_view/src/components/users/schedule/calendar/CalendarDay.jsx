@@ -2,12 +2,24 @@ import { useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useCalendarStore } from '@/store/calendar';
+import { scheduleSelectors, useScheduleStore } from '@/store';
 
 const CalendarDay = ({ day, year, month }) => {
     const navigate = useNavigate();
+    const schedule = scheduleSelectors.useCurrentSchedule()
     const { schedulesByDate } = useCalendarStore();
     const [showScheduleList, setShowScheduleList] = useState(false);
     const [currentScheduleIndex, setCurrentScheduleIndex] = useState(0);
+
+
+    // 스케줄과 같은 날짜 확인
+    const isScheduleDate = () => {
+        if (!schedule) return false;
+        const scheduleDate = new Date(schedule.matchDate);
+        return scheduleDate.getDate() === day &&
+               scheduleDate.getMonth() + 1 === month &&
+               scheduleDate.getFullYear() === year;
+    }
 
     // 오늘 날짜 확인
     const isToday = () => {
@@ -72,22 +84,25 @@ const CalendarDay = ({ day, year, month }) => {
             className={`
                 aspect-square rounded-lg p-1 flex flex-col items-center justify-center
                 transition-all duration-200 relative
-                ${isToday() ? 'bg-[#4a7c59] text-white' : 'bg-white hover:bg-[#f5f1ea]'}
+                ${isScheduleDate() ? 'bg-[#4a7c59] text-white' : 'bg-white hover:bg-[#f5f1ea]'}
                 ${hasMatches ? 'cursor-pointer shadow-sm hover:shadow-md' : 'cursor-default'}
             `}
         >
             {/* 날짜 */}
-            <span className={`text-sm font-medium relative z-0 ${
-                isToday() ? 'text-white' : isWeekend() ? 'text-stone-400' : 'text-stone-700'
-            }`}>
+            <div className={`absolute flex items-center justify-center w-7 h-7 rounded-full ${isToday() ? 'bg-[#4a7c59]' : ''}`}>
+                <span className={`text-sm font-medium relative z-0 ${
+                    isScheduleDate() ? 'text-white' : isToday() ? 'text-white' : isWeekend() ? 'text-stone-400' : 'text-stone-700' 
+                }`}>
                 {day}
             </span>
+            </div>
+            
 
             {/* 경기 인디케이터 - 날짜 뒤에 배치 */}
             {hasMatches && !showScheduleList && (
                 <div className={`
                     absolute -top-0 -right-0 w-4 h-4 flex items-center justify-center rounded-full text-[10px] font-bold z-10
-                    ${isToday() ? 'bg-white text-[#4a7c59]' : 'bg-[#4a7c59] text-white'}
+                    ${isScheduleDate() ? 'bg-white text-[#4a7c59]' : 'bg-[#4a7c59] text-white'}
                 `}>
                     {schedules.length}
                 </div>
