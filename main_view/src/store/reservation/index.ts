@@ -1,8 +1,7 @@
-<<<<<<< HEAD
 // main_view/src/store/reservation/index.ts
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
-import type { ReservationState, Reservation, ReservationStatus } from "./types";
+import type { ReservationState, Reservation, ReservationStatus, ReservationFilters, Pagination } from "./types";
 
 interface ReservationStateWithActions extends ReservationState {
     // 데이터 관리
@@ -12,7 +11,7 @@ interface ReservationStateWithActions extends ReservationState {
     setHasNext: (hasNext: boolean) => void;
 
     // 로딩 상태
-    setIsLoading: (loading: boolean) => void;
+    setLoading: (loading: boolean) => void;
     setIsFetchingNextPage: (loading: boolean) => void;
 
     // 에러
@@ -20,6 +19,13 @@ interface ReservationStateWithActions extends ReservationState {
 
     // 필터
     setCurrentFilter: (filter: ReservationStatus[] | null) => void;
+
+    // 검색 필터
+    setSearchFilters: (filters: ReservationFilters | null) => void;
+    resetSearchFilters: () => void;
+
+    // 페이징
+    setPagination: (pagination: Pagination) => void;
 
     // 초기화
     reset: () => void;
@@ -29,10 +35,17 @@ const initialState: ReservationState = {
     reservations: [],
     nextCursor: null,
     hasNext: true,
-    isLoading: false,
+    loading: false,
     isFetchingNextPage: false,
     error: null,
     currentFilter: null,
+    searchFilters: null,
+    pagination: {
+        totalElements: 0,
+        totalPages: 0,
+        currentPage: 1,
+        size: 10,
+    }
 };
 
 export const useReservationStore = create<ReservationStateWithActions>()(
@@ -51,7 +64,7 @@ export const useReservationStore = create<ReservationStateWithActions>()(
 
             setHasNext: (hasNext) => set({ hasNext }),
 
-            setIsLoading: (isLoading) => set({ isLoading }),
+            setLoading: (loading) => set({ loading }),
 
             setIsFetchingNextPage: (isFetchingNextPage) =>
                 set({ isFetchingNextPage }),
@@ -65,36 +78,3 @@ export const useReservationStore = create<ReservationStateWithActions>()(
         { name: "ReservationStore" },
     ),
 );
-=======
-import { create } from 'zustand';
-import type { ReservationState, Reservation, ReservationFilters, Pagination } from './types';
-
-export const useReservationStore = create<ReservationState>((set) => ({
-    reservations: [],
-    selectedReservation: null,
-    filters: {
-        page: 0,
-        size: 10,
-    },
-    pagination: {
-        totalElements: 0,
-        totalPages: 0,
-        currentPage: 0,
-        size: 10,
-    },
-    loading: false,
-    error: null,
-
-    setReservations: (reservations) => set({ reservations }),
-    setSelectedReservation: (selectedReservation) => set({ selectedReservation }),
-    setFilters: (newFilters) => set((state) => ({ 
-        filters: { ...state.filters, ...newFilters } 
-    })),
-    setPagination: (pagination) => set({ pagination }),
-    setLoading: (loading) => set({ loading }),
-    setError: (error) => set({ error }),
-    resetFilters: () => set({
-        filters: { page: 0, size: 10 }
-    }),
-}));
->>>>>>> ljh

@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 // main_view/src/store/reservation/actions.ts
 import { reservationApi } from "../../apis/reservation";
 import { useReservationStore } from "./index";
@@ -18,7 +17,7 @@ export const reservationActions = {
             setReservations,
             setNextCursor,
             setHasNext,
-            setIsLoading,
+            setLoading,
             setError,
             setCurrentFilter,
             reset,
@@ -27,7 +26,7 @@ export const reservationActions = {
         try {
             reset();
             setCurrentFilter(statuses || null);
-            setIsLoading(true);
+            setLoading(true);
             setError(null);
 
             const params: GetMyReservationsParams = {};
@@ -50,7 +49,7 @@ export const reservationActions = {
             setError(message);
             console.error("예약 내역 조회 실패:", err);
         } finally {
-            setIsLoading(false);
+            setLoading(false);
         }
     },
 
@@ -103,18 +102,13 @@ export const reservationActions = {
             setIsFetchingNextPage(false);
         }
     },
-=======
-import { useReservationStore } from './index';
-import type { ReservationFilters } from './types';
-import { reservationApi } from '@/apis/reservation';
-
-export const reservationActions = {
+    
     fetchReservations: async () => {
-        const { setLoading, setError, setReservations, setPagination, filters } = useReservationStore.getState();
+        const { setLoading, setError, setReservations, setPagination, searchFilters } = useReservationStore.getState();
         setLoading(true);
         setError(null);
         try {
-            const response = await reservationApi.getAdminReservations(filters);
+            const response = await reservationApi.getAdminReservations(searchFilters);
             console.log('API Response:', response); // 디버깅용
             
             // response 자체가 data를 포함하는지, 아니면 response.data인지 확인 필요
@@ -132,15 +126,5 @@ export const reservationActions = {
         } finally {
             setLoading(false);
         }
-    },
-    setFilters: (newFilters: Partial<ReservationFilters>) => {
-        useReservationStore.getState().setFilters(newFilters);
-    },
-    resetFilters: () => {
-        useReservationStore.getState().resetFilters();
-    },
-    setSelectedReservation: (reservation: any) => {
-        useReservationStore.getState().setSelectedReservation(reservation);
     }
->>>>>>> ljh
 };
