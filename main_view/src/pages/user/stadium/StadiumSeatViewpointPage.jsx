@@ -11,6 +11,7 @@ const StadiumSeatViewpointPage = () => {
     const viewpoints = seatManagerSelectors.useCurrentViewpoints()
 
     useEffect(() => {
+        window.scrollTo({top: 0});
         seatManagerActions.getSeatAsGrid(sectionId)
     }, [sectionId])
 

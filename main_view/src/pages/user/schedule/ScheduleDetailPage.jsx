@@ -46,6 +46,7 @@ const ScheduleDetailPage = () => {
 
     // Schedule 데이터 조회
     useEffect(() => {
+        window.scrollTo({top: 0});
         if (scheduleId) {
             scheduleActions.fetchSchedule(scheduleId)
             // fetchSchedule(scheduleId);
