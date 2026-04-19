@@ -60,7 +60,7 @@ const SelectSeatPage = () => {
     return (
       <div className="h-screen flex items-center justify-center bg-stone-50">
         <ErrorState
-          error={scheduleError}
+          error={error}
           onRetry={() => navigate('/')}
           retryText="홈으로 이동"
         />
