@@ -15,7 +15,7 @@ export interface ScheduleSearchParams {
     matchDateFrom?: string;
     matchDateTo?: string;
     sort?: string;
-    isDesc?: boolean;
+    desc?: boolean;
     page?: number;
     size?: number;
 }

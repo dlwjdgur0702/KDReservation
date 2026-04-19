@@ -30,17 +30,8 @@ const ListPage = () => {
     const [isFilterOpen, setIsFilterOpen] = useState(false);
 
     // 필터 상태
-    // const [filters, setFilters] = useState({
-    //     homeTeamId: '',
-    //     awayTeamId: '',
-    //     stadiumId: '',
-    //     matchDateFrom: '',
-    //     matchDateTo: ''
-    // });
     const { setFilters, updateFilter, resetFilters } = useScheduleStore.getState();
     const filters = scheduleSelectors.useFilters()
-
-    // zustand store
     const {
         schedules,
         loading,
@@ -74,32 +65,9 @@ const ListPage = () => {
 
         // 스케줄이 비어있으면 1페이지 로드
         if (schedules.length === 0) {
-            scheduleActions.fetchSchedules({ page: 1, size: 10 });
+            scheduleActions.fetchSchedules(filters);
         }
     }, []); // 마운트 시 한 번만 실행
-
-    // 검색 API 호출
-    // const fetchSchedules = async (keyword = null, filterParams = null) => {
-    //     try {
-    //         const params = {
-    //             page: currentPage, // 0-based로 변환
-    //             size: 10
-    //         };
-    //         if (keyword) {
-    //             params.keyword = keyword;
-    //         }
-    //         if (filterParams) {
-    //             Object.keys(filterParams).forEach(key => {
-    //                 if (filterParams[key]) {
-    //                     params[key] = filterParams[key];
-    //                 }
-    //             });
-    //         }
-    //         await scheduleActions.fetchSchedules(params);
-    //     } catch (err) {
-    //         // 에러는 store에서 처리됨
-    //     }
-    // };
 
     // 검색어 변경 핸들러
     const handleSearchChange = (value) => {
@@ -108,8 +76,6 @@ const ListPage = () => {
 
     // 검색 실행 핸들러
     const handleSearch = () => {
-        // useScheduleStore.getState().setCurrentPage(1);
-        // fetchSchedules(searchKeyword, filters);
         scheduleActions.fetchSchedules(filters).then(() => {
             window.scrollTo({ top: 0, behavior: 'smooth' });
         })
@@ -118,7 +84,6 @@ const ListPage = () => {
     // 필터 변경 핸들러
     const handleFilterChange = (key, value) => {
         updateFilter(key, value)
-        // setFilters(prev => ({ ...prev, [key]: value }));
     };
 
     // 필터 토글 핸들러
@@ -129,15 +94,6 @@ const ListPage = () => {
     // 필터 초기화 핸들러
     const handleFilterReset = () => {
         resetFilters()
-        // setFilters({
-        //     homeTeamId: '',
-        //     awayTeamId: '',
-        //     stadiumId: '',
-        //     matchDateFrom: '',
-        //     matchDateTo: ''
-        // });
-        // setSearchKeyword('');
-        // fetchSchedules();
     };
 
     // 페이지 변경 핸들러
@@ -147,9 +103,6 @@ const ListPage = () => {
         scheduleActions.fetchSchedules(filters).then(() => {
             window.scrollTo({ top: 0, behavior: 'smooth' });
         })
-        // useScheduleStore.getState().setCurrentPage(newPage);
-        // fetchSchedules();
-        
     };
 
     // ListView 컬럼 정의
@@ -178,36 +131,36 @@ const ListPage = () => {
         {
             key: 'homeTeam',
             label: '홈팀',
-            width: 'w-24',
-            align: 'left',
+            width: 'w-32',
+            align: 'center',
             render: (row) => row.match?.homeTeam?.name || '-'
         },
         {
             key: 'awayTeam',
             label: '어웨이팀',
-            width: 'w-24',
-            align: 'left',
+            width: 'w-32',
+            align: 'center',
             render: (row) => row.match?.awayTeam?.name || '-'
         },
         {
             key: 'stadium',
             label: '경기장',
-            width: 'w-28',
-            align: 'left',
+            width: 'w-44',
+            align: 'center',
             render: (row) => row.match?.stadium?.name || '-'
         },
         {
             key: 'matchDate',
             label: '경기일시',
             width: 'w-36',
-            align: 'left',
+            align: 'center',
             render: (row) => formatDateTime(row.matchDate)
         },
         {
             key: 'status',
             label: '상태',
             width: 'w-20',
-            align: 'left',
+            align: 'center',
             render: (row) => {
                 const status = getMatchStatus(row.matchDate);
                 return <span className={`px-2 py-1 text-xs rounded-full ${status.className}`}>{status.label}</span>;

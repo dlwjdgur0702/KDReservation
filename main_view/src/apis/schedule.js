@@ -12,8 +12,10 @@ export const searchSchedules = async (searchParams) => {
     if (searchParams.stadiumId) params.append('stadiumId', searchParams.stadiumId);
     if (searchParams.createdAfter) params.append('createdAfter', searchParams.createdAfter);
     if (searchParams.createdBefore) params.append('createdBefore', searchParams.createdBefore);
+    if (searchParams.matchDateFrom) params.append('matchDateFrom', searchParams.matchDateFrom);
+    if (searchParams.matchDateTo) params.append('matchDateTo', searchParams.matchDateTo);
     if (searchParams.sort) params.append('sort', searchParams.sort);
-    if (searchParams.isDesc !== undefined) params.append('isDesc', searchParams.isDesc);
+    if (searchParams.desc !== undefined) params.append('desc', searchParams.desc);
     if (searchParams.page !== undefined) params.append('page', searchParams.page);
     if (searchParams.size !== undefined) params.append('size', searchParams.size);
 

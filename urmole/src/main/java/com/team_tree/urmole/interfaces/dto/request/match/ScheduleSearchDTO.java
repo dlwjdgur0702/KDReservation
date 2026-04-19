@@ -34,5 +34,5 @@ public class ScheduleSearchDTO {
 
     private String sort;
     
-    private boolean isDesc;
+    private boolean desc;
 }

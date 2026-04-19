@@ -26,7 +26,7 @@ import lombok.RequiredArgsConstructor;
 @Repository
 @RequiredArgsConstructor
 public class MatchScheduleRepositoryImpl implements MatchScheduleCustomRepository {
-    private final JPAQueryFactory queryFactory;
+        private final JPAQueryFactory queryFactory;
 
     @Override
     public Page<MatchScheduleEntity> search(ScheduleSearchDTO searchDTO, Pageable pageable) {
@@ -117,106 +117,110 @@ public class MatchScheduleRepositoryImpl implements MatchScheduleCustomRepositor
                                 : null,
                         searchDTO.getCreatedBefore() != null
                                 ? schedule.createdAt.loe(searchDTO.getCreatedBefore())
+                                : null,
+                        searchDTO.getMatchDateFrom() != null
+                                ? schedule.matchDate.goe(searchDTO.getMatchDateFrom())
+                                : null,
+                        searchDTO.getMatchDateTo() != null
+                                ? schedule.matchDate.loe(searchDTO.getMatchDateTo())
                                 : null)
                 .fetchOne();
         // TODO: 컨텐츠 null point exception
         return PageableExecutionUtils.getPage(content, pageable, () -> total != null ? total : 0L);
     }
 
-    @Override
-    public Optional<MatchScheduleEntity> findOne(Long id) {
-        QMatchEntity match = QMatchEntity.matchEntity;
-        QTeamEntity homeTeam = QTeamEntity.teamEntity;
-        QTeamEntity awayTeam = new QTeamEntity("awayTeam");
-        QStadiumEntity stadium = QStadiumEntity.stadiumEntity;
-        QMatchScheduleEntity schedule = QMatchScheduleEntity.matchScheduleEntity;
+        @Override
+        public Optional<MatchScheduleEntity> findOne(Long id) {
+                QMatchEntity match = QMatchEntity.matchEntity;
+                QTeamEntity homeTeam = QTeamEntity.teamEntity;
+                QTeamEntity awayTeam = new QTeamEntity("awayTeam");
+                QStadiumEntity stadium = QStadiumEntity.stadiumEntity;
+                QMatchScheduleEntity schedule = QMatchScheduleEntity.matchScheduleEntity;
 
-        return Optional.ofNullable(queryFactory.selectFrom(schedule)
-                .leftJoin(schedule.match, match).fetchJoin()
-                .leftJoin(match.homeTeam, homeTeam).fetchJoin()
-                .leftJoin(match.awayTeam, awayTeam).fetchJoin()
-                .leftJoin(match.stadium, stadium).fetchJoin()
-                .where(schedule.id.eq(id), schedule.delFlag.eq(false))
-                .fetchOne());
-    }
-
-    private OrderSpecifier<?> getOrderSpecifier(Sort pageableSort) {
-        // Pageable의 Sort 사용 (기본: createdAt desc)
-        if (pageableSort.isSorted()) {
-            Sort.Order order = pageableSort.iterator().next();
-            return createOrderSpecifier(order.getProperty(), order.getDirection());
+                return Optional.ofNullable(queryFactory.selectFrom(schedule)
+                                .leftJoin(schedule.match, match).fetchJoin()
+                                .leftJoin(match.homeTeam, homeTeam).fetchJoin()
+                                .leftJoin(match.awayTeam, awayTeam).fetchJoin()
+                                .leftJoin(match.stadium, stadium).fetchJoin()
+                                .where(schedule.id.eq(id), schedule.delFlag.eq(false))
+                                .fetchOne());
         }
 
-        // 기본 정렬
-        return createOrderSpecifier("createdAt", Sort.Direction.DESC);
-    }
+        private OrderSpecifier<?> getOrderSpecifier(Sort pageableSort) {
+                // Pageable의 Sort 사용 (기본: createdAt desc)
+                if (pageableSort.isSorted()) {
+                        Sort.Order order = pageableSort.iterator().next();
+                        return createOrderSpecifier(order.getProperty(), order.getDirection());
+                }
 
-    private OrderSpecifier<?> createOrderSpecifier(String field, Sort.Direction direction) {
-        Order order = direction.isAscending() ? Order.ASC : Order.DESC;
-        return createOrderSpecifier(field, order);
-    }
+                // 기본 정렬
+                return createOrderSpecifier("createdAt", Sort.Direction.DESC);
+        }
 
-    private OrderSpecifier<?> createOrderSpecifier(String field, Order direction) {
-        QMatchScheduleEntity schedule = QMatchScheduleEntity.matchScheduleEntity;
-        // QMatch match = QMatch.match;
+        private OrderSpecifier<?> createOrderSpecifier(String field, Sort.Direction direction) {
+                Order order = direction.isAscending() ? Order.ASC : Order.DESC;
+                return createOrderSpecifier(field, order);
+        }
 
-        return switch (field) {
-            case "createdAt" -> new OrderSpecifier<>(direction, schedule.createdAt);
-            case "updatedAt" -> new OrderSpecifier<>(direction, schedule.updatedAt);
-            case "title" -> new OrderSpecifier<>(direction, schedule.title);
-            case "matchDate" -> new OrderSpecifier<>(direction, schedule.matchDate);
-            case "id" -> new OrderSpecifier<>(direction, schedule.id);
-            default -> new OrderSpecifier<>(Order.DESC, schedule.createdAt);
-        };
-    }
+        private OrderSpecifier<?> createOrderSpecifier(String field, Order direction) {
+                QMatchScheduleEntity schedule = QMatchScheduleEntity.matchScheduleEntity;
+                // QMatch match = QMatch.match;
 
-    @Override
-    public List<MatchScheduleEntity> findByMatchDateBetween(LocalDateTime start, LocalDateTime end) {
-        QMatchScheduleEntity schedule = QMatchScheduleEntity.matchScheduleEntity;
-        QMatchEntity match = QMatchEntity.matchEntity;
-        QTeamEntity homeTeam = QTeamEntity.teamEntity;
-        QTeamEntity awayTeam = new QTeamEntity("awayTeam");
-        QStadiumEntity stadium = QStadiumEntity.stadiumEntity;
+                return switch (field) {
+                        case "createdAt" -> new OrderSpecifier<>(direction, schedule.createdAt);
+                        case "updatedAt" -> new OrderSpecifier<>(direction, schedule.updatedAt);
+                        case "title" -> new OrderSpecifier<>(direction, schedule.title);
+                        case "matchDate" -> new OrderSpecifier<>(direction, schedule.matchDate);
+                        case "id" -> new OrderSpecifier<>(direction, schedule.id);
+                        default -> new OrderSpecifier<>(Order.DESC, schedule.createdAt);
+                };
+        }
 
-        return queryFactory
-                .selectFrom(schedule)
-                .leftJoin(schedule.match, match).fetchJoin()
-                .leftJoin(match.homeTeam, homeTeam).fetchJoin()
-                .leftJoin(match.awayTeam, awayTeam).fetchJoin()
-                .leftJoin(match.stadium, stadium).fetchJoin()
-                .where(
-                        schedule.matchDate.goe(start),
-                        schedule.matchDate.lt(end),
-                        schedule.delFlag.eq(false)
-                )
-                .orderBy(schedule.matchDate.asc())
-                .fetch();
-    }
+        @Override
+        public List<MatchScheduleEntity> findByMatchDateBetween(LocalDateTime start, LocalDateTime end) {
+                QMatchScheduleEntity schedule = QMatchScheduleEntity.matchScheduleEntity;
+                QMatchEntity match = QMatchEntity.matchEntity;
+                QTeamEntity homeTeam = QTeamEntity.teamEntity;
+                QTeamEntity awayTeam = new QTeamEntity("awayTeam");
+                QStadiumEntity stadium = QStadiumEntity.stadiumEntity;
 
-    @Override
-    public List<MatchScheduleEntity> findByMonth(int year, int month) {
-        QMatchScheduleEntity schedule = QMatchScheduleEntity.matchScheduleEntity;
-        QMatchEntity match = QMatchEntity.matchEntity;
-        QTeamEntity homeTeam = QTeamEntity.teamEntity;
-        QTeamEntity awayTeam = new QTeamEntity("awayTeam");
-        QStadiumEntity stadium = QStadiumEntity.stadiumEntity;
+                return queryFactory
+                                .selectFrom(schedule)
+                                .leftJoin(schedule.match, match).fetchJoin()
+                                .leftJoin(match.homeTeam, homeTeam).fetchJoin()
+                                .leftJoin(match.awayTeam, awayTeam).fetchJoin()
+                                .leftJoin(match.stadium, stadium).fetchJoin()
+                                .where(
+                                                schedule.matchDate.goe(start),
+                                                schedule.matchDate.lt(end),
+                                                schedule.delFlag.eq(false))
+                                .orderBy(schedule.matchDate.asc())
+                                .fetch();
+        }
 
-        LocalDateTime startOfMonth = LocalDateTime.of(year, month, 1, 0, 0);
-        LocalDateTime endOfMonth = startOfMonth.plusMonths(1);
+        @Override
+        public List<MatchScheduleEntity> findByMonth(int year, int month) {
+                QMatchScheduleEntity schedule = QMatchScheduleEntity.matchScheduleEntity;
+                QMatchEntity match = QMatchEntity.matchEntity;
+                QTeamEntity homeTeam = QTeamEntity.teamEntity;
+                QTeamEntity awayTeam = new QTeamEntity("awayTeam");
+                QStadiumEntity stadium = QStadiumEntity.stadiumEntity;
 
-        return queryFactory
-                .selectFrom(schedule)
-                .leftJoin(schedule.match, match).fetchJoin()
-                .leftJoin(match.homeTeam, homeTeam).fetchJoin()
-                .leftJoin(match.awayTeam, awayTeam).fetchJoin()
-                .leftJoin(match.stadium, stadium).fetchJoin()
-                .where(
-                        schedule.matchDate.goe(startOfMonth),
-                        schedule.matchDate.lt(endOfMonth),
-                        schedule.delFlag.eq(false)
-                )
-                .orderBy(schedule.matchDate.asc())
-                .fetch();
-    }
+                LocalDateTime startOfMonth = LocalDateTime.of(year, month, 1, 0, 0);
+                LocalDateTime endOfMonth = startOfMonth.plusMonths(1);
+
+                return queryFactory
+                                .selectFrom(schedule)
+                                .leftJoin(schedule.match, match).fetchJoin()
+                                .leftJoin(match.homeTeam, homeTeam).fetchJoin()
+                                .leftJoin(match.awayTeam, awayTeam).fetchJoin()
+                                .leftJoin(match.stadium, stadium).fetchJoin()
+                                .where(
+                                                schedule.matchDate.goe(startOfMonth),
+                                                schedule.matchDate.lt(endOfMonth),
+                                                schedule.delFlag.eq(false))
+                                .orderBy(schedule.matchDate.asc())
+                                .fetch();
+        }
 
 }

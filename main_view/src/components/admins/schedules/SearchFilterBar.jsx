@@ -1,4 +1,5 @@
 import {Icons} from '@/components';
+import { scheduleSelectors } from '@/store';
 
 const SearchFilterBar = ({
     filters,
@@ -128,7 +129,7 @@ const SearchFilterBar = ({
                 <div className="space-y-2">
                     <label className="text-sm font-medium text-gray-300">홈팀</label>
                     <select
-                        value={filters.homeTeamId}
+                        value={filters.homeTeamId || ''}
                         onChange={(e) => onFilterChange('homeTeamId', e.target.value)}
                         className="w-full px-4 py-3 bg-dark-bg/50 border border-dark-border rounded-xl text-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all appearance-none"
                     >
@@ -143,7 +144,7 @@ const SearchFilterBar = ({
                 <div className="space-y-2">
                     <label className="text-sm font-medium text-gray-300">어웨이팀</label>
                     <select
-                        value={filters.awayTeamId}
+                        value={filters.awayTeamId || ''}
                         onChange={(e) => onFilterChange('awayTeamId', e.target.value)}
                         className="w-full px-4 py-3 bg-dark-bg/50 border border-dark-border rounded-xl text-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all appearance-none"
                     >
@@ -158,7 +159,7 @@ const SearchFilterBar = ({
                 <div className="space-y-2">
                     <label className="text-sm font-medium text-gray-300">경기장</label>
                     <select
-                        value={filters.stadiumId}
+                        value={filters.stadiumId || ''}
                         onChange={(e) => onFilterChange('stadiumId', e.target.value)}
                         className="w-full px-4 py-3 bg-dark-bg/50 border border-dark-border rounded-xl text-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all appearance-none"
                     >
@@ -176,7 +177,7 @@ const SearchFilterBar = ({
                     <label className="text-sm font-medium text-gray-300">생성일 시작</label>
                     <input
                         type="datetime-local"
-                        value={filters.createdAfter}
+                        value={filters.createdAfter || ''}
                         onChange={(e) => onFilterChange('createdAfter', e.target.value)}
                         className="w-full px-4 py-3 bg-dark-bg/50 border border-dark-border rounded-xl text-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                     />
@@ -185,7 +186,7 @@ const SearchFilterBar = ({
                     <label className="text-sm font-medium text-gray-300">생성일 종료</label>
                     <input
                         type="datetime-local"
-                        value={filters.createdBefore}
+                        value={filters.createdBefore || ''}
                         onChange={(e) => onFilterChange('createdBefore', e.target.value)}
                         className="w-full px-4 py-3 bg-dark-bg/50 border border-dark-border rounded-xl text-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                     />
@@ -198,7 +199,7 @@ const SearchFilterBar = ({
                     <label className="text-sm font-medium text-gray-300">경기일 시작</label>
                     <input
                         type="datetime-local"
-                        value={filters.matchDateFrom}
+                        value={filters.matchDateFrom || ''}
                         onChange={(e) => onFilterChange('matchDateFrom', e.target.value)}
                         className="w-full px-4 py-3 bg-dark-bg/50 border border-dark-border rounded-xl text-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                     />
@@ -207,7 +208,7 @@ const SearchFilterBar = ({
                     <label className="text-sm font-medium text-gray-300">경기일 종료</label>
                     <input
                         type="datetime-local"
-                        value={filters.matchDateTo}
+                        value={filters.matchDateTo || ''}
                         onChange={(e) => onFilterChange('matchDateTo', e.target.value)}
                         className="w-full px-4 py-3 bg-dark-bg/50 border border-dark-border rounded-xl text-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
                     />
@@ -235,14 +236,14 @@ const SearchFilterBar = ({
                         <label className="text-sm font-medium text-gray-300 mx-3">순서</label>
                         <button
                             type="button"
-                            onClick={() => onFilterChange('isDesc', !filters.isDesc)}
+                            onClick={() => onFilterChange('desc', !filters.desc)}
                             className={`px-4 py-2 border rounded-xl transition-all ${
-                                filters.isDesc
+                                filters.desc
                                     ? 'bg-primary/20 border-primary text-primary'
                                     : 'bg-dark-bg/50 border-dark-border text-gray-400'
                             }`}
                         >
-                            {filters.isDesc ? '▼ 내림차순' : '▲ 오름차순'}
+                            {filters.desc ? '▼ 내림차순' : '▲ 오름차순'}
                         </button>
                     </div>
                 </div>

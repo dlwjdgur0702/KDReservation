@@ -40,7 +40,7 @@ export const initialFilters: ScheduleSearchParams = {
     matchDateFrom: undefined,
     matchDateTo: undefined,
     sort: 'createdAt',
-    isDesc: true,
+    desc: true,
     page: 1,
     size: 10
 };

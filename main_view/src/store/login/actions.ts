@@ -6,7 +6,6 @@ import {
     getUserInfo,
     refreshAccessToken,
     logout as logoutApi,
-     // @ts-expect-error - .js file import
 } from "../../apis/auth.js";
 
 import {
@@ -21,24 +20,19 @@ import {
     getGoogleLoginLink,
     googleLogin,
 } from "../../apis/oauthApi.js";
+import type { ErrorResponse } from "../dto/ErrorResponse.js";
 
 
 export const loginActions = {
     adminLogin: async (params: LoginParams) => {
         const { setSigning, setError } = useLoginStore.getState();
-
         try {
             setSigning(true);
             setError(null);
             const res = await adminLogin(params);
             return res;
-        } catch (err) {
-            const message =
-                err instanceof Error
-                    ? err.message
-                    : "알 수 없는 오류가 발생했습니다";
-            setError(message);
-            console.error("로그인 실패:", err);
+        } catch (err: ErrorResponse | any) {
+            setError(err.message);
         } finally {
             setSigning(false);
         }
