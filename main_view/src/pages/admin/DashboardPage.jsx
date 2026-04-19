@@ -25,52 +25,10 @@ const DashboardPage = () => {
         healthActions.getDashBoardData()
     }, [])
 
-    // Mock team data
-    // const teamData = {
-    //     teamName: 'KD FC',
-    //     stadiumName: 'KD Championship Stadium',
-    //     logoUrl: null,
-    //     teamColor: '#00D4AA'
-    // };
     if (loading) {
         return <div>Loading...</div>;
     }
-    // Mock stats data
-    // const [stats] = useState({
-    //     reservationCount: 1247,
-    //     previousReservationCount: 1089,
-    //     revenue: 86500000,
-    //     previousRevenue: 72000000
-    // });
-
-    // Mock matches data
-    // const [upcomingMatches] = useState([
-    //     {
-    //         id: 1,
-    //         matchDate: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
-    //         status: 'SCHEDULED',
-    //         homeTeam: { name: 'KD FC', logo: { storedName: null } },
-    //         awayTeam: { name: 'Seoul United', logo: { storedName: null } },
-    //         stadium: { name: 'KD Championship Stadium' }
-    //     },
-    //     {
-    //         id: 2,
-    //         matchDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-    //         status: 'SCHEDULED',
-    //         homeTeam: { name: 'KD FC', logo: { storedName: null } },
-    //         awayTeam: { name: 'Busan Warriors', logo: { storedName: null } },
-    //         stadium: { name: 'KD Championship Stadium' }
-    //     },
-    //     {
-    //         id: 3,
-    //         matchDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(),
-    //         status: 'SCHEDULED',
-    //         homeTeam: { name: 'Incheon City', logo: { storedName: null } },
-    //         awayTeam: { name: 'KD FC', logo: { storedName: null } },
-    //         stadium: { name: 'Incheon Football Arena' }
-    //     }
-    // ]);
-    console.log(team)
+    
     return (
         <div className="min-h-screen bg-dark-bg">
             {/* Page header */}

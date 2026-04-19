@@ -20,20 +20,24 @@ const TeamInfoCard = ({ teamName, stadiumName, logo, teamColor }) => {
                     <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-primary/50 to-primary-hover/50 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-md" />
 
                     {/* Logo or fallback */}
-                    <div className="relative w-16 h-16 rounded-xl overflow-hidden bg-dark-bg border-2 border-dark-border/50 group-hover:border-primary/50 transition-all duration-300 flex items-center justify-center">
+                    
                         {logo ? (
+                            
                             <ImageView
                                 image={logo}
                                 alt={teamName}
                                 byURL={true}
-                                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                                className="w-16 h-16 object-contain group-hover:scale-110 transition-transform duration-500"
                             />
+                            
                         ) : (
+                            <div className="relative w-16 h-16 rounded-xl overflow-hidden bg-dark-bg border-2 border-dark-border/50 group-hover:border-primary/50 transition-all duration-300 flex items-center justify-center">
                             <span className="text-2xl font-black text-primary">
                                 {teamName?.charAt(0) || '?'}
                             </span>
+                            </div>
                         )}
-                    </div>
+                    
                 </div>
 
                 {/* Team information */}

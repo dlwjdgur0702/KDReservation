@@ -109,7 +109,7 @@ const MatchScheduleCard = ({ matches: schedules = [], title = '다가오는 매�
                                                     image={schedule.match.homeTeam.logo}
                                                     alt={schedule.match.homeTeam.name}
                                                     byURL={true}
-                                                    className="w-6 h-6 rounded object-cover"
+                                                    className="w-8 h-6 rounded object-contains"
                                                 />
                                             )}
                                             <span className="text-sm font-semibold text-white">{schedule.match.homeTeam?.name || '홈팀'}</span>
@@ -122,7 +122,7 @@ const MatchScheduleCard = ({ matches: schedules = [], title = '다가오는 매�
                                                     image={schedule.match.awayTeam.logo}
                                                     alt={schedule.match.awayTeam.name}
                                                     byURL={true}
-                                                    className="w-6 h-6 rounded object-cover"
+                                                    className="w-8 h-6 rounded object-contains"
                                                 />
                                             )}
                                         </div>

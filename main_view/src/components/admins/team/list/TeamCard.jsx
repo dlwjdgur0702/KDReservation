@@ -33,15 +33,14 @@ export const TeamCard = ({ team, index, animating }) => {
       <div className="flex items-start justify-between mb-4">
         {/* 로고 또는 초기 문자 */}
         {team.logo ? (
-          <div className="w-14 h-14 rounded-xl overflow-hidden bg-gradient-to-br from-primary to-primary-hover shadow-lg shadow-primary/30 group-hover:scale-110 transition-transform duration-300">
-            <ImageView 
+          // <div className="w-14 h-14 rounded-xl overflow-hidden bg-slate-700/50 border border-slate-600/50 shadow-lg group-hover:scale-110 transition-transform duration-300">
+            <ImageView
               image={team.logo}
               alt={team.name}
-              className="w-full h-full object-cover"
+              className="w-16 h-16 object-contain"
               byURL={true}
-              // onError={() => setImageError(true)}
             />
-          </div>
+          // </div>
         ) : (
           <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary to-primary-hover flex items-center justify-center shadow-lg shadow-primary/30 group-hover:scale-110 transition-transform duration-300">
             <span className="text-white font-black text-xl">{initial}</span>

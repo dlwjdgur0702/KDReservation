@@ -19,12 +19,10 @@ import org.springframework.web.bind.annotation.RestController;
 import com.team_tree.urmole.domain.auth.exception.AuthErrorCode;
 import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.domain.user.service.UsersService;
-import com.team_tree.urmole.global.common.util.JWTUtil;
 import com.team_tree.urmole.global.error.exception.BusinessException;
 import com.team_tree.urmole.infrastructure.external.notification.email.EmailService;
 import com.team_tree.urmole.infrastructure.external.notification.email.dto.AdminEmailSendRequestDTO;
 import com.team_tree.urmole.interfaces.dto.request.user.UserSearchDTO;
-import com.team_tree.urmole.interfaces.dto.request.user.UsersLoginDTO;
 import com.team_tree.urmole.interfaces.dto.request.user.UsersRegisterDTO;
 import com.team_tree.urmole.interfaces.dto.request.user.UsersResetPasswordReqDTO;
 import com.team_tree.urmole.interfaces.dto.request.user.UsersSearPasswordReqDTO;
@@ -32,8 +30,6 @@ import com.team_tree.urmole.interfaces.dto.response.PageRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageResponseDTO;
 import com.team_tree.urmole.interfaces.dto.response.user.UserDetailResponseDTO;
 
-import jakarta.servlet.http.Cookie;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -141,7 +137,6 @@ public class UsersController {
             return ResponseEntity.badRequest().body("비밀번호가 일치하지 않습니다.");
         }
         usersService.resetPassword(reqDTO);
-      
         return ResponseEntity.ok("비밀번호가 성공적으로 변경되었습니다.");
     }        
 

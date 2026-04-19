@@ -4,8 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
-import com.team_tree.urmole.application.service.admin.health.SpringHealthChecker;
-
 class SpringHealthCheckerTest {
 
     private final SpringHealthChecker checker = new SpringHealthChecker();

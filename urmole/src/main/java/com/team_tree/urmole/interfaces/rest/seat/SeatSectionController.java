@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.team_tree.urmole.domain.seat.model.SeatSection;
 import com.team_tree.urmole.domain.seat.service.interfaces.SeatSectionService;
-import com.team_tree.urmole.domain.seat.service.interfaces.SeatService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -24,7 +23,6 @@ import lombok.RequiredArgsConstructor;
 public class SeatSectionController {
 
     private final SeatSectionService seatSectionService;
-    private final SeatService seatService; 
 
     @GetMapping("/{id}")
     public ResponseEntity<SeatSection> findById(@PathVariable("id") Long id) {
