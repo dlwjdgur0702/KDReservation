@@ -31,12 +31,14 @@ const Calendar = ({ embedded = false }) => {
         currentYear,
         currentMonth,
         fetchByMonth,
+        fetchUpcomingDays
     } = useCalendarStore();
 
     // 월 변경 시 데이터 조회
     useEffect(() => {
-        fetchByMonth(currentYear, currentMonth);
-    }, [currentYear, currentMonth, fetchByMonth]);
+        // fetchByMonth(currentYear, currentMonth);
+        fetchUpcomingDays();
+    }, [currentYear, currentMonth, fetchByMonth, fetchUpcomingDays]);
 
     return (
         <div className={embedded ? '' : 'bg-slate-50'}>
