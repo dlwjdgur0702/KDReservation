@@ -1,20 +1,20 @@
 package com.team_tree.urmole.application.service.auth;
 
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import com.team_tree.urmole.domain.user.exception.UsersRuntimeException;
 import com.team_tree.urmole.infrastructure.persistence.repository.UsersRepository;
 
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
-
-import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Service
@@ -68,7 +68,7 @@ public class IdentityService {
                 log.error("[Identity] 응답 에러 발생 - 상태코드: {}, 바디: {}", response.getStatusCode(), response.getBody());
                 throw new RuntimeException("본인인증 데이터 조회 실패: " + response.getStatusCode());
             }
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             log.error("[Identity] 본인인증 검증 중 오류 발생: {}", e.getMessage());
             throw new RuntimeException("본인인증 정보를 검증할 수 없습니다.");
         }

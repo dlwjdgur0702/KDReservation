@@ -112,7 +112,7 @@ public class JWTCheckFilter extends OncePerRequestFilter {
             log.debug("추출된 토큰: [ {} ]", accessToken);
 
             // 3. Access Token 검증 시도
-            Map<String, Object> claims = null;
+            Map<String, Object> claims;
             try {
                 claims = JWTUtil.validateToken(accessToken);
                 log.debug("JWT claims 내용: {}", claims);
@@ -145,7 +145,14 @@ public class JWTCheckFilter extends OncePerRequestFilter {
             // 6. 새 토큰을 쿠키에 설정
             HttpHeaders headers = refreshResponse.getHeaders();
             if (headers != null && headers.containsKey("Set-Cookie")) {
-                headers.get("Set-Cookie").forEach(cookie -> {
+                List<String> setCookieHeaders = headers.get("Set-Cookie");
+                if (setCookieHeaders == null)  {
+                    log.warn("쿠키에 refresh_token 없음, 401 반환");
+                    deleteAllAuthCookies(response);
+                    response.sendError(401);
+                    return;
+                }
+                setCookieHeaders.forEach(cookie -> {
                     response.addHeader("Set-Cookie", cookie);
                 });
                 log.info("새 토큰을 쿠키에 설정");
@@ -170,7 +177,7 @@ public class JWTCheckFilter extends OncePerRequestFilter {
             log.error("Refresh Token 실패: {}", e.getMessage());
             deleteAllAuthCookies(response);
             response.sendError(401);
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             log.error("JWT 필터 에러: {}", e.getMessage(), e);
             deleteAllAuthCookies(response);
             response.sendError(401);

@@ -1,5 +1,6 @@
 package com.team_tree.urmole.domain.ticket.service;
 
+import java.io.IOException;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -10,6 +11,7 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.google.zxing.WriterException;
 import com.team_tree.urmole.domain.payment.model.PaymentStatus;
 import com.team_tree.urmole.domain.ticket.exception.TicketRuntimeException;
 import com.team_tree.urmole.domain.ticket.model.Ticket;
@@ -98,7 +100,7 @@ public class TicketServiceImpl implements TicketService {
             ticketRepository.save(entity);
             String url = baseURL + "/api/tickets/qr/verify?token=" + token;
             return QRGenerator.createQR(url);
-        } catch (Exception e) {
+        } catch (RuntimeException | IOException | WriterException e) {
             throw TicketRuntimeException.CAN_NOT_CREATE_QR();
         }
     }
