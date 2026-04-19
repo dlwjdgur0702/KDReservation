@@ -31,4 +31,8 @@ public class ReservationRuntimeException extends GlobalRuntimeException {
     public static ReservationRuntimeException CANNOT_CANCEL() {
         return new ReservationRuntimeException(ReservationErrorCode.CANNOT_CANCEL);
     }
+
+    public static ReservationRuntimeException LOCK_NOT_FOUND() {
+        return new ReservationRuntimeException(ReservationErrorCode.LOCK_NOT_FOUND);
+    }
 }

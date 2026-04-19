@@ -2,6 +2,7 @@ package com.team_tree.urmole.domain.reservation.service;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -33,11 +34,13 @@ import com.team_tree.urmole.infrastructure.persistence.entity.MatchScheduleEntit
 import com.team_tree.urmole.infrastructure.persistence.entity.PaymentEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.ReservationEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.ScheduleSeatEntity;
+import com.team_tree.urmole.infrastructure.persistence.entity.SeatEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.UsersEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.MatchScheduleRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.PaymentRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.ReservationRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.ScheduleSeatRepository;
+import com.team_tree.urmole.infrastructure.persistence.repository.SeatRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.UsersRepository;
 import com.team_tree.urmole.interfaces.dto.request.reservation.ReservationRequestDTO;
 import com.team_tree.urmole.interfaces.dto.request.ticket.CreateTicketDTO;
@@ -63,6 +66,7 @@ public class ReservationServiceImpl implements ReservationService {
     private final MatchSeatLockService matchSeatLockService;
     private final PaymentSoldEventProducer paymentSoldEventProducer;
     private final TossPaymentService tossPaymentService;
+    private final SeatRepository seatRepository;
     
     @Qualifier("portoneV2Secret")
     private final String portoneV2Secret;
@@ -83,16 +87,42 @@ public class ReservationServiceImpl implements ReservationService {
             throw ReservationRuntimeException.INVALID_MATCH_STATUS();
         }
 
-        long existingCount = scheduleSeatRepository.countByMatchScheduleIdAndUsersId(request.getScheduleId(), request.getUserId());
+        // long existingCount = scheduleSeatRepository.countByMatchScheduleIdAndUsersId(request.getScheduleId(), request.getUserId());
         // if (existingCount + request.getSeatIds().size() > MAX_TICKETS_PER_MATCH) {
         //     throw ReservationRuntimeException.EXCEEDED_MAX_TICKETS();
         // }
 
-        List<ScheduleSeatEntity> scheduleSeats = scheduleSeatRepository.findByMatchScheduleIdAndSeatIdIn(request.getScheduleId(), request.getSeatIds());
+        List<ScheduleSeatEntity> checkList = scheduleSeatRepository.findByMatchScheduleIdAndSeatIdIn(request.getScheduleId(), request.getSeatIds());
         
-        if (scheduleSeats.size() != request.getSeatIds().size()) {
-            throw new RuntimeException("일부 좌석이 존재하지 않습니다.");
+        // 1. 좌석의 존재 여부 체크
+        if (checkList.size() != 0) {
+            // 1-1. 좌석이 존재함. 누군가가 이미 좌석을 선점. 그러므로 예외 처리
+            throw ReservationRuntimeException.ALREADY_RESERVED();
         }
+
+        // 2. 좌석 락과 요청 좌석이 일치하는지 체크
+        for (Long seatId : request.getSeatIds()) {
+            // 2-1. 락이 걸려있는데, 락이 걸린 좌석과 요청한 좌석이 일치하지 않음. 예외 처리
+            if (!matchSeatLockService.isLocked(request.getScheduleId(), request.getSectionId(), seatId, user.getId())) {
+                throw ReservationRuntimeException.LOCK_NOT_FOUND();
+            }
+        }
+
+        // 3. 스케줄 좌석을 만들기 전 좌석 엔티티를 조회.
+        List<SeatEntity> seats = seatRepository.findAllById(request.getSeatIds());
+
+        // 4. 스케줄 좌석들이 없고, 좌석 락과 요청 좌석들이 일치할 때, 유저를 위한 새 스케줄 좌석을 생성.
+        List<ScheduleSeatEntity> scheduleSeats = seats.stream()
+            .map(seat -> ScheduleSeatEntity
+                .builder()
+                .matchSchedule(matchSchedule)
+                .seat(seat)
+                .build())
+                .toList();
+
+        // if (scheduleSeats.size() != request.getSeatIds().size()) {
+            // throw new RuntimeException("일부 좌석이 존재하지 않습니다.");
+        // }
 
         int totalAmount = 0;
         for (ScheduleSeatEntity ss : scheduleSeats) {
@@ -108,7 +138,7 @@ public class ReservationServiceImpl implements ReservationService {
                 .reservation_code(reservationCode)
                 .status(ReservationStatus.pending)
                 .expiresAt(LocalDateTime.now().plusMinutes(10))
-                .total_amount(totalAmount) 
+                .total_amount(totalAmount)
                 .build();
 
         ReservationEntity savedReservation = reservationRepository.save(reservationEntity);

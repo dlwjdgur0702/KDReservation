@@ -73,7 +73,7 @@ const ReservationDetailPage = () => {
                     </div>
                     <div className="space-y-1">
                         <p className="text-sm text-gray-400">예약된 좌석</p>
-                        <p className="text-lg text-white font-semibold text-blue-300">{reservation.seats || '-'}</p>
+                        <p className="text-lg font-semibold text-blue-300">{reservation.seats || '-'}</p>
                     </div>
                     <div className="space-y-1">
                         <p className="text-sm text-gray-400">좌석 매수</p>

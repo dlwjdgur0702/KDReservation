@@ -20,7 +20,9 @@ import com.team_tree.urmole.domain.match.service.interfaces.MatchService;
 import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;
 import com.team_tree.urmole.infrastructure.persistence.entity.MatchEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.MatchScheduleEntity;
+import com.team_tree.urmole.infrastructure.persistence.entity.ScheduleSeatEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.SeatEntity;
+import com.team_tree.urmole.infrastructure.persistence.entity.SeatSectionEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.MatchScheduleRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.ScheduleSeatRepository;
 import com.team_tree.urmole.infrastructure.persistence.repository.SeatRepository;
@@ -73,22 +75,22 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
         matchScheduleRepository.save(saved);
 
         // 해당 구장의 모든 구역 조회
-        List<com.team_tree.urmole.infrastructure.persistence.entity.SeatSectionEntity> sections = seatSectionRepository.findByStadiumId(dto.getStadiumId());
-        log.info(">>> 조회된 구역 개수: {}", sections.size());
+        // List<SeatSectionEntity> sections = seatSectionRepository.findByStadiumId(dto.getStadiumId());
+        // log.info(">>> 조회된 구역 개수: {}", sections.size());
 
-        // 각 구역의 모든 좌석에 대해 ScheduleSeat 생성
-        for (com.team_tree.urmole.infrastructure.persistence.entity.SeatSectionEntity section : sections) {
-            List<SeatEntity> seats = seatRepository.findBySectionIdOrderByRowYAscColXAsc(section.getId());
-            log.info(">>> 구역 ID {} 내 좌석 개수: {}", section.getId(), seats.size());
+        // // 각 구역의 모든 좌석에 대해 ScheduleSeat 생성
+        // for (SeatSectionEntity section : sections) {
+        //     List<SeatEntity> seats = seatRepository.findBySectionIdOrderByRowYAscColXAsc(section.getId());
+        //     log.info(">>> 구역 ID {} 내 좌석 개수: {}", section.getId(), seats.size());
             
-            List<com.team_tree.urmole.infrastructure.persistence.entity.ScheduleSeatEntity> scheduleSeats = seats.stream()
-                    .map(seat -> com.team_tree.urmole.infrastructure.persistence.entity.ScheduleSeatEntity.builder()
-                            .matchSchedule(saved)
-                            .seat(seat)
-                            .build())
-                    .collect(Collectors.toList());
-            scheduleSeatRepository.saveAll(scheduleSeats);
-        }
+        //     List<ScheduleSeatEntity> scheduleSeats = seats.stream()
+        //             .map(seat -> ScheduleSeatEntity.builder()
+        //                     .matchSchedule(saved)
+        //                     .seat(seat)
+        //                     .build())
+        //             .collect(Collectors.toList());
+        //     scheduleSeatRepository.saveAll(scheduleSeats);
+        // }
 
         return saved.getId();
     }
@@ -113,7 +115,6 @@ public class MatchScheduleServiceImpl implements MatchScheduleService {
                 .collect(Collectors.toList());
 
         return new PageResponseDTO<>(result, pageRequestDTO, page.getTotalElements());
-
     }
 
     @Override
