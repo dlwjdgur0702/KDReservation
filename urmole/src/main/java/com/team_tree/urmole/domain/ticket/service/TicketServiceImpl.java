@@ -44,7 +44,7 @@ public class TicketServiceImpl implements TicketService {
 
         List<TicketEntity> ticketEntities = new ArrayList<>();
         for (ScheduleSeatEntity scheduleSeat : scheduleSeats) {
-
+            
             if (scheduleSeat.getReservation().getPayment().getStatus() != PaymentStatus.paid) {
                 throw TicketRuntimeException.NOT_PAID_TICKET();
             }
@@ -130,7 +130,7 @@ public class TicketServiceImpl implements TicketService {
         
         String key = "ticket:" + ticketId + ":" + scheduleSeatId + ":" + reservationId + ":" + paymentId + ":" + email
                 + ":" + matchScheduleId + ":" + sectionId + ":" + seatId;
-        ;
+        
         Long expired = 3600L * 24L;
 
         if (redisRepository.exists(key)) {

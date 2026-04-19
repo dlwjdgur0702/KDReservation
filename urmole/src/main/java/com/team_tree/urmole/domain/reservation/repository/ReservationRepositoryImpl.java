@@ -15,6 +15,7 @@ import org.springframework.data.support.PageableExecutionUtils;
 import org.springframework.stereotype.Repository;
 import org.springframework.util.StringUtils;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Repository
@@ -22,6 +23,38 @@ import java.util.List;
 public class ReservationRepositoryImpl implements ReservationCustomRepository {
 
     private final JPAQueryFactory queryFactory;
+
+    @Override
+    public long findReservationCountOnMonth(int year, int month) {
+        QReservationEntity reservation = QReservationEntity.reservationEntity;
+        LocalDateTime startOfMonth = LocalDateTime.of(year, month, 1, 0, 0);
+        LocalDateTime endOfMonth = startOfMonth.plusMonths(1);
+
+        Long result = queryFactory
+                .select(reservation.id.count())
+                .from(reservation)
+                .where(reservation.createdAt.goe(startOfMonth)
+                        .and(reservation.createdAt.lt(endOfMonth))
+                        .and(reservation.status.eq(ReservationStatus.paid)))
+                .fetchOne();
+        return result != null ? result : 0L;
+    }
+
+    @Override
+    public long findTotalRevenueOnMonth(int year, int month) {
+        QReservationEntity reservation = QReservationEntity.reservationEntity;
+        LocalDateTime startOfMonth = LocalDateTime.of(year, month, 1, 0, 0);
+        LocalDateTime endOfMonth = startOfMonth.plusMonths(1);
+
+        Integer result = queryFactory
+                .select(reservation.total_amount.sum())
+                .from(reservation)
+                .where(reservation.createdAt.goe(startOfMonth)
+                        .and(reservation.createdAt.lt(endOfMonth))
+                        .and(reservation.status.eq(ReservationStatus.paid)))
+                .fetchOne();
+        return result != null ? result.longValue() : 0L;
+    }
 
     @Override
     public Page<ReservationEntity> search(ReservationSearchDTO dto, Pageable pageable) {
@@ -62,10 +95,10 @@ public class ReservationRepositoryImpl implements ReservationCustomRepository {
     private BooleanExpression keywordEq(QReservationEntity r, String keyword) {
         return StringUtils.hasText(keyword) 
                 ? r.reservation_code.containsIgnoreCase(keyword)
-                  .or(r.payment.paymentCode.containsIgnoreCase(keyword))
-                  .or(r.user.name.containsIgnoreCase(keyword))
-                  .or(r.user.phone.containsIgnoreCase(keyword))
-                  .or(r.user.email.containsIgnoreCase(keyword))
+                    .or(r.payment.paymentCode.containsIgnoreCase(keyword))
+                    .or(r.user.name.containsIgnoreCase(keyword))
+                    .or(r.user.phone.containsIgnoreCase(keyword))
+                    .or(r.user.email.containsIgnoreCase(keyword))
                 : null;
     }
 

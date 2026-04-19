@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -27,6 +28,7 @@ import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.domain.user.service.UsersService;
 import com.team_tree.urmole.interfaces.dto.request.PaymentConfirmRequestDTO;
 import com.team_tree.urmole.interfaces.dto.request.reservation.ReservationRequestDTO;
+import com.team_tree.urmole.interfaces.dto.request.reservation.ReservationSearchDTO;
 import com.team_tree.urmole.interfaces.dto.response.reservation.MyPageReservationListResponse;
 import com.team_tree.urmole.interfaces.dto.response.reservation.ReservationResponseDTO;
 
@@ -113,7 +115,7 @@ public class ReservationController {
 
     @GetMapping("/admin/all")
     public ResponseEntity<Page<ReservationResponseDTO>> getAllReservations(
-            @ModelAttribute com.team_tree.urmole.interfaces.dto.request.reservation.ReservationSearchDTO dto,
+            @ModelAttribute ReservationSearchDTO dto,
             @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable) {
         Page<ReservationResponseDTO> reservations = reservationService.searchReservations(dto, pageable);
         return ResponseEntity.ok(reservations);

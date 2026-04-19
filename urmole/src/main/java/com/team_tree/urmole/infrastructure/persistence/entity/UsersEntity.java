@@ -54,7 +54,7 @@ public class UsersEntity {
     @ElementCollection
     @Enumerated(EnumType.STRING) //Enum을 문자열로 저장
     @Builder.Default
-    private List<Role> roles = new ArrayList<>();
+    private final List<Role> roles = new ArrayList<>();
 
     @CreatedDate
     @Column(updatable = false) //생성 시간은 수정 불가

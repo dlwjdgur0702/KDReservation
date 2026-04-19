@@ -24,6 +24,7 @@ public class PaymentServiceImpl implements PaymentService {
 
     private final PaymentRepository paymentRepository;
     
+    @Override
     @Transactional
     public void createPayment(ReservationEntity reservation, int amount){
 
@@ -37,7 +38,7 @@ public class PaymentServiceImpl implements PaymentService {
         paymentRepository.save(paymentEntity);
     }
 
-    
+    @Override
     public Payment getPaymentByMerchantUid(String merchantUid){
 
         PaymentEntity paymentEntity = paymentRepository.findByMerchantUid(merchantUid)
@@ -47,6 +48,7 @@ public class PaymentServiceImpl implements PaymentService {
 
     }
 
+    @Override
     @Transactional
     public void updateStatus(String merchantUid, String impUid, String payMethod, String status){
 
@@ -68,6 +70,7 @@ public class PaymentServiceImpl implements PaymentService {
         } 
     }
 
+    @Override
     @Transactional
     public void refund(Long reservationId){
         

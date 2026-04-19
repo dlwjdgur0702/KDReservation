@@ -25,11 +25,11 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Data
+@Getter
 @AllArgsConstructor
 @NoArgsConstructor
 @Table(name = "tbl_reservation", uniqueConstraints = {
@@ -77,7 +77,12 @@ public class ReservationEntity {
     private PaymentEntity payment;
 
     // == 상태 변경 메서드 == //
-
+    public void setStatus(ReservationStatus status) {
+        this.status = status;
+    }
+    public void setTotal_amount(int total_amount) {
+        this.total_amount = total_amount;
+    }
     /**
      * 결제 완료 처리
      */
@@ -119,7 +124,7 @@ public class ReservationEntity {
     public void releaseSeats() {
         if (this.scheduleSeats != null) {
             // 각 좌석 엔티티에서 예약 참조 제거
-            this.scheduleSeats.forEach(seat -> seat.setReservation(null));
+            this.scheduleSeats.forEach(seat -> seat.cancelReservation());
             // 예약 엔티티 내의 리스트 비움
             this.scheduleSeats.clear();
         }

@@ -46,13 +46,12 @@ public class ReservationCleanupScheduler {
             
             // 1. 예약 상태 변경
             reservation.setStatus(ReservationStatus.expired);
-            reservation.setUpdatedAt(LocalDateTime.now());
+            // reservation.setUpdatedAt(LocalDateTime.now());
             
             // 2. 해당 예약에 묶여있던 좌석들 해제 (null 처리)
             List<ScheduleSeatEntity> linkedSeats = scheduleSeatRepository.findByReservation(reservation);
             for (ScheduleSeatEntity seat : linkedSeats) {
-                seat.setReservation(null);
-                seat.setUsers(null);
+                seat.cancelReservation();
             }
             scheduleSeatRepository.saveAll(linkedSeats);
         }

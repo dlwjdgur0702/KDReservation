@@ -24,12 +24,12 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Entity
 @Table(name = "tbl_payments")
-@Data
+@Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 @Builder
@@ -67,7 +67,7 @@ public class PaymentEntity {
     // 환불 이력과의 1:N 관계 설정
     @OneToMany(mappedBy = "payment", cascade = CascadeType.ALL)
     @Builder.Default
-    private List<RefundEntity> refunds = new ArrayList<>();
+    private final List<RefundEntity> refunds = new ArrayList<>();
 
     @Column(updatable = false)
     private LocalDateTime createdAt;
@@ -96,6 +96,11 @@ public class PaymentEntity {
         this.payMethod = payMethod;
         this.status = PaymentStatus.paid;
         this.paidAt = paidAt;
+    }
+
+    // 결재 상태 변경
+    public void setStatus(PaymentStatus status) {
+        this.status = status;
     }
 
     // 환불 완료 시 상태 업데이트를 위한 메서드
