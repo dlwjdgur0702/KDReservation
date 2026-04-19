@@ -251,7 +251,9 @@ export const useSeat = (scheduleId) => {
                         // deprecated
                         // toggleSeat(seat);
                     } else {
-                        console.error("좌석이 다른 사용자에 의해 잠겨 있습니다.");
+                        const { setLockSeat } = useSeatManagerStore.getState()
+                        setLockSeat(seat)
+                        // console.error("좌석이 다른 사용자에 의해 잠겨 있습니다.");
                         toast.error("이미 다른 사용자가 선택한 좌석입니다.");
                     }
                 } catch (error) {

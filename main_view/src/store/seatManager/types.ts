@@ -41,5 +41,9 @@ export interface SeatManagerActions {
     setCurrentViewpoints: (viewpoints: SeatViewpoint[]) => void;
     resetViewpoints: () => void;
     setReservedSeats: (seatIds: Set<number>) => void;
-
+    setSelectSeat: (seat: Seat) => void;
+    setLockSeat: (seat: Seat) => void;
+    setLockSeats: (seatIds: Set<number>) => void;
+    setAvailableSeats: (seatIds: Set<number>) => void;
+    setAvailableSeat: (seat: Seat) => void;
 }
