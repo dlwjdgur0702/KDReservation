@@ -135,7 +135,7 @@ const UserListPage = () => {
             align: 'center',
             render: (row) => (
                 <button
-                onClick={() => navigate(`admin/users/${row.id}`)}
+                onClick={() => navigate(`/admin/users/${row.id}`)}
                 className="hover:text-primary transition-colors font-medium">
                 {row.name}
                 </button>
