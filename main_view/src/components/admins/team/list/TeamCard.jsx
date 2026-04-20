@@ -38,7 +38,7 @@ export const TeamCard = ({ team, index, animating }) => {
               image={team.logo}
               alt={team.name}
               className="w-16 h-16 object-contain"
-              byURL={true}
+              byURL={team.id > 10 ? false : true}
             />
           // </div>
         ) : (

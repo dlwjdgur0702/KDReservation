@@ -7,6 +7,7 @@ import { stadiumActions } from '../../../store/stadium/actions';
 import { useTeamStore } from '../../../store/team';
 import { useStadiumStore } from '../../../store/stadium';
 import {ScheduleForm, Icons, ErrorMessage, BackButton} from '@/components';
+import { useScheduleStore } from '@/store';
 
 const AddPage = () => {
     const navigate = useNavigate();
@@ -29,9 +30,9 @@ const AddPage = () => {
         try {
             setLoading(true);
             setError(null);
-
+            const {filters} = useScheduleStore.getState()
             await createSchedule(scheduleData);
-            scheduleActions.fetchSchedules()
+            scheduleActions.fetchSchedules(filters)
             // 목록 페이지로 이동
             navigate('/admin/schedules');
         } catch (err) {
