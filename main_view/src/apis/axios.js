@@ -3,7 +3,7 @@ import axios from 'axios';
 import { useLoginStore } from '../store/login';
 
 export const url = 'http://localhost:5173'
-export const serverUrl = 'http://localhost:8080/api'
+export const serverUrl = '/api'
 
 const api = axios.create({
     baseURL: serverUrl,

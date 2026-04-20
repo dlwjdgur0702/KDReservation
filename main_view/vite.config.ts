@@ -17,7 +17,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': {
-        target: 'http://localhost:8080', // 백엔드 서버 포트가 8080인지 확인하세요!
+        target: 'http://localhost:80', // 백엔드 서버 포트가 8080인지 확인하세요!
         changeOrigin: true,
         secure: false,
       },

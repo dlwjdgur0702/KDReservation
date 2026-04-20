@@ -1,15 +1,6 @@
 -- UsersEntity 초기 데이터
 -- 관리자 및 일반 사용자
 -- Note: roles는 @ElementCollection으로 별정 테이블 관리되어 SQL 초기화에서 제외
-
-INSERT IGNORE INTO users_entity_roles (users_entity_id, roles)
-VALUES
-    (1, 'ADMIN'),
-    (1, 'USER'),
-    (1000000, 'ADMIN'),
-    (1000000, 'USER'),
-    (2, 'USER');
-
 -- 패스워드: 'qwer1234QWER!@#$'
 INSERT IGNORE INTO tbl_user (id, email, name, password, phone, phone_verified, provider, provider_id, created_at, updated_at, status)
 VALUES
@@ -1016,3 +1007,12 @@ VALUES
     (1000, 'user1000@kd.com', '사용자1000', '$2a$10$msnfKYf.9IaFNOGPejn50.zcMTr0iIYHg34EhehOVbCBpsi2HMnnC', '010-1000-7000', true, 'LOCAL', NULL, NOW(), NOW(), 'ACTIVE'),
     (1001, 'user1001@kd.com', '사용자1001', '$2a$10$msnfKYf.9IaFNOGPejn50.zcMTr0iIYHg34EhehOVbCBpsi2HMnnC', '010-1001-7007', true, 'LOCAL', NULL, NOW(), NOW(), 'ACTIVE'),
     (1002, 'user1002@kd.com', '사용자1002', '$2a$10$msnfKYf.9IaFNOGPejn50.zcMTr0iIYHg34EhehOVbCBpsi2HMnnC', '010-1002-7014', true, 'LOCAL', NULL, NOW(), NOW(), 'ACTIVE');
+
+
+INSERT IGNORE INTO users_entity_roles (users_entity_id, roles)
+VALUES
+    (1, 'ADMIN'),
+    (1, 'USER'),
+    (1000000, 'ADMIN'),
+    (1000000, 'USER'),
+    (2, 'USER');

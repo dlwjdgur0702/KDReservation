@@ -4,6 +4,7 @@ import java.util.Arrays;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -50,6 +51,7 @@ public class SecurityConfig { // 260303
                 .csrf((csrf) -> csrf.disable())
                 .sessionManagement(conf -> conf.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests((authorizeHttpRequests) -> authorizeHttpRequests
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/**").permitAll())
                 .formLogin(formLogin -> formLogin
                         .loginPage("/api/users/login")
@@ -80,7 +82,8 @@ public class SecurityConfig { // 260303
     protected CorsConfigurationSource corsConfigurationSource() { // cors 보안정책 설정
         CorsConfiguration config = new CorsConfiguration();
 
-        config.setAllowedOriginPatterns(Arrays.asList("*")); // 전부 다 허용, 나중에 개발 후 수정
+        // config.setAllowedOriginPatterns(Arrays.asList("http://localhost:5173")); // 전부 다 허용, 나중에 개발 후 수정
+        config.setAllowedOriginPatterns(Arrays.asList("http://localhost:5173"));
         config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(Arrays.asList("Authorization", "Cache-Control", "Content-Type"));
 

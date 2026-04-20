@@ -2,7 +2,6 @@ package com.team_tree.urmole.interfaces.rest.refund;
 
 import com.team_tree.urmole.domain.refund.model.RefundInfo;
 import com.team_tree.urmole.domain.refund.service.interfaces.RefundService;
-import com.team_tree.urmole.infrastructure.persistence.entity.RefundEntity;
 // import com.team_tree.urmole.infrastructure.persistence.entity.UsersEntity; // TODO: 보안 병합 후 주석 해제
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
