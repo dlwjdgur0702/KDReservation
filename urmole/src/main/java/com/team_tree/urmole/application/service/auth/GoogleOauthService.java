@@ -57,7 +57,6 @@ public class GoogleOauthService {
     // private String googleClientSecret; env 파일에 추가
 
     public ResponseEntity<?> googleLogin(String authCode) {
-
         // token 요청
         String tokenUrl = "https://oauth2.googleapis.com/token";
 
