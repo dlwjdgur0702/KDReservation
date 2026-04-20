@@ -91,6 +91,11 @@ export const useSeatManagerStore = create<SeatManagerStore>()(
                 // })
             },
             setCurrentViewpoints: (currentViewpoints) => set({ currentViewpoints }),
+            removeViewpoint: (viewpointId) => {
+                const { currentViewpoints } = get()
+                const updated = currentViewpoints.filter(vp => vp.id !== viewpointId)
+                set({ currentViewpoints: updated })
+            },
             resetViewpoints: () => set({ currentViewpoints: [] }),
         }),
         { name: "SeatStore" },

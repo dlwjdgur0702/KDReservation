@@ -31,7 +31,7 @@ services:
         condition: service_healthy
     restart: unless-stopped
     volumes:
-      - ./images:/app/images
+      - ../images:/app/images
     networks:
       - urmole-network
 

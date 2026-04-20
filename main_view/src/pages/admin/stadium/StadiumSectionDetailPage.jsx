@@ -7,10 +7,12 @@ import SeatStatusGrid from "../../../components/admins/stadium/seatConfig/SeatSt
 import ViewImageModal from "../../../components/admins/stadium/seatConfig/ViewImageModal";
 import StadiumAdminHeader from "../../../components/admins/stadium/shared/StadiumAdminHeader";
 import EmptySeatState from "../../../components/admins/stadium/seatConfig/EmptySeatState";
+import { loginSelectors, useLoginStore } from "@/store";
 
 const StadiumSectionDetailPage = () => {
     const { sectionId } = useParams();
     const navigate = useNavigate();
+    const { isAdmin } = useLoginStore()
     const {
         section,
         rows,
@@ -18,8 +20,11 @@ const StadiumSectionDetailPage = () => {
         error,
         isModalOpen,
         handleSeatClick,
+        handleDeleteViewpoint,
         closeModal,
-        viewpoints
+        viewpoints,
+        selectedSeat,
+        setSelectedSeat
     } = useSectionDetail(sectionId);
 
     // const totalCalculatedSeats = useMemo(() => {
@@ -54,6 +59,7 @@ const StadiumSectionDetailPage = () => {
             </div>
         );
     }
+    console.log(isAdmin)
 
     return (
         <div className="p-8 min-h-screen text-white">
@@ -96,6 +102,9 @@ const StadiumSectionDetailPage = () => {
             )}
 
             <ViewImageModal
+                seat={selectedSeat}
+                canEdit={isAdmin}
+                onDelete={handleDeleteViewpoint}
                 isOpen={isModalOpen}
                 onClose={closeModal}
                 viewpoints={viewpoints}

@@ -20,7 +20,8 @@ export const useSectionDetail = (sectionId) => {
   const seatError = seatManagerSelectors.useError();
   const rows = seatManagerSelectors.useNewRows();
   const viewpoints = seatManagerSelectors.useCurrentViewpoints();
-  const { reset: resetSeats } = useSeatManagerStore();
+  const [ selectedSeat, setSelectedSeat ] = useState(null);
+  const { reset: resetSeats, setCurrentViewpoints } = useSeatManagerStore();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -47,8 +48,23 @@ export const useSectionDetail = (sectionId) => {
       return;
     }
     setIsModalOpen(true);
+    setSelectedSeat(seat)
     seatManagerActions.getSeatViewpoints(seat.id);
   };
+
+  const handleDeleteViewpoint = (seatId, viewpointIds) => {
+    seatManagerActions.deleteSeatViewpoints(seatId, viewpointIds).then(() => {
+      const {currentViewpoints} = useSeatManagerStore.getState()
+      if (currentViewpoints.length === 0) {
+        if (sectionId) {
+          const numericSectionId = Number(sectionId);
+          seatManagerActions.getSeatAsGrid(numericSectionId);
+        }
+        setIsModalOpen(false);
+        setSelectedSeat(null);
+      } 
+    });
+  }
 
   const closeModal = () => {
     setIsModalOpen(false);
@@ -61,7 +77,10 @@ export const useSectionDetail = (sectionId) => {
     error,
     isModalOpen,
     handleSeatClick,
+    handleDeleteViewpoint,
     closeModal,
-    viewpoints
+    viewpoints,
+    selectedSeat,
+    setSelectedSeat
   };
 };

@@ -87,7 +87,7 @@ export const loginActions = {
 
         login(email, password)
             .then((data) => {
-                            setSigning(true);
+            setSigning(true);
 
             // if(!res || !res.email) {
             //     throw new Error("사용자 정보를 확인할 수 없습니다.")
@@ -180,6 +180,7 @@ export const loginActions = {
             setUser(value);
             setPhoneVerified(value.phoneVerified);
             const isAdmin = value.roles.includes("ADMIN");
+            console.log(isAdmin)
             setIsAdmin(isAdmin);
             setAuthentication(true);
         } catch (err) {
