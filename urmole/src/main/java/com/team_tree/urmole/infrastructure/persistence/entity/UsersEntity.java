@@ -44,7 +44,6 @@ public class UsersEntity {
     private String name;
     private String password; //암호화된 비번이 저장
 
-    @Column(unique = true, nullable = false)
     private String phone;
     private Boolean phoneVerified;
 
