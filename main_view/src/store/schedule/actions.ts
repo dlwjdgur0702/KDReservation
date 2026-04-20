@@ -9,6 +9,7 @@ import {
     getSchedule,
     getUpcomingSchedules,
     getSchedulesByMonth,
+    getDetailSchedule,
 } from "../../apis/schedule.js";
 import type { Schedule } from "../dto/Schedule.js";
 import { useScheduleStore } from "./index";
@@ -138,6 +139,26 @@ export const scheduleActions = {
             setLoading(true);
             setError(null);
             const data = await getSchedule(scheduleId);
+            
+            setCurrentSchedule(data)
+        } catch (err) {
+            const message =
+                err instanceof Error
+                    ? err.message
+                    : "알 수 없는 오류가 발생했습니다";
+            console.error("경기 일정 상세 조회 실패:", message);
+            setError(message);
+        } finally {
+            setLoading(false);
+        }
+    },
+
+    fetchScheduleDetail: async (scheduleId: number) => {
+        const { setLoading, setError, setCurrentSchedule } = useScheduleStore.getState();
+        try {
+            setLoading(true);
+            setError(null);
+            const data = await getDetailSchedule(scheduleId);
             
             setCurrentSchedule(data)
         } catch (err) {

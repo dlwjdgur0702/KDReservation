@@ -46,6 +46,13 @@ export const deleteSchedule = async (id) => {
     const response = await api.delete(`/matches/schedules/${id}`);
     return response.data;
 };
+
+// USER 기능
+export const getDetailSchedule = async (id) => {
+    const response = await api.get(`/matches/schedules/detail-schedule/${id}`);
+    return response.data;
+};
+
 /**
  * 다가오는 N일간의 경기 일정 조회
  * @param {number} days - 조회할 일수 (기본값: 10)

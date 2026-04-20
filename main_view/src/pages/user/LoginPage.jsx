@@ -13,6 +13,7 @@ const LoginPage = () => {
     const [showPassword, setShowPassword] = useState(false);
     const serverError = loginSelectors.useError()
     const isAuthenticated = loginSelectors.useIsAuthenticated();
+    const { setError: setServerError } = useLoginStore.getState()
 
     const {
         register,
@@ -29,6 +30,9 @@ const LoginPage = () => {
     })
 
     const watchAllFields = watch()
+    useEffect(() => {
+        setServerError(null)
+    }, [])
 
     useEffect(() => {
         if (isAuthenticated) {
@@ -37,7 +41,6 @@ const LoginPage = () => {
     }, [isAuthenticated]);
 
     useEffect(() => {
-
         if (serverError) {
             setError("email", { type: "manual", message: serverError })
         }

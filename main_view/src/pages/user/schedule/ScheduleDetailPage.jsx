@@ -48,8 +48,7 @@ const ScheduleDetailPage = () => {
     useEffect(() => {
         window.scrollTo({top: 0});
         if (scheduleId) {
-            scheduleActions.fetchSchedule(scheduleId)
-            // fetchSchedule(scheduleId);
+            scheduleActions.fetchScheduleDetail(scheduleId)
         }
     }, [scheduleId]);
 
@@ -119,11 +118,11 @@ const ScheduleDetailPage = () => {
 
     // 좌석 선택 핸들러
     const handleSelectSeat = () => {
-        if (!isAuthenticated) {
-            alert("로그인이 필요합니다.");
-            navigate("/login");
-            return;
-        }
+        // if (!isAuthenticated) {
+        //     alert("로그인이 필요합니다.");
+        //     navigate("/login");
+        //     return;
+        // }
 
         if (!phoneVerified) {
             alert("휴대폰 인증이 필요합니다. 하지만 구현이 안되어 있죠?")

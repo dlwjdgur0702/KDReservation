@@ -72,7 +72,7 @@ public class JWTCheckFilter extends OncePerRequestFilter {
             return true;
         }
 
-        if (path.startsWith("/api/matches/schedules/by-month") || path.startsWith("/api/matches/schedules/upcoming")) {
+        if (path.startsWith("/api/matches/schedules/by-month") || path.startsWith("/api/matches/schedules/upcoming-days") || path.startsWith("/api/matches/schedules/detail-schedule")) {
             return true;
         }
 

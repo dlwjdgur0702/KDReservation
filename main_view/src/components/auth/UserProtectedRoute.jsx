@@ -1,19 +1,20 @@
-import { Navigate, useLocation } from "react-router-dom";
-import { loginSelectors } from "@/store";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { loginSelectors, useLoginStore } from "@/store";
 import { loginActions } from "../../store";
+import { useEffect } from "react";
 
 const UserProtectedRoute = ({ children }) => {
+  const navigate = useNavigate()
+  const { setError } = useLoginStore.getState()
   const isAuthenticated = loginSelectors.useIsAuthenticated();
-  const location = useLocation();
   const error = loginSelectors.useError()
+  const location = useLocation();
 
-  if (error) {
-    console.log(error)
-    return <Navigate to={"/login"} state={{ from: location }} replace />;
-  } else if (!isAuthenticated) {
-    loginActions.requestUserInfoByToken()
-    // 현재 위치를 state에 저장하여 로그인 후 되돌아올 수 있도록 함
-  } 
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate("/login", { state: { from: location }, replace: true });
+    }
+  }, [error, isAuthenticated, location])
   
   return children
 };

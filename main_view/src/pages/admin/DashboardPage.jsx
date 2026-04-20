@@ -28,6 +28,10 @@ const DashboardPage = () => {
     if (loading) {
         return <div>Loading...</div>;
     }
+
+    if (error) {
+        return <div>Error: {error}</div>;
+    }
     
     return (
         <div className="min-h-screen bg-dark-bg">

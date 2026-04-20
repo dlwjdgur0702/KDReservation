@@ -31,8 +31,13 @@ export const refreshAccessToken = async () => {
 }
 
 export const getUserInfo = async () => {
-    const response = await api.get(`/users/me`)
-    return response.data
+    try {
+        const response = await api.get(`/users/me`)
+        return response.data
+    } catch (e) {
+        throw e.response.data
+    }
+    
 }
 
 export const register = async (formData) => {

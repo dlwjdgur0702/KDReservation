@@ -167,14 +167,13 @@ export const loginActions = {
             setIsAdmin,
             setPhoneVerified,
             signing,
-            isAuthenticated,
             setInitialized
         } = useLoginStore.getState();
         if (signing) { return; }
         try {
+            setSigning(true);
             setAuthentication(false);
             setError(null);
-            setSigning(true);
             setPhoneVerified(false);
             const value = await getUserInfo();
             setUser(value);
@@ -182,13 +181,10 @@ export const loginActions = {
             const isAdmin = value.roles.includes("ADMIN");
             setIsAdmin(isAdmin);
             setAuthentication(true);
-        } catch (err) {
-            const message =
-                err instanceof Error
-                    ? err.message
-                    : "알 수 없는 오류가 발생했습니다";
-            if (isAuthenticated) {setError(message);}
-            
+        } catch (err: ErrorResponse | any) {
+            if (err.status === 401) {
+                setAuthentication(false);
+            }
         } finally {
             setSigning(false);
             setInitialized(true); // 무한 루프 방지

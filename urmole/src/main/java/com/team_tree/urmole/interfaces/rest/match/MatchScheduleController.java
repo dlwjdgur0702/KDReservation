@@ -35,13 +35,14 @@ public class MatchScheduleController {
      * Feature for ADMIN
      */
     @GetMapping
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public PageResponseDTO<MatchSchedule> search(@ModelAttribute ScheduleSearchDTO searchDTO,
             @ModelAttribute PageRequestDTO pageRequestDTO) {
         return matchScheduleService.search(searchDTO, pageRequestDTO);
     }
 
     @GetMapping("/{id}")
-    // @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<MatchSchedule> findOne(@PathVariable("id") Long id) {
         return ResponseEntity.ok(matchScheduleService.findOne(id));
     }
@@ -71,6 +72,11 @@ public class MatchScheduleController {
      * Feature for User
      */
 
+    @GetMapping("/detail-schedule/{id}")
+    public ResponseEntity<MatchSchedule> detailSchedule(@PathVariable("id") Long id) {
+        return ResponseEntity.ok(matchScheduleService.findOne(id));
+    }
+    
     /**
      * 다가오는 N일간의 경기 일정 조회
      * @param days 조회할 일수 (기본값: 10, 최대: 30)
