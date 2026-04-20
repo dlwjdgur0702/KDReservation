@@ -12,7 +12,7 @@ previewConfig.json
 node_modules/
 
 # 이미지 폴더 위치
-images/
+# images/
 
 
 ### SuperPowers ###
