@@ -44,7 +44,7 @@ const DetailHeader = ({
                                 image={logo}
                                 alt={title}
                                 className="w-full h-full object-contain rounded-xl"
-                                byURL={true}
+                                byURL={logo.id > 10 ? false : true}
                                 onError={(e) => {
 
                                 }}
