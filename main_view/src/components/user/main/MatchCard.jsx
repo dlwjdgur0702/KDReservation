@@ -73,7 +73,7 @@ export const MatchCard = ({ schedule = null, onBook = () => {} }) => {
   return (
     <article
       aria-label={`${homeTeam.name || '홈팀'} vs ${awayTeam.name || '원정팀'} 경기`}
-      className="relative bg-white rounded-2xl p-5 flex flex-col overflow-hidden group border-2 border-[#e0d6c8]/80 hover:border-[#4a7c59]/30 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300"
+      className="relative bg-white rounded-2xl p-6 flex flex-col overflow-hidden group border-2 border-[#e0d6c8]/80 hover:border-[#4a7c59]/30 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300"
     >
       {/* Subtle gradient overlay */}
       <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-[#4a7c59]/[0.02] to-transparent pointer-events-none" />

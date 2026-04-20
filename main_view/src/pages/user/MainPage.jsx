@@ -143,7 +143,7 @@ const MainPage = () => {
               ) : upcomingMatches.length > 0 ? (
                 <div
                   ref={scrollContainerRef}
-                  className="flex gap-6 overflow-x-auto overflow-y-visible pb-6 pl-6 pr-20 md:pl-0 md:pr-6 snap-x snap-mandatory scrollbar-hide scroll-smooth"
+                  className="flex gap-6 overflow-x-auto overflow-y-visible pt-1 pb-6 pl-6 pr-20 md:pl-0 md:pr-6 snap-x snap-mandatory scrollbar-hide scroll-smooth"
                 >
                   {upcomingMatches.map((schedule) => (
                     <div
