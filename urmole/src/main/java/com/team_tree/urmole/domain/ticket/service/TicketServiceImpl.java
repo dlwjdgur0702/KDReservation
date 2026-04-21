@@ -63,7 +63,6 @@ public class TicketServiceImpl implements TicketService {
             TicketEntity ticket = TicketEntity.builder()
                     .id(ticketId)
                     .scheduleSeat(scheduleSeat)
-                    // .verifyToken(token)
                     .createdAt(now)
                     .updatedAt(now)
                     .build();
@@ -96,6 +95,7 @@ public class TicketServiceImpl implements TicketService {
             if (seconds < 0) {
                 throw TicketRuntimeException.DATE_PASSED();
             }
+
             String token = JWTUtil.generateToken(claims, seconds);
             entity.setVerifyToken(token);
             ticketRepository.save(entity);

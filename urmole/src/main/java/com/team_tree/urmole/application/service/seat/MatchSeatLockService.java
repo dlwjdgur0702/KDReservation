@@ -39,10 +39,9 @@ public class MatchSeatLockService {
      * @throws IllegalArgumentException 필수 파라미터가 null인 경우
      * @throws IllegalStateException 이미 다른 사용자가 락을 보유한 경우
      */
-    // @Transactional  // 트랜잭션 제외하여 Redis 문제 해결
     public boolean acquireLock(Long scheduleId, Long sectionId, Long seatId, Long userId) {
         validateParameters(scheduleId, sectionId, seatId, userId);
-        log.info("acquireLock - scheduleId:{}, sectionId:{}, seatId:{}, userId:{}", scheduleId, sectionId, seatId, userId);
+        log.debug("acquireLock - scheduleId:{}, sectionId:{}, seatId:{}, userId:{}", scheduleId, sectionId, seatId, userId);
 
         // 락 만료 시간 계산
         long expiresAt = System.currentTimeMillis() + (lockTimeoutSeconds * 1000);
@@ -51,7 +50,7 @@ public class MatchSeatLockService {
         boolean acquired = seatLockRepository.lockSeat(scheduleId, sectionId, seatId, userId, expiresAt);
 
         if (acquired) {
-            log.info("Seat lock acquired - scheduleId:{}, seatId:{}, userId:{}, expiresAt:{}",
+            log.debug("Seat lock acquired - scheduleId:{}, seatId:{}, userId:{}, expiresAt:{}",
                     scheduleId, seatId, userId, expiresAt);
         } else {
             log.warn("Seat already locked - scheduleId:{}, seatId:{}", scheduleId, seatId);
