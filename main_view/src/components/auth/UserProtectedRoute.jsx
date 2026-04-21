@@ -7,14 +7,19 @@ const UserProtectedRoute = ({ children }) => {
   const navigate = useNavigate()
   const { setError } = useLoginStore.getState()
   const isAuthenticated = loginSelectors.useIsAuthenticated();
+  const signing = loginSelectors.useSigning()
+  const isInitialized = loginSelectors.useIsInitialized()
   const error = loginSelectors.useError()
   const location = useLocation();
 
   useEffect(() => {
-    if (!isAuthenticated) {
+    if (!signing && !isAuthenticated) {
       navigate("/login", { state: { from: location }, replace: true });
     }
-  }, [error, isAuthenticated, location])
+    // if (!isAuthenticated) {
+    //   navigate("/login", { state: { from: location }, replace: true });
+    // }
+  }, [error, signing, isAuthenticated, location, isInitialized])
   
   return children
 };

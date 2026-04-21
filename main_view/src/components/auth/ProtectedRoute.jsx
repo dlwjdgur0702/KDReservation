@@ -20,7 +20,7 @@ const ProtectedRoute = ({ children }) => {
   
   // const move = () => {navigate("/", { state: { from: location }, replace: true });}
   useEffect(() => {
-    console.log("on ProtectedRoute", isInitialized, isAuthenticated, isAdmin, signing, error)
+    // console.log("on ProtectedRoute", isInitialized, isAuthenticated, isAdmin, signing, error)
     
     if (!signing && !isAdmin && !isAuthenticated) {
       navigate("/", { state: { from: location }, replace: true });
