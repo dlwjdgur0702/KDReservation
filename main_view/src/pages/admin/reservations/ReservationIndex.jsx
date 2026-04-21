@@ -141,7 +141,7 @@ const ReservationIndex = () => {
                                 </td>
                                 <td className="px-6 py-4 text-sm text-gray-300 font-mono">{res.paymentCode || '-'}</td>
                                 <td className="px-6 py-4 text-sm text-gray-300">{res.userEmail}</td>
-                                <td className="px-6 py-4 text-center text-sm">{res.seatCount}</td>
+                                <td className="px-6 py-4 text-center text-sm text-gray-300">{res.seatCount}</td>
                                 <td className="px-6 py-4 text-center">{getStatusBadge(res.status)}</td>
                                 <td className="px-6 py-4 text-sm text-gray-500">{new Date(res.createdAt).toLocaleString()}</td>
                             </tr>
