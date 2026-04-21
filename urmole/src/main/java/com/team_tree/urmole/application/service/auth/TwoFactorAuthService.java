@@ -1,5 +1,6 @@
 package com.team_tree.urmole.application.service.auth;
 
+import java.net.URI;
 import java.util.Map;
 import java.util.UUID;
 
@@ -64,6 +65,14 @@ public class TwoFactorAuthService {
 
     @Value("${app.team_tree.time.token.refresh.rediskey}")
     private String refreshKey;
+
+    @Value("${com.team_tree.base.url}")
+    private String baseUrl;
+
+    private String extractDomain(String url) {
+        return URI.create(url).getHost();
+    }
+
     /**
      * Magic Link 발송
      * @param email 수신 이메일
@@ -158,6 +167,7 @@ public class TwoFactorAuthService {
         ResponseCookie accessCookie = ResponseCookie.from(accessTokenKey, accessToken)
                 .httpOnly(true)
                 .secure(cookieSecure)
+                .domain(extractDomain(baseUrl))
                 .sameSite("Lax")
                 .path("/")
                 .maxAge(accessTokenExpiresIn) // 초 단위
@@ -168,7 +178,8 @@ public class TwoFactorAuthService {
         ResponseCookie refreshCookie = ResponseCookie.from(refreshTokenIdKey, refreshTokenId)
                 .httpOnly(true)
                 .secure(cookieSecure)
-                .sameSite("Strict")
+                .domain(extractDomain(baseUrl))
+                .sameSite("Lax")
                 .path("/")
                 .maxAge(refreshTokenExpiresIn) // 초 단위
                 .build();
@@ -293,6 +304,7 @@ public class TwoFactorAuthService {
         ResponseCookie accessCookie = ResponseCookie.from(accessTokenKey, newAccessToken)
                 .httpOnly(true)
                 .secure(cookieSecure)
+                .domain(extractDomain(baseUrl))
                 .sameSite("Lax")
                 .path("/")
                 .maxAge(accessTokenExpiresIn)
@@ -303,9 +315,11 @@ public class TwoFactorAuthService {
         ResponseCookie refreshCookie = ResponseCookie.from(refreshTokenIdKey, newRefreshTokenId)
                 .httpOnly(true)
                 .secure(cookieSecure)
-                .sameSite("Strict")
+                .domain(extractDomain(baseUrl))
+                .sameSite("Lax")
                 .path("/")
                 .maxAge(refreshTokenExpiresIn)
+                
                 .build();
         headers.add(HttpHeaders.SET_COOKIE, refreshCookie.toString());
 

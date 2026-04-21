@@ -32,6 +32,9 @@ docs/plans/
 ### 환경변수 ###
 .env
 
+### SSL 인증서 ###
+certbot/
+
 ### React 패키지 파일 ###
 node_modules/
 package.json

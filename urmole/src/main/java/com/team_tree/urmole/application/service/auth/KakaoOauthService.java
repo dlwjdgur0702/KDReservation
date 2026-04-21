@@ -49,6 +49,15 @@ public class KakaoOauthService {
     @Value("${app.cookie.refresh.token.var}")
     private String refreshTokenIdKey;
 
+    @Value("${app.oauth.kakao.redirect_uri}")
+    private String redirectURI;
+
+    @Value("${app.oauth.kakao.client.id}")
+    private String clientId;
+
+    @Value("${app.oauth.kakao.client.secret}")
+    private String clientSecret;
+
     private final RedisRepository redisRepository;
     private final UsersService usersService;
     private final ObjectMapper objectMapper;
@@ -62,10 +71,10 @@ public class KakaoOauthService {
 
         MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
         params.add("grant_type", "authorization_code");
-        params.add("client_id", "b2737983974b0cbfd21cdf3d35001b22");
-        params.add("redirect_uri", "http://localhost:5173/user/kakao");
+        params.add("client_id", clientId);
+        params.add("redirect_uri", redirectURI);
         params.add("code", authCode);
-        params.add("client_secret", "Wl5poaoahrE0uQSkRFfAyANRkVmTY11F");
+        params.add("client_secret", clientSecret);
      
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);

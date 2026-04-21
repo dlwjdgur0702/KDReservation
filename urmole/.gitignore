@@ -45,3 +45,6 @@ out/
 
 .env
 .env.local
+
+### SSL 인증서 ###
+certbot/

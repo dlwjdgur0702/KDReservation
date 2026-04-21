@@ -61,7 +61,7 @@ public class UsersServiceImpl<UserEntity> implements UsersService {
     // private final ModelMapper modelMapper;
 
     //REDIS 설정값
-    @Value("${app.frontend.url:http://localhost:5173}")
+    @Value("${app.frontend.url}")
     private String frontendUrl;
     private static final String REDIS_PREFIX = "PW+RESET:";
 

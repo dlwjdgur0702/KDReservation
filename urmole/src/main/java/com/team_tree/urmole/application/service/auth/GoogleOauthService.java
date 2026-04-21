@@ -48,6 +48,15 @@ public class GoogleOauthService {
     @Value("${app.cookie.secure}")
     private boolean isSecure;
 
+    @Value("${app.oauth.google.redirect_uri}")
+    private String redirectURI;
+
+    @Value("${app.oauth.google.client.id}")
+    private String clientId;
+
+    @Value("${app.oauth.google.client.secret}")
+    private String clientSecret;
+
     private final RedisRepository redisRepository;
     private final UsersService usersService;
     private final ObjectMapper objectMapper;
@@ -62,10 +71,10 @@ public class GoogleOauthService {
 
         MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
         params.add("grant_type", "authorization_code");
-        params.add("client_id", "8994264175-pr9nvdjqiae524fu6n04vo7pl68347a8.apps.googleusercontent.com");
-        params.add("redirect_uri", "http://localhost:5173/user/google");
+        params.add("client_id", clientId);
+        params.add("redirect_uri", redirectURI);
         params.add("code", authCode);
-        params.add("client_secret", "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");
+        params.add("client_secret", clientSecret);
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
