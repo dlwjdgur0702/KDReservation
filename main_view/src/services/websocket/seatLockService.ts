@@ -11,7 +11,6 @@ import { useSeatManagerStore, useSeatSectionStore, type Seat } from "@/store";
 /**
  * 좌석 락 WebSocket 서비스 (STOMP)
  *
- * - 연결: ws://localhost:8080/ws
  * - 구독: /topic/stadium/{scheduleId}/section/{sectionId}
  * - 발행: /app/{userId}/schedules/{scheduleId}/sections/{sectionId}/lock/{seatId}
  */
@@ -47,7 +46,7 @@ export class SeatLockService {
 
         console.log("[SeatLockService] Connecting to schedule:", scheduleId);
 
-        const socket = new SockJS("http://localhost:8080/ws");
+        const socket = new SockJS(`${import.meta.env.VITE_APP_BASE_URL}/ws`);
         this.client = new Client({
             webSocketFactory: () => socket,
             reconnectDelay: 5000,

@@ -36,7 +36,7 @@ const initialState: LoginState = {
     isAuthenticated: false,
     isRefreshingToken: false,
     phoneVerified: false,
-    signing: false,
+    signing: true,
     isAdmin: false,
     sendedEmail: false,
     error: null,

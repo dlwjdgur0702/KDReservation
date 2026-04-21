@@ -2,6 +2,7 @@
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { loginActions, loginSelectors, useLoginStore } from '../../store';
 import { useEffect } from 'react';
+import { userActions } from '@/store/user/actions';
 
 /**
  * 보호된 라우트 컴포넌트
@@ -13,15 +14,20 @@ const ProtectedRoute = ({ children }) => {
   const isAdmin = loginSelectors.useIsAdmin()
   const location = useLocation();
   const error = loginSelectors.useError()
+  const signing = loginSelectors.useSigning()
+  const isInitialized = loginSelectors.useIsInitialized()
   const { setError } = useLoginStore.getState()
   
+  // const move = () => {navigate("/", { state: { from: location }, replace: true });}
   useEffect(() => {
-    if (!isAuthenticated) {
-      navigate("/admin/login", { state: { from: location }, replace: true })
-    } else if (!isAdmin) {
+    console.log("on ProtectedRoute", isInitialized, isAuthenticated, isAdmin, signing, error)
+    
+    if (!signing && !isAdmin && !isAuthenticated) {
       navigate("/", { state: { from: location }, replace: true });
     }
-  }, [isAuthenticated, isAdmin, location]);
+
+    // if (location.pathname.startsWith("/admin/login")) { navigate("/admin", { state: { from: location }, replace: true }) }
+  }, [isInitialized, isAuthenticated, isAdmin, signing, location]);
 
   return children;
 };

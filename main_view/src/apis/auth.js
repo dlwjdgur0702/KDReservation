@@ -1,5 +1,5 @@
 
-import api, { url } from "./axios";
+import api from "./axios";
 
 export const adminLogin = async (params) => {
     try {
@@ -14,7 +14,7 @@ export const adminLogin = async (params) => {
 export const sendMagicLink = async (email) => {
     const response = await api.post(
         `/admin/auth/send-magic-link`,
-        {email, baseUrl: `${url}/auth/magic-link`},
+        {email, baseUrl: `${import.meta.env.VITE_APP_BASE_URL}/auth/magic-link`},
         {timeout: 30000} // 30초 타임아웃 (이메일 전송 고려)
     )
     return response.data

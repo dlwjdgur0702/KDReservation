@@ -50,7 +50,6 @@ export const adminRouter = [
         children: stadiumRouter
     },
     {
-        // localhost:5173/admin/users
         path: "users",
         element: <Suspense fallback={<LoadingFallback />}><UserIndex /></Suspense>,
         children: userRouter

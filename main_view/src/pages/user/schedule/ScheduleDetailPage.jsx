@@ -10,7 +10,7 @@ import Calendar from "@/components/users/schedule/calendar/Calendar";
 import { MatchDetail, PlayerLineup, StadiumInfo, TransportInfo } from "@/components/users/schedule/menus";
 import LoadingSpinner from "@/components/common/LoadingSpinner";
 import { ErrorState } from "@/components/common/ErrorState";
-import logo from "@/assets/headerlogo333.png";
+import logo from "@/assets/Headerlogo333.png";
 import Icons from "@/components/common/Icons";
 import { loginSelectors, scheduleActions } from "../../../store";
 

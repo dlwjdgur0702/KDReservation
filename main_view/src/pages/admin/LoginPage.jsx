@@ -18,11 +18,11 @@ const LoginPage = () => {
     const isAuthenticated = loginSelectors.useIsAuthenticated();
     const [email, setEmail] = useState();
 
-    useEffect(() => {
-        if (isAuthenticated) {
-            window.location.href = "/admin";
-        }
-    }, [isAuthenticated]);
+    // useEffect(() => {
+    //     if (isAuthenticated) {
+    //         window.location.href = "/admin";
+    //     }
+    // }, [isAuthenticated]);
 
     const onSubmit = async (data) => {
         if (await loginActions.adminLogin(data)) {

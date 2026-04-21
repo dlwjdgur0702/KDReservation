@@ -15,6 +15,7 @@ import { formatDate, formatNumber } from "../../../utils/dateUtil";
 import { teamActions, teamSelectors } from "../../../store";
 import { Modal } from "../../../components/common";
 import { ImageUpload } from "../../../components/common";
+import api from "@/apis/axios";
 
 const DetailPage = () => {
     const { teamId } = useParams();
@@ -122,7 +123,7 @@ const DetailPage = () => {
 
     const getLogoPreview = () => {
         if (logoFile) return URL.createObjectURL(logoFile);
-        if (team?.logo?.storedName) return `http://localhost:8080/api/images/${team.logo.storedName}`;
+        if (team?.logo?.storedName) return `http://${import.meta.env.VITE_APP_BASE_URL}/api/images/${team.logo.storedName}`;
         return null;
     };
 

@@ -58,7 +58,7 @@ export const useSeat = (scheduleId) => {
             // 스케줄 데이터 로드
             if (!schedule || schedule.id !== id) {
                 console.log("[SelectSeatPage] Fetching schedule:", scheduleId);
-                scheduleActions.fetchSchedule(scheduleId);
+                scheduleActions.fetchScheduleDetail(scheduleId);
             }
 
             // WebSocket 연결
@@ -152,7 +152,7 @@ export const useSeat = (scheduleId) => {
         if (schedule && schedule.id === Number(scheduleId)) {
             // 같은 schedule ID면 다시 설정하지 않음 (무한 루프 방지)
             if (lastScheduleIdRef.current !== schedule.id) {
-                scheduleActions.fetchSchedule(scheduleId).then(() => {
+                scheduleActions.fetchScheduleDetail(scheduleId).then(() => {
                     lastScheduleIdRef.current = schedule.id;
                 });
             }

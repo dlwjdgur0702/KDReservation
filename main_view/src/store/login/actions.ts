@@ -166,10 +166,8 @@ export const loginActions = {
             setSigning,
             setIsAdmin,
             setPhoneVerified,
-            signing,
             setInitialized
         } = useLoginStore.getState();
-        if (signing) { return; }
         try {
             setSigning(true);
             setAuthentication(false);
