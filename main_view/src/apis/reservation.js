@@ -1,15 +1,15 @@
-import axios from './axios';
+import api from './axios';
 
 export const reservationApi = {
     // 1. 예약 생성 (좌석 점유)
     createReservation: async (data) => {
-        const response = await axios.post('/reservations/create', data);
+        const response = await api.post('/reservations/create', data);
         return response.data;
     },
 
     // 2. 결제 확정 (ID 기준)
     confirmPayment: async (id, impUid, payMethod) => {
-        const response = await axios.post(`/reservations/${id}/confirm`, {
+        const response = await api.post(`/reservations/${id}/confirm`, {
             impUid,
             payMethod
         });
@@ -18,7 +18,7 @@ export const reservationApi = {
 
     // 3. 결제 확정 (예약 코드 기준 - 토스 등 리다이렉트용)
     confirmPaymentByCode: async (reservationCode, impUid, payMethod, userId) => {
-        const response = await axios.post(`/reservations/confirm-by-code`, {
+        const response = await api.post(`/reservations/confirm-by-code`, {
             merchantUid: reservationCode,
             impUid,
             payMethod,
@@ -29,37 +29,37 @@ export const reservationApi = {
 
     // 4. 예약 취소
     cancelReservation: async (id) => {
-        const response = await axios.post(`/reservations/${id}/cancel`);
+        const response = await api.post(`/reservations/${id}/cancel`);
         return response.data;
     },
 
     // 5. 예약 상세 조회
     getReservationById: async (id) => {
-        const response = await axios.get(`/reservations/${id}`);
+        const response = await api.get(`/reservations/${id}`);
         return response.data;
     },
 
     // 6. 관리자 전체 예약 조회
     getAdminReservations: async (params) => {
-        const response = await axios.get('/reservations/admin/all', { params });
+        const response = await api.get('/reservations/admin/all', { params });
         return response.data;
     },
 
     // 7. 내 예약 내역 조회 (마이페이지)
     getMyReservations: async (params = {}) => {
-        const response = await axios.get('/reservations/my', { params });
+        const response = await api.get('/reservations/my', { params });
         return response.data;
     },
 
     // 이번 달 예약 현황
     getReservationCountOnMonth: async () => {
-        const response = await axios.get('/admin/dash/reservation/count');
+        const response = await api.get('/admin/dash/reservation/count');
         return response.data;
     },
 
     // 이번 달 INCOME 현황
     getTotalRevenueOnMonth: async () => {
-        const response = await axios.get('/admin/dash/reservation/total-revenue');
+        const response = await api.get('/admin/dash/reservation/total-revenue');
         return response.data;
     },
 };
