@@ -12,28 +12,19 @@ const ScheduleForm = ({ teams, stadiums, onSubmit, onCancel, loading, initialDat
         watch
     } = useForm({
         defaultValues: {
-            title: '',
-            homeTeamId: '',
-            awayTeamId: '',
-            stadiumId: '',
+            title: initialData?.title ?? '',
+            homeTeamId: initialData?.match?.homeTeam?.id ?? '',
+            awayTeamId: initialData?.match?.awayTeam?.id ?? '',
+            stadiumId: initialData?.match?.stadium?.id ?? '',
             matchDate: ''
         }
     });
 
     // initialData가 있으면 폼 값 설정
     useEffect(() => {
-        if (initialData) {
-            setValue('title', initialData.title || '');
-            setValue('homeTeamId', initialData.match?.homeTeam?.id || initialData.homeTeamId || '');
-            setValue('awayTeamId', initialData.match?.awayTeam?.id || initialData.awayTeamId || '');
-            setValue('stadiumId', initialData.match?.stadium?.id || initialData.stadiumId || '');
-            // datetime-local 형식으로 변환
-            if (initialData.matchDate) {
-                const date = new Date(initialData.matchDate);
-                const offset = date.getTimezoneOffset() * 60000;
-                const localDate = new Date(date.getTime() - offset);
-                setValue('matchDate', localDate.toISOString().slice(0, 16));
-            }
+        if (initialData?.matchDate) {
+            const date = initialData.matchDate;
+            setValue('matchDate', date);
         }
     }, [initialData, setValue]);
 
@@ -42,12 +33,13 @@ const ScheduleForm = ({ teams, stadiums, onSubmit, onCancel, loading, initialDat
 
     const onFormSubmit = (data) => {
         const payload = {
-            matchDate: new Date(data.matchDate).toISOString(),
+            matchDate: data.matchDate,
             title: data.title,
             homeTeamId: Number(data.homeTeamId),
             awayTeamId: Number(data.awayTeamId),
             stadiumId: Number(data.stadiumId)
         };
+
         onSubmit(payload);
     };
 

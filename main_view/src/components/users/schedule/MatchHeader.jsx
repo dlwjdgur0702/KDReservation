@@ -44,7 +44,7 @@ const MatchHeader = ({ homeTeam, awayTeam, matchDate }) => {
                                 image={homeTeam.logo}
                                 alt={getTeamName(homeTeam)}
                                 className="w-full h-full object-contain"
-                                byURL={true}
+                                byURL={homeTeam.id > 10 ? false : true}
                             />
                             {/* <img
                                 src={getTeamLogo(homeTeam)}
@@ -72,7 +72,7 @@ const MatchHeader = ({ homeTeam, awayTeam, matchDate }) => {
                                 image={awayTeam.logo}
                                 alt={getTeamName(awayTeam)}
                                 className="w-full h-full object-contain"
-                                byURL={true}
+                                byURL={awayTeam.id > 10 ? false : true}
                             />
                         </div>
                         <h2 className="font-headline-kr text-2xl md:text-3xl font-bold text-[#4a7c59]">

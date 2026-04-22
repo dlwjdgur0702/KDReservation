@@ -111,7 +111,7 @@ export const MatchCard = ({ schedule = null, onBook = () => {} }) => {
                   alt={`${homeTeam.name} 로고`}
                   className="w-10 h-10 object-contain"
                   onError={() => setImageError(true)}
-                  byURL={true}
+                  byURL={homeTeam.id > 10 ? false : true}
                 />
               ) : (
                 <Icons.baseball className="w-6 h-6 text-stone-300" />

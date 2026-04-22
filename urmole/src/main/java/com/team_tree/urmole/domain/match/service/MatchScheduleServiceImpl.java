@@ -20,12 +20,7 @@ import com.team_tree.urmole.domain.match.service.interfaces.MatchService;
 import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;
 import com.team_tree.urmole.infrastructure.persistence.entity.MatchEntity;
 import com.team_tree.urmole.infrastructure.persistence.entity.MatchScheduleEntity;
-import com.team_tree.urmole.infrastructure.persistence.entity.ScheduleSeatEntity;
-import com.team_tree.urmole.infrastructure.persistence.entity.SeatEntity;
-import com.team_tree.urmole.infrastructure.persistence.entity.SeatSectionEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.MatchScheduleRepository;
-import com.team_tree.urmole.infrastructure.persistence.repository.ScheduleSeatRepository;
-import com.team_tree.urmole.infrastructure.persistence.repository.SeatRepository;
 import com.team_tree.urmole.interfaces.dto.request.match.MatchScheduleUpdateDTO;
 import com.team_tree.urmole.interfaces.dto.request.match.ScheduleCreateDTO;
 import com.team_tree.urmole.interfaces.dto.request.match.ScheduleSearchDTO;
@@ -42,9 +37,6 @@ import lombok.extern.log4j.Log4j2;
 public class MatchScheduleServiceImpl implements MatchScheduleService {
     private final MatchScheduleRepository matchScheduleRepository;
     private final MatchService matchService;
-    private final ScheduleSeatRepository scheduleSeatRepository;
-    private final SeatRepository seatRepository;
-    private final com.team_tree.urmole.infrastructure.persistence.repository.SeatSectionRepository seatSectionRepository;
 
     @Override
     @Transactional

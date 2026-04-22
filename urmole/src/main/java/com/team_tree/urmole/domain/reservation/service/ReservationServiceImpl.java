@@ -92,7 +92,7 @@ public class ReservationServiceImpl implements ReservationService {
         // }
 
         // 1. 좌석의 존재 여부 체크
-        if (scheduleSeatRepository.noExistsForSeatReservation(request.getScheduleId(), request.getSectionId())) {
+        if (!scheduleSeatRepository.noExistsForSeatReservation(request.getScheduleId(), request.getSectionId())) {
             throw ReservationRuntimeException.ALREADY_RESERVED();
         }
 
