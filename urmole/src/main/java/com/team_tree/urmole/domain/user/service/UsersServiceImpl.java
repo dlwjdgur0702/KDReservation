@@ -160,6 +160,7 @@ public class UsersServiceImpl<UserEntity> implements UsersService {
         usersRepository.save(entity);
     }
 
+    @Override
     @Transactional
     public Users kakaoRegister(KakaoUserInfo userInfo) {
         String email = userInfo.getKakaoAccount().getEmail();
@@ -167,10 +168,13 @@ public class UsersServiceImpl<UserEntity> implements UsersService {
         String providerId = userInfo.getId().toString();
         LocalDateTime now = LocalDateTime.now();
 
-        Optional<UsersEntity> entity = usersRepository.findByEmail(email);
+        Optional<UsersEntity> ou = usersRepository.findByEmail(email);
 
-        if (entity.isPresent()) {
-            Users user = Users.fromEntity(entity.get());
+        if (ou.isPresent()) {
+            if (!ou.get().getProvider().equals(("KAKAO"))) {
+                throw UsersRuntimeException.USER_ALREADY_EXISTS();
+            }
+            Users user = Users.fromEntity(ou.get());
             return user;
         } else {
             UsersEntity entityBuilder = UsersEntity.builder()
@@ -190,6 +194,7 @@ public class UsersServiceImpl<UserEntity> implements UsersService {
         }
     }
 
+    @Override
     @Transactional
     public Users googleRegister(GoogleUserInfo userInfo) {
         String email = userInfo.getEmail();
@@ -197,10 +202,13 @@ public class UsersServiceImpl<UserEntity> implements UsersService {
         String providerId = userInfo.getSub(); // 구글의 고유 ID
         LocalDateTime now = LocalDateTime.now();
 
-        Optional<UsersEntity> entity = usersRepository.findByEmail(email);
-
-        if (entity.isPresent()) {
-            Users user = Users.fromEntity(entity.get());
+        Optional<UsersEntity> ou = usersRepository.findByEmail(email);
+        
+        if (ou.isPresent()) {
+            if (!ou.get().getProvider().equals(("GOOGLE"))) {
+                throw UsersRuntimeException.USER_ALREADY_EXISTS();
+            }
+            Users user = Users.fromEntity(ou.get());
             return user;
         } else {
             UsersEntity entityBuilder = UsersEntity.builder()
@@ -218,6 +226,8 @@ public class UsersServiceImpl<UserEntity> implements UsersService {
             Users savedUser = Users.fromEntity(usersRepository.save(entityBuilder));
             return savedUser;
         }
+
+        
     }
 
     @Override
@@ -353,6 +363,4 @@ public class UsersServiceImpl<UserEntity> implements UsersService {
         log.info("비밀번호 변경 완료 및 Redis 토큰 삭제 : email={}, ", storedEmail);
 
     }
-
-
 }

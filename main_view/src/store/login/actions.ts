@@ -139,14 +139,19 @@ export const loginActions = {
     },
 
     logout: async () => {
-        const { reset, isAdmin } = useLoginStore.getState();
+        const { setIsLogingOut, setAuthentication, setIsAdmin, setUser, reset, isAdmin } = useLoginStore.getState();
+        
         try {
+            setIsLogingOut(true)
             await logoutApi();
+            setAuthentication(false)
             if (isAdmin) {
                 window.location.href = "/admin/login";
             } else {
                 window.location.href = "/login";
             }
+            setUser(null)
+            setIsAdmin(false)
             reset();
         } catch (err) {
             console.error("로그아웃 실패:", err);
@@ -156,6 +161,8 @@ export const loginActions = {
             } else {
                 window.location.href = "/";
             }
+        } finally {
+            setIsLogingOut(false)
         }
     },
     requestUserInfoByToken: async () => {

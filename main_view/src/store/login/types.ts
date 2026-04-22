@@ -25,6 +25,7 @@ export interface LoginState {
     isAuthenticated: boolean;
     isRefreshingToken: boolean;
     isAdmin: boolean;
+    isLogingOut: boolean;
     phoneVerified: boolean;
     signing: boolean;
     sendedEmail: boolean;

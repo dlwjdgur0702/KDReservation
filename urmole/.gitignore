@@ -45,6 +45,7 @@ out/
 
 .env
 .env.local
+.env.dev
 
 ### SSL 인증서 ###
 certbot/

@@ -3,8 +3,10 @@ package com.team_tree.urmole.global.handler.logout;
 import java.io.IOException;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
+import org.springframework.stereotype.Component;
 
 import com.team_tree.urmole.infrastructure.redis.repository.RedisRepository;
 
@@ -12,15 +14,17 @@ import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.stereotype.Component;
 
 @Log4j2
 @Component
 public class LogoutSuccessCustomHandler implements LogoutSuccessHandler {
-
+    
     private static final String ACCESS_TOKEN_COOKIE = "access_token";
     private static final String REFRESH_TOKEN_ID_COOKIE = "refresh_token_id";
     private static final String REFRESH_TOKEN_PREFIX = "auth:refresh:";
+
+    @Value("${app.cookie.secure}")
+    private boolean secure;
 
     @Autowired
     private RedisRepository redisRepository;
@@ -77,6 +81,7 @@ public class LogoutSuccessCustomHandler implements LogoutSuccessHandler {
         cookie.setPath("/");
         cookie.setHttpOnly(true);
         cookie.setMaxAge(0);
+        cookie.setSecure(secure);
         response.addCookie(cookie);
     }
 }

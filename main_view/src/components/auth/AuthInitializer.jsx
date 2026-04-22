@@ -5,14 +5,15 @@ import { loginActions, loginSelectors, useLoginStore } from "../../store"
 const AuthInitializer = () => {
     const { setError, setInitialized } = useLoginStore.getState()
     const isAuthenticated = loginSelectors.useIsAuthenticated()
+    const isLogingOut = loginSelectors.useIsLogingOut()
 
     useEffect(() => {
-        if (!isAuthenticated) {
+        if (!isLogingOut && !isAuthenticated) {
             loginActions.requestUserInfoByToken().then(() => {
                 setInitialized(true)
             })
         }
-    }, [isAuthenticated])
+    }, [isAuthenticated, isLogingOut])
     
     return null
 }

@@ -1,13 +1,14 @@
 import { create } from "zustand";
-import type { LoginState, User, PendingRequestCallback } from "./types";
 import { devtools } from "zustand/middleware";
+import type { LoginState, PendingRequestCallback, User } from "./types";
 
 interface LoginStateWithActions extends LoginState {
-    setUser: (user: User) => void;
+    setUser: (user: User | null) => void;
     setAuthentication: (isAuthenticated: boolean) => void;
     setRefreshingToken: (isRefreshingToken: boolean) => void;
     setPhoneVerified: (phoneVerified: boolean) => void;
     setSigning: (signing: boolean) => void;
+    setIsLogingOut: (isLogingOut: boolean) => void;
     setSendedEmail: (sendedEmail: boolean) => void;
     setError: (error: string | null) => void;
     setInitialized: (initialized: boolean) => void;
@@ -37,6 +38,7 @@ const initialState: LoginState = {
     isRefreshingToken: false,
     phoneVerified: false,
     signing: true,
+    isLogingOut: false,
     isAdmin: false,
     sendedEmail: false,
     error: null,
@@ -54,6 +56,7 @@ export const useLoginStore = create<LoginStateWithActions>()(
             setRefreshingToken: (isRefreshingToken) => set({isRefreshingToken}),
             setPhoneVerified: (phoneVerified) => set({phoneVerified}),
             setSigning: (signing) => set({signing}),
+            setIsLogingOut: (isLogingOut) => set({isLogingOut}),
             setSendedEmail: (sendedEmail) => set({sendedEmail}),
             setError: (error) => set({ error }),
             setInitialized: (initialized) => set({ isInitialized: initialized }),

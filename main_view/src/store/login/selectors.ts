@@ -7,6 +7,7 @@ export const loginSelectors = {
     useIsRefreshingToken: () => useLoginStore((state) => state.isRefreshingToken),
     usePhoneVerified: () => useLoginStore((state) => state.phoneVerified),
     useSigning: () => useLoginStore((state) => state.signing),
+    useIsLogingOut: () => useLoginStore((state) => state.isLogingOut),
     useSendedEmail: () => useLoginStore((state) => state.sendedEmail),
     useError: () => useLoginStore((state) => state.error),
     useIsInitialized: () => useLoginStore((state) => state.isInitialized),

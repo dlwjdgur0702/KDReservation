@@ -23,7 +23,7 @@ export const kakaoLogin = async (code) => {
         return res.data;
     } catch (error) {
         console.error("카카오 로그인 실패:", error);
-        throw error;
+        throw error.response.data;
     }
 };
 
@@ -39,6 +39,6 @@ export const googleLogin = async (code) => {
         return res.data;
     } catch (error) {
         console.error("구글 로그인 실패:", error);
-        throw error;
+        throw error.response.data;
     }
 };
