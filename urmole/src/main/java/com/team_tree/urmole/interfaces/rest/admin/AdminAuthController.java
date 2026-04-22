@@ -55,7 +55,7 @@ public class AdminAuthController {
         return twoFactorAuthService.verifyMagicLink(request.getToken());
     }
 
-    /**
+    /**며
      * 관리자 로그인 (임시 토큰으로 JWT 발급)
      * POST /api/admin/auth/login
      */
@@ -78,5 +78,4 @@ public class AdminAuthController {
         String refreshTokenId = CookieUtil.getCookie("refresh_token_id", request.getCookies());
         return twoFactorAuthService.refreshAccessToken(refreshTokenId);
     }
-    
 }

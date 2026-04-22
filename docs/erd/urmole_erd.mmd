@@ -1,0 +1,209 @@
+erDiagram
+    UsersEntity ||--o{ ReservationEntity : "makes"
+    UsersEntity ||--o{ ScheduleSeatEntity : "occupies"
+    
+    TeamEntity ||--o{ StadiumTeamEntity : "plays_at"
+    TeamEntity ||--o{ MatchEntity : "home_matches"
+    TeamEntity ||--o{ MatchEntity : "away_matches"
+    TeamEntity ||--|| ImageEntity : "has_logo"
+
+    StadiumEntity ||--o{ StadiumTeamEntity : "hosts"
+    StadiumEntity ||--o{ MatchEntity : "hosts_matches"
+    StadiumEntity ||--o{ SeatSectionEntity : "has_sections"
+
+    MatchEntity ||--o{ MatchScheduleEntity : "has_schedules"
+
+    MatchScheduleEntity ||--o{ ScheduleSeatEntity : "has_seats"
+    MatchScheduleEntity ||--o{ ReservationEntity : "has_reservations"
+
+    SeatSectionEntity ||--o{ SeatEntity : "contains"
+    
+    SeatEntity ||--o{ ScheduleSeatEntity : "can_be_reserved"
+    SeatEntity ||--o{ SeatViewpointEntity : "has_viewpoints"
+    SeatEntity ||--o{ StadiumViewpointEntity : "has_stadium_viewpoints"
+
+    ScheduleSeatEntity }o--|| ReservationEntity : "belongs_to"
+    ScheduleSeatEntity ||--o{ TicketEntity : "generates"
+
+    ReservationEntity ||--|| PaymentEntity : "paid_by"
+
+    PaymentEntity ||--o{ RefundEntity : "has_refunds"
+
+    SeatViewpointEntity ||--|| ImageEntity : "uses_image"
+
+    UsersEntity {
+        Long id PK
+        String email UK
+        String name
+        String password
+        String phone
+        Boolean phoneVerified
+        String provider
+        String providerId
+        List roles
+        UserStatus status
+        Boolean delFlag
+        LocalDateTime createdAt
+        LocalDateTime updatedAt
+    }
+
+    TeamEntity {
+        Long id PK
+        String name
+        LocalDate foundationDate
+        Boolean myTeam
+        Boolean delFlag
+        LocalDateTime createdAt
+        LocalDateTime updatedAt
+    }
+
+    StadiumEntity {
+        Long id PK
+        String name
+        String address
+        int totalSeats
+        Boolean delFlag
+        LocalDateTime createdAt
+        LocalDateTime updatedAt
+    }
+
+    StadiumTeamEntity {
+        Long id PK
+        Long stadium_id FK
+        Long team_id FK
+    }
+
+    MatchEntity {
+        Long id PK
+        Long home_team_id FK
+        Long away_team_id FK
+        Long stadium_id FK
+        Boolean delFlag
+        LocalDateTime createdAt
+        LocalDateTime updatedAt
+    }
+
+    MatchScheduleEntity {
+        Long id PK
+        LocalDateTime matchDate
+        String title
+        Long match_id FK
+        MatchScheduleStatus status
+        Boolean delFlag
+        LocalDateTime createdAt
+        LocalDateTime updatedAt
+    }
+
+    SeatSectionEntity {
+        Long id PK
+        String name
+        String properName
+        String floor
+        Double priceMultiplier
+        Integer price
+        SeatSectionStatus status
+        String color
+        SeatStartDirection seatStartDirection
+        Long stadium_id FK
+        String sectionLayout
+        LocalDateTime createdAt
+        LocalDateTime updatedAt
+    }
+
+    SeatEntity {
+        Long id PK
+        String rowName
+        Integer seatNumber
+        Integer colX
+        Integer rowY
+        Boolean interruptedSight
+        SeatType seatType
+        Long section_id FK
+        LocalDateTime createdAt
+        LocalDateTime updatedAt
+    }
+
+    ScheduleSeatEntity {
+        Long id PK
+        Long match_schedule_id FK
+        Long users_id FK
+        Long seat_id FK
+        Long reservation_id FK
+    }
+
+    ReservationEntity {
+        Long id PK
+        int total_amount
+        ReservationStatus status
+        LocalDateTime expiresAt
+        String reservation_code UK
+        Long user_id FK
+        Long match_schedule_id FK
+        LocalDateTime createdAt
+        LocalDateTime updatedAt
+    }
+
+    PaymentEntity {
+        Long id PK
+        String paymentCode UK
+        String impUid UK
+        String merchantUid UK
+        int amount
+        String payMethod
+        PaymentStatus status
+        LocalDateTime paidAt
+        Long reservation_id FK
+        LocalDateTime createdAt
+        LocalDateTime updatedAt
+    }
+
+    RefundEntity {
+        Long id PK
+        Long payment_id FK
+        int originalAmount
+        int feeAmount
+        int refundAmount
+        double appliedFeeRate
+        String refundReason
+        RefundStatus status
+        RefundCategory category
+        RefundType type
+        String receiptUrl
+        LocalDateTime refundedAt
+        LocalDateTime createdAt
+        LocalDateTime updatedAt
+    }
+
+    TicketEntity {
+        String id PK
+        Long schedule_seat_id FK
+        String verifyToken UK
+        LocalDateTime createdAt
+        LocalDateTime updatedAt
+    }
+
+    ImageEntity {
+        Long id PK
+        String originalFileName
+        String storedName UK
+        String url
+        Long size
+        LocalDateTime createdAt
+        LocalDateTime updatedAt
+    }
+
+    SeatViewpointEntity {
+        Long id PK
+        Long image_id FK
+        Long seat_id FK
+        LocalDateTime createdAt
+        LocalDateTime updatedAt
+    }
+
+    StadiumViewpointEntity {
+        Long id PK
+        String image_url
+        Long seat_id FK
+        LocalDateTime createdAt
+        LocalDateTime updatedAt
+    }

@@ -7,7 +7,6 @@ import {
     updateStadium,
     getMyTeamDefaultStadium,
     getMyTeamAllStadiums,
-    // @ts-expect-error - .js file import
 } from "../../apis/stadium.js";
 import { seatSectionActions } from "../seatSection/actions.js";
 import { useStadiumStore } from "./index";
