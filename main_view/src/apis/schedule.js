@@ -25,32 +25,52 @@ export const searchSchedules = async (searchParams) => {
 
 // 경기 일정 상세 조회
 export const getSchedule = async (id) => {
-    const response = await api.get(`/matches/schedules/${id}`);
-    return response.data;
+    try {
+        const response = await api.get(`/matches/schedules/${id}`);
+        return response.data;
+    } catch (e) {
+        throw e.response.data
+    }
 };
 
 // 경기 일정 생성
 export const createSchedule = async (scheduleData) => {
-    const response = await api.post('/matches/schedules', scheduleData);
-    return response.data;
+    try {
+        const response = await api.post('/matches/schedules', scheduleData);
+        return response.data;
+    } catch (e) {
+        throw e.response.data
+    }
 };
 
 // 경기 일정 수정
 export const updateSchedule = async (id, scheduleData) => {
-    const response = await api.put(`/matches/schedules/${id}`, scheduleData);
-    return response.data;
+    try {
+        const response = await api.put(`/matches/schedules/${id}`, scheduleData);
+        return response.data;
+    } catch (e) {
+        throw e.response.data
+    }
 };
 
 // 경기 일정 삭제
 export const deleteSchedule = async (id) => {
-    const response = await api.delete(`/matches/schedules/${id}`);
-    return response.data;
+    try {
+        const response = await api.delete(`/matches/schedules/${id}`);
+        return response.data;
+    } catch (e) {
+        throw e.response.data
+    }
 };
 
 // USER 기능
 export const getDetailSchedule = async (id) => {
-    const response = await api.get(`/matches/schedules/detail-schedule/${id}`);
-    return response.data;
+    try {
+        const response = await api.get(`/matches/schedules/detail-schedule/${id}`);
+        return response.data;
+    } catch (e) {
+        throw e.response.data
+    }
 };
 
 /**
