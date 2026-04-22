@@ -188,6 +188,7 @@ public class UsersServiceImpl<UserEntity> implements UsersService {
                     .provider("KAKAO")
                     .providerId(providerId)
                     .roles(List.of(Role.USER))
+                    .status(UserStatus.ACTIVE)
                     .build();
             Users savedUser = Users.fromEntity(usersRepository.save(entityBuilder));
             return savedUser;
@@ -222,6 +223,7 @@ public class UsersServiceImpl<UserEntity> implements UsersService {
                     .provider("GOOGLE")
                     .providerId(providerId)
                     .roles(List.of(Role.USER)) // 기본 권한
+                    .status(UserStatus.ACTIVE)
                     .build();
             Users savedUser = Users.fromEntity(usersRepository.save(entityBuilder));
             return savedUser;
@@ -256,16 +258,12 @@ public class UsersServiceImpl<UserEntity> implements UsersService {
         // 4. 엔티티 리스트를 DTO 리스트로 변환
         List<Users> result = page.getContent()
                 .stream()
-                .map((data) -> {
-                    log.info(data);
-                    return data;
-                })
                 .map(entity -> Users.fromEntity(entity))
                 .collect(Collectors.toList());
         
         // 5. 만든 PageResponseDTO에 담아서 반환
         log.info("회원 목록 조회 완료: 총 {}명", page.getTotalElements());
-
+        
         return new PageResponseDTO<>(result, requestDTO, page.getTotalElements());
     }
 

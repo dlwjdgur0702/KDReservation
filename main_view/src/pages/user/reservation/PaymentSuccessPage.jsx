@@ -3,7 +3,7 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import { reservationApi } from '@/apis/reservation';
 import { UserDefaultCard } from "@/components/common/card";
 import { useLoginStore } from '@/store/login';
-import { getSchedule } from '@/apis/schedule';
+import { getDetailSchedule } from '@/apis/schedule';
 
 const PaymentSuccessPage = () => {
   const [searchParams] = useSearchParams();
@@ -37,12 +37,12 @@ const PaymentSuccessPage = () => {
         // 1. 백엔드 결제 검증 및 확정 호출
         const confirmed = await reservationApi.confirmPaymentByCode(orderId, paymentKey, payMethod, userId);
         // console.log("백엔드 응답 데이터 확인:", confirmed);
-
+        
         const scheduleId = confirmed?.matchSchedule?.id;
         // console.log("추출된 스케줄 ID:", scheduleId);
 
         if (scheduleId) {
-          const matchDetail = await getSchedule(scheduleId);
+          const matchDetail = await getDetailSchedule(scheduleId);
           setMatchData(matchDetail);
           setReservationData(confirmed);
         } else {
@@ -54,7 +54,7 @@ const PaymentSuccessPage = () => {
         console.error(error);
         // 실패 시 상세 메시지와 함께 알림을 띄우고 메인으로 이동
         alert('결제 검증에 실패하였습니다. 예약 내역을 확인해 주세요.');
-        navigate('/');
+        // navigate('/');
       } finally {
         setLoading(false);
       }
@@ -146,7 +146,7 @@ const PaymentSuccessPage = () => {
                 메인 페이지로 이동
               </button>
               <button
-                onClick={() => navigate('/my')}
+                onClick={() => navigate('/my/reservation')}
                 className="py-4 bg-stone-900 text-white rounded-2xl font-black text-xs tracking-widest uppercase italic hover:bg-stone-800 transition-all shadow-xl active:scale-95"
               >
                 마이 페이지로 이동

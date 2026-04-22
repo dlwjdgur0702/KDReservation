@@ -6,6 +6,7 @@ export const getUserList = async (searchParams) => {
         const res = await api.get("users/admin/list", {
             params : searchParams //객체로 넘기기
         });
+        console.log(res.data)
         return res.data;
     } catch (error) {
         console.error("목록 조회 실패 : ", error);

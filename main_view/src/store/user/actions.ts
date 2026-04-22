@@ -47,7 +47,6 @@ export const userActions = {
             
             // console.log(params)
             const data = await getUserList(filters);
-
             setUsers(data.dtoList);
             // setTotalPages(data.totalPage);
             // setTotalElements(data.totalCount);
