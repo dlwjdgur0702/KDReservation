@@ -20,8 +20,12 @@ const ProtectedRoute = ({ children }) => {
   
   // const move = () => {navigate("/", { state: { from: location }, replace: true });}
   useEffect(() => {
-    // console.log("on ProtectedRoute", isInitialized, isAuthenticated, isAdmin, signing, error)
-    
+    // 초기화되지 않았으면 아직 체크하지 않음
+    if (!isInitialized) {
+      return
+    }
+
+    // 초기화 후 인증 체크
     if (!isAdmin || !isAuthenticated) {
       navigate("/", { state: { from: location }, replace: true });
     }

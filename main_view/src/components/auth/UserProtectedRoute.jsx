@@ -13,12 +13,15 @@ const UserProtectedRoute = ({ children }) => {
   const location = useLocation();
 
   useEffect(() => {
+    // 초기화되지 않았으면 아직 체크하지 않음
+    if (!isInitialized) {
+      return
+    }
+
+    // 초기화 후 인증 체크
     if (!signing && !isAuthenticated) {
       navigate("/login", { state: { from: location }, replace: true });
     }
-    // if (!isAuthenticated) {
-    //   navigate("/login", { state: { from: location }, replace: true });
-    // }
   }, [error, signing, isAuthenticated, location, isInitialized])
   
   return children
