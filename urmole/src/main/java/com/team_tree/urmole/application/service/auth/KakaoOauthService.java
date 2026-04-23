@@ -14,11 +14,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestTemplate;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.domain.user.service.UsersService;
 import com.team_tree.urmole.global.common.util.JWTUtil;
+import com.team_tree.urmole.global.common.util.NetworkUtil;
 import com.team_tree.urmole.infrastructure.redis.repository.RedisRepository;
 import com.team_tree.urmole.interfaces.dto.request.auth.KakaoUserInfo;
 
@@ -57,6 +59,9 @@ public class KakaoOauthService {
 
     @Value("${app.oauth.kakao.client.secret}")
     private String clientSecret;
+
+    @Value("${com.team_tree.base.url}")
+    private String baseUrl;
 
     private final RedisRepository redisRepository;
     private final UsersService usersService;
@@ -161,14 +166,18 @@ public class KakaoOauthService {
             //accessToken, refreshTokenId 생성
             ResponseCookie accessCookie = ResponseCookie.from(accessTokenKey, accessToken)
                     .httpOnly(true)
-                    .secure(isSecure) // Changed to false for localhost
+                    .secure(isSecure)
+                    .domain(NetworkUtil.extractDomain(baseUrl))
+                    .sameSite("Lax")
                     .maxAge(accessTokenExpiredDate)
                     .path("/")
                     .build();
 
             ResponseCookie refreshIdCookie = ResponseCookie.from(refreshTokenIdKey, refreshTokenId)
                     .httpOnly(true)
-                    .secure(isSecure) // Changed to false for localhost
+                    .secure(isSecure)
+                    .domain(NetworkUtil.extractDomain(baseUrl))
+                    .sameSite("Lax")
                     .maxAge(refreshTokenExpiredDate) // Fixed maxAge to refreshTokenExpiredDate
                     .path("/")
                     .build();

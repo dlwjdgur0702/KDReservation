@@ -22,13 +22,16 @@ const ProtectedRoute = ({ children }) => {
   useEffect(() => {
     // console.log("on ProtectedRoute", isInitialized, isAuthenticated, isAdmin, signing, error)
     
-    if (!signing && !isAdmin && !isAuthenticated) {
+    if (!isAdmin || !isAuthenticated) {
       navigate("/", { state: { from: location }, replace: true });
     }
 
     // if (location.pathname.startsWith("/admin/login")) { navigate("/admin", { state: { from: location }, replace: true }) }
   }, [isInitialized, isAuthenticated, isAdmin, signing, location]);
-
+  
+  if (signing) {
+    return <div></div>
+  }
   return children;
 };
 

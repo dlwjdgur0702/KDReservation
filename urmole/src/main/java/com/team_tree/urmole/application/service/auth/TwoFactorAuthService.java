@@ -1,6 +1,5 @@
 package com.team_tree.urmole.application.service.auth;
 
-import java.net.URI;
 import java.util.Map;
 import java.util.UUID;
 
@@ -16,15 +15,16 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.team_tree.urmole.domain.auth.exception.AuthErrorCode;
 import com.team_tree.urmole.domain.user.model.Role;
 import com.team_tree.urmole.domain.user.model.Users;
+import com.team_tree.urmole.global.common.util.AuthCodeGenerator;
+import com.team_tree.urmole.global.common.util.JWTUtil;
+import com.team_tree.urmole.global.common.util.NetworkUtil;
+import com.team_tree.urmole.global.error.exception.BusinessException;
+import com.team_tree.urmole.global.error.exception.CustomJWTException;
+import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;
 import com.team_tree.urmole.infrastructure.external.notification.email.EmailService;
 import com.team_tree.urmole.infrastructure.persistence.entity.UsersEntity;
 import com.team_tree.urmole.infrastructure.persistence.repository.UsersRepository;
 import com.team_tree.urmole.infrastructure.redis.repository.RedisRepository;
-import com.team_tree.urmole.global.common.util.AuthCodeGenerator;
-import com.team_tree.urmole.global.common.util.JWTUtil;
-import com.team_tree.urmole.global.error.exception.BusinessException;
-import com.team_tree.urmole.global.error.exception.CustomJWTException;
-import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;
 import com.team_tree.urmole.interfaces.dto.request.auth.AdminLoginRequest;
 
 import lombok.RequiredArgsConstructor;
@@ -68,10 +68,6 @@ public class TwoFactorAuthService {
 
     @Value("${com.team_tree.base.url}")
     private String baseUrl;
-
-    private String extractDomain(String url) {
-        return URI.create(url).getHost();
-    }
 
     /**
      * Magic Link 발송
@@ -167,7 +163,7 @@ public class TwoFactorAuthService {
         ResponseCookie accessCookie = ResponseCookie.from(accessTokenKey, accessToken)
                 .httpOnly(true)
                 .secure(cookieSecure)
-                .domain(extractDomain(baseUrl))
+                .domain(NetworkUtil.extractDomain(baseUrl))
                 .sameSite("Lax")
                 .path("/")
                 .maxAge(accessTokenExpiresIn) // 초 단위
@@ -178,7 +174,7 @@ public class TwoFactorAuthService {
         ResponseCookie refreshCookie = ResponseCookie.from(refreshTokenIdKey, refreshTokenId)
                 .httpOnly(true)
                 .secure(cookieSecure)
-                .domain(extractDomain(baseUrl))
+                .domain(NetworkUtil.extractDomain(baseUrl))
                 .sameSite("Lax")
                 .path("/")
                 .maxAge(refreshTokenExpiresIn) // 초 단위
@@ -304,7 +300,7 @@ public class TwoFactorAuthService {
         ResponseCookie accessCookie = ResponseCookie.from(accessTokenKey, newAccessToken)
                 .httpOnly(true)
                 .secure(cookieSecure)
-                .domain(extractDomain(baseUrl))
+                .domain(NetworkUtil.extractDomain(baseUrl))
                 .sameSite("Lax")
                 .path("/")
                 .maxAge(accessTokenExpiresIn)
@@ -315,7 +311,7 @@ public class TwoFactorAuthService {
         ResponseCookie refreshCookie = ResponseCookie.from(refreshTokenIdKey, newRefreshTokenId)
                 .httpOnly(true)
                 .secure(cookieSecure)
-                .domain(extractDomain(baseUrl))
+                .domain(NetworkUtil.extractDomain(baseUrl))
                 .sameSite("Lax")
                 .path("/")
                 .maxAge(refreshTokenExpiresIn)
