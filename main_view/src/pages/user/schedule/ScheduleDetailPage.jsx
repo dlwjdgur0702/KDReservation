@@ -136,7 +136,7 @@ const ScheduleDetailPage = () => {
         //         })
         //     })
         // } else {
-        //     navigate(`/seat-selection/${scheduleId}`);
+            navigate(`/seat-selection/${scheduleId}`);
         // }
     };
 
