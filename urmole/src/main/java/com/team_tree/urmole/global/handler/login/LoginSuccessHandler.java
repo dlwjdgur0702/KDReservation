@@ -14,6 +14,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.global.common.util.JWTUtil;
+import com.team_tree.urmole.global.common.util.NetworkUtil;
 import com.team_tree.urmole.global.error.code.impl.JwtErrorCode;
 import com.team_tree.urmole.global.error.exception.GlobalRuntimeException;
 import com.team_tree.urmole.infrastructure.redis.repository.RedisRepository;
@@ -47,6 +48,9 @@ public class LoginSuccessHandler implements AuthenticationSuccessHandler {
 
     @Value("${app.cookie.secure}")
     private boolean isSecure;
+
+    @Value("${com.team_tree.base.url}")
+    private String baseUrl;
     
     private final RedisRepository redisRepository;
     
@@ -78,6 +82,7 @@ public class LoginSuccessHandler implements AuthenticationSuccessHandler {
                     .httpOnly(true)
                     .secure(isSecure)
                     .path("/")
+                    .domain(NetworkUtil.extractDomain(baseUrl))
                     .maxAge(accessTokenExpiration)
                     .sameSite("Lax")
                     .build();
@@ -86,6 +91,7 @@ public class LoginSuccessHandler implements AuthenticationSuccessHandler {
                     .httpOnly(true)
                     .secure(isSecure)
                     .path("/")
+                    .domain(NetworkUtil.extractDomain(baseUrl))
                     .maxAge(refreshTokenExpiration)
                     .sameSite("Lax")
                     .build();

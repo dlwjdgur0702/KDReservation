@@ -38,6 +38,10 @@ public class JWTCheckFilter extends OncePerRequestFilter {
     @Value("${app.cookie.secure}")
     private boolean secure;
 
+    @Value("${com.team_tree.base.url}")
+    private String baseUrl;
+
+
     @Autowired
     @Lazy
     private TwoFactorAuthService twoFactorAuthService;
@@ -220,6 +224,7 @@ public class JWTCheckFilter extends OncePerRequestFilter {
                 .path("/")
                 .httpOnly(true)
                 .secure(secure)
+                .domain(baseUrl)
                 .maxAge(0)
                 .sameSite("Lax")
                 .build();
@@ -230,6 +235,7 @@ public class JWTCheckFilter extends OncePerRequestFilter {
                 .path("/")
                 .httpOnly(true)
                 .secure(secure)
+                .domain(baseUrl)
                 .maxAge(0)
                 .sameSite("Lax")
                 .build();

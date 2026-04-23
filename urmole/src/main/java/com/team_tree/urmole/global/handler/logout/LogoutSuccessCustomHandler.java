@@ -8,6 +8,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
 import org.springframework.stereotype.Component;
 
+import com.team_tree.urmole.global.common.util.NetworkUtil;
 import com.team_tree.urmole.infrastructure.redis.repository.RedisRepository;
 
 import jakarta.servlet.http.Cookie;
@@ -23,6 +24,10 @@ public class LogoutSuccessCustomHandler implements LogoutSuccessHandler {
     private static final String ACCESS_TOKEN_COOKIE = "access_token";
     private static final String REFRESH_TOKEN_ID_COOKIE = "refresh_token_id";
     private static final String REFRESH_TOKEN_PREFIX = "auth:refresh:";
+
+    @Value("${com.team_tree.base.url}")
+    private String baseUrl;
+
 
     @Value("${app.cookie.secure}")
     private boolean secure;
@@ -82,6 +87,7 @@ public class LogoutSuccessCustomHandler implements LogoutSuccessHandler {
                 .path("/")
                 .httpOnly(true)
                 .secure(secure)
+                .domain(NetworkUtil.extractDomain(baseUrl))
                 .maxAge(0)
                 .sameSite("Lax")
                 .build();
