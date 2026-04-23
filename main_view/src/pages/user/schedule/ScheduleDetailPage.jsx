@@ -29,8 +29,8 @@ const ScheduleDetailPage = () => {
     // Schedule store 사용 (기존 store 재활용)
     const {
         currentSchedule: schedule,
-        detailLoading: scheduleLoading,
-        detailError: scheduleError,
+        loading,
+        error,
     } = useScheduleStore();
 
     // Define tabs configuration
@@ -71,7 +71,7 @@ const ScheduleDetailPage = () => {
     );
 
     // 로딩 상태
-    if (scheduleLoading) {
+    if (loading) {
         return (
             <div className="bg-background text-on-surface font-body selection:text-on-primary-container min-h-screen">
                 
@@ -81,12 +81,12 @@ const ScheduleDetailPage = () => {
     }
 
     // 에러 상태
-    if (scheduleError) {
+    if (error) {
         return (
             <div className="bg-background text-on-surface font-body selection:text-on-primary-container min-h-screen">
                 <div className="min-h-screen flex items-center justify-center p-6">
                     <ErrorState
-                        error={scheduleError}
+                        error={error}
                         onRetry={() => navigate("/")}
                         retryText="홈으로 이동"
                     />
