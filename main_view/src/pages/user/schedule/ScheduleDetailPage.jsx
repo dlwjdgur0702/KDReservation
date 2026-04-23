@@ -135,9 +135,9 @@ const ScheduleDetailPage = () => {
                     navigate(`/seat-selection/${scheduleId}`);
                 })
             })
+        } else {
+            navigate(`/seat-selection/${scheduleId}`);
         }
-
-        navigate(`/seat-selection/${scheduleId}`);
     };
 
     const handleSectionSelect = (section) => {
