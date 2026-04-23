@@ -144,12 +144,12 @@ export const loginActions = {
         try {
             setIsLogingOut(true)
             await logoutApi();
-            setAuthentication(false)
             if (isAdmin) {
                 window.location.href = "/admin/login";
             } else {
                 window.location.href = "/login";
             }
+            setAuthentication(false)
             setUser(null)
             setIsAdmin(false)
             reset();
@@ -177,7 +177,7 @@ export const loginActions = {
         } = useLoginStore.getState();
         try {
             setSigning(true);
-            setAuthentication(false);
+            // setAuthentication(false);
             setError(null);
             setPhoneVerified(false);
             const value = await getUserInfo();
@@ -210,7 +210,6 @@ export const loginActions = {
         
         if (!isRefreshingToken) {
             try {
-                setAuthentication(false);
                 setRefreshingToken(true);
                 setError(null);
                 setPhoneVerified(false);
@@ -227,9 +226,13 @@ export const loginActions = {
                         ? err.message
                         : "알 수 없는 오류가 발생했습니다";
                 setError(message);
+                setAuthentication(false);
+                setInitialized(true)
+                setIsAdmin(false)
                 clearPendingRequests();
             } finally {
                 setRefreshingToken(false);
+                setInitialized(true)
             }
         }
     },

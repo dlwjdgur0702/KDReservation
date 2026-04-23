@@ -5,10 +5,10 @@ import { loginActions, loginSelectors, useLoginStore } from "../../store"
 const AuthInitializer = () => {
     const { setError, setInitialized } = useLoginStore.getState()
     const isAuthenticated = loginSelectors.useIsAuthenticated()
-    const isLogingOut = loginSelectors.useIsLogingOut()
+    // const isLogingOut = loginSelectors.useIsLogingOut()
 
     useEffect(() => {
-        if (!isLogingOut && !isAuthenticated) {
+        if (!isAuthenticated) {
             loginActions.requestUserInfoByToken()
                 .then(() => {
                     setInitialized(true)
@@ -21,7 +21,7 @@ const AuthInitializer = () => {
             // 이미 인증된 상태면 초기화 완료
             setInitialized(true)
         }
-    }, [isAuthenticated, isLogingOut])
+    }, [isAuthenticated])
     
     return null
 }
