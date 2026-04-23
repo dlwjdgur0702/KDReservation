@@ -127,17 +127,17 @@ const ScheduleDetailPage = () => {
         //     return;
         // }
 
-        if (!phoneVerified) {
-            // alert("휴대폰 인증이 필요합니다. 하지만 구현이 안되어 있죠?")
-            requestIdentifyVerication().then((res) => {
-                const vId = res.identityVerificationId;
-                verifyPhoneNumber(vId).then(() => {
-                    navigate(`/seat-selection/${scheduleId}`);
-                })
-            })
-        } else {
-            navigate(`/seat-selection/${scheduleId}`);
-        }
+        // if (!phoneVerified) {
+        //     // alert("휴대폰 인증이 필요합니다. 하지만 구현이 안되어 있죠?")
+        //     requestIdentifyVerication().then((res) => {
+        //         const vId = res.identityVerificationId;
+        //         verifyPhoneNumber(vId).then(() => {
+        //             navigate(`/seat-selection/${scheduleId}`);
+        //         })
+        //     })
+        // } else {
+        //     navigate(`/seat-selection/${scheduleId}`);
+        // }
     };
 
     const handleSectionSelect = (section) => {
