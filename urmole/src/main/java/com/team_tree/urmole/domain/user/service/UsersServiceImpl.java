@@ -311,6 +311,8 @@ public class UsersServiceImpl<UserEntity> implements UsersService {
     public void sendResetPasswordLink(UsersSearPasswordReqDTO searchDTO) {
 
         String email = searchDTO.getEmail();
+        
+        // TODO: 이메일을 이용한 Provider 검증 - providerId가 존재하거나 provider가 LOCAL이 아닌 경우 예외 발생
 
         if(!usersRepository.existsByEmail(email)) {
             throw GlobalRuntimeException.ENTITY_NOT_FOUND();
@@ -353,6 +355,8 @@ public class UsersServiceImpl<UserEntity> implements UsersService {
 
         UsersEntity user = usersRepository.findByEmail(storedEmail)
                         .orElseThrow(GlobalRuntimeException::ENTITY_NOT_FOUND);
+
+        // TODO: 이메일을 이용한 Provider 검증 - providerId가 존재하거나 provider가 LOCAL이 아닌 경우 예외 발생
 
         user.updatePassword(passwordEncoder.encode(reqDTO.getPassword()));
 

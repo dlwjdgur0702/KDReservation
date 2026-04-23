@@ -2,6 +2,7 @@ package com.team_tree.urmole.interfaces.rest.users;
 
 import java.util.Map;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.team_tree.urmole.application.service.auth.CookieTokenService;
 import com.team_tree.urmole.domain.auth.exception.AuthErrorCode;
 import com.team_tree.urmole.domain.user.model.Users;
 import com.team_tree.urmole.domain.user.service.UsersService;
@@ -30,6 +32,7 @@ import com.team_tree.urmole.interfaces.dto.response.PageRequestDTO;
 import com.team_tree.urmole.interfaces.dto.response.PageResponseDTO;
 import com.team_tree.urmole.interfaces.dto.response.user.UserDetailResponseDTO;
 
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -42,6 +45,8 @@ public class UsersController {
 
     private final UsersService usersService;
     private final EmailService emailService;
+    private final CookieTokenService cookieTokenService;
+    
 
     @PostMapping("/register")
     public Map<String, String> register(@Valid @RequestBody UsersRegisterDTO usersRegisterDTO) {
@@ -130,39 +135,18 @@ public class UsersController {
 
     //2단계 : 비번 변경 수행
     @PostMapping("/password-reset/confirm")
-    public ResponseEntity<String> confirmReset(@Valid @RequestBody UsersResetPasswordReqDTO reqDTO) {
+    public ResponseEntity<String> confirmReset(@Valid @RequestBody UsersResetPasswordReqDTO reqDTO, HttpServletResponse response) {
 
         log.info("비밀번호 변경 수행 - 토큰 존재 여부 : {}", reqDTO.getToken() != null);
         if(!reqDTO.getPassword().equals(reqDTO.getPassword2())) {
             return ResponseEntity.badRequest().body("비밀번호가 일치하지 않습니다.");
         }
         usersService.resetPassword(reqDTO);
-        return ResponseEntity.ok("비밀번호가 성공적으로 변경되었습니다.");
+        HttpHeaders headers = cookieTokenService.deleteJWTCookies();
+        
+        return ResponseEntity
+            .ok()
+            .headers(headers)
+            .build();
     }        
-
-//     @PostMapping("/login")
-//     public ResponseEntity<Users> login(@RequestBody UsersLoginDTO loginDTO, HttpServletResponse response) {
-    
-//     Users user = usersService.login(loginDTO.getEmail(), loginDTO.getPassword());
-
-//     Map<String, Object> claims = Map.of(
-//         "email", user.getEmail(),
-//         "roles", user.getRoles()
-//     );
-//     String accessToken = JWTUtil.generateToken(claims, 600);
-
-//     //쿠키 생성 및 설정
-//     Cookie cookie = new Cookie("access_token", accessToken);
-//     cookie.setHttpOnly(true); //보안
-//     cookie.setPath("/"); //서비스 전체 경로에서 쿠키 유지
-//     cookie.setMaxAge(60*60); //한시간 동안 쿠키 유지
-
-//     cookie.setSecure(true); //HTTPS 환경에서만 전송
-
-//     response.addCookie(cookie);
-
-//     log.info("로그인 성공 및 쿠키 발급 완료 : {}", user.getEmail());
-//     return ResponseEntity.ok(user);
-// }
-
 }
