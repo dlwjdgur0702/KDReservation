@@ -24,6 +24,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.http.ResponseCookie;
 
 @Log4j2
 @Component
@@ -72,20 +73,25 @@ public class LoginSuccessHandler implements AuthenticationSuccessHandler {
             Gson gson = new Gson();
             String json = gson.toJson(claims);
 
-            // 쿠키 설정
-            Cookie cookie = new Cookie(accessTokenKey, accessToken);
-            cookie.setHttpOnly(true);
-            cookie.setSecure(isSecure);
-            cookie.setPath("/");
-            cookie.setMaxAge(accessTokenExpiration);
-            response.addCookie(cookie);
+            // 쿠키 설정 (SameSite=Lax로 설정)
+            ResponseCookie accessCookie = ResponseCookie.from(accessTokenKey, accessToken)
+                    .httpOnly(true)
+                    .secure(isSecure)
+                    .path("/")
+                    .maxAge(accessTokenExpiration)
+                    .sameSite("Lax")
+                    .build();
 
-            Cookie cookie2 = new Cookie(refreshTokenIdKey, refreshTokenId);
-            cookie2.setHttpOnly(true);
-            cookie2.setSecure(isSecure);
-            cookie2.setPath("/");
-            cookie2.setMaxAge(refreshTokenExpiration);
-            response.addCookie(cookie2);
+            ResponseCookie refreshCookie = ResponseCookie.from(refreshTokenIdKey, refreshTokenId)
+                    .httpOnly(true)
+                    .secure(isSecure)
+                    .path("/")
+                    .maxAge(refreshTokenExpiration)
+                    .sameSite("Lax")
+                    .build();
+
+            response.addHeader("Set-Cookie", accessCookie.toString());
+            response.addHeader("Set-Cookie", refreshCookie.toString());
 
             response.setContentType("application/json; charset=UTF-8");
 

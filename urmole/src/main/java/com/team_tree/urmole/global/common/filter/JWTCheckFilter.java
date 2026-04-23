@@ -5,9 +5,11 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.ResponseCookie;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -32,6 +34,9 @@ import lombok.extern.log4j.Log4j2;
 @Log4j2
 @Component
 public class JWTCheckFilter extends OncePerRequestFilter {
+
+    @Value("${app.cookie.secure}")
+    private boolean secure;
 
     @Autowired
     @Lazy
@@ -211,20 +216,24 @@ public class JWTCheckFilter extends OncePerRequestFilter {
      */
     private void deleteAllAuthCookies(HttpServletResponse response) {
         // access_token 삭제
-        Cookie accessCookie = new Cookie("access_token", null);
-        accessCookie.setPath("/");
-        accessCookie.setHttpOnly(true);
-        accessCookie.setSecure(true);
-        accessCookie.setMaxAge(0);
-        response.addCookie(accessCookie);
+        ResponseCookie accessCookie = ResponseCookie.from("access_token", "")
+                .path("/")
+                .httpOnly(true)
+                .secure(secure)
+                .maxAge(0)
+                .sameSite("Lax")
+                .build();
+        response.addHeader("Set-Cookie", accessCookie.toString());
 
         // refresh_token_id 삭제
-        Cookie refreshCookie = new Cookie("refresh_token_id", null);
-        refreshCookie.setPath("/");
-        refreshCookie.setHttpOnly(true);
-        refreshCookie.setSecure(true);
-        refreshCookie.setMaxAge(0);
-        response.addCookie(refreshCookie);
+        ResponseCookie refreshCookie = ResponseCookie.from("refresh_token_id", "")
+                .path("/")
+                .httpOnly(true)
+                .secure(secure)
+                .maxAge(0)
+                .sameSite("Lax")
+                .build();
+        response.addHeader("Set-Cookie", refreshCookie.toString());
     }
 }
 
