@@ -13,6 +13,9 @@ import { ErrorState } from "@/components/common/ErrorState";
 import logo from "@/assets/Headerlogo333.png";
 import Icons from "@/components/common/Icons";
 import { loginSelectors, scheduleActions } from "../../../store";
+import { verifyPhoneNumber } from "@/apis/user";
+import { IdentityService } from "@/services/portone/IdentityService";
+import { requestIdentifyVerication } from "@/apis/portone";
 
 
 const ScheduleDetailPage = () => {
@@ -125,7 +128,13 @@ const ScheduleDetailPage = () => {
         // }
 
         if (!phoneVerified) {
-            alert("휴대폰 인증이 필요합니다. 하지만 구현이 안되어 있죠?")
+            // alert("휴대폰 인증이 필요합니다. 하지만 구현이 안되어 있죠?")
+            requestIdentifyVerication().then((res) => {
+                const vId = res.identityVerificationId;
+                verifyPhoneNumber(vId).then(() => {
+                    navigate(`/seat-selection/${scheduleId}`);
+                })
+            })
         }
 
         navigate(`/seat-selection/${scheduleId}`);

@@ -46,7 +46,6 @@ public class UsersController {
     private final UsersService usersService;
     private final EmailService emailService;
     private final CookieTokenService cookieTokenService;
-    
 
     @PostMapping("/register")
     public Map<String, String> register(@Valid @RequestBody UsersRegisterDTO usersRegisterDTO) {
@@ -148,5 +147,15 @@ public class UsersController {
             .ok()
             .headers(headers)
             .build();
-    }        
+    }
+    
+    // 본인인증 안된 계정 폰 인증
+    
+
+    @GetMapping("/verify/{impUid}")
+    public ResponseEntity<?> getIdentityInfo(@PathVariable String impUid) {
+        usersService.verifyPhoneNumber(impUid);
+        log.info("[IdentityController] 인증 요청 수신: {}", impUid);
+        return ResponseEntity.ok().build();
+    }
 }

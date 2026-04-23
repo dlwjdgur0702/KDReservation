@@ -31,3 +31,12 @@ export const sendGeneralEmail = async (emailData) => {
     return res.data;
 }
  
+// 폰 넘버 본인 인증
+export const verifyPhoneNumber = async (impUid) => {
+    try {
+        const res = await api.get(`/users/verify/${impUid}`);
+        return res.data
+    } catch (e) {
+        throw e.response.data
+    }
+}

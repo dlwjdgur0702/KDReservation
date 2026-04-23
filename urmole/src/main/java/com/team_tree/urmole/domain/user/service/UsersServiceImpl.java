@@ -14,6 +14,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -364,5 +366,27 @@ public class UsersServiceImpl<UserEntity> implements UsersService {
 
         log.info("비밀번호 변경 완료 및 Redis 토큰 삭제 : email={}, ", storedEmail);
 
+    }
+
+    @Override
+    public void verifyPhoneNumber(String impUid) {
+        Map<String, Object> identify = identityService.getVerifiedIdentity(impUid);
+        String verifiedName = (String) identify.get("name");
+        String verifienPhoneNumber = (String) identify.get("phone");
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated()) {
+            throw new BusinessException(AuthErrorCode.AUTHENTICATION_FAILED);
+        }
+
+        Users user = (Users) authentication.getPrincipal();
+        
+        if (user.getEmail() != identify.get("email")) {
+            throw new BusinessException(AuthErrorCode.AUTHENTICATION_FAILED);
+        }
+
+        UsersEntity entity = usersRepository.findByEmail(user.getEmail()).orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
+        entity.updateIdentifyVerification(verifiedName, verifienPhoneNumber);
     }
 }

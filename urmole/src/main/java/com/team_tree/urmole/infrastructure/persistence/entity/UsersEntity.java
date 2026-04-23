@@ -81,5 +81,11 @@ public class UsersEntity {
     public void updatePassword(String encodedPassword) {
         this.password = encodedPassword;
     }
+
+    public void updateIdentifyVerification(String name, String phoneNumber) {
+        this.name = name;
+        this.phone = phoneNumber;
+        this.phoneVerified = true;
+    }
 }
 

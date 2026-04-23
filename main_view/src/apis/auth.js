@@ -37,8 +37,9 @@ export const getUserInfo = async () => {
     } catch (e) {
         throw e.response.data
     }
-    
 }
+
+// 유저
 
 export const register = async (formData) => {
     const response = await api.post(`/users/register`, formData);
