@@ -56,7 +56,7 @@ const ResetPasswordPage = () => {
 
             if(response.status === 200) {
                 alert("비밀번호가 성공적으로 변경되었습니다. 로그인 페이지로 이동합니다.")
-                navigate('/login'); 
+                navigate('/'); 
             }
         } catch (error) {
             console.error("비밀번호 변경 중 오류 발생 :", error);
