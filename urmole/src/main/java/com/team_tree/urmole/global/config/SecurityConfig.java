@@ -2,6 +2,7 @@ package com.team_tree.urmole.global.config;
 
 import java.util.Arrays;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -23,8 +24,6 @@ import com.team_tree.urmole.global.common.filter.JWTCheckFilter;
 import com.team_tree.urmole.global.handler.login.LoginFailHandler;
 import com.team_tree.urmole.global.handler.login.LoginSuccessHandler;
 import com.team_tree.urmole.global.handler.logout.LogoutSuccessCustomHandler;
-
-import org.springframework.beans.factory.annotation.Value;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;

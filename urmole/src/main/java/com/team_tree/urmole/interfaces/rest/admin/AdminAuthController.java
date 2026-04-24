@@ -1,5 +1,11 @@
 package com.team_tree.urmole.interfaces.rest.admin;
 
+import java.util.Map;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -14,14 +20,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
-import java.util.Map;
-
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.ResponseEntity;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-
 /**
  * 관리자 2차 인증 Controller
  */
@@ -30,9 +28,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 @RequestMapping("/api/admin/auth")
 @RequiredArgsConstructor
 public class AdminAuthController {
-
-    @Value("${com.team_tree.base.url}")
-    private String baseUrl;
 
     private final TwoFactorAuthService twoFactorAuthService;
 

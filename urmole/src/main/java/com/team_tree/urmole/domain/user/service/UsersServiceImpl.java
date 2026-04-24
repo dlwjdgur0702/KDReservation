@@ -369,12 +369,17 @@ public class UsersServiceImpl<UserEntity> implements UsersService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public void verifyPhoneNumber(String impUid) {
         Map<String, Object> identify = identityService.getVerifiedIdentity(impUid);
+        
         String verifiedName = (String) identify.get("name");
         String verifienPhoneNumber = (String) identify.get("phone");
 
+        if (verifiedName == null || verifienPhoneNumber == null) {
+            throw new BusinessException(AuthErrorCode.AUTHENTICATION_FAILED);
+        }
+        
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
         if (authentication == null || !authentication.isAuthenticated()) {
@@ -382,8 +387,9 @@ public class UsersServiceImpl<UserEntity> implements UsersService {
         }
 
         Users user = (Users) authentication.getPrincipal();
-        
         UsersEntity entity = usersRepository.findByEmail(user.getEmail()).orElseThrow(() -> GlobalRuntimeException.ENTITY_NOT_FOUND());
+        log.info(verifiedName);
+        log.info(verifienPhoneNumber);
         entity.updateIdentifyVerification(verifiedName, verifienPhoneNumber);
         usersRepository.save(entity);
     }

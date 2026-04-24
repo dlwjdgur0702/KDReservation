@@ -8,8 +8,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.ResponseEntity;
 import org.springframework.http.ResponseCookie;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -57,11 +57,8 @@ public class JWTCheckFilter extends OncePerRequestFilter {
             return true;
         }
 
-        if (path.startsWith("/api/users/")) {
-            // /api/users/me는 인증 필요
-            if (path.equals("/api/users/me")) {
-                return false;  // 필터 적용
-            }
+        // User 관련 허용
+        if (path.startsWith("/api/users/register") || path.startsWith("/api/users/login")) {
             return true;  // 나머지는 필터 건너뜀
         }
 

@@ -51,7 +51,7 @@ public interface UsersService {
     void resetPassword(UsersResetPasswordReqDTO resetDTO);
     //실제 토큰을 검증하고 비밀번호를 변경
 
-    public void verifyPhoneNumber(String impUid);
+    void verifyPhoneNumber(String impUid);
 
     // public boolean verifyPhoneNumber();
     // void deleteUser(Long id);

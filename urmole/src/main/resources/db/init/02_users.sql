@@ -1008,8 +1008,8 @@ VALUES
     (1002, 'user1002@kd.com', '사용자1002', '$2a$10$msnfKYf.9IaFNOGPejn50.zcMTr0iIYHg34EhehOVbCBpsi2HMnnC', '010-1002-7014', true, 'LOCAL', NULL, NOW(), NOW(), 'ACTIVE');
 
 
-INSERT IGNORE INTO users_entity_roles (users_entity_id, roles)
-VALUES
-    (1, 'ADMIN'),
-    (1, 'USER'),
-    (2, 'USER');
+-- INSERT IGNORE INTO users_entity_roles (users_entity_id, roles)
+-- VALUES
+--     (1, 'ADMIN'),
+--     (1, 'USER'),
+--     (2, 'USER');

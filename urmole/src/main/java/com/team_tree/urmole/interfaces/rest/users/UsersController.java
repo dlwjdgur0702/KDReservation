@@ -76,7 +76,7 @@ public class UsersController {
         // JWTCheckFilter가 이미 토큰을 검증하고 SecurityContextHolder에 설정함
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-         if (authentication == null || !authentication.isAuthenticated()) {
+        if (authentication == null || !authentication.isAuthenticated()) {
             throw new BusinessException(AuthErrorCode.AUTHENTICATION_FAILED);
         }
 
@@ -89,7 +89,7 @@ public class UsersController {
 
     // 관리자용 회원 목록 조회 (페이징+검색)
     @GetMapping("/admin/list")
-    // @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<PageResponseDTO<Users>> getUserList(
             @ModelAttribute UserSearchDTO searchDTO, @ModelAttribute PageRequestDTO pageDTO) {
 
@@ -101,7 +101,7 @@ public class UsersController {
     }
 
     @GetMapping("/admin/{id}")
-    // @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<UserDetailResponseDTO> getUserDetail(@PathVariable("id") Long id) {
         log.info("회원 상세 정보를 조회합니다. ID : {}", id);
 
@@ -111,7 +111,7 @@ public class UsersController {
     }
 
     @PostMapping("/admin/send-email")
-    // @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
     public ResponseEntity<String> sendEmail(@RequestBody AdminEmailSendRequestDTO request) {
 
         emailService.sendGeneralEmail(
@@ -123,6 +123,7 @@ public class UsersController {
 
     //1단계 : 비번 재설정 이메일 발송 요청
     @PostMapping("/password-reset/request")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<String> requestPasswordReset(
         @Valid @RequestBody UsersSearPasswordReqDTO searchDTO) {
             log.info("비밀번호 재설정 요청 이메일 : {}", searchDTO.getEmail());
@@ -134,8 +135,9 @@ public class UsersController {
 
     //2단계 : 비번 변경 수행
     @PostMapping("/password-reset/confirm")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<String> confirmReset(@Valid @RequestBody UsersResetPasswordReqDTO reqDTO, HttpServletResponse response) {
-
+        // TODO: 현재유저가 패스워드를 바꾸려는 유저와 같은 지 검증해야함.
         log.info("비밀번호 변경 수행 - 토큰 존재 여부 : {}", reqDTO.getToken() != null);
         if(!reqDTO.getPassword().equals(reqDTO.getPassword2())) {
             return ResponseEntity.badRequest().body("비밀번호가 일치하지 않습니다.");
@@ -153,7 +155,8 @@ public class UsersController {
     
 
     @GetMapping("/verify/{impUid}")
-    public ResponseEntity<?> getIdentityInfo(@PathVariable String impUid) {
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<?> verifyPhoneNumber(@PathVariable String impUid) {
         usersService.verifyPhoneNumber(impUid);
         log.info("[IdentityController] 인증 요청 수신: {}", impUid);
         return ResponseEntity.ok().build();
