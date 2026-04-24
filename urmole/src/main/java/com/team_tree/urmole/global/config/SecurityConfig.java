@@ -24,6 +24,8 @@ import com.team_tree.urmole.global.handler.login.LoginFailHandler;
 import com.team_tree.urmole.global.handler.login.LoginSuccessHandler;
 import com.team_tree.urmole.global.handler.logout.LogoutSuccessCustomHandler;
 
+import org.springframework.beans.factory.annotation.Value;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
@@ -38,6 +40,9 @@ public class SecurityConfig { // 260303
     private final LoginFailHandler loginFailHandler;
     private final LogoutSuccessCustomHandler logoutSuccessCustomHandler;
     private final JWTCheckFilter jwtCheckFilter;
+
+    @Value("${app.frontend.url}")
+    private String frontendUrl;
 
     @Bean
     protected SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -83,7 +88,7 @@ public class SecurityConfig { // 260303
         CorsConfiguration config = new CorsConfiguration();
 
         // config.setAllowedOriginPatterns(Arrays.asList("http://localhost:5173")); // 전부 다 허용, 나중에 개발 후 수정
-        config.setAllowedOriginPatterns(Arrays.asList("https://hit3reservation.mooo.com"));
+        config.setAllowedOriginPatterns(Arrays.asList(frontendUrl));
         config.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(Arrays.asList("Authorization", "Cache-Control", "Content-Type"));
 
